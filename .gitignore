@@ -1,0 +1,20 @@
+# big downloaded programs - rebuilt by setup/setup_windows.ps1
+tools/
+*.zip
+# meshes and solver output are regenerated from committed inputs
+*.su2
+*.vtu
+*.vtk
+*.msh
+restart_*
+flow*.vtu
+smoke.log
+# python
+__pycache__/
+*.pyc
+.venv/
+# big generated run lists (regenerate with scripts/run_matrix.py)
+runs/planned/T1_vspaero.csv
+*.log
+validation/**/template_test.cfg
+results/env_check.txt

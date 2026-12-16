@@ -1,0 +1,18 @@
+# Open questions (I need your answers; I'm not guessing these)
+
+Each answer goes into `config/study.json`, and its status changes from OPEN to CONFIRMED.
+
+| # | Question | Why it matters | What I found |
+|---|---|---|---|
+| **Q1** | Which C608 geometry is the baseline: the workshop STEP file (Park & Carter 2021 / LBPW3), or the `X-59_Quesst.vsp3` in your OpenVSP folder? Who made that .vsp3? | Everything is built on it. A .vsp3 is needed for VSPAERO; a STEP is needed for Gmsh | `OpenVSP-3.50.4-win64/X-59_Quesst.vsp3` (dated 7 Jun 2026) contains: Fuselage, Main_Wing, Canard, Horizontal_Tail, Vertical_Tail, Ventral_Fins, Engine_Nacelle. Its origin is unknown to me |
+| **Q2** | Your doc disagrees with itself: the **Controls** section says pivot at 50 % chord only and "the same baseline aspect ratio as the C608". The **Procedure** section says 3 pivots (50/75/90 %) and 22 aspect ratios (0.5–20). Which design is it? | It changes the run count from about 1 configuration to 66 | You confirmed the pivot is measured as a fraction of the root chord |
+| **Q3** | Sweep definition: your doc says sweep is "the angle the front side forms with the fuselage centerline". Read literally, a straight wing would be 90°. Do you mean 0° = straight wing (perpendicular to the fuselage) and 60° = rotated 60° from that? | Every sweep number in the tables depends on it | — |
+| **Q4** | Mission: (a) 800 **statute** miles? (b) How is the distance split between subsonic cruise (M0.9) and supersonic cruise (M1.4)? (c) Keep the Mach 1.7 and Mach 2.0 "upper envelope" points? NASA describes the X-59 as designed to cruise at about Mach 1.4, and I found no source showing it can reach Mach 2.0. (d) The "Sound barrier crossing (down)" rows list speed "2" and altitude "14,000→14,000". What are the intended values? | Defines the flight conditions that get simulated | Your table's km/h values match ISA exactly (checked with `isa.py`) |
+| **Q5** | Wing design: planform (elliptic like R.T. Jones' oblique wings, or straight-tapered?) and airfoil (thickness %). Will this come from the textbook you're getting? | Needed before any wing can be built | Holding one airfoil constant across all ARs isolates the AR effect |
+| **Q6** | How does the oblique wing attach: on a pylon above the fuselage, or blended into the body at the old wing position? | Changes interference drag and the meshing approach | — |
+| **Q7** | Engine model: option A (NASA pyCycle), B (Mattingly textbook), or another? And does the aircraft cruise at Mach 1.4 with afterburner or dry? | The fuel-flow model | See [04_Engine_Model_Options.md](04_Engine_Model_Options.md) |
+| **Q8** | Your notes say VSPAERO "only using its supersonic flow solver". OK to also use its normal subsonic mode for Mach 0.4–0.9? (Transonic 0.95–1.1 goes straight to SU2 either way) | Otherwise every subsonic point must be run in SU2 (more compute) | — |
+| **Q9** | The 10 % fuel-saving design goal: your doc says it's "based off a now known to be off number". What should the new target be, or should the goal be framed as "measure the difference with a 95 % interval"? | Defines pass/fail for the hypothesis | — |
+| **Q10** | Takeoff weight and fuel load for the 800-mile mission: from Park & Carter / NASA documents, or should I search and cite? | Needed for CL at each point | — |
+| **Q11** | Compute: is there an AWS budget (dollar amount)? Do you have a Kaggle account? | Sets how many RANS runs are affordable | — |
+| **Q12** | Should the GitHub repo be **public** or **private**? It currently holds only project files (no personal data). | Public means anyone can see it | — |

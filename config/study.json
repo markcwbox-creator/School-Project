@@ -1,0 +1,69 @@
+{
+  "_readme": "Single source of truth for the study. Every script reads this file. 'status' is CONFIRMED (taken from your research doc), PROPOSED (my suggestion, needs your OK) or OPEN (blocked on a question in docs/05_Open_Questions.md). Do not change a value without updating its status and source.",
+
+  "aircraft": {
+    "baseline": {"value": "C608 (LBPW3 / SBPW3 low-boom demonstrator, X-59 design)", "status": "CONFIRMED", "source": "Park & Carter 2021, research doc p.10"},
+    "baseline_geometry_file": {"value": null, "status": "OPEN", "source": "Q1: which file - the workshop STEP or the X-59_Quesst.vsp3 found in the OpenVSP folder?"},
+    "engine": {"value": null, "status": "OPEN", "source": "Q7: engine model choice, see docs/04_Engine_Model_Options.md"}
+  },
+
+  "reference": {
+    "area_m2": {"value": null, "status": "OPEN", "source": "C608 reference area from Park & Carter 2021; the SAME value is used for every configuration so coefficients compare fairly"},
+    "length_m": {"value": null, "status": "OPEN", "source": "C608 reference chord (MAC)"},
+    "moment_center_m": {"value": null, "status": "OPEN", "source": "C608 moment reference point / CG"}
+  },
+
+  "oblique_wing": {
+    "pivot_positions_frac_root_chord": {"value": [0.50, 0.75, 0.90], "status": "OPEN",
+      "source": "You confirmed 'fraction of the root chord'. The doc's Controls section says 50% only, the Procedure section says 50/75/90 - Q2"},
+    "pivot_measured_from": {"value": "trailing edge (so 0.90 is closest to the cockpit)", "status": "PROPOSED", "source": "your wording 'towards the cockpit'"},
+    "aspect_ratios": {"value": [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20], "status": "OPEN",
+      "source": "Procedure section lists 22 ARs; Controls section says 'same baseline aspect ratio as the C608' - Q2"},
+    "aspect_ratio_defined_at": {"value": "sweep = 0 deg (unswept)", "status": "PROPOSED", "source": "an oblique wing's effective span shrinks with cos(sweep), so AR must be pinned to one sweep"},
+    "wing_area": {"value": "held equal to C608 wing area", "status": "CONFIRMED", "source": "research doc p.2 (Liu et al. 2026; NASA GRC)"},
+    "planform": {"value": null, "status": "OPEN", "source": "Q5: elliptic (R.T. Jones style) or straight-tapered?"},
+    "airfoil": {"value": null, "status": "OPEN", "source": "Q5: waiting on your aerodynamics textbook"},
+    "sweep_angles_deg": {"value": [0, 15, 30, 45, 60], "status": "CONFIRMED", "source": "research doc flight table"},
+    "sweep_definition": {"value": "angle between the wing leading edge and the line perpendicular to the fuselage centerline (0 = straight wing)", "status": "OPEN",
+      "source": "doc p.2 says 'angle the front side forms with the fuselage centerline' - that would make a straight wing 90 deg - Q3"}
+  },
+
+  "atmosphere": {"value": "ISA (ICAO / US Std. Atm. 1976), static, no wind", "status": "CONFIRMED", "source": "research doc p.6"},
+
+  "mission": {
+    "range_miles": {"value": 800, "status": "OPEN", "source": "doc says '800 mile' and '800 regular mile' - statute miles assumed, Q4"},
+    "payload_kg": {"value": 200, "status": "CONFIRMED", "source": "research doc design goal"},
+    "takeoff_landing_included": {"value": false, "status": "CONFIRMED", "source": "design goal: 'whole flight minus takeoff and landing'"},
+    "max_mach_in_profile": {"value": 2.0, "status": "OPEN", "source": "flight table goes to Mach 2.0 / 18,000 m; X-59 is designed for about Mach 1.4-1.5 - Q4"}
+  },
+
+  "flight_conditions": [
+    {"name": "approach",            "mach": 0.4,  "alt_m": 3000,  "status": "CONFIRMED"},
+    {"name": "initial climb",       "mach": 0.5,  "alt_m": 3000,  "status": "CONFIRMED"},
+    {"name": "climb / descent",     "mach": 0.8,  "alt_m": 6000,  "status": "CONFIRMED"},
+    {"name": "subsonic cruise",     "mach": 0.9,  "alt_m": 11000, "status": "CONFIRMED"},
+    {"name": "transonic",           "mach": 0.95, "alt_m": 11000, "status": "CONFIRMED"},
+    {"name": "transonic",           "mach": 1.05, "alt_m": 11000, "status": "CONFIRMED"},
+    {"name": "transonic",           "mach": 1.1,  "alt_m": 11000, "status": "CONFIRMED"},
+    {"name": "supersonic accel",    "mach": 1.2,  "alt_m": 13700, "status": "CONFIRMED"},
+    {"name": "supersonic cruise",   "mach": 1.4,  "alt_m": 16800, "status": "CONFIRMED"},
+    {"name": "upper envelope",      "mach": 1.7,  "alt_m": 16800, "status": "OPEN"},
+    {"name": "limit case",          "mach": 2.0,  "alt_m": 18000, "status": "OPEN"}
+  ],
+
+  "angles_of_attack_deg": {
+    "vspaero": {"value": [-2, 0, 2, 4, 6, 8], "status": "PROPOSED", "source": "enough to fit lift slope + drag polar; trimmed alpha found by interpolation"},
+    "su2":     {"value": [0, 2.5, 5], "status": "PROPOSED", "source": "3 points = quadratic drag polar; cuts SU2 cost in half vs 6 points"}
+  },
+
+  "fidelity_tiers": {
+    "low":    {"tool": "OpenVSP 3.50.4 + VSPAERO", "status": "CONFIRMED"},
+    "medium": {"tool": "Gmsh 4.15 -> SU2 8.6 Euler + friction-drag estimate", "status": "CONFIRMED"},
+    "high":   {"tool": "Gmsh 4.15 (prism layers) -> SU2 8.6 RANS Spalart-Allmaras", "status": "CONFIRMED"}
+  },
+
+  "mesh_refinement": {
+    "levels": {"value": ["L1 coarse", "L2 medium", "L3 fine"], "status": "CONFIRMED", "source": "rubric: at least three levels"},
+    "size_factor": {"value": [1.4, 1.0, 0.714], "status": "PROPOSED", "source": "constant refinement ratio r = 1.4 in cell size (about 2.7x cells per level); GCI needs r >= 1.3"}
+  }
+}
