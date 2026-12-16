@@ -64,18 +64,18 @@ Every run writes the versions it used into its output folder (`run_info.json`), 
 ### Phase E: Tier 1, VSPAERO screening
 | Step | Action | Key settings | Output |
 |---|---|---|---|
-| E1 | Run all geometries | VSPAERO through `vsp.ExecAnalysis("VSPAEROSweep")`. Vortex-lattice; α = −2…8° (6 points); Mach = all conditions **except** 0.95–1.1 (linear theory is invalid at transonic speeds). Subsonic solver for M < 1, supersonic for M > 1 (**OPEN Q8**) | `results/T1/{case}.polar` |
-| E2 | Summarize | Python: CL_α, CD_i, Cm_α, best sweep per Mach, rough fuel score (same friction + engine for all) | `results/T1_summary.csv` |
+| E1 | Run all geometries | VSPAERO through `vsp.ExecAnalysis("VSPAEROSweep")`. Vortex-lattice; α = −4…12° in 1° steps (17 points, cheap: see [06_AoA_Strategy.md](06_AoA_Strategy.md)); Mach = all conditions **except** 0.95–1.1 (linear theory is invalid at transonic speeds). Subsonic solver for M < 1, supersonic for M > 1 (**OPEN Q8**) | `results/T1/{case}.polar` |
+| E2 | Summarize | Python: CL_α, CD_i, Cm_α, **the α range the mission needs at each condition (start/end weight) → SU2 bracket angles**, best sweep per Mach, rough fuel score (same friction + engine for all) | `results/T1_summary.csv` |
 | E3 | Promote | rule **P1** (section 5.6) | `results/T1_promoted.csv` |
 
 ### Phase F: Tier 2, SU2 Euler (main dataset)
 | Step | Action | Key settings | Output |
 |---|---|---|---|
 | F1 | Candidate screening (T2a) | promoted configs × Mach {0.9, 1.4} × 3 sweeps around the T1 optimum × α {0, 2.5, 5} | `results/T2a/…` → rule **P2** |
-| F2 | Main dataset (T2b) | chosen config: all 11 conditions × 5 sweeps × 3 α. Baseline: 11 × 3 | `results/T2b/…` |
+| F2 | Main dataset (T2b) | chosen config: the steady Mach/sweep rows of your draft table (34 rows) × 2–3 bracket angles; baseline 11 Machs × 2–3 (budget option **Q14**: 102–135 runs) | `results/T2b/…` |
 | F3 | AR sensitivity (T2c) | 2 neighbouring ARs × 11 conditions × 2 best sweeps × 3 α | `results/T2c/…` |
 | F4 | Friction drag | OpenVSP Parasite Drag tool: turbulent flat-plate Cf, form factors, wetted areas from B4, Re from A3 | `results/friction.csv` |
-| F5 | Build database | CD_total = CD_Euler + CD_friction; also CL, Cm, roll Cl, yaw Cn (the oblique wing is asymmetric) | `results/aero_database.csv` |
+| F5 | Build database | `scripts/aoa_model.py`: few SU2 angles + many VSPAERO angles → full curve per condition, every row tagged INTERPOLATED / EXTRAPOLATED (≤ 2°) / OUT_OF_RANGE (left empty). CD_total = CD_Euler + CD_friction; also CL, Cm, roll Cl, yaw Cn (the oblique wing is asymmetric) | `results/aero_database.csv` |
 
 **SU2 Euler settings (PROPOSED, template `config/su2_euler_template.cfg`):** `SOLVER= EULER`; `CONV_NUM_METHOD_FLOW= ROE` with `MUSCL_FLOW= YES`, `SLOPE_LIMITER_FLOW= VENKATAKRISHNAN` (handles shocks); `TIME_DISCRE_FLOW= EULER_IMPLICIT`; `CFL_ADAPT= YES`; `LINEAR_SOLVER= FGMRES`, `ILU`; freestream from ISA (`FREESTREAM_PRESSURE`, `FREESTREAM_TEMPERATURE`); `REF_AREA` = C608 S_ref for **every** configuration; `MARKER_EULER= (aircraft)`, `MARKER_FAR= (farfield)`; start each α from the previous α's solution (`RESTART_SOL`).
 **Convergence (iterative):** converged when CL and CD both change by < 1×10⁻⁵ over the last 100 iterations (Cauchy criterion) **and** the density residual has dropped ≥ 5 orders, or after 5,000 iterations. A run that hits 5,000 without the Cauchy criterion is flagged and averaged over its last 500 iterations (reported as such).
@@ -102,7 +102,7 @@ Every run writes the versions it used into its output folder (`run_info.json`), 
 ### Phase I: Uncertainty and statistics
 | Step | Action | Detail |
 |---|---|---|
-| I1 | Error sources | mesh (GCI from G3), solver-vs-experiment (G1/G2 error), Euler-vs-RANS (G4), friction model (±10 %, PROPOSED), engine (±5 % TSFC, shared by both aircraft) |
+| I1 | Error sources | angle-of-attack fit (leave-one-out error, grown outside the SU2 range; gate G5), mesh (GCI from G3), solver-vs-experiment (G1/G2 error), Euler-vs-RANS (G4), friction model (±10 %, PROPOSED), engine (±5 % TSFC, shared by both aircraft) |
 | I2 | Surrogate | Gaussian-process fit (scikit-learn) of CD(α, M, Λ) on the ≥ 165-point T2b set; leave-one-out cross-validation error ≤ 2 % (**PROPOSED**) |
 | I3 | Monte Carlo | n = 2,000 samples: perturb CD and engine by the errors above (engine error correlated between aircraft), refly H4 each time |
 | I4a | Reachable envelope | table and chart showing which Mach/altitude points each configuration can reach on dry thrust. An extra configuration reaching a point the baseline can't (or the reverse) is itself a result |
@@ -137,6 +137,7 @@ Three levels at **every** fidelity: VLM-C/M/F (VSPAERO), L1/L2/L3 (Euler), R1/R2
 | G2 SU2 | CL_α / CD_min / Cm_α / roll trend | within 5 % / 10 % / 15 % / correct sign | investigate (geometry rebuild, mesh) |
 | G2 VSPAERO | CL_α / Cm_α | within 10 % / 20 % | restrict VSPAERO to ranking only, not values |
 | G3 | GCI on C608 | as G1 mesh | L3 becomes the production mesh |
+| G5 | angle-of-attack extrapolation | one extra SU2 angle 2° past the bracket at 4 conditions, not used in the fit: \|ΔCL\| ≤ 0.015 and \|ΔCD\| ≤ 10 counts (or 5 %) | extrapolation off (margin 0°); extra SU2 runs instead |
 | G4 | Euler+friction vs RANS | \|ΔCD\| ≤ 10 % of CD_RANS; \|ΔCL\| ≤ 5 %; ΔCD(oblique − baseline) same sign and within 25 % | viscous correction (step G3); report it |
 | H6 | JSBSim vs Python fuel | within 2 % | debug before using either |
 

@@ -25,7 +25,7 @@ PIVOTS = S["oblique_wing"]["pivot_positions_frac_root_chord"]["value"]
 SWEEPS = S["oblique_wing"]["sweep_angles_deg"]["value"]
 CONDS = S["flight_conditions"]
 A_VSP = S["angles_of_attack_deg"]["vspaero"]["value"]
-A_SU2 = S["angles_of_attack_deg"]["su2"]["value"]
+A_SU2 = S["angles_of_attack_deg"]["su2_placeholder_for_run_matrix"]["value"]
 TRANSONIC = (0.95, 1.05, 1.1)   # linear VSPAERO theory is not valid here -> SU2 only
 
 # ---- PROPOSED promotion sizes (see docs/01_Procedure.md section 5.6) ----

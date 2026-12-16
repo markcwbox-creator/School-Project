@@ -17,3 +17,4 @@ Each answer goes into `config/study.json`, and its status changes from OPEN to C
 | **Q10** | Takeoff weight and fuel load for the 800-mile mission: from Park & Carter / NASA documents, or should I search and cite? | Needed for CL at each point | — |
 | **Q11** | Compute: is there an AWS budget (dollar amount)? Do you have a Kaggle account? | Sets how many RANS runs are affordable | — |
 | **Q12** | Should the GitHub repo be **public** or **private**? It currently holds only project files (no personal data). | Public means anyone can see it | — |
+| **Q14** | SU2 angle-of-attack budget: option A (3 angles everywhere, 135 runs), B (3 at transonic + cruise, 2 elsewhere, 112 runs) or C (2 everywhere except transonic, 102 runs)? | Main SU2 cost driver | See [06_AoA_Strategy.md](06_AoA_Strategy.md) |
