@@ -56,9 +56,9 @@
 
   "angles_of_attack_deg": {
     "vspaero": {"value": [-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "status": "PROPOSED", "source": "dense and cheap: gives the curve shape (docs/06_AoA_Strategy.md)"},
-    "su2":     {"value": "2-3 angles per condition, placed to bracket the alpha the mission needs (predicted by VSPAERO from start/end weight); 3 at transonic rows", "status": "PROPOSED", "source": "docs/06_AoA_Strategy.md; budget option A/B/C is Q14"},
+    "su2":     {"value": "3 angles per condition (option A, recommended) bracketing the alpha the mission needs (predicted by VSPAERO from start/end weight); fitted to SU2 only", "status": "PROPOSED", "source": "docs/06_AoA_Strategy.md; budget option A/B/C is Q14"},
     "su2_placeholder_for_run_matrix": {"value": [0, 2.5, 5], "status": "PROPOSED", "source": "used only for run counting until bracket angles are known"},
-    "extrapolation_margin_deg": {"value": 2.0, "status": "PROPOSED", "source": "scripts/aoa_model.py MARGIN_DEG; final value set by gate G5"},
+    "extrapolation_margin_deg": {"value": 0.0, "status": "CONFIRMED", "source": "your decision 15 Dec 2026: no extrapolation; outside the SU2 angles = empty"},
     "su2_band_scope": {"value": "steady 1-g straight flight only; SU2 angles bracket the angle needed between start and end weight at each condition; outside the band = empty (NO_TRIM)", "status": "PROPOSED", "source": "your request 15 Dec 2026 to keep high-res runs to a narrow band; docs/print/Project_Guide.pdf Part 1C"}
   },
 

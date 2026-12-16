@@ -10,7 +10,7 @@ Measures how much fuel an oblique-wing modification of NASA's C608 low-boom demo
 | [docs/03_Meshing_Explained.md](docs/03_Meshing_Explained.md) | meshing explained from scratch, with this project's sizing rules and the grid-convergence method |
 | [docs/04_Engine_Model_Options.md](docs/04_Engine_Model_Options.md) | engine model options without classified F414 data |
 | [docs/06_AoA_Strategy.md](docs/06_AoA_Strategy.md) | full angle-of-attack curves from few SU2 runs (multi-fidelity), tested |
-| [docs/print/Project_Guide.pdf](docs/print/Project_Guide.pdf) | **printable guide**: everything explained, plus a script-by-script walkthrough (25 pages) |
+| [docs/print/Project_Guide.pdf](docs/print/Project_Guide.pdf) | **printable guide** (32 pages + two attached open-access papers): everything explained, published justification, the SUAVE option |
 | [docs/05_Open_Questions.md](docs/05_Open_Questions.md) | decisions still needed before the geometry and meshes can be built |
 | [config/study.json](config/study.json) | every study parameter, each tagged CONFIRMED / PROPOSED / OPEN with its source |
 

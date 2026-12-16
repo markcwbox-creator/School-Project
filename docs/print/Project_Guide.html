@@ -36,7 +36,7 @@
 <!-- ============================== COVER ============================== -->
 <h1>Oblique-Wing C608 Fuel Study</h1>
 <p style="font-size:13pt;margin-top:0">A complete printed guide to the project setup, the code and the method</p>
-<p class="small">Written 15 December 2026 to go with the GitHub repository <span class="mono">markcwbox-creator/School-Project</span>. Every file named here is in that repository.</p>
+<p class="small"><b>Revised edition, 15 December 2026:</b> no extrapolation, published justifications, the existing SUAVE stack, and two open-access papers attached at the back.<br>Written 15 December 2026 to go with the GitHub repository <span class="mono">markcwbox-creator/School-Project</span>. Every file named here is in that repository.</p>
 
 <div class="box">
 <b>How to use this packet</b>
@@ -50,7 +50,7 @@
 
 <h3>Contents</h3>
 <table class="toc">
-<tr><td>Part 1</td><td>Your two questions: language, academic acceptance, narrow angle-of-attack band</td></tr>
+<tr><td>Part 1</td><td>Your questions: language, academic acceptance, narrow angle-of-attack band, published justification, an existing ready-made stack</td></tr>
 <tr><td>Part 2</td><td>The whole project on one page</td></tr>
 <tr><td>Part 3</td><td>The software and what each program does</td></tr>
 <tr><td>Part 4</td><td>Every file in the repository</td></tr>
@@ -63,11 +63,14 @@
 <tr><td>Part 11</td><td>Open questions, with space for your answers</td></tr>
 <tr><td>Part 12</td><td>Glossary</td></tr>
 <tr><td>Part 13</td><td>Checklist for tomorrow</td></tr>
+<tr><td>Part 14</td><td>Reading list: what to read in each paper</td></tr>
+<tr><td>Appendix A</td><td>Karpuk, Liu &amp; Elham (2020), full paper (open access, CC BY 4.0)</td></tr>
+<tr><td>Appendix B</td><td>Zhang, Jungo, Gastaldi &amp; Melin (2018), full paper (open access, CC BY 4.0)</td></tr>
 </table>
 
 <!-- ============================== PART 1 ============================== -->
 <div class="part">
-<h2>Part 1. Your two questions</h2>
+<h2>Part 1. Your questions</h2>
 
 <h3>1A. What language is the code in?</h3>
 <table>
@@ -107,17 +110,61 @@
 </ul></div>
 
 <h3>1C. Is testing only a narrow band of angles of attack acceptable?</h3>
-<p><b>Yes, if you state the scope clearly and check that the flight never leaves the band.</b> Accepted studies do exactly this. For example, the AIAA CFD Drag Prediction Workshops, a well-known series of studies on drag accuracy, concentrate on the cruise condition and a small range of angles around it, not stall or high angles.</p>
+<p><b>Yes, if you state the scope clearly and check that the flight never leaves the band.</b> Karpuk et al. (2020, Section 6; attached as Appendix A) judge their Euler-plus-friction data by its accuracy over exactly the lift range the mission flies, and accept it on that basis. Accepted studies do this. For example, the AIAA CFD Drag Prediction Workshops, a well-known series of studies on drag accuracy, concentrate on the cruise condition and a small range of angles around it, not stall or high angles.</p>
 <p><b>Why it's justified for your study:</b> your mission is steady flight (climb, cruise, acceleration, descent), and your design goal already excludes takeoff and landing. In steady flight the wing only has to make lift equal to weight. So the angle of attack stays in a small range set by weight, speed and altitude, and you never fly at high angles, near stall, or in tight turns.</p>
 <div class="box"><b>Rules that make the narrow band defensible</b> <span class="tag">PROPOSED</span>
 <ol>
 <li><b>Work the band out; don't assume it.</b> VSPAERO (cheap) finds, for each flight condition, the angle needed at the heaviest weight (start of mission) and the lightest (end). The SU2 angles go just around that range. So the band is narrow but in a different place for each condition: slow flight at Mach 0.4 needs a higher angle than cruise at Mach 0.9.</li>
 <li><b>Write down the scope.</b> "Results apply to steady, 1-g, straight flight only. Takeoff, landing, stall, manoeuvres and gusts are outside the scope."</li>
-<li><b>Leave the rest empty.</b> Outside the band plus a small margin, the database holds no value. If any configuration needs an angle outside the band (likely for very low aspect ratios such as 0.5 or 1), that point is marked <span class="mono">NO_TRIM</span>. It's never filled with a guess. This matches your rule for unreachable speeds.</li>
+<li><b>Leave the rest empty: no extrapolation at all</b> <span class="tag">CONFIRMED</span>. Outside the SU2 angles the database holds no value. If any configuration needs an angle outside the band (likely for very low aspect ratios such as 0.5 or 1), that point is marked <span class="mono">NO_TRIM</span>. It's never filled with a guess. This matches your rule for unreachable speeds.</li>
 <li><b>Check the flight stays inside.</b> After each JSBSim mission, check the logged angle of attack. If it ever left the band, that mission is flagged. Note: I believe JSBSim holds the edge value of a table rather than extrapolating. That will be verified on the first test flight.</li>
-<li><b>Keep VSPAERO's wide sweep.</b> VSPAERO costs seconds, so it still runs from −4° to 12°. Those numbers are used only for the curve shape and as a diagnostic, never as results outside the SU2 band.</li>
+<li><b>VSPAERO only places the band.</b> VSPAERO costs seconds, so it runs from −4° to 12° to find where the band should be. With 3 SU2 angles (recommended), VSPAERO numbers never go into the results.</li>
 </ol></div>
 <p><b>What you give up:</b> you can't say anything about stall speed, landing performance, or manoeuvring for the oblique wing. Put that in "Limitations" and "Future work". It's a normal and acceptable limitation for a cruise-efficiency study.</p>
+<h3>1D. Published justification for the angle-of-attack method</h3>
+<p><b>What changed after your feedback:</b> the 2° extrapolation is <b>gone</b>. The code (<span class="mono">aoa_model.py</span>) now has <span class="mono">MARGIN_DEG = 0</span>: outside the SU2 angles the curve is empty. With 3 SU2 angles per condition (budget option A), the curves are fitted to <b>SU2 data only</b>, with the two textbook forms (straight lift line, quadratic drag polar). What's left to justify is: "run a few SU2 angles of attack and fit curves through them for a mission/fuel calculation." Two open-access, peer-reviewed papers do exactly that, and both are attached at the back of this packet (Appendices A and B).</p>
+<table>
+<tr><th style="width:30%">Paper (APA 7)</th><th>What it shows that supports you</th><th style="width:16%">Where to read</th></tr>
+<tr><td>Karpuk, S., Liu, Y., &amp; Elham, A. (2020). Multi-fidelity design optimization of a long-range blended wing body aircraft with new airframe technologies. <i>Aerospace, 7</i>(7), 87. https://doi.org/10.3390/aerospace7070087</td>
+<td>Uses <b>SUAVE + OpenVSP + SU2 Euler + a flat-plate friction estimate</b> to compute mission fuel burn. That's essentially your stack. A limited set of SU2 Euler runs is fitted with a surrogate model, and SUAVE then uses it in the mission. They also ran a 4-level mesh-convergence study before choosing the mesh (as you plan with GCI). The SU2 drag changed the mission fuel result by 24.1 %, which is a strong argument for <i>why</i> you need SU2 and not just VSPAERO. <b>Most important for your narrow band:</b> in Section 6 they checked Euler + flat-plate friction against RANS. The two matched well inside the lift range the mission actually uses, and drifted apart outside it, where shock-induced separation appears. They concluded the Euler-plus-friction combination was accurate enough <i>for the mission's range</i>. That is published support both for restricting to the steady-flight band and for your Euler + friction medium tier.</td>
+<td>Section 2 (tools); Section 4 (SU2, surrogate, mesh study, Table 6, Eq. 1, Table 7); <b>Section 6</b> (Euler + friction vs RANS, Figure 15)</td></tr>
+<tr><td>Zhang, M., Jungo, A., Gastaldi, A. A., &amp; Melin, T. (2018). Aircraft geometry and meshing with common language schema CPACS for variable-fidelity MDO applications. <i>Aerospace, 5</i>(2), 47. https://doi.org/10.3390/aerospace5020047</td>
+<td>Compares a vortex-lattice code with SU2 Euler and RANS on one aircraft: the cheap and Euler tools agree on lift between −5° and +5° at Mach 0.6. That supports the linear-lift fit inside a narrow band, and using the cheap tool to locate it. They then fuse cheap and SU2 samples into <b>look-up aero tables for flight simulation</b>: your database → JSBSim/SUAVE step. It also shows SU2 Euler agreeing with RANS at that condition, and RANS meshes with y⁺ = 1 and 40 layers (like your plan).</td>
+<td>Section 5.1 (Figure 13 and text); Section 5.2 (Figure 15)</td></tr>
+</table>
+<p><b>Also cite (not open access, so not attached):</b></p>
+<ul>
+<li>Kennedy, M. C., &amp; O'Hagan, A. (2000). Predicting the output from a complex computer code when fast approximations are available. <i>Biometrika, 87</i>(1), 1–13. https://doi.org/10.1093/biomet/87.1.1. Only needed if you choose the cheaper 2-angle options (B or C), which borrow the drag-curve shape from VSPAERO.</li>
+<li>A textbook for the linear lift curve and the quadratic drag polar: Anderson, <i>Fundamentals of Aerodynamics</i>, or Raymer, <i>Aircraft Design: A Conceptual Approach</i>. Whichever edition your library has. Ask Dr. Proffit if a textbook citation is fine; APA has a format for it.</li>
+</ul>
+<div class="tip"><b>Sentence you could use in the report:</b> "Following Karpuk et al. (2020), a limited set of Euler CFD solutions (SU2) at each flight condition, combined with a flat-plate skin-friction estimate, was fitted with analytical curves and used in the mission fuel analysis. As in that study, the aerodynamic data were required to be accurate only over the lift range flown in the mission; angles of attack were therefore restricted to the band required for steady flight, where lift varies linearly with angle of attack (Zhang et al., 2018), and no values outside the computed band were used."</div>
+
+<h3>1E. Has someone published a ready-made version of this whole stack?</h3>
+<p><b>Yes, and you already have it.</b> The closest peer-reviewed match is Karpuk et al. (2020) above, built on <b>SUAVE</b> (Stanford's aircraft design environment). Your <span class="mono">School/SUAVE</span> folder contains SUAVE plus a project with <span class="mono">concorde_oblique.py</span> (an oblique-wing Concorde) and a Cessna 172 oblique study. I checked the SUAVE source in that folder: it already includes most of the pieces you planned to assemble by hand.</p>
+<table>
+<tr><th style="width:30%">Your planned piece</th><th>SUAVE equivalent (checked in your copy)</th></tr>
+<tr><td>Standard atmosphere</td><td><span class="mono">US_Standard_1976</span> (same as ISA up to 32 km)</td></tr>
+<tr><td>VSPAERO screening</td><td><span class="mono">Fidelity_Zero</span>, <span class="mono">Vortex_Lattice</span>, <span class="mono">Supersonic_Zero</span>, <span class="mono">Supersonic_OpenVSP_Wave_Drag</span></td></tr>
+<tr><td>SU2 Euler runs + curve fit</td><td><span class="mono">SU2_Euler</span> (subsonic) and <span class="mono">SU2_Euler_Super</span> (supersonic). They run SU2 on a training grid of <b>3 angles of attack (−2°, 3°, 8°)</b> × 3 Mach numbers by default, then fit a surrogate</td></tr>
+<tr><td>Friction drag estimate</td><td>Built into SUAVE's drag build-up (flat-plate analogy, as in Karpuk et al.)</td></tr>
+<tr><td>Engine model</td><td><span class="mono">Turbofan</span> network (and even a <span class="mono">PyCycle</span> network)</td></tr>
+<tr><td>Mission and fuel (JSBSim)</td><td>SUAVE's segment-based mission solver: climb, cruise, acceleration and descent segments, fuel burned per segment</td></tr>
+</table>
+<div class="warn"><b>Problems I found in SUAVE that you would need to handle</b>
+<ol>
+<li><b>Bug with your installed libraries:</b> the supersonic SU2 interface (<span class="mono">SU2_inviscid_Super.py</span>, lines 267–271) calls <span class="mono">sklearn.gaussian_process.GaussianProcess()</span>. scikit-learn removed that in version 0.20, and your SUAVE bundle ships scikit-learn 1.3.2. As written, it will stop with an error the first time it builds the supersonic surrogate. The subsonic version already uses the newer <span class="mono">GaussianProcessRegressor</span>. Fixable, but it's a change to SUAVE's code that you'd have to document.</li>
+<li><b>Default training angles (−2°, 3°, 8°)</b> are wide, not your narrow band. They're settings (<span class="mono">training.angle_of_attack</span>), so you'd set them to your bracket angles.</li>
+<li><b>Symmetry:</b> SUAVE's SU2 link has a half-mesh option (symmetric aircraft). Your oblique wing needs the full-mesh setting (<span class="mono">half_mesh_flag = False</span>). That exists, but needs checking with an asymmetric wing.</li>
+<li><b>SUAVE's surrogate can extrapolate.</b> A Gaussian process returns a number anywhere, so your no-extrapolation rule would need an explicit check that the mission stays inside the SU2 angles.</li>
+<li><b>Maintenance:</b> SUAVE's website shows version 2.5 and announces a 3.0. A related package, RCAIDE, exists on PyPI, but I couldn't confirm from a paper that it is SUAVE's official successor.</li>
+</ol></div>
+<p><b>Three ways forward (decision Q15):</b></p>
+<table>
+<tr><th>Option</th><th>What it means</th><th>Pros</th><th>Cons</th></tr>
+<tr><td><b>A. SUAVE stack (Karpuk et al. 2020)</b></td><td>SUAVE does geometry, atmosphere, mission and fuel; your SU2 runs feed it</td><td>Whole pipeline has a peer-reviewed precedent; less custom code; you already have SUAVE</td><td>The bugs and settings above; SUAVE's engine and mission models replace JSBSim/pyCycle, so those parts of the procedure change</td></tr>
+<tr><td><b>B. Current custom stack</b></td><td>Keep OpenVSP/VSPAERO → Gmsh → SU2 → JSBSim → pyCycle as planned</td><td>Full control; every step visible and self-tested</td><td>More code to write and verify; each piece is justified separately rather than as one published pipeline</td></tr>
+<tr><td><b>C. Hybrid (my recommendation)</b></td><td>Run SU2 with this repository's scripts (meshing, gates, no-extrapolation curves); use <b>SUAVE's mission and fuel calculation</b> as in Karpuk et al.; keep JSBSim only as an optional cross-check</td><td>The fuel method is the published one; the CFD side stays under your control (full mesh, narrow band, GCI); avoids SUAVE's surrogate bug</td><td>Needs a small adapter to load your SU2 tables into SUAVE</td></tr>
+</table>
 <div class="notes">Notes:</div><div class="line"></div><div class="line"></div><div class="line"></div>
 </div>
 
@@ -204,6 +251,7 @@
 <tr><td class="mono">docs/05_Open_Questions.md</td><td>Decisions still needed</td><td>you</td></tr>
 <tr><td class="mono">docs/06_AoA_Strategy.md</td><td>The angle-of-attack method, with the test figure</td><td>you</td></tr>
 <tr><td class="mono">docs/print/Project_Guide.pdf</td><td>This packet</td><td>you</td></tr>
+<tr><td class="mono">docs/papers/*.pdf</td><td>The two open-access papers (CC BY 4.0) that justify the method and the stack</td><td>your citations</td></tr>
 <tr><td class="mono">scripts/isa.py</td><td>Atmosphere and flow numbers</td><td>SU2 settings, meshing, friction</td></tr>
 <tr><td class="mono">scripts/run_matrix.py</td><td>Builds the list of all planned runs</td><td><span class="mono">runs/planned/*.csv</span></td></tr>
 <tr><td class="mono">scripts/aoa_model.py</td><td>Few SU2 angles + many VSPAERO angles → full curves</td><td>aero database</td></tr>
@@ -250,20 +298,24 @@
 </ol>
 <p class="small">Note: the SU2 angles in this script are placeholders (0, 2.5, 5°), used only for counting. The real angles come from the bracketing method in Part 7.</p>
 
-<h3>5.3 <span class="mono">scripts/aoa_model.py</span>: full curves from few SU2 runs</h3>
-<p><b>Purpose:</b> combines many cheap VSPAERO angles with 2–3 expensive SU2 angles into complete curves of lift (CL), drag (CD) and pitching moment (Cm) against angle of attack, and labels every value with where it came from.</p>
-<h4>The functions, one by one</h4>
+<h3>5.3 <span class="mono">scripts/aoa_model.py</span>: curves from a few SU2 angles, no extrapolation</h3>
+<p><b>Purpose:</b> turns 2–3 SU2 angles of attack at one flight condition into lift (CL), drag (CD) and pitching-moment (Cm) curves <b>between those angles only</b>. Anything outside is left empty.</p>
+<p><b>Two modes</b> (picked automatically):</p>
+<ul>
+<li><span class="mono">"su2"</span>: <b>3 or more SU2 angles</b> (recommended). Uses SU2 data only: a straight line for lift and moment (passing exactly through each SU2 point) and a quadratic drag polar.</li>
+<li><span class="mono">"mf"</span> (multi-fidelity): <b>only 2 SU2 angles.</b> Two points can't define a curve's bend, so the bend of the drag curve is borrowed from VSPAERO, and VSPAERO's lift curve is scaled to pass through the two SU2 points. Justified by Kennedy &amp; O'Hagan (2000) and Zhang et al. (2018). Refused at transonic speeds, where there's no VSPAERO data.</li>
+</ul>
 <table>
 <tr><th style="width:22%">Function</th><th>What it does</th></tr>
-<tr><td class="mono">_linfit(x, y)</td><td>Fits the best straight line y = a·x + b through points (least squares) and returns a and b.</td></tr>
-<tr><td class="mono">_base_curve(...)</td><td><b>The global correction.</b> If VSPAERO data exist: it reads VSPAERO's value at each SU2 angle, then fits SU2 ≈ a·VSPAERO + b. So a fixes VSPAERO's slope and b fixes its level. With only one SU2 angle, only b is fitted (a = 1). Beyond the ends of VSPAERO's range it continues VSPAERO's end slope. If there's <b>no</b> VSPAERO data (transonic), it fits a straight line through the SU2 points.</td></tr>
-<tr><td class="mono">correct_curve(...)</td><td>Uses <span class="mono">_base_curve</span>, then measures the small leftover misfit at each SU2 point and adds it back (interpolated between SU2 angles, held constant beyond them). <b>Result: the curve passes exactly through every SU2 point.</b> It returns the curve and a tag: <span class="mono">MF</span> (multi-fidelity) or <span class="mono">FIT</span> (SU2 only).</td></tr>
-<tr><td class="mono">fit_polar(...)</td><td>The drag polar CD = c0 + c1·CL + c2·CL². With ≥ 3 SU2 points, all three numbers come from SU2 (tag <span class="mono">SU2</span>). With 2 SU2 points, the curvature c2 comes from VSPAERO and c0, c1 from SU2 (tag <span class="mono">MF</span>). With too little data it returns nothing (tag <span class="mono">NO_POLAR</span>), so drag is left empty rather than guessed.</td></tr>
-<tr><td class="mono">loo_error(...)</td><td><b>Leave-one-out error</b> (needs ≥ 3 SU2 points). It drops one SU2 point, rebuilds the curve from the rest, sees how far the prediction misses the dropped point, and repeats for each point. The average miss is an honest measure of the curve's accuracy.</td></tr>
-<tr><td class="mono">build_curve(...)</td><td>The main function. For one flight condition it builds CL, Cm and CD on a grid of angles, then labels each angle: <span class="mono">INTERPOLATED</span> (between SU2 angles), <span class="mono">EXTRAPOLATED</span> (up to 2° outside, the margin), or <span class="mono">OUT_OF_RANGE</span> (further out; values blanked). It also gives an error band that doubles at the edge of the margin.</td></tr>
-<tr><td class="mono">alpha_for_cl(...)</td><td>Works backwards: "what angle gives this much lift?" It returns empty if the lift needed isn't inside the trusted curve.</td></tr>
+<tr><td class="mono">_linfit(x, y)</td><td>Best straight line y = a·x + b through points (least squares).</td></tr>
+<tr><td class="mono">_base_curve(...)</td><td>"su2" mode: the straight line through the SU2 points. "mf" mode: fits SU2 ≈ a·VSPAERO + b at the SU2 angles.</td></tr>
+<tr><td class="mono">correct_curve(...)</td><td>Adds back the small leftover at each SU2 point, so the curve passes <b>exactly</b> through every SU2 value.</td></tr>
+<tr><td class="mono">fit_polar(...)</td><td>Drag polar CD = c0 + c1·CL + c2·CL². With ≥ 3 SU2 points: all from SU2. With 2: c2 from VSPAERO. Otherwise: <span class="mono">NO_POLAR</span>, so drag is left empty.</td></tr>
+<tr><td class="mono">loo_error(...)</td><td>Leave-one-out error: hide one SU2 point, refit with the others, see how far off the hidden one is. It's an honest accuracy number that feeds the error bars. (This is the only place a prediction lands past the remaining data, and only to <i>measure</i> error, never as a result.)</td></tr>
+<tr><td class="mono">build_curve(...)</td><td>The main function. Builds the curves on a grid of angles and labels each <span class="mono">INTERPOLATED</span> (at or between SU2 angles) or <span class="mono">OUT_OF_RANGE</span> (value deleted). There is no third label: no extrapolation.</td></tr>
+<tr><td class="mono">alpha_for_cl(...)</td><td>"What angle gives this lift?" Returns empty if that lift is outside the SU2 band, and the point then becomes <span class="mono">NO_TRIM</span>.</td></tr>
 </table>
-<p><b>The setting <span class="mono">MARGIN_DEG = 2.0</span></b> is the maximum extrapolation allowed. <span class="tag">PROPOSED</span>; gate G5 decides the final value. With your narrow-band choice (Part 1C) the mission should never need it.</p>
+<p><b><span class="mono">MARGIN_DEG = 0.0</span></b> <span class="tag">CONFIRMED</span>: no extrapolation.</p>
 
 <h3>5.4 <span class="mono">scripts/reachability.py</span>: the no-afterburner check</h3>
 <p><b>Purpose:</b> for each configuration and flight condition, can it hold steady flight on <b>maximum dry thrust</b>?</p>
@@ -278,7 +330,7 @@
 </ol>
 
 <h3>5.5 <span class="mono">scripts/tests/test_aoa_and_reachability.py</span>: the self-test</h3>
-<p>It makes an invented "true" curve, plus a deliberately wrong "cheap" curve playing VSPAERO (wrong slope, no zero-lift drag). Then it checks that the code (1) recovers the true curve between SU2 points, (2) tags the sources correctly, (3) blanks out-of-range values, (4) refuses to build a drag polar from too little data, (5) finds the right angle for a given lift, and (6) marks reachable, unreachable and no-trim cases correctly. <b>Result: 13 of 13 checks pass.</b> It also draws the figure in Part 7 and compares different choices of SU2 angles.</p>
+<p>It makes an invented "true" curve, plus a deliberately wrong "cheap" curve playing VSPAERO (wrong slope, no zero-lift drag). Then it checks that the code (1) recovers the true curve between SU2 points, (2) tags the sources correctly, (3) leaves everything outside the SU2 angles empty, (4) refuses a 2-angle transonic case, (5) finds the right angle for a given lift, and (6) marks reachable, unreachable and no-trim cases correctly. <b>Result: 14 of 14 checks pass</b>, including one that confirms every value outside the SU2 angles is empty. It also draws the figure in Part 7 and compares different choices of SU2 angles.</p>
 <div class="warn">The self-test proves the <b>code</b> does what it says. It doesn't prove the <b>method</b> is accurate for the real aircraft. Gate G5 (Part 8) checks that.</div>
 
 <h3>5.6 <span class="mono">setup/check_install.py</span> and <span class="mono">setup/setup_windows.ps1</span></h3>
@@ -360,37 +412,35 @@
 
 <!-- ============================== PART 7 ============================== -->
 <div class="part">
-<h2>Part 7. Angle of attack on a budget</h2>
+<h2>Part 7. Angle of attack on a budget: narrow band, no extrapolation</h2>
 <img src="../figures/aoa_method_demo.png" alt="method figure">
-<p class="small">Invented test data, not aircraft results. Grey dots = VSPAERO (cheap, many angles, wrong level). Red squares = SU2 (expensive, 3 angles). Blue = the corrected curve. The shaded area is left empty.</p>
+<p class="small">Invented test data, not aircraft results. Red squares = 3 SU2 angles. Blue = the curve that is used, only between the SU2 angles. Shaded = left empty.</p>
 <h3>The method</h3>
 <ol>
-<li><b>VSPAERO covers the range</b> (−4° to 12°, 1° steps, seconds per condition). It gets the curve shape roughly right but the level wrong.</li>
-<li><b>VSPAERO says where the plane flies.</b> From start and end weight it predicts the angle range each condition needs.</li>
-<li><b>SU2 runs only inside that range:</b> 2–3 angles just around it (your narrow band).</li>
-<li><b>The correction:</b> scale VSPAERO to match SU2, then pass exactly through the SU2 points. Drag uses the quadratic polar.</li>
-<li><b>Labels:</b> inside the SU2 range = trusted. Up to 2° outside = flagged, with wider error bars. Further = empty.</li>
-<li><b>Transonic (Mach 0.95–1.1):</b> no VSPAERO, so it needs 3 SU2 angles.</li>
+<li><b>VSPAERO finds the band</b> (seconds per condition): the angle needed at start-of-mission weight and at end-of-mission weight.</li>
+<li><b>SU2 runs 3 angles that bracket the band:</b> just below, middle, just above.</li>
+<li><b>Fit:</b> a straight lift line and a quadratic drag polar through the SU2 points (textbook forms for small angles).</li>
+<li><b>Outside the band: empty.</b> No extrapolation. A configuration that needs more is marked <span class="mono">NO_TRIM</span>.</li>
+<li><b>Mission check:</b> after each simulated flight, check the angle of attack never left the band.</li>
 </ol>
-<h3>What the self-test showed (invented data)</h3>
+<h3>What the self-test showed (invented data, inside the band only)</h3>
 <table>
-<tr><th>SU2 angles</th><th>Runs</th><th>Lift error inside range</th><th>Drag error inside range</th><th>Drag error 2° outside</th></tr>
-<tr><td>0, 6</td><td>2</td><td>0.007</td><td>20 counts</td><td>58 counts</td></tr>
-<tr><td><b>0, 3, 6</b></td><td><b>3</b></td><td><b>0.002</b></td><td><b>3 counts</b></td><td>40 counts</td></tr>
-<tr><td>−2, 3, 8</td><td>3</td><td>0.005</td><td>11 counts</td><td>76 counts</td></tr>
-<tr><td>0, 4, 8</td><td>3</td><td>0.003</td><td>8 counts</td><td>64 counts</td></tr>
-<tr><td>−1, 2, 5, 8</td><td>4</td><td>0.002</td><td>5 counts</td><td>70 counts</td></tr>
+<tr><th>SU2 angles</th><th>Runs</th><th>Mode</th><th>Max lift error</th><th>Max drag error</th></tr>
+<tr><td>0, 6</td><td>2</td><td>multi-fidelity</td><td>0.007</td><td>10 counts</td></tr>
+<tr><td><b>0, 3, 6</b></td><td><b>3</b></td><td><b>SU2 only</b></td><td><b>0.002</b></td><td><b>0 counts</b>*</td></tr>
+<tr><td>1, 3, 5</td><td>3</td><td>SU2 only</td><td>0.001</td><td>0 counts*</td></tr>
+<tr><td>0, 4, 8</td><td>3</td><td>SU2 only</td><td>0.003</td><td>0 counts*</td></tr>
 </table>
-<p class="small">1 drag count = 0.0001 in CD. For scale, a few drag counts is a small difference; 50+ counts is large.</p>
-<p><b>Lessons:</b> (1) inside the SU2 range it's accurate, even with 2 angles; (2) just outside, the drag error grows quickly. <b>That supports your narrow-band idea: put the SU2 angles where the plane flies and don't extrapolate.</b> (3) Spreading angles wider made it worse. (4) A 4th angle added almost nothing.</p>
+<p class="small">* The invented drag curve is exactly quadratic, so a quadratic through 3 points fits it perfectly. Real drag curves aren't exactly quadratic; gate G5 measures the real error. 1 drag count = 0.0001 in CD.</p>
+<p><b>Lessons:</b> (1) 3 angles inside a narrow band is very accurate and needs no VSPAERO in the results; (2) 2 angles works but needs the multi-fidelity step; (3) a narrower bracket (1, 3, 5) is better than a wide one (0, 4, 8). That supports your narrow-band idea.</p>
 <h3>Budget options (your decision, Q14)</h3>
 <table>
-<tr><th>Option</th><th>Rule</th><th>SU2 runs</th></tr>
-<tr><td>A</td><td>3 angles everywhere</td><td>135</td></tr>
-<tr><td>B</td><td>3 at transonic and the two cruise speeds (Mach 0.9, 1.4); 2 elsewhere</td><td>112</td></tr>
-<tr><td>C</td><td>2 everywhere except transonic (3)</td><td>102</td></tr>
+<tr><th>Option</th><th>Rule</th><th>SU2 runs</th><th>Justification needed</th></tr>
+<tr><td><b>A (recommended)</b></td><td>3 angles everywhere</td><td>135</td><td>Textbook fit of SU2 data + Karpuk et al. (2020)</td></tr>
+<tr><td>B</td><td>3 at transonic and the two cruise speeds; 2 elsewhere</td><td>112</td><td>Plus Kennedy &amp; O'Hagan (2000), Zhang et al. (2018)</td></tr>
+<tr><td>C</td><td>2 everywhere except transonic (3)</td><td>102</td><td>Same as B</td></tr>
 </table>
-<p class="small">Based on the 34 steady Mach/sweep rows in your draft table, plus 11 Mach points for the baseline.</p>
+<p class="small">Based on the 34 steady Mach/sweep rows in your draft table, plus 11 Mach points for the baseline. Option A costs about 33 more SU2 hours than C, and buys the simplest justification.</p>
 </div>
 
 <!-- ============================== PART 8 ============================== -->
@@ -405,7 +455,7 @@
 <tr><td>G1/G3 mesh</td><td>3-level GCI</td><td>GCI ≤ 2 % lift, ≤ 5 % drag</td><td>Use a finer mesh</td></tr>
 <tr><td>G2</td><td>Oblique wing-body vs NASA TM X-62,256 wind-tunnel data</td><td>SU2: lift slope within 5 %, minimum drag within 10 %, pitching-moment slope within 15 %, roll trend correct. VSPAERO: lift slope within 10 %</td><td>Use VSPAERO only for ranking</td></tr>
 <tr><td>G4</td><td>Euler + friction vs RANS</td><td>Drag within 10 %, lift within 5 %, and the oblique-vs-baseline drag difference has the same sign and is within 25 %</td><td>Apply a viscous correction and report it</td></tr>
-<tr><td>G5</td><td>Angle-of-attack curve, real aircraft</td><td>One extra SU2 angle 2° outside the band at 4 conditions: lift within 0.015, drag within 10 counts (or 5 %)</td><td>No extrapolation at all</td></tr>
+<tr><td>G5</td><td>Angle-of-attack fit inside the band, real aircraft</td><td>One extra SU2 angle <b>halfway between</b> two fitted angles at 4 conditions, left out of the fit: lift within 0.015, drag within 10 counts (or 5 %)</td><td>Add a 4th SU2 angle at that kind of condition</td></tr>
 <tr><td>H6</td><td>JSBSim vs Python fuel</td><td>Within 2 %</td><td>Debug before using either</td></tr>
 </table>
 <p><b>Iterative convergence</b> (each SU2 run): lift and drag change by less than 0.00001 over 100 iterations, or the run stops at 5,000 iterations and is flagged.</p>
@@ -463,7 +513,8 @@
 <p><b>Q11.</b> AWS budget ($)? Kaggle account?</p><div class="line"></div>
 <p><b>Q12.</b> The GitHub repo is currently <b>public</b> (anyone with the link can see it). Keep it public, or make it private?</p><div class="line"></div>
 <p><b>Q13.</b> If a configuration can't reach part of the mission: (a) mark the mission "not completed", or (b) fly at the fastest speed it can and compare anyway?</p><div class="line"></div>
-<p><b>Q14.</b> SU2 angle budget: A (135 runs), B (112) or C (102)?</p><div class="line"></div>
+<p><b>Q14.</b> SU2 angle budget: A (135 runs, recommended), B (112) or C (102)?</p><div class="line"></div>
+<p><b>Q15.</b> Stack: A (SUAVE as in Karpuk et al.), B (current custom stack), or C (hybrid: this repository for SU2, SUAVE for mission and fuel; recommended)?</p><div class="line"></div><div class="line"></div>
 </div>
 
 <!-- ============================== PART 12 ============================== -->
@@ -503,7 +554,8 @@
 <!-- ============================== PART 13 ============================== -->
 <div class="part">
 <h2>Part 13. Checklist for tomorrow</h2>
-<p class="check">☐ Read Part 1 and decide whether you accept the narrow-band rules in 1C.</p>
+<p class="check">☐ Read Part 1 (especially 1D and 1E) and decide on the narrow-band rules and the stack (Q15).</p>
+<p class="check">☐ Read the attached papers using the reading guide in Part 14.</p>
 <p class="check">☐ Answer Q1–Q14 in Part 11 (Q1, Q2 and Q4 unblock the most work).</p>
 <p class="check">☐ Install ParaView: <span class="mono">winget install --id Kitware.ParaView</span></p>
 <p class="check">☐ Ask Dr. Proffit about citing textbooks (yes in APA style; confirm school rules).</p>
@@ -515,6 +567,40 @@
 <p class="check">☐ Read <span class="mono">scripts/isa.py</span> next to section 5.1 of this packet. It's the easiest script to start with.</p>
 <div class="notes">Notes:</div>
 <div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div>
+</div>
+
+<!-- ============================== PART 14 ============================== -->
+<div class="part">
+<h2>Part 14. Reading list: what to read, and why</h2>
+<h3>Attached at the back (open access, CC BY 4.0)</h3>
+<table>
+<tr><th style="width:26%">Paper</th><th>Read these parts</th><th>What to take away</th></tr>
+<tr><td><b>Appendix A.</b> Karpuk, Liu &amp; Elham (2020)</td>
+<td>Abstract; Section 1 (last two paragraphs); <b>Section 2</b> (methods and tools); Section 3.2 (SUAVE); <b>Section 4</b> (high-fidelity analysis, Eq. 1, Tables 6–7); <b>Section 6</b> (Euler + friction checked against RANS); Section 8 (conclusions). Skip Section 5 (shape optimization) unless curious.</td>
+<td>The whole SUAVE + OpenVSP + SU2 + friction + mission pipeline is published. How they chose a mesh from a convergence study. How much the SU2 drag changed the fuel answer (24.1 %). Why Euler + friction is acceptable only inside the mission's lift range, which is the published basis for your narrow band.</td></tr>
+<tr><td><b>Appendix B.</b> Zhang, Jungo, Gastaldi &amp; Melin (2018)</td>
+<td>Section 1 (the "fidelity levels" L0–L3 list); <b>Section 5.1</b> (the comparison of the cheap tool, Euler and RANS, Figure 13); <b>Section 5.2</b> (data fusion into aero tables, Figure 15). Sections 2–4 are about file formats and meshing tools you won't use; skim them.</td>
+<td>Cheap vortex-lattice and SU2 Euler agree in the linear range of angle of attack; Euler and RANS agreed at their test point; few SU2 samples combined with cheap ones make look-up tables for flight simulation.</td></tr>
+</table>
+<h3>Not attached (cite them; get them through the school library or the links)</h3>
+<table>
+<tr><th style="width:40%">Reference (APA 7)</th><th>Why</th></tr>
+<tr><td>Economon, T. D., Palacios, F., Copeland, S. R., Lukaczyk, T. W., &amp; Alonso, J. J. (2016). SU2: An open-source suite for multiphysics simulation and design. <i>AIAA Journal, 54</i>(3), 828–846. https://doi.org/10.2514/1.J053813</td><td>The reference for SU2 itself</td></tr>
+<tr><td>Kennedy, M. C., &amp; O'Hagan, A. (2000). Predicting the output from a complex computer code when fast approximations are available. <i>Biometrika, 87</i>(1), 1–13. https://doi.org/10.1093/biomet/87.1.1</td><td>Only if you choose budget option B or C (the 2-angle multi-fidelity step)</td></tr>
+<tr><td>Celik, I. B., Ghia, U., Roache, P. J., Freitas, C. J., Coleman, H., &amp; Raad, P. E. (2008). Procedure for estimation and reporting of uncertainty due to discretization in CFD applications. <i>Journal of Fluids Engineering, 130</i>(7), 078001. https://doi.org/10.1115/1.2960953</td><td>The GCI mesh-error method (Part 6)</td></tr>
+<tr><td>Schmitt, V., &amp; Charpin, F. (1979). Pressure distributions on the ONERA-M6-wing at transonic Mach numbers. In <i>Experimental data base for computer program assessment</i> (AGARD AR-138). AGARD.</td><td>The wind-tunnel data for validation gate G1</td></tr>
+<tr><td>Park, M. A., &amp; Carter, M. B. (2021). <i>Nearfield summary and analysis of the third AIAA sonic boom prediction workshop C608 low boom demonstrator</i> [Paper presentation]. AIAA SciTech 2021 Forum. (Free PDF on NASA NTRS, already in your works cited.)</td><td>The C608 geometry and reference values</td></tr>
+</table>
+<p class="small">I verified the details of the two attached papers by reading them. For the not-attached references I give the standard citation details; double-check each DOI when you add it to your works cited.</p>
+</div>
+
+<!-- ============================== APPENDIX NOTE ============================== -->
+<div class="part">
+<h2>Appendices A and B: attribution</h2>
+<p>The following pages reproduce two open-access articles, unchanged, under the Creative Commons Attribution 4.0 International licence (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), which allows copying and redistribution with attribution.</p>
+<p><b>Appendix A.</b> Karpuk, S., Liu, Y., &amp; Elham, A. (2020). Multi-fidelity design optimization of a long-range blended wing body aircraft with new airframe technologies. <i>Aerospace, 7</i>(7), 87. https://doi.org/10.3390/aerospace7070087. © 2020 by the authors; licensee MDPI, Basel, Switzerland.</p>
+<p><b>Appendix B.</b> Zhang, M., Jungo, A., Gastaldi, A. A., &amp; Melin, T. (2018). Aircraft geometry and meshing with common language schema CPACS for variable-fidelity MDO applications. <i>Aerospace, 5</i>(2), 47. https://doi.org/10.3390/aerospace5020047. © 2018 by the authors; licensee MDPI, Basel, Switzerland.</p>
+<p>No changes were made to either article. The original page numbers are kept.</p>
 </div>
 
 </body>
