@@ -7,6 +7,8 @@
 ## 5.0 Overview
 The study is an **iterative workflow with validation gates**. Cheap screening (VSPAERO) narrows hundreds of wing configurations down to a few. A medium-fidelity Euler CFD dataset (SU2) is the main result. A small number of high-fidelity RANS runs check it. The aerodynamic database then flies an 800-mile mission in JSBSim with a documented engine model, and the fuel difference is reported with a propagated uncertainty (Monte Carlo, n ≥ 1000).
 
+**Scope (narrow angle-of-attack band, PROPOSED):** results cover steady, 1-g, straight flight only (climb, cruise, acceleration, descent). Takeoff, landing, stall, manoeuvres and gusts are outside the scope. At each flight condition SU2 runs only in a narrow band of angles of attack around the angle needed between start-of-mission and end-of-mission weight (predicted by VSPAERO). Outside that band the database is left empty, and a configuration needing an angle outside it is marked NO_TRIM. After every JSBSim mission the logged angle of attack is checked to stay inside the band.
+
 **Independent variables:** configuration (baseline C608 vs oblique), aspect ratio, pivot position, sweep angle (0–60°).
 **Dependent variable:** fuel burned (kg) over the mission, excluding takeoff and landing.
 **Controls (held identical for both aircraft):** wing area, reference area/length/moment point, payload 200 kg, takeoff weight, engine model (dry thrust only, no afterburner), ISA atmosphere, mission profile, mesh-sizing rules and refinement factors, solver settings, convergence criteria.

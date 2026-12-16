@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oblique-Wing C608 Project: Complete Printed Guide</title>
+<style>
+  @page { size: Letter; margin: 0.75in 0.8in 0.8in 0.8in; }
+  body { font-family: Georgia, "Times New Roman", serif; font-size: 11pt; line-height: 1.42; color: #111; }
+  h1 { font-size: 22pt; margin: 0 0 4pt 0; }
+  h2 { font-size: 15pt; border-bottom: 1.5px solid #333; padding-bottom: 2pt; margin-top: 0; page-break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 14pt 0 4pt 0; page-break-after: avoid; }
+  h4 { font-size: 11pt; margin: 10pt 0 2pt 0; page-break-after: avoid; }
+  .part { page-break-before: always; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt 0; font-size: 9.8pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #777; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+  th { background: #e6e6e6; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.4pt; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: #f3f3f3; border: 1px solid #ccc;
+        padding: 6pt; white-space: pre-wrap; page-break-inside: avoid; }
+  .box { border: 1.5px solid #333; padding: 6pt 9pt; margin: 8pt 0; page-break-inside: avoid; }
+  .warn { border-left: 5px solid #b00; background: #fbeeee; padding: 5pt 9pt; margin: 8pt 0; page-break-inside: avoid; }
+  .tip { border-left: 5px solid #06c; background: #eef4fb; padding: 5pt 9pt; margin: 8pt 0; page-break-inside: avoid; }
+  .notes { border-top: 1px dashed #999; margin-top: 10pt; padding-top: 2pt; color: #666; font-size: 9pt; }
+  .line { border-bottom: 1px solid #bbb; height: 20pt; }
+  .tag { font-family: Consolas, monospace; font-size: 8.5pt; padding: 0 3pt; border: 1px solid #666; border-radius: 2pt; }
+  .small { font-size: 9pt; color: #444; }
+  ol li, ul li { margin-bottom: 2pt; }
+  img { max-width: 100%; }
+  .toc td { border: none; padding: 1pt 4pt; font-size: 10.5pt; }
+  .check { font-family: Consolas, monospace; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<h1>Oblique-Wing C608 Fuel Study</h1>
+<p style="font-size:13pt;margin-top:0">A complete printed guide to the project setup, the code and the method</p>
+<p class="small">Written 15 December 2026 to go with the GitHub repository <span class="mono">markcwbox-creator/School-Project</span>. Every file named here is in that repository.</p>
+
+<div class="box">
+<b>How to use this packet</b>
+<ul>
+<li>Read Part 1 first. It answers your two questions: what language the code is, and whether a narrow angle-of-attack band is acceptable.</li>
+<li>Parts 2–4 give the big picture. Parts 5–9 go deep. Part 11 has blank lines for your answers to the open questions.</li>
+<li>Three tags appear everywhere. <span class="tag">CONFIRMED</span> means it came from your research doc or your own decision. <span class="tag">PROPOSED</span> is a suggestion of mine that you can accept or change. <span class="tag">OPEN</span> means it needs your answer.</li>
+<li>The margins are wide on purpose: write on it.</li>
+</ul>
+</div>
+
+<h3>Contents</h3>
+<table class="toc">
+<tr><td>Part 1</td><td>Your two questions: language, academic acceptance, narrow angle-of-attack band</td></tr>
+<tr><td>Part 2</td><td>The whole project on one page</td></tr>
+<tr><td>Part 3</td><td>The software and what each program does</td></tr>
+<tr><td>Part 4</td><td>Every file in the repository</td></tr>
+<tr><td>Part 5</td><td>The code, file by file, in plain English</td></tr>
+<tr><td>Part 6</td><td>Meshing</td></tr>
+<tr><td>Part 7</td><td>Angle of attack on a budget</td></tr>
+<tr><td>Part 8</td><td>Validation gates (pass/fail checks)</td></tr>
+<tr><td>Part 9</td><td>From drag to fuel; the no-afterburner rule</td></tr>
+<tr><td>Part 10</td><td>Uncertainty and statistics</td></tr>
+<tr><td>Part 11</td><td>Open questions, with space for your answers</td></tr>
+<tr><td>Part 12</td><td>Glossary</td></tr>
+<tr><td>Part 13</td><td>Checklist for tomorrow</td></tr>
+</table>
+
+<!-- ============================== PART 1 ============================== -->
+<div class="part">
+<h2>Part 1. Your two questions</h2>
+
+<h3>1A. What language is the code in?</h3>
+<table>
+<tr><th>What</th><th>Language / format</th><th>Notes</th></tr>
+<tr><td>All project scripts (<span class="mono">scripts/*.py</span>, <span class="mono">setup/check_install.py</span>)</td><td><b>Python 3.13</b></td><td>The most common language in scientific computing. It uses the standard libraries numpy (math on arrays), pandas (tables) and matplotlib (plots).</td></tr>
+<tr><td>Study settings (<span class="mono">config/study.json</span>)</td><td><b>JSON</b></td><td>Not a programming language. It's a plain-text file of names and values that any program can read.</td></tr>
+<tr><td>SU2 settings (<span class="mono">config/*.cfg</span>)</td><td>SU2's own text format</td><td>One <span class="mono">OPTION= value</span> per line. Lines starting with <span class="mono">%</span> are comments.</td></tr>
+<tr><td>Installer (<span class="mono">setup/setup_windows.ps1</span>)</td><td>PowerShell</td><td>Windows' scripting language. It only downloads and installs things.</td></tr>
+<tr><td>Gmsh and OpenVSP</td><td>Written in C++, but <b>driven from Python</b></td><td>Both have official Python interfaces (<span class="mono">import gmsh</span>, <span class="mono">import openvsp</span>), so you only need Python.</td></tr>
+<tr><td>SU2 and VSPAERO</td><td>C++ programs</td><td>You don't edit them. You give them a settings file and they write result files.</td></tr>
+<tr><td>JSBSim aircraft and mission (to be written)</td><td>XML</td><td>A tag-based text format, like HTML. JSBSim reads the aircraft and the flight plan from XML files.</td></tr>
+</table>
+<p><b>What you need to learn:</b> enough Python to read the scripts: variables, functions (<span class="mono">def</span>), <span class="mono">for</span> loops, <span class="mono">if</span>, lists, and basic numpy/pandas. Part 5 walks through each script in plain English, so you can check that the code does what it says.</p>
+
+<h3>1B. Is this accepted academic practice?</h3>
+<p>Short answer: <b>the methods are standard and published. The code itself is new and written for this project.</b> That's normal for research. Published methods are accepted, but a new implementation has to be <i>shown</i> to work. That's what the self-test and the validation gates (Part 8) are for.</p>
+<table>
+<tr><th style="width:28%">Method used</th><th style="width:16%">Standing</th><th>Reference you can cite</th></tr>
+<tr><td>Standard atmosphere (ISA)</td><td>International standard</td><td>ICAO (1993) <i>Manual of the ICAO Standard Atmosphere</i>, Doc 7488; U.S. Standard Atmosphere (1976), NOAA/NASA/USAF.</td></tr>
+<tr><td>Sutherland's law for air viscosity</td><td>Textbook standard</td><td>Any aerodynamics textbook, e.g. Anderson, <i>Fundamentals of Aerodynamics</i> (McGraw-Hill).</td></tr>
+<tr><td>Euler / RANS CFD with SU2</td><td>Widely used research code</td><td>Economon, T. D., Palacios, F., Copeland, S. R., Lukaczyk, T. W., &amp; Alonso, J. J. (2016). SU2: An open-source suite for multiphysics simulation and design. <i>AIAA Journal, 54</i>(3), 828–846.</td></tr>
+<tr><td>Spalart–Allmaras turbulence model</td><td>Standard model</td><td>Spalart, P. R., &amp; Allmaras, S. R. (1992). A one-equation turbulence model for aerodynamic flows. AIAA Paper 92-0439.</td></tr>
+<tr><td>Euler drag + separate skin-friction estimate (component buildup)</td><td>Standard in conceptual design</td><td>Raymer, D. P., <i>Aircraft Design: A Conceptual Approach</i> (AIAA), chapter on parasite drag. OpenVSP's Parasite Drag tool implements this method.</td></tr>
+<tr><td>Quadratic drag polar, CD = c0 + c1·CL + c2·CL²</td><td>Textbook standard</td><td>Raymer (above); Anderson, J. D., <i>Aircraft Performance and Design</i> (McGraw-Hill, 1999).</td></tr>
+<tr><td>Lift linear in angle of attack at small angles</td><td>Textbook standard (thin-airfoil / lifting-line theory)</td><td>Anderson, <i>Fundamentals of Aerodynamics</i>.</td></tr>
+<tr><td>Multi-fidelity correction (cheap model corrected by a few expensive runs)</td><td>Well-established research method</td><td>Kennedy, M. C., &amp; O'Hagan, A. (2000). Predicting the output from a complex computer code when fast approximations are available. <i>Biometrika, 87</i>(1), 1–13.<br>Alexandrov, N. M., Lewis, R. M., Gumbert, C. R., Green, L. L., &amp; Newman, P. A. (2001). Approximation and model management in aerodynamic optimization with variable-fidelity models. <i>Journal of Aircraft, 38</i>(6), 1093–1101.<br>Forrester, A. I. J., Sóbester, A., &amp; Keane, A. J. (2007). Multi-fidelity optimization via surrogate modelling. <i>Proc. Royal Society A, 463</i>, 3251–3269.</td></tr>
+<tr><td>Grid Convergence Index (mesh error)</td><td>Journal-required standard</td><td>Roache, P. J. (1994). <i>J. Fluids Eng., 116</i>(3), 405–413. Celik, I. B., et al. (2008). <i>J. Fluids Eng., 130</i>(7), 078001.</td></tr>
+<tr><td>Monte Carlo uncertainty propagation</td><td>International standard</td><td>JCGM 101:2008, <i>Evaluation of measurement data – Propagation of distributions using a Monte Carlo method</i> (BIPM).</td></tr>
+<tr><td>JSBSim flight dynamics</td><td>Open-source research tool</td><td>Berndt, J. S. (2004). JSBSim: An open source flight dynamics model in C++. AIAA Paper 2004-4923.</td></tr>
+<tr><td>pyCycle engine model</td><td>NASA research code</td><td>Hendricks, E. S., &amp; Gray, J. S. (2019). pyCycle: A tool for efficient optimization of gas turbine engine cycles. <i>Aerospace, 6</i>(8), 87.</td></tr>
+</table>
+<div class="warn"><b>Be honest in the report about these points:</b>
+<ul>
+<li>My correction is a <b>simplified</b> form of the Kennedy &amp; O'Hagan idea: a straight-line scaling plus an exact fit through the SU2 points, rather than their full statistical (Gaussian-process) version. Say "a linear multi-fidelity correction in the spirit of Kennedy &amp; O'Hagan (2000)".</li>
+<li>The pass/fail numbers (e.g. "within 10 drag counts", "2° extrapolation margin") are <b>my engineering-judgement proposals</b>, not values taken from a standard. You can adopt them, but describe them as your chosen criteria.</li>
+<li>Say that the code was written with AI assistance, and that you verified it with the self-test and the validation gates. Your research doc already notes AI use, which is good.</li>
+</ul></div>
+
+<h3>1C. Is testing only a narrow band of angles of attack acceptable?</h3>
+<p><b>Yes, if you state the scope clearly and check that the flight never leaves the band.</b> Accepted studies do exactly this. For example, the AIAA CFD Drag Prediction Workshops, a well-known series of studies on drag accuracy, concentrate on the cruise condition and a small range of angles around it, not stall or high angles.</p>
+<p><b>Why it's justified for your study:</b> your mission is steady flight (climb, cruise, acceleration, descent), and your design goal already excludes takeoff and landing. In steady flight the wing only has to make lift equal to weight. So the angle of attack stays in a small range set by weight, speed and altitude, and you never fly at high angles, near stall, or in tight turns.</p>
+<div class="box"><b>Rules that make the narrow band defensible</b> <span class="tag">PROPOSED</span>
+<ol>
+<li><b>Work the band out; don't assume it.</b> VSPAERO (cheap) finds, for each flight condition, the angle needed at the heaviest weight (start of mission) and the lightest (end). The SU2 angles go just around that range. So the band is narrow but in a different place for each condition: slow flight at Mach 0.4 needs a higher angle than cruise at Mach 0.9.</li>
+<li><b>Write down the scope.</b> "Results apply to steady, 1-g, straight flight only. Takeoff, landing, stall, manoeuvres and gusts are outside the scope."</li>
+<li><b>Leave the rest empty.</b> Outside the band plus a small margin, the database holds no value. If any configuration needs an angle outside the band (likely for very low aspect ratios such as 0.5 or 1), that point is marked <span class="mono">NO_TRIM</span>. It's never filled with a guess. This matches your rule for unreachable speeds.</li>
+<li><b>Check the flight stays inside.</b> After each JSBSim mission, check the logged angle of attack. If it ever left the band, that mission is flagged. Note: I believe JSBSim holds the edge value of a table rather than extrapolating. That will be verified on the first test flight.</li>
+<li><b>Keep VSPAERO's wide sweep.</b> VSPAERO costs seconds, so it still runs from −4° to 12°. Those numbers are used only for the curve shape and as a diagnostic, never as results outside the SU2 band.</li>
+</ol></div>
+<p><b>What you give up:</b> you can't say anything about stall speed, landing performance, or manoeuvring for the oblique wing. Put that in "Limitations" and "Future work". It's a normal and acceptable limitation for a cruise-efficiency study.</p>
+<div class="notes">Notes:</div><div class="line"></div><div class="line"></div><div class="line"></div>
+</div>
+
+<!-- ============================== PART 2 ============================== -->
+<div class="part">
+<h2>Part 2. The whole project on one page</h2>
+<p><b>Question:</b> how much fuel would the C608 (the X-59 design) use on an 800-mile mission with an oblique wing instead of its normal wing?</p>
+<p><b>Independent variables:</b> normal vs oblique wing, and for the oblique wing: aspect ratio, pivot position and sweep angle.
+<b>Dependent variable:</b> kg of fuel burned (takeoff and landing excluded).
+<b>Controls:</b> wing area, reference area, payload 200 kg, takeoff weight, engine model (dry thrust only), ISA atmosphere, mission, mesh rules, solver settings, convergence rules.</p>
+
+<h3>The pipeline (what feeds into what)</h3>
+<pre>
+ study.json (every chosen number)
+     |-----------------> isa.py ----------> flight conditions (temperature, pressure, speed, Reynolds no.)
+     |-----------------> run_matrix.py ---> list of every run, each with a case_id
+     v
+ C608 geometry --> OpenVSP script --> oblique-wing models (.vsp3) and CAD (.step)
+                                          |                         |
+                                          v                         v
+                              TIER 1: VSPAERO (cheap)       Gmsh --> meshes (3 sizes)
+                              many configs, many angles            |
+                                          |                        v
+                              promotion rule P1 --------> TIER 2: SU2 Euler (main data)
+                                                              + friction drag estimate
+                                                                   |
+           validation gates G1-G5 must pass ---------------------->|
+                                                                   v
+                                      aoa_model.py: full lift/drag curves (few SU2 + many VSPAERO angles)
+                                                                   |
+                                     TIER 3: SU2 RANS spot checks -->  aero database (CSV)
+                                                                   |
+ engine model (dry thrust only) -----------------------------------+--> reachability.py
+                                                                   |     (REACHABLE / UNREACHABLE_DRY / NO_TRIM)
+                                                                   v
+                                       JSBSim mission + Python cross-check --> fuel burned (kg)
+                                                                   |
+                                       Monte Carlo (2,000 samples) --> fuel difference with a 95 % interval
+</pre>
+
+<h3>The three fidelity tiers</h3>
+<table>
+<tr><th>Tier</th><th>Tool</th><th>Physics</th><th>Cost per run</th><th>Job</th></tr>
+<tr><td>Low</td><td>VSPAERO</td><td>Vortex lattice: thin lifting surfaces, no shocks, no friction</td><td>seconds</td><td>Screen hundreds of wing designs; give the shape of the lift and drag curves</td></tr>
+<tr><td>Medium</td><td>SU2 Euler + friction estimate</td><td>Full compressible flow including shocks; no viscosity (friction added afterwards)</td><td>~1 hour (PC)</td><td>Main dataset</td></tr>
+<tr><td>High</td><td>SU2 RANS, Spalart–Allmaras</td><td>Includes viscosity and a turbulence model</td><td>~8–20 hours (AWS)</td><td>A few spot checks to prove the medium tier is right</td></tr>
+</table>
+<div class="notes">Notes:</div><div class="line"></div><div class="line"></div>
+</div>
+
+<!-- ============================== PART 3 ============================== -->
+<div class="part">
+<h2>Part 3. The software and what each program does</h2>
+<table>
+<tr><th>Program</th><th>Version installed</th><th>What it does for you</th><th>Status on your PC</th></tr>
+<tr><td>Python</td><td>3.13.13</td><td>Runs every script; the "glue"</td><td>✔</td></tr>
+<tr><td>numpy / scipy / pandas / matplotlib / scikit-learn</td><td>current</td><td>Math, tables, plots, statistics</td><td>✔</td></tr>
+<tr><td>OpenVSP + VSPAERO</td><td>3.50.4</td><td>Builds the aircraft shapes; VSPAERO computes cheap aerodynamics; also estimates friction drag</td><td>✔ (Python link working)</td></tr>
+<tr><td>Gmsh</td><td>4.15.2</td><td>Turns the CAD shape into a mesh of cells for SU2</td><td>✔</td></tr>
+<tr><td>SU2</td><td>8.6.0</td><td>The CFD solver (Euler and RANS)</td><td>✔ OpenMP version tested on ONERA M6. The MPI version needs Microsoft MPI</td></tr>
+<tr><td>pyCycle + OpenMDAO</td><td>4.4.0 / 3.45.2</td><td>NASA engine model → thrust and fuel flow tables</td><td>✔</td></tr>
+<tr><td>JSBSim</td><td>1.3.3</td><td>Flies the mission and adds up the fuel</td><td>✔</td></tr>
+<tr><td>ParaView</td><td>—</td><td>Shows the flow (pressure colours, shock waves)</td><td>✘ you install it: <span class="mono">winget install --id Kitware.ParaView</span></td></tr>
+<tr><td>WebPlotDigitizer</td><td>web app</td><td>Reads numbers off graphs in old NASA reports</td><td>runs in a browser</td></tr>
+</table>
+<div class="tip"><b>Why not OpenMPI?</b> OpenMPI no longer supports Windows, and SU2's Windows build uses Microsoft MPI instead. On one PC you don't need MPI at all: the OpenMP build of SU2 uses all 8 cores directly (<span class="mono">SU2_CFD.exe -t 8 case.cfg</span>). OpenMPI is the right choice later on Kaggle and AWS, which run Linux.</div>
+<p><b>Your PC:</b> Intel i9-10885H (8 cores / 16 threads), 32 GB RAM, about 600 GB free. That's enough for the Euler runs. RANS runs on fine meshes are better on AWS.</p>
+<div class="notes">Notes:</div><div class="line"></div><div class="line"></div>
+</div>
+
+<!-- ============================== PART 4 ============================== -->
+<div class="part">
+<h2>Part 4. Every file in the repository</h2>
+<table>
+<tr><th style="width:36%">File</th><th>What it is</th><th style="width:22%">Read by / feeds into</th></tr>
+<tr><td class="mono">README.md</td><td>Front page of the repository</td><td>you</td></tr>
+<tr><td class="mono">config/study.json</td><td>Every number in the study, each with a status tag and a source</td><td>all scripts</td></tr>
+<tr><td class="mono">config/su2_euler_template.cfg</td><td>SU2 settings for the medium tier, with {BLANKS} filled for each run</td><td>SU2</td></tr>
+<tr><td class="mono">config/su2_rans_template.cfg</td><td>SU2 settings for the high tier</td><td>SU2</td></tr>
+<tr><td class="mono">docs/01_Procedure.md</td><td>The Procedure section (numbered steps, gates, run counts)</td><td>your research doc</td></tr>
+<tr><td class="mono">docs/02_Data_Flow.md</td><td>Diagram and table of what feeds into what</td><td>you</td></tr>
+<tr><td class="mono">docs/03_Meshing_Explained.md</td><td>Meshing tutorial for this project</td><td>you</td></tr>
+<tr><td class="mono">docs/04_Engine_Model_Options.md</td><td>Engine options without classified F414 data</td><td>you (Q7)</td></tr>
+<tr><td class="mono">docs/05_Open_Questions.md</td><td>Decisions still needed</td><td>you</td></tr>
+<tr><td class="mono">docs/06_AoA_Strategy.md</td><td>The angle-of-attack method, with the test figure</td><td>you</td></tr>
+<tr><td class="mono">docs/print/Project_Guide.pdf</td><td>This packet</td><td>you</td></tr>
+<tr><td class="mono">scripts/isa.py</td><td>Atmosphere and flow numbers</td><td>SU2 settings, meshing, friction</td></tr>
+<tr><td class="mono">scripts/run_matrix.py</td><td>Builds the list of all planned runs</td><td><span class="mono">runs/planned/*.csv</span></td></tr>
+<tr><td class="mono">scripts/aoa_model.py</td><td>Few SU2 angles + many VSPAERO angles → full curves</td><td>aero database</td></tr>
+<tr><td class="mono">scripts/reachability.py</td><td>Can each configuration hold each flight condition on dry thrust?</td><td>mission, envelope chart</td></tr>
+<tr><td class="mono">scripts/tests/test_aoa_and_reachability.py</td><td>Self-test with invented data where the answer is known</td><td>proof the code works</td></tr>
+<tr><td class="mono">setup/setup_windows.ps1</td><td>Reinstalls all software on a new PC</td><td>—</td></tr>
+<tr><td class="mono">setup/check_install.py</td><td>Reports which programs are installed and working</td><td>—</td></tr>
+<tr><td class="mono">validation/onera_m6/…</td><td>The official SU2 ONERA M6 test case (settings file; the mesh is downloaded)</td><td>gate G0/G1</td></tr>
+<tr><td class="mono">runs/planned/T2b_su2_euler.csv</td><td>Planned main SU2 runs</td><td>batch runner (to be written)</td></tr>
+<tr><td class="mono">.gitignore</td><td>Tells git which big files <i>not</i> to upload (programs, meshes, solutions)</td><td>git</td></tr>
+</table>
+<p class="small">Not in git (too big, but rebuilt by script): <span class="mono">tools/</span> (SU2 programs), meshes (<span class="mono">*.su2</span>), flow solutions, and the 16,000-row VSPAERO run list.</p>
+</div>
+
+<!-- ============================== PART 5 ============================== -->
+<div class="part">
+<h2>Part 5. The code, file by file, in plain English</h2>
+
+<h3>5.1 <span class="mono">scripts/isa.py</span>: atmosphere and flow numbers</h3>
+<p><b>Purpose:</b> given an altitude and a Mach number, it computes everything later steps need: temperature, pressure, density, speed of sound, viscosity, Reynolds number, and the thickness of the first mesh cell for RANS.</p>
+<p><b>How to run:</b> <span class="mono">python scripts/isa.py --alt 16800 --mach 1.4</span>, or <span class="mono">python scripts/isa.py --table</span> for every flight condition in <span class="mono">study.json</span>.</p>
+<h4>What it does, step by step</h4>
+<ol>
+<li><b>Constants.</b> Gravity g₀ = 9.80665 m/s², gas constant of air R = 287.05 J/(kg·K), γ = 1.4 (ratio of specific heats), sea-level pressure 101,325 Pa.</li>
+<li><b>Layers.</b> The ISA atmosphere is a stack of layers with fixed temperature gradients. 0–11 km: temperature falls 6.5 K per km. 11–20 km: constant at 216.65 K. 20–32 km: rises 1 K per km.</li>
+<li><b>Geometric vs geopotential altitude.</b> Gravity weakens slightly with height, so the formulas use "geopotential" altitude: H = R_earth·h / (R_earth + h). At 11,000 m this is 10,981 m. That's why the table shows 216.77 K at "11,000 m" rather than exactly 216.65 K.</li>
+<li><b>Temperature and pressure</b> are computed layer by layer, from the bottom up. Where temperature changes: p = p_base·(T/T_base)^(−g₀/(L·R)). Where it's constant: p = p_base·exp(−g₀·ΔH/(R·T)).</li>
+<li><b>Density</b> ρ = p/(R·T) (ideal gas law). <b>Speed of sound</b> a = √(γ·R·T).</li>
+<li><b>Viscosity</b> from Sutherland's law: μ = 1.458×10⁻⁶ · T^1.5 / (T + 110.4).</li>
+<li><b>Speed</b> V = Mach × a. <b>Reynolds number</b> Re = ρ·V·L/μ (L = reference length; how "thick" the air feels at this scale).</li>
+<li><b>Mesh first-cell height</b> (for RANS). Skin friction is estimated with Schlichting's flat-plate formula Cf = (2·log₁₀Re − 0.65)^(−2.3). Then wall shear τ = ½·Cf·ρ·V², friction velocity u_τ = √(τ/ρ), and first-cell height y₁ = y⁺·μ/(ρ·u_τ) with y⁺ = 1. <b>This is an estimate</b>: the real y⁺ is checked in SU2's output.</li>
+<li><b>Boundary-layer thickness</b> estimate δ = 0.37·L / Re^0.2 (turbulent flat plate). It tells the mesher how tall the stack of thin cells must be.</li>
+</ol>
+<p><b>Check already done:</b> the speeds it computes match every km/h value in your draft flight table (e.g. Mach 1.4 at 16,800 m = 1,487 km/h).</p>
+
+<h3>5.2 <span class="mono">scripts/run_matrix.py</span>: the list of all planned runs</h3>
+<p><b>Purpose:</b> reads <span class="mono">study.json</span> and writes one row per planned simulation, so nothing is forgotten and every run has a unique name.</p>
+<p><b>Case names</b> look like <span class="mono">OW_AR09.5_P50_S45_M1.40_A+2.5</span>: <b>OW</b> = oblique wing (<b>BL</b> = baseline C608), <b>AR</b> = aspect ratio, <b>P</b> = pivot position (% of root chord), <b>S</b> = sweep (°), <b>M</b> = Mach, <b>A</b> = angle of attack (°).</p>
+<ol>
+<li>Reads the aspect-ratio list, pivots, sweeps, flight conditions and angles from <span class="mono">study.json</span>.</li>
+<li><b>Tier 1:</b> every combination of aspect ratio × pivot × sweep × Mach × angle, skipping Mach 0.95–1.1, where VSPAERO's theory doesn't work. Plus the baseline.</li>
+<li>Validation and SU2 tiers: counts each group of runs (screening, main dataset, aspect-ratio neighbours, mesh studies, RANS checks).</li>
+<li>Writes CSV files to <span class="mono">runs/planned/</span> and prints the counts and a rough compute-time estimate. The per-run hours are placeholders until the pilot runs are timed.</li>
+</ol>
+<p class="small">Note: the SU2 angles in this script are placeholders (0, 2.5, 5°), used only for counting. The real angles come from the bracketing method in Part 7.</p>
+
+<h3>5.3 <span class="mono">scripts/aoa_model.py</span>: full curves from few SU2 runs</h3>
+<p><b>Purpose:</b> combines many cheap VSPAERO angles with 2–3 expensive SU2 angles into complete curves of lift (CL), drag (CD) and pitching moment (Cm) against angle of attack, and labels every value with where it came from.</p>
+<h4>The functions, one by one</h4>
+<table>
+<tr><th style="width:22%">Function</th><th>What it does</th></tr>
+<tr><td class="mono">_linfit(x, y)</td><td>Fits the best straight line y = a·x + b through points (least squares) and returns a and b.</td></tr>
+<tr><td class="mono">_base_curve(...)</td><td><b>The global correction.</b> If VSPAERO data exist: it reads VSPAERO's value at each SU2 angle, then fits SU2 ≈ a·VSPAERO + b. So a fixes VSPAERO's slope and b fixes its level. With only one SU2 angle, only b is fitted (a = 1). Beyond the ends of VSPAERO's range it continues VSPAERO's end slope. If there's <b>no</b> VSPAERO data (transonic), it fits a straight line through the SU2 points.</td></tr>
+<tr><td class="mono">correct_curve(...)</td><td>Uses <span class="mono">_base_curve</span>, then measures the small leftover misfit at each SU2 point and adds it back (interpolated between SU2 angles, held constant beyond them). <b>Result: the curve passes exactly through every SU2 point.</b> It returns the curve and a tag: <span class="mono">MF</span> (multi-fidelity) or <span class="mono">FIT</span> (SU2 only).</td></tr>
+<tr><td class="mono">fit_polar(...)</td><td>The drag polar CD = c0 + c1·CL + c2·CL². With ≥ 3 SU2 points, all three numbers come from SU2 (tag <span class="mono">SU2</span>). With 2 SU2 points, the curvature c2 comes from VSPAERO and c0, c1 from SU2 (tag <span class="mono">MF</span>). With too little data it returns nothing (tag <span class="mono">NO_POLAR</span>), so drag is left empty rather than guessed.</td></tr>
+<tr><td class="mono">loo_error(...)</td><td><b>Leave-one-out error</b> (needs ≥ 3 SU2 points). It drops one SU2 point, rebuilds the curve from the rest, sees how far the prediction misses the dropped point, and repeats for each point. The average miss is an honest measure of the curve's accuracy.</td></tr>
+<tr><td class="mono">build_curve(...)</td><td>The main function. For one flight condition it builds CL, Cm and CD on a grid of angles, then labels each angle: <span class="mono">INTERPOLATED</span> (between SU2 angles), <span class="mono">EXTRAPOLATED</span> (up to 2° outside, the margin), or <span class="mono">OUT_OF_RANGE</span> (further out; values blanked). It also gives an error band that doubles at the edge of the margin.</td></tr>
+<tr><td class="mono">alpha_for_cl(...)</td><td>Works backwards: "what angle gives this much lift?" It returns empty if the lift needed isn't inside the trusted curve.</td></tr>
+</table>
+<p><b>The setting <span class="mono">MARGIN_DEG = 2.0</span></b> is the maximum extrapolation allowed. <span class="tag">PROPOSED</span>; gate G5 decides the final value. With your narrow-band choice (Part 1C) the mission should never need it.</p>
+
+<h3>5.4 <span class="mono">scripts/reachability.py</span>: the no-afterburner check</h3>
+<p><b>Purpose:</b> for each configuration and flight condition, can it hold steady flight on <b>maximum dry thrust</b>?</p>
+<ol>
+<li>Atmosphere from <span class="mono">isa.py</span>. Dynamic pressure q = ½·γ·p·M² (the same as ½ρV²).</li>
+<li><b>Lift needed:</b> CL_required = Weight / (q · S_ref).</li>
+<li><b>Angle needed:</b> <span class="mono">alpha_for_cl</span> on the trusted part of the curve. If the lift needed is outside it → <span class="mono">NO_TRIM</span>.</li>
+<li><b>Drag at that angle</b>, then thrust needed T = q·S_ref·CD (plus an optional climb/acceleration term).</li>
+<li><b>Thrust available:</b> read from the engine table (interpolated between Mach and altitude points; never extrapolated). No engine data → <span class="mono">NO_DATA</span>.</li>
+<li>If T_needed ≤ T_max_dry → <span class="mono">REACHABLE</span>. Otherwise → <span class="mono">UNREACHABLE_DRY</span>, and the shortfall in newtons and % is recorded.</li>
+<li>For the oblique wing it marks the sweep that needs the least thrust (<span class="mono">best_sweep</span>).</li>
+</ol>
+
+<h3>5.5 <span class="mono">scripts/tests/test_aoa_and_reachability.py</span>: the self-test</h3>
+<p>It makes an invented "true" curve, plus a deliberately wrong "cheap" curve playing VSPAERO (wrong slope, no zero-lift drag). Then it checks that the code (1) recovers the true curve between SU2 points, (2) tags the sources correctly, (3) blanks out-of-range values, (4) refuses to build a drag polar from too little data, (5) finds the right angle for a given lift, and (6) marks reachable, unreachable and no-trim cases correctly. <b>Result: 13 of 13 checks pass.</b> It also draws the figure in Part 7 and compares different choices of SU2 angles.</p>
+<div class="warn">The self-test proves the <b>code</b> does what it says. It doesn't prove the <b>method</b> is accurate for the real aircraft. Gate G5 (Part 8) checks that.</div>
+
+<h3>5.6 <span class="mono">setup/check_install.py</span> and <span class="mono">setup/setup_windows.ps1</span></h3>
+<p><span class="mono">check_install.py</span> tries to load each Python package and to start SU2, then prints ok / MISSING / BROKEN for each, and saves the report to <span class="mono">results/env_check.txt</span>. <span class="mono">setup_windows.ps1</span> reinstalls everything on a fresh PC: pip packages, both SU2 builds (from SU2's official GitHub releases), the OpenVSP Python link, and the ONERA M6 files. It then tells you the two programs with license agreements (Microsoft MPI and ParaView) to install yourself.</p>
+
+<h3>5.7 The SU2 settings templates: each line explained</h3>
+<table>
+<tr><th style="width:36%">Setting</th><th>Meaning</th></tr>
+<tr><td class="mono">SOLVER= EULER</td><td>Inviscid flow (RANS template: <span class="mono">RANS</span> with <span class="mono">KIND_TURB_MODEL= SA</span>)</td></tr>
+<tr><td class="mono">MACH_NUMBER, AOA, SIDESLIP_ANGLE</td><td>Flight speed, angle of attack, sideways angle (0)</td></tr>
+<tr><td class="mono">FREESTREAM_PRESSURE / _TEMPERATURE</td><td>From <span class="mono">isa.py</span> for that altitude</td></tr>
+<tr><td class="mono">REF_AREA, REF_LENGTH, REF_ORIGIN_MOMENT_*</td><td>Turn forces into coefficients. <b>The same values for every configuration</b>: a control variable</td></tr>
+<tr><td class="mono">MARKER_EULER / MARKER_HEATFLUX</td><td>The aircraft surface: slip wall (Euler) or no-slip, insulated wall (RANS)</td></tr>
+<tr><td class="mono">MARKER_FAR</td><td>The outer boundary, where undisturbed air is imposed</td></tr>
+<tr><td class="mono">CONV_NUM_METHOD_FLOW= ROE, MUSCL_FLOW= YES</td><td>How fluxes between cells are computed; MUSCL gives 2nd-order accuracy</td></tr>
+<tr><td class="mono">SLOPE_LIMITER_FLOW= VENKATAKRISHNAN</td><td>Stops wiggles at shock waves</td></tr>
+<tr><td class="mono">TIME_DISCRE_FLOW= EULER_IMPLICIT, CFL_*</td><td>How big a step the solver takes toward the answer; CFL_ADAPT grows it automatically while things are stable</td></tr>
+<tr><td class="mono">LINEAR_SOLVER= FGMRES, ILU</td><td>The inner math solver and its accelerator</td></tr>
+<tr><td class="mono">CONV_FIELD= (LIFT, DRAG), CONV_CAUCHY_EPS= 1E-5, CONV_CAUCHY_ELEMS= 100</td><td><b>Convergence rule:</b> stop when lift and drag change by less than 0.00001 over the last 100 iterations</td></tr>
+<tr><td class="mono">ITER= 5000</td><td>Hard limit. A run that hits it is flagged as not converged</td></tr>
+<tr><td class="mono">RESTART_SOL</td><td>Start from a previous solution (the neighbouring angle), which is much faster</td></tr>
+<tr><td class="mono">OUTPUT_FILES</td><td>Writes the restart file, ParaView files and a surface CSV</td></tr>
+</table>
+<p><b>Already tested:</b> the Euler template ran on the ONERA M6 mesh in SU2 8.6.0 without errors, and the unchanged SU2 tutorial converged on your PC at about 2 seconds per iteration.</p>
+</div>
+
+<!-- ============================== PART 6 ============================== -->
+<div class="part">
+<h2>Part 6. Meshing</h2>
+<p><b>What a mesh is:</b> SU2 can't solve the airflow everywhere at once. It splits the air around the plane into millions of small cells and makes the air flowing into each cell balance the air flowing out (mass, momentum, energy). This is the <i>finite-volume method</i>. The answer can only be as good as the cells.</p>
+<p><b>The one rule:</b> small cells where the flow changes fast (leading edges, trailing edges, shock waves, next to the skin); large cells far away. <b>Cost:</b> halving cell size everywhere gives 8× the cells and about 8–10× the run time.</p>
+
+<h3>Pieces of a mesh</h3>
+<ul>
+<li><b>Surface mesh:</b> triangles covering the skin. It sets how well curves like the leading edge are captured.</li>
+<li><b>Volume mesh:</b> 3D cells filling the air. Tetrahedra (4-sided pyramids) for Euler; prisms stacked on the skin plus tetrahedra for RANS.</li>
+<li><b>Far field:</b> the outer sphere, about 20 aircraft lengths away <span class="tag">PROPOSED</span>.</li>
+<li><b>Markers:</b> names on groups of faces ("aircraft", "farfield") that SU2 uses to apply boundary conditions.</li>
+</ul>
+
+<h3>Euler mesh vs RANS mesh</h3>
+<p><b>Euler</b> ignores viscosity, so it only needs to capture the shape and the shocks; friction drag is added afterwards. <b>RANS</b> resolves the boundary layer, the thin layer where air slows to zero at the skin. The first cell must be about <b>0.006 mm</b> thick at your Mach 1.4 cruise point (from <span class="mono">isa.py</span>, for a 1 m reference length), with 25–40 thin layers growing about 15–20 % each. That's why RANS meshes are much bigger.</p>
+<p><b>y⁺</b> is the height of the first cell measured in the boundary layer's own units. Spalart–Allmaras needs y⁺ ≲ 1. Check it after the run: <span class="tag">PROPOSED</span> pass if y⁺ ≤ 1 on ≥ 95 % of the surface.</p>
+
+<h3>Starting sizes <span class="tag">PROPOSED</span> (c = local wing chord)</h3>
+<table>
+<tr><th>Region</th><th>Cell size</th><th>Why</th></tr>
+<tr><td>Leading edge</td><td>0.2–0.5 % c</td><td>Flow turns sharply around the nose</td></tr>
+<tr><td>Trailing edge</td><td>0.5 % c</td><td>Sets the lift</td></tr>
+<tr><td>Mid-chord</td><td>1–2 % c</td><td>Flow changes slowly</td></tr>
+<tr><td>Wing tips</td><td>0.5 % c</td><td>Tip vortex</td></tr>
+<tr><td>Growth between neighbours</td><td>≤ 1.2×</td><td>Sudden size jumps cause error</td></tr>
+</table>
+<ul>
+<li><b>The oblique wing is asymmetric</b>, so you mesh the <b>whole</b> aircraft. A normal plane could be half-meshed, but the baseline is meshed whole too, so both use identical rules.</li>
+<li><b>Sweep is applied in Gmsh</b> by rotating the wing about the pivot. That's one CAD file per wing, reused for all sweep angles.</li>
+</ul>
+
+<h3>Mesh quality checks <span class="tag">PROPOSED</span></h3>
+<p>Reject a mesh if any cell is inverted, if more than 0.1 % of cells have a quality score (SICN) below 0.1, or if any tetrahedron has an aspect ratio above 50.</p>
+
+<h3>The 3-level refinement study and the GCI</h3>
+<p>Make the same mesh at three sizes using one scale factor: <b>L1 coarse = 1.4, L2 medium = 1.0, L3 fine = 0.714</b> (each level about 2.7× more cells). Run the same case on all three, then:</p>
+<ol>
+<li>Observed order: p = ln[(f₃ − f₂)/(f₂ − f₁)] / ln(1.4), where f₁ = fine, f₂ = medium, f₃ = coarse result. Expect p ≈ 1–2.</li>
+<li>Error band on the medium mesh: GCI = 1.25 · |(f₂ − f₃)/f₂| / (1.4^p − 1).</li>
+<li><span class="tag">PROPOSED</span> pass: GCI ≤ 2 % for lift and ≤ 5 % for drag. If it fails, the fine mesh becomes the production mesh.</li>
+</ol>
+<p>The GCI becomes your <b>mesh uncertainty</b>, which feeds straight into the fuel error bars.</p>
+
+<h3>Known hard parts</h3>
+<ol>
+<li>Thin prism layers in 3D are hard in Gmsh. Test on the ONERA M6 first. Fallbacks: SU2's ready-made M6 RANS mesh, or SU2 "wall functions", which allow much thicker first cells.</li>
+<li>CAD files from workshops often have small gaps. Gmsh's healing options and FreeCAD fix most of them.</li>
+<li>Engine inlet and nozzle: close them the same way on both aircraft <span class="tag">PROPOSED</span>.</li>
+<li>Where the oblique wing meets the body: needs your decision (Q6).</li>
+</ol>
+</div>
+
+<!-- ============================== PART 7 ============================== -->
+<div class="part">
+<h2>Part 7. Angle of attack on a budget</h2>
+<img src="../figures/aoa_method_demo.png" alt="method figure">
+<p class="small">Invented test data, not aircraft results. Grey dots = VSPAERO (cheap, many angles, wrong level). Red squares = SU2 (expensive, 3 angles). Blue = the corrected curve. The shaded area is left empty.</p>
+<h3>The method</h3>
+<ol>
+<li><b>VSPAERO covers the range</b> (−4° to 12°, 1° steps, seconds per condition). It gets the curve shape roughly right but the level wrong.</li>
+<li><b>VSPAERO says where the plane flies.</b> From start and end weight it predicts the angle range each condition needs.</li>
+<li><b>SU2 runs only inside that range:</b> 2–3 angles just around it (your narrow band).</li>
+<li><b>The correction:</b> scale VSPAERO to match SU2, then pass exactly through the SU2 points. Drag uses the quadratic polar.</li>
+<li><b>Labels:</b> inside the SU2 range = trusted. Up to 2° outside = flagged, with wider error bars. Further = empty.</li>
+<li><b>Transonic (Mach 0.95–1.1):</b> no VSPAERO, so it needs 3 SU2 angles.</li>
+</ol>
+<h3>What the self-test showed (invented data)</h3>
+<table>
+<tr><th>SU2 angles</th><th>Runs</th><th>Lift error inside range</th><th>Drag error inside range</th><th>Drag error 2° outside</th></tr>
+<tr><td>0, 6</td><td>2</td><td>0.007</td><td>20 counts</td><td>58 counts</td></tr>
+<tr><td><b>0, 3, 6</b></td><td><b>3</b></td><td><b>0.002</b></td><td><b>3 counts</b></td><td>40 counts</td></tr>
+<tr><td>−2, 3, 8</td><td>3</td><td>0.005</td><td>11 counts</td><td>76 counts</td></tr>
+<tr><td>0, 4, 8</td><td>3</td><td>0.003</td><td>8 counts</td><td>64 counts</td></tr>
+<tr><td>−1, 2, 5, 8</td><td>4</td><td>0.002</td><td>5 counts</td><td>70 counts</td></tr>
+</table>
+<p class="small">1 drag count = 0.0001 in CD. For scale, a few drag counts is a small difference; 50+ counts is large.</p>
+<p><b>Lessons:</b> (1) inside the SU2 range it's accurate, even with 2 angles; (2) just outside, the drag error grows quickly. <b>That supports your narrow-band idea: put the SU2 angles where the plane flies and don't extrapolate.</b> (3) Spreading angles wider made it worse. (4) A 4th angle added almost nothing.</p>
+<h3>Budget options (your decision, Q14)</h3>
+<table>
+<tr><th>Option</th><th>Rule</th><th>SU2 runs</th></tr>
+<tr><td>A</td><td>3 angles everywhere</td><td>135</td></tr>
+<tr><td>B</td><td>3 at transonic and the two cruise speeds (Mach 0.9, 1.4); 2 elsewhere</td><td>112</td></tr>
+<tr><td>C</td><td>2 everywhere except transonic (3)</td><td>102</td></tr>
+</table>
+<p class="small">Based on the 34 steady Mach/sweep rows in your draft table, plus 11 Mach points for the baseline.</p>
+</div>
+
+<!-- ============================== PART 8 ============================== -->
+<div class="part">
+<h2>Part 8. Validation gates (pass/fail checks)</h2>
+<p>A gate is a check the setup must pass before the next stage is trusted. <b>All numbers are <span class="tag">PROPOSED</span></b> engineering-judgement criteria. Adopt or change them, then describe them as your criteria.</p>
+<table>
+<tr><th style="width:12%">Gate</th><th style="width:28%">What is tested</th><th>Pass if</th><th style="width:22%">If it fails</th></tr>
+<tr><td>G0</td><td>SU2 works (ONERA M6 tutorial)</td><td>Density residual drops ≥ 6 orders of magnitude</td><td>Fix the installation</td></tr>
+<tr><td>G1 Euler</td><td>ONERA M6 vs wind-tunnel pressures (Schmitt &amp; Charpin 1979, AGARD AR-138), 7 span stations</td><td>Average pressure-coefficient error ≤ 0.10 away from the shock; shock position within ±8 % of chord</td><td>Refine the mesh near the shock</td></tr>
+<tr><td>G1 RANS</td><td>Same case with RANS</td><td>Error ≤ 0.07; shock within ±5 %; y⁺ ≤ 1 on ≥ 95 % of the surface</td><td>Adjust the thin layers</td></tr>
+<tr><td>G1/G3 mesh</td><td>3-level GCI</td><td>GCI ≤ 2 % lift, ≤ 5 % drag</td><td>Use a finer mesh</td></tr>
+<tr><td>G2</td><td>Oblique wing-body vs NASA TM X-62,256 wind-tunnel data</td><td>SU2: lift slope within 5 %, minimum drag within 10 %, pitching-moment slope within 15 %, roll trend correct. VSPAERO: lift slope within 10 %</td><td>Use VSPAERO only for ranking</td></tr>
+<tr><td>G4</td><td>Euler + friction vs RANS</td><td>Drag within 10 %, lift within 5 %, and the oblique-vs-baseline drag difference has the same sign and is within 25 %</td><td>Apply a viscous correction and report it</td></tr>
+<tr><td>G5</td><td>Angle-of-attack curve, real aircraft</td><td>One extra SU2 angle 2° outside the band at 4 conditions: lift within 0.015, drag within 10 counts (or 5 %)</td><td>No extrapolation at all</td></tr>
+<tr><td>H6</td><td>JSBSim vs Python fuel</td><td>Within 2 %</td><td>Debug before using either</td></tr>
+</table>
+<p><b>Iterative convergence</b> (each SU2 run): lift and drag change by less than 0.00001 over 100 iterations, or the run stops at 5,000 iterations and is flagged.</p>
+</div>
+
+<!-- ============================== PART 9 ============================== -->
+<div class="part">
+<h2>Part 9. From drag to fuel; the no-afterburner rule</h2>
+<h3>The rule <span class="tag">CONFIRMED</span></h3>
+<p>No afterburner anywhere. Maximum thrust = maximum dry thrust. If a configuration can't reach a speed on dry thrust, that point is marked <span class="mono">UNREACHABLE_DRY</span> with its thrust shortfall. It's never forced. The CFD for that point still runs, because the thrust needed is only known once the drag is computed.</p>
+<h3>Engine <span class="tag">OPEN Q7</span></h3>
+<p>F414 performance data isn't public. Recommended: NASA's open-source pyCycle mixed-flow turbofan model (same engine type, loosely based on the GE F110), run with the afterburner switched off and scaled to the thrust the C608 needs. Both aircraft use the same engine model, so engine error largely cancels in the <i>difference</i>. JSBSim's bundled "F100" file was checked and isn't real data: it was machine-generated from a few headline numbers.</p>
+<h3>The fuel calculation (every 10 seconds of flight)</h3>
+<ol>
+<li>Lift needed: CL = W / (q·S).</li>
+<li>Angle needed: from the lift curve. Drag: from the polar.</li>
+<li>Thrust needed: T = D + W·sin(climb angle) + (W/g)·(acceleration).</li>
+<li>Engine table: find the throttle that gives T, and read the fuel flow.</li>
+<li>Weight goes down by fuel flow × time.</li>
+</ol>
+<p>JSBSim does this as a real flight simulation, with a Mach/altitude-hold autopilot and the sweep schedule (best sweep per Mach). A separate Python version does the same arithmetic as a cross-check; they must agree within 2 %.</p>
+<p><b>Pivot weight sensitivity</b> <span class="tag">PROPOSED</span>: the CFD can't see the extra weight of the pivot mechanism. Re-fly the mission with +0 to +500 kg to find the break-even weight, i.e. how heavy the pivot can be before the oblique wing stops saving fuel.</p>
+</div>
+
+<!-- ============================== PART 10 ============================== -->
+<div class="part">
+<h2>Part 10. Uncertainty and statistics</h2>
+<p>A CFD run gives the same answer every time, so there are no "replicates" in the usual sense. Instead, the uncertainty comes from known error sources, and it's <b>propagated</b> with Monte Carlo:</p>
+<table>
+<tr><th>Error source</th><th>Where its size comes from</th></tr>
+<tr><td>Mesh</td><td>GCI (Part 6)</td></tr>
+<tr><td>Solver vs experiment</td><td>Gates G1, G2</td></tr>
+<tr><td>Euler vs RANS</td><td>Gate G4</td></tr>
+<tr><td>Angle-of-attack curve</td><td>Leave-one-out error; gate G5</td></tr>
+<tr><td>Friction estimate</td><td>±10 % <span class="tag">PROPOSED</span></td></tr>
+<tr><td>Engine</td><td>±5 % fuel use <span class="tag">PROPOSED</span>; the <b>same</b> random value for both aircraft in each sample, because they share the engine</td></tr>
+</table>
+<p><b>Monte Carlo:</b> repeat the mission 2,000 times, each time nudging drag and engine numbers randomly within their error sizes. That gives 2,000 fuel values per aircraft. Report the mean, standard deviation, standard error and 95 % interval of the <b>fuel difference</b>, and show the distributions as <b>violin plots with quartiles</b>, which you already planned.</p>
+<p><b>Gaussian-process fit</b> (scikit-learn), optional: a smooth model of drag vs Mach, angle and sweep. Leave-one-out cross-validation error ≤ 2 % <span class="tag">PROPOSED</span>.</p>
+</div>
+
+<!-- ============================== PART 11 ============================== -->
+<div class="part">
+<h2>Part 11. Open questions (write your answers)</h2>
+<p><b>Q1.</b> Baseline geometry: the workshop STEP file, or the <span class="mono">X-59_Quesst.vsp3</span> already in your OpenVSP folder? Who made that .vsp3?</p><div class="line"></div><div class="line"></div>
+<p><b>Q2.</b> One design (pivot 50 %, the C608's own aspect ratio; the Controls section) or many (3 pivots × 22 aspect ratios; the Procedure section)?</p><div class="line"></div><div class="line"></div>
+<p><b>Q3.</b> Sweep angle: is a straight wing 0°?</p><div class="line"></div>
+<p><b>Q4.</b> Mission: statute miles? How is the 800 miles split between subsonic and supersonic cruise? Keep the Mach 1.7 and 2.0 rows? What should the "sound barrier crossing (down)" rows say (speed "2", altitude 14,000→14,000)?</p><div class="line"></div><div class="line"></div>
+<p><b>Q5.</b> Wing planform (elliptic or tapered) and airfoil (from the textbook?)</p><div class="line"></div>
+<p><b>Q6.</b> How does the oblique wing attach: on a pylon above the body, or at the old wing position?</p><div class="line"></div>
+<p><b>Q7.</b> Engine: pyCycle (A) or textbook equations (B)? (No afterburner: answered.)</p><div class="line"></div>
+<p><b>Q8.</b> Is VSPAERO's subsonic mode OK for Mach 0.4–0.9?</p><div class="line"></div>
+<p><b>Q9.</b> New design goal in place of the 10 % figure?</p><div class="line"></div>
+<p><b>Q10.</b> Takeoff weight and fuel load: from NASA documents, or should I search and cite?</p><div class="line"></div>
+<p><b>Q11.</b> AWS budget ($)? Kaggle account?</p><div class="line"></div>
+<p><b>Q12.</b> The GitHub repo is currently <b>public</b> (anyone with the link can see it). Keep it public, or make it private?</p><div class="line"></div>
+<p><b>Q13.</b> If a configuration can't reach part of the mission: (a) mark the mission "not completed", or (b) fly at the fastest speed it can and compare anyway?</p><div class="line"></div>
+<p><b>Q14.</b> SU2 angle budget: A (135 runs), B (112) or C (102)?</p><div class="line"></div>
+</div>
+
+<!-- ============================== PART 12 ============================== -->
+<div class="part">
+<h2>Part 12. Glossary</h2>
+<table>
+<tr><th style="width:24%">Term</th><th>Meaning</th></tr>
+<tr><td>Angle of attack (α)</td><td>Angle between the wing and the oncoming air</td></tr>
+<tr><td>Aspect ratio (AR)</td><td>Span² ÷ wing area. High = long and thin (glider); low = short and stubby</td></tr>
+<tr><td>CL, CD, Cm</td><td>Lift, drag and pitching-moment coefficients: forces divided by (dynamic pressure × reference area)</td></tr>
+<tr><td>Drag count</td><td>0.0001 of CD</td></tr>
+<tr><td>Drag polar</td><td>The curve of drag against lift</td></tr>
+<tr><td>Dynamic pressure (q)</td><td>½ρV², the "push" of the moving air</td></tr>
+<tr><td>Euler equations</td><td>Flow equations without viscosity; capture shocks, not friction</td></tr>
+<tr><td>RANS</td><td>Reynolds-Averaged Navier–Stokes: flow equations with viscosity and a turbulence model</td></tr>
+<tr><td>Spalart–Allmaras (SA)</td><td>A one-equation turbulence model, standard for aircraft</td></tr>
+<tr><td>Vortex lattice (VLM)</td><td>A cheap method that models wings as thin sheets of vortices (VSPAERO)</td></tr>
+<tr><td>Mesh / cell</td><td>The air split into small volumes / one of those volumes</td></tr>
+<tr><td>Boundary layer</td><td>The thin layer of slowed air next to the skin</td></tr>
+<tr><td>y⁺</td><td>The first cell's height in boundary-layer units; ≈ 1 for SA</td></tr>
+<tr><td>GCI</td><td>Grid Convergence Index: an error band from a 3-mesh study</td></tr>
+<tr><td>Residual</td><td>How unbalanced the equations still are; it should drop over iterations</td></tr>
+<tr><td>Convergence</td><td>Iterative: the solver's answer stops changing. Mesh: the answer stops changing as cells shrink</td></tr>
+<tr><td>CFL number</td><td>The solver's step size toward the answer</td></tr>
+<tr><td>Multi-fidelity</td><td>Combining a cheap, rough model with a few expensive, accurate runs</td></tr>
+<tr><td>Leave-one-out</td><td>Test accuracy by hiding one data point and predicting it from the rest</td></tr>
+<tr><td>Interpolate / extrapolate</td><td>Estimate between known points / beyond them (riskier)</td></tr>
+<tr><td>Dry thrust</td><td>Engine thrust without afterburner</td></tr>
+<tr><td>TSFC</td><td>Thrust-specific fuel consumption: fuel flow per unit thrust</td></tr>
+<tr><td>ISA</td><td>International Standard Atmosphere</td></tr>
+<tr><td>Reynolds number (Re)</td><td>Ratio of inertial to viscous effects; sets how the boundary layer behaves</td></tr>
+<tr><td>Monte Carlo</td><td>Repeating a calculation many times with random nudges to see the spread of answers</td></tr>
+<tr><td>Trim</td><td>A steady state where the forces and moments balance</td></tr>
+</table>
+</div>
+
+<!-- ============================== PART 13 ============================== -->
+<div class="part">
+<h2>Part 13. Checklist for tomorrow</h2>
+<p class="check">☐ Read Part 1 and decide whether you accept the narrow-band rules in 1C.</p>
+<p class="check">☐ Answer Q1–Q14 in Part 11 (Q1, Q2 and Q4 unblock the most work).</p>
+<p class="check">☐ Install ParaView: <span class="mono">winget install --id Kitware.ParaView</span></p>
+<p class="check">☐ Ask Dr. Proffit about citing textbooks (yes in APA style; confirm school rules).</p>
+<p class="check">☐ Add the citations from Part 1B you plan to use to your works-cited list.</p>
+<p class="check">☐ Fix the works-cited list: Liu et al. (2026) appears twice; "Lu et al 2025" in your notes is probably the same paper.</p>
+<p class="check">☐ Fix the typos in your draft flight table: speed "2", "11.000".</p>
+<p class="check">☐ Run the self-test yourself: <span class="mono">python scripts/tests/test_aoa_and_reachability.py</span> (should print 0 failures).</p>
+<p class="check">☐ Try <span class="mono">python scripts/isa.py --table</span> and compare it with your flight table.</p>
+<p class="check">☐ Read <span class="mono">scripts/isa.py</span> next to section 5.1 of this packet. It's the easiest script to start with.</p>
+<div class="notes">Notes:</div>
+<div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div>
+</div>
+
+</body>
+</html>
