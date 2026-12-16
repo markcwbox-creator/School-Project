@@ -4,7 +4,10 @@
   "aircraft": {
     "baseline": {"value": "C608 (LBPW3 / SBPW3 low-boom demonstrator, X-59 design)", "status": "CONFIRMED", "source": "Park & Carter 2021, research doc p.10"},
     "baseline_geometry_file": {"value": null, "status": "OPEN", "source": "Q1: which file - the workshop STEP or the X-59_Quesst.vsp3 found in the OpenVSP folder?"},
-    "engine": {"value": null, "status": "OPEN", "source": "Q7: engine model choice, see docs/04_Engine_Model_Options.md"}
+    "engine": {"value": null, "status": "OPEN", "source": "Q7: engine model choice, see docs/04_Engine_Model_Options.md"},
+    "afterburner": {"value": false, "status": "CONFIRMED", "source": "your decision 15 Dec 2026: no afterburner at any point; maximum thrust = maximum dry thrust"},
+    "reachability_rule": {"value": "A flight condition is REACHABLE for a configuration only if thrust required <= maximum dry thrust available at that Mach and altitude (with the best sweep, for the oblique wing). Otherwise it is marked UNREACHABLE_DRY with its thrust shortfall, and is never forced.", "status": "CONFIRMED", "source": "your decision 15 Dec 2026"},
+    "unreachable_in_mission": {"value": null, "status": "OPEN", "source": "Q13: if a configuration can't reach a mission segment, how is its 800-mile fuel compared?"}
   },
 
   "reference": {

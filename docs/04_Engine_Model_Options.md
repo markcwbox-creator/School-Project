@@ -24,7 +24,7 @@ Both aircraft (baseline and oblique) fly **the same engine model**. Your result 
 4. Save `engine/engine_deck.csv` with columns: Mach, alt_m, throttle, thrust_N, fuel_flow_kg_s, TSFC.
 5. Feed it to JSBSim as tables, and to the Python mission integrator.
 
-**Still open even with Option A:** does the C608 / X-59 cruise at Mach 1.4 **with or without afterburner**? It changes fuel burn hugely. I didn't find a source that says either way, so I'm not guessing. It's part of Q7.
+**Decided (15 Dec 2026): no afterburner, anywhere.** Maximum thrust is maximum dry thrust. pyCycle's example includes an afterburner, so it gets switched off: the afterburner's fuel is set to zero, leaving it as a plain duct. That change will be checked when the deck is built. If a configuration needs more thrust than maximum dry thrust at some flight condition, that condition is marked **UNREACHABLE_DRY** for that configuration (procedure step H1b), not forced.
 
 ## Sources
 - Jasa, J. P., Gray, J. S., & Seidel, J. A. (2019). *Multipoint variable cycle engine design using gradient-based optimization.* AIAA SciTech. https://openmdao.org/pubs/jasa_scitech_2019_submitted.pdf

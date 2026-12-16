@@ -88,6 +88,7 @@ flowchart TD
 | 10 | Friction drag + database | Euler forces, wetted areas, Re from step 2 | OpenVSP Parasite Drag tool + Python | `results/aero_database.csv` (one row per Mach/α/sweep/config) → steps 11, 12, 13 |
 | 11 | Tier 3 RANS checks | fine prism-layer meshes, RANS template | SU2 RANS-SA on AWS | RANS forces → gate G4 → correction factor (if needed) applied to `aero_database.csv` |
 | 12 | Engine model | engine data (OPEN Q7) | pyCycle *or* textbook model (see doc 04) | `engine/engine_deck.csv` (thrust and fuel flow vs Mach, altitude, throttle) → step 13 |
+| 12b | Reachability (no afterburner) | aero database (thrust required), engine deck (maximum dry thrust) | Python | `results/reachability.csv`: REACHABLE / UNREACHABLE_DRY per config and flight condition → steps 13, 14 |
 | 13 | Mission fuel | aero database, engine deck, mission profile, weights | JSBSim (`jsbsim` Python) + a Python integrator as cross-check | `results/mission/*.csv` (time history, fuel used) → step 14 |
 | 14 | Uncertainty + statistics | fuel results, mesh error (GCI), validation error, model spreads | Python (numpy, scipy, scikit-learn) | `results/final/` fuel difference ±95 % interval, violin plots |
 

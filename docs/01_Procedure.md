@@ -9,7 +9,7 @@ The study is an **iterative workflow with validation gates**. Cheap screening (V
 
 **Independent variables:** configuration (baseline C608 vs oblique), aspect ratio, pivot position, sweep angle (0–60°).
 **Dependent variable:** fuel burned (kg) over the mission, excluding takeoff and landing.
-**Controls (held identical for both aircraft):** wing area, reference area/length/moment point, payload 200 kg, takeoff weight, engine model, ISA atmosphere, mission profile, mesh-sizing rules and refinement factors, solver settings, convergence criteria.
+**Controls (held identical for both aircraft):** wing area, reference area/length/moment point, payload 200 kg, takeoff weight, engine model (dry thrust only, no afterburner), ISA atmosphere, mission profile, mesh-sizing rules and refinement factors, solver settings, convergence criteria.
 
 ## 5.1 Software (installed 15 Dec 2026; `setup/check_install.py` re-checks it)
 | Tool | Version | Role |
@@ -90,7 +90,8 @@ Every run writes the versions it used into its output folder (`run_info.json`), 
 ### Phase H: Drag to fuel
 | Step | Action | Detail | Output |
 |---|---|---|---|
-| H1 | Engine deck | **OPEN Q7** (recommended: NASA pyCycle mixed-flow turbofan, see doc 04). Grid over Mach × altitude × throttle | `engine/engine_deck.csv` (thrust, fuel flow) |
+| H1 | Engine deck | **OPEN Q7** (recommended: NASA pyCycle mixed-flow turbofan, see doc 04). **Dry thrust only: no afterburner at any point (CONFIRMED).** Grid over Mach × altitude × throttle, idle to maximum dry | `engine/engine_deck.csv` (thrust, fuel flow, max dry thrust) |
+| H1b | Reachability check | for every flight condition and configuration: thrust required (from the aero database, at the best sweep for the oblique wing) vs maximum dry thrust. If required > available, mark the point **UNREACHABLE_DRY** and record the shortfall (N and %). Never force it: no afterburner, no extra throttle. The CFD for these points still runs, because thrust required can only be known after drag is computed | `results/reachability.csv` (config, Mach, alt, T_required, T_max_dry, margin, REACHABLE / UNREACHABLE_DRY) |
 | H2 | Mission definition | segments from your flight table: climb → subsonic cruise (M0.9, 11 km) → transonic → supersonic accel → supersonic cruise (M1.4, 16.8 km) → decel → descent. Total 800 mi (**OPEN Q4:** distance per segment, upper envelope to M2.0?) | `config/mission.json` |
 | H3 | Sweep schedule | for each Mach, the sweep giving lowest fuel flow at the required CL (from the database). Baseline has no sweep variable | `results/sweep_schedule.csv` |
 | H4 | Python mission integrator | each 10 s step: CL = W/(qS); find α from CL(α, M, Λ); CD from table; thrust needed T = D + W·sin γ + (W/g)·dV/dt; engine deck → throttle → fuel flow; W ← W − ṁ_f·g·Δt | `results/mission/{config}_python.csv` |
@@ -104,7 +105,8 @@ Every run writes the versions it used into its output folder (`run_info.json`), 
 | I1 | Error sources | mesh (GCI from G3), solver-vs-experiment (G1/G2 error), Euler-vs-RANS (G4), friction model (±10 %, PROPOSED), engine (±5 % TSFC, shared by both aircraft) |
 | I2 | Surrogate | Gaussian-process fit (scikit-learn) of CD(α, M, Λ) on the ≥ 165-point T2b set; leave-one-out cross-validation error ≤ 2 % (**PROPOSED**) |
 | I3 | Monte Carlo | n = 2,000 samples: perturb CD and engine by the errors above (engine error correlated between aircraft), refly H4 each time |
-| I4 | Report | fuel per aircraft and ΔFuel: mean, SD, standard error, 95 % interval. Violin plots with quartiles. Design goal met if the whole 95 % interval of fuel saving is ≥ 10 % (**OPEN Q9:** you noted the 10 % figure needs revisiting) |
+| I4a | Reachable envelope | table and chart showing which Mach/altitude points each configuration can reach on dry thrust. An extra configuration reaching a point the baseline can't (or the reverse) is itself a result |
+| I4 | Report | fuel per aircraft and ΔFuel (handling of unreachable segments: **OPEN Q13**): mean, SD, standard error, 95 % interval. Violin plots with quartiles. Design goal met if the whole 95 % interval of fuel saving is ≥ 10 % (**OPEN Q9:** you noted the 10 % figure needs revisiting) |
 
 ## 5.3 Run matrix (from `scripts/run_matrix.py`; numbers update automatically)
 | Tier | What varies | Count |
