@@ -65,8 +65,11 @@ Python 3.7 itself stopped getting security fixes in June 2023. The risk is limit
 |---|---|---|---|
 | C608 geometry (whole aircraft) | `c608_boomworkshop_v5_whole.stp`, 2 Aug 2019 | The single baseline geometry for meshing and all measured dimensions | https://lbpw-ftp.larc.nasa.gov/sbpw3/c608/geometry/ |
 | C608 cruise conditions | 3rd AIAA Sonic Boom Prediction Workshop | Mach 1.4, 53,200 ft, US Std. Atmosphere 1976, half-model reference area 37.16 m² | https://lbpw.larc.nasa.gov/sbpw3/c608 |
+| F-8 OWRA oblique-wing wind-tunnel reports | NASA TM-1999-209579, TM-102230, TM X-62,273 | Calibration against measured oblique-wing forces (see 09_Calibration_F8_OWRA.md) | https://ntrs.nasa.gov/citations/20050243387 · https://ntrs.nasa.gov/citations/19920022969 · https://ntrs.nasa.gov/citations/19730024241 |
 | ONERA M6 wing mesh | SU2 tutorial | SU2 validation case | https://github.com/su2code/Tutorials |
 | Atmosphere | U.S. Standard Atmosphere 1976 | Air properties at each altitude | NOAA/NASA/USAF (1976) |
+
+Every downloaded file is logged with its URL, date and SHA-256 checksum in `docs/downloads_log.csv`. The rules for downloads and file handling are in [08_Security_and_Liability_Rules.md](08_Security_and_Liability_Rules.md).
 
 ## 5. Software references (APA)
 

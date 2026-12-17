@@ -1,0 +1,6 @@
+local_path,source_url,downloaded_utc,sha256,type,licence_or_status
+docs/papers/Karpuk_Liu_Elham_2020_Aerospace_7_87.pdf,https://doi.org/10.3390/aerospace7070087,2026-12-15,cb89914366bffe505635c247bd1ff126d5fc072b1cd300c930859e215c0a77fc,PDF paper,CC BY 4.0
+docs/papers/Zhang_et_al_2018_Aerospace_5_47.pdf,https://doi.org/10.3390/aerospace5020047,2026-12-15,26f5d64b11baf30631ba9b6a9499f7d7d78fbadc632840afdfdc7db91d65cbaf,PDF paper,CC BY 4.0
+docs/papers/nasa_owra/NTRS_20050243387.pdf,https://ntrs.nasa.gov/api/citations/20050243387/downloads/20050243387.pdf,2026-12-17,be6f10f3f6a5a6e726a20a0b23836c64e4b9f4a6379de3294385a53999fed12a,PDF report,US Government work - public use permitted
+docs/papers/nasa_owra/NTRS_19920022969.pdf,https://ntrs.nasa.gov/api/citations/19920022969/downloads/19920022969.pdf,2026-12-17,154a324e5555210912c61fb5e8b6e62c7d75f4425ed97245d7fa44c15b7de53b,PDF report,US Government work - public use permitted
+docs/papers/nasa_owra/NTRS_19730024241.pdf,https://ntrs.nasa.gov/api/citations/19730024241/downloads/19730024241.pdf,2026-12-17,6f9a9386a456f38a0819d2a033545dce66cb21feab2630e5f9d7434e33763e80,PDF report (scanned),US Government work - public use permitted
