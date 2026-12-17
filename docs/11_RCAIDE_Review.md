@@ -25,7 +25,7 @@ The user's decision (2026-12-17) was to use the newer, maintained software. That
 | Licence | AGPL-3.0. Fine for a public school project that uses it unmodified. | PyPI / `LICENSE` |
 | Main paper | Clarke, M. A., Guidotti, M., Shekar, S. S., Molloy, A., Boggan, C., & Guerrero, Y. N. (2026). RCAIDE: A multidisciplinary analysis toolbox for aircraft design and flight simulation. *Aerospace Science and Technology, 177*, 112328. https://doi.org/10.1016/j.ast.2026.112328 | Crossref lists a CC BY 4.0 licence (open access) |
 
-**Paper access note:** the publisher's site (ScienceDirect) blocked automated reading with a bot check, and per rule S2 and the browser rules I did not try to get around that. **The user should open the DOI link in a normal browser and save the PDF.** It should then go in `docs/papers/` and be logged in `downloads_log.csv`. Until then, everything below comes from the code and the project's own documentation, not from the paper.
+**Paper:** the user saved the PDF from the publisher on 2026-12-17. It's at `docs/papers/rcaide/Clarke_2026_RCAIDE_AST_112328.pdf` (18 pages, SHA-256 `f6affc42…faef68`, logged), and the PDF's own metadata gives the same DOI. The article states "open access article under the CC BY license" (p. 1). Its findings are compared with the code in §3.6.
 
 ## 3. The key questions, answered from the code
 
@@ -64,6 +64,19 @@ The throttle is an unknown the solver finds. Whether it caps throttle at 1.0, or
 - **Pickle loading exists, but it's switched off by default.** The VLM can reload saved training data with `pickle.load` ([VLM line 175](https://github.com/leadsgroup/RCAIDE_LEADS/blob/a3165c5f08375d5bdfc05cf9ac4b8bac64a03f7e/RCAIDE/Framework/Analyses/Aerodynamics/Vortex_Lattice_Method.py#L175)). It only does so when `reuse_training_data = True`, and the default is `False` ([Aerodynamics.py line 67](https://github.com/leadsgroup/RCAIDE_LEADS/blob/a3165c5f08375d5bdfc05cf9ac4b8bac64a03f7e/RCAIDE/Framework/Analyses/Aerodynamics/Aerodynamics.py#L67)). Rule S1 already bans pickle loading. Our setup won't use the VLM at all, and a test will check that `reuse_training_data` is never `True`.
 - **Dependencies:** RCAIDE pulls in about 30 packages (numpy, scipy, scikit-learn, numba, vtk, pyvista, h5py and others). These are current, widely used releases, which is the kind of file Smart App Control already trusts. They should go in a **separate virtual environment** (RCAIDE's own advice, README "Installing RCAIDE"), pinned with a lock file, and every compiled file should go through the same Defender scan and red-flag check used for scikit-learn.
 - **Freshness:** 2.5.1 came out one day before this review, and it's a big jump from 1.5.0. It gets pinned exactly, and the wheel fingerprint above gets logged.
+
+### 3.6 What the paper says, checked against the code
+
+Page numbers refer to the journal PDF.
+
+| Topic | Paper | Code (2.5.1 / commit `a3165c5`) | Effect on the study |
+|---|---|---|---|
+| **SU2** | Table 1 (p. 3) lists "SU2" as an aerodynamics method. §3.2 (p. 5) describes the route: RCAIDE geometry → STL (VTK) → Gmsh → SU2 → surrogate. | **Not in the released code.** No SU2 files exist in the repository, and the README calls it work in progress (line 260). | Even if it shipped, it would mesh **RCAIDE's own simplified geometry**, not NASA's STEP file. That would be a second geometry. **Our route (SU2 on the STEP mesh → table → project reader class) stays the correct one-geometry route.** |
+| **Supersonic drag** | §3.2 (pp. 4–5): textbook equations for supersonic lift-dependent wave drag (Eq. 13–14) and volume wave drag for wings (Eq. 15) and bodies (Eq. 16). | Matches `Common/Drag/compressibility_drag.py`. | Not used. Our class supplies SU2 drag instead. Could serve as an optional sanity check. |
+| **Mission solver** | §4.2 (p. 9): pseudospectral (Chebyshev) collocation; SciPy `fsolve` or SLSQP; residual tolerance 1×10⁻⁶ (Eq. 50); unknowns include angle of attack and throttle. | Matches: segments set `force_x`/`force_z` residuals. | Report the solver and tolerance in the Method section. The paper **doesn't say whether throttle is bounded at 1.0**, so test §5 step 3(c) is still needed. |
+| **Supersonic validation** | §5.3 Case 2 (pp. 12–13): Concorde, with the afterburner **on**. Validated only on lift-to-drag ratio at two points: Mach 0.93 (L/D 11.3) and Mach 2.02 (L/D 7.1), from a 1980 Aérospatiale/BAe case study [124]. No fuel-burn error is reported. | Concorde is a tutorial, not a VnV validation test. | RCAIDE's supersonic **aerodynamics** has thin validation, so using SU2 for aerodynamics is the right call. The mission/fuel-burn validation is subsonic only: the Boeing 787-8 Madrid–Bogotá flight (AV183) predicted about 47 t of fuel against about 49 t actual, **4.08% deviation** (p. 12). |
+| **Engine model** | Table 2 (p. 7): turbojet and turbofan are "polytropic" cycle models. The turbojet's only reference is [81], a Stanford course reader that the paper itself lists as **"Unpublished … not publicly distributed"** (references, p. 17). The turbofan is benchmarked against GE90 data (GSP; Proesmans & Vos [88]) on p. 10. | Turbofan validation test exists (GE90-94B); no turbojet test. | **The turbojet model's source can't be checked by a reader.** That affects open question Q7: a turbofan model (published, validated) or a separately validated engine deck is easier to defend than RCAIDE's turbojet. To decide with the user. |
+| **Limitations** | §7 (p. 16): quasi-steady pseudospectral method, so not suited to flight-controller design. Solver robustness issues with large sparse 6-DOF eVTOL problems. | — | Neither applies: this study is a quasi-steady point-mass mission. |
 
 ## 4. What this means for the study
 
