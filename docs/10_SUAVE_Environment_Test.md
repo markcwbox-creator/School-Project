@@ -81,3 +81,8 @@ Because of finding 1, the test stopped at `import SUAVE`. Checks (b)–(d) did n
 
 - The Python 3.7.9 install is clean and quarantined. It can be deleted if option A is chosen, since Python 3.9 would replace it.
 - The F-8 calibration cases (`config/calibration_f8.json`) do not depend on SUAVE and can proceed.
+
+## Update 2026-12-17 — superseded
+
+- **Finding 1 cause:** Windows **Smart App Control** (policy `0283ac0f-…`, CodeIntegrity events 3033/3077). It blocked the unsigned 2018 `libsvm`/`liblinear` files because they have no cloud reputation. The installed file is byte-identical to the official PyPI wheel (`libsvm.cp37-win_amd64.pyd` SHA-256 `3d281def…`). No scikit-learn release, old or new, is Authenticode-signed. Smart App Control was left on.
+- **Decision:** switch to RCAIDE, SUAVE's maintained successor. See `docs/11_RCAIDE_Review.md`.

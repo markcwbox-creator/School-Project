@@ -19,21 +19,22 @@ This is the standing materials list for the report. Every tool is used **unmodif
 | # | Software | Version | Role in study | Status | Licence | Download |
 |---|---|---|---|---|---|---|
 | 1 | Python | 3.13.13 | Runs the project scripts (meshing, run matrix, atmosphere, curve fits, checks) | Core | PSF | https://www.python.org/downloads/windows/ |
-| 2 | Python (second install) | 3.7.9 | Runs SUAVE with the libraries it was written for (see §3) | Core, **awaiting go-ahead** | PSF | https://www.python.org/downloads/release/python-379/ |
+| 2 | Python (second install) | 3.7.9 | Was for SUAVE | **Not used** (superseded by RCAIDE, see doc 11) | PSF | https://www.python.org/downloads/release/python-379/ |
 | 3 | OpenVSP (with VSPAERO) | 3.50.4 | Low-cost aerodynamic screening (VSPAERO vortex-lattice) | Core | NASA Open Source Agreement 1.3 | https://openvsp.org/download.php |
 | 4 | SU2 (OpenMP build, `SU2_CFD.exe`) | 8.6.0 | CFD: Euler and RANS flow solutions | Core | LGPL-2.1 | https://github.com/su2code/SU2/releases/tag/v8.6.0 (file `SU2_v8.6.0_win64-omp.zip`) |
 | 5 | Gmsh (Python package) | 4.15.2 | Turns the C608 STEP file into SU2 meshes at 3 refinement levels | Core | GPL-2.0-or-later | https://gmsh.info/ · https://pypi.org/project/gmsh/4.15.2/ |
-| 6 | SUAVE | 2.5.2 (latest release, 17 Mar 2022) | Mission, weight and fuel-burn calculation | Core | LGPL-2.1 | https://github.com/suavecode/SUAVE/releases/tag/2.5.2 |
-| 7 | scikit-learn (for SUAVE) | 0.19.2 | Curve fit inside SUAVE's supersonic SU2 analysis (needs the `GaussianProcess` class, removed in 0.20) | Core, **awaiting go-ahead** | BSD-3-Clause | https://pypi.org/project/scikit-learn/0.19.2/ |
-| 8 | pyKriging (for SUAVE) | 0.2.0 | Imported by SUAVE's supersonic SU2 analysis | Core, **awaiting go-ahead** | MIT | https://pypi.org/project/pyKriging/0.2.0/ |
+| 6 | SUAVE | 2.5.2 (latest release, 17 Mar 2022) | Was the mission tool | **Not used** (superseded by RCAIDE, see doc 11) | LGPL-2.1 | https://github.com/suavecode/SUAVE/releases/tag/2.5.2 |
+| 6b | RCAIDE-LEADS | 2.5.1 (16 Dec 2026, pure Python; wheel SHA-256 59ae3543…f3e9) | Mission, atmosphere, engine and fuel-burn calculation; lift and drag come from the SU2 table | Core, **install test pending** (doc 11) | AGPL-3.0 | https://pypi.org/project/RCAIDE-LEADS/2.5.1/ |
+| 7 | scikit-learn (for SUAVE) | 0.19.2 | Curve fit inside SUAVE's supersonic SU2 analysis (needs the `GaussianProcess` class, removed in 0.20) | **Not used** (blocked by Smart App Control; superseded) | BSD-3-Clause | https://pypi.org/project/scikit-learn/0.19.2/ |
+| 8 | pyKriging (for SUAVE) | 0.2.0 | Imported by SUAVE's supersonic SU2 analysis | **Not used** (superseded) | MIT | https://pypi.org/project/pyKriging/0.2.0/ |
 | 9 | NumPy | 2.5.1 | Arrays and maths for the project scripts | Core | BSD-3-Clause | https://pypi.org/project/numpy/ |
 | 10 | SciPy | 1.18.0 | Interpolation and statistics | Core | BSD-3-Clause | https://pypi.org/project/scipy/ |
 | 11 | pandas | 3.1.2 | Run matrix and results tables | Core | BSD-3-Clause | https://pypi.org/project/pandas/ |
 | 12 | Matplotlib | 3.11.2 | Graphs (polars, violin plots) | Support | Matplotlib (PSF-based) | https://pypi.org/project/matplotlib/ |
 | 13 | scikit-learn (project scripts) | 1.9.1 | General statistics utilities in Python 3.13 | Support | BSD-3-Clause | https://pypi.org/project/scikit-learn/ |
-| 14 | pyCycle | 4.4.0 | Engine (turbofan) performance deck, no afterburner | Pending (Q7; SUAVE's own turbofan model is the alternative) | Apache-2.0 | https://github.com/OpenMDAO/pyCycle |
+| 14 | pyCycle | 4.4.0 | Engine (turbofan) performance deck, no afterburner | Pending (Q7; RCAIDE's own turbofan/turbojet model is the alternative) | Apache-2.0 | https://github.com/OpenMDAO/pyCycle |
 | 15 | OpenMDAO | 3.45.2 | Framework that pyCycle runs on | Pending (Q7) | Apache-2.0 | https://openmdao.org/ |
-| 16 | JSBSim (Python package) | 1.3.3 | Optional flight-simulation cross-check of the mission | Pending (likely dropped now that SUAVE flies the mission) | LGPL-2.1 | https://github.com/JSBSim-Team/jsbsim |
+| 16 | JSBSim (Python package) | 1.3.3 | Optional flight-simulation cross-check of the mission | Pending (likely dropped now that RCAIDE flies the mission) | LGPL-2.1 | https://github.com/JSBSim-Team/jsbsim |
 | 17 | ParaView | latest 6.x (not installed yet) | Viewing SU2 flow results | Support | BSD-3-Clause | https://www.paraview.org/download/ |
 | 18 | Microsoft MPI | 10.x | Only for the SU2 MPI build (not needed by the OpenMP build in use) | Support, optional | MIT | https://learn.microsoft.com/en-us/message-passing-interface/microsoft-mpi |
 | 19 | Git | 2.54.0 | Version control; the project is stored on GitHub | Support | GPL-2.0 | https://git-scm.com/downloads |
@@ -75,6 +76,7 @@ Every downloaded file is logged with its URL, date and SHA-256 checksum in `docs
 
 - Economon, T. D., Palacios, F., Copeland, S. R., Lukaczyk, T. W., & Alonso, J. J. (2016). SU2: An open-source suite for multiphysics simulation and design. *AIAA Journal, 54*(3), 828–846. https://doi.org/10.2514/1.J053813
 - Geuzaine, C., & Remacle, J.-F. (2009). Gmsh: A 3-D finite element mesh generator with built-in pre- and post-processing facilities. *International Journal for Numerical Methods in Engineering, 79*(11), 1309–1331. https://doi.org/10.1002/nme.2579
+- Clarke, M. A., Guidotti, M., Shekar, S. S., Molloy, A., Boggan, C., & Guerrero, Y. N. (2026). RCAIDE: A multidisciplinary analysis toolbox for aircraft design and flight simulation. *Aerospace Science and Technology, 177*, 112328. https://doi.org/10.1016/j.ast.2026.112328
 - Lukaczyk, T. W., Wendorff, A. D., Colonno, M., Economon, T. D., Alonso, J. J., Orra, T. H., & Ilario, C. (2015). SUAVE: An open-source environment for multi-fidelity conceptual vehicle design. *16th AIAA/ISSMO Multidisciplinary Analysis and Optimization Conference* (AIAA 2015-3087). https://doi.org/10.2514/6.2015-3087
 - Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., … Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research, 12*, 2825–2830.
 - McDonald, R. A., & Gloudemans, J. R. (2022). Open Vehicle Sketch Pad: An open source parametric geometry and analysis tool for conceptual aircraft design. *AIAA SciTech 2022 Forum* (AIAA 2022-0004). https://doi.org/10.2514/6.2022-0004

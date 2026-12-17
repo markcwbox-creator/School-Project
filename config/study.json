@@ -32,9 +32,10 @@
       "source": "User answer 2026-12-16 (Q13 option b)"
     },
     "software_stack": {
-      "value": "SUAVE (Karpuk, Liu & Elham 2020 pipeline)",
-      "status": "CONFIRMED",
-      "source": "User answer 2026-12-16 (Q15 option A)"
+      "value": "RCAIDE-LEADS 2.5.1 (mission, atmosphere, engine, fuel) with lift and drag from the SU2 table via a project-side aerodynamics class; no third-party file edited",
+      "status": "CONFIRMED (install test pending)",
+      "source": "User decision 2026-12-17 ('use the newer thing'); review in docs/11_RCAIDE_Review.md",
+      "superseded": "SUAVE 2.5.2 (docs/10_SUAVE_Environment_Test.md)"
     }
   },
   "reference": {
