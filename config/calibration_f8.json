@@ -1,0 +1,50 @@
+{
+  "_readme": "F-8 OWRA oblique-wing calibration cases (gate G2). Approved by the user 2026-12-17 (Ames wing as main case, 9 SU2 runs, approximated fuselage). Source: Kennelly et al. (1999) NASA/TM-1999-209579, docs/papers/nasa_owra/NTRS_20050243387.pdf. Status tags as in study.json.",
+  "status": "CONFIRMED",
+  "source_report": "NASA/TM-1999-209579 (Kennelly, Carmichael, Smith, Strong & Kroo, 1999)",
+  "configuration": {
+    "wing": {"value": "Ames wing, aspect ratio 10.47, low pivot (config 1, LP), all controls 0 deg", "source": "Table 1, Table 2"},
+    "airfoils": {"value": {"root": "OW 70-10-14", "85pct_semispan": "OW 70-10-12"}, "source": "Fig. 3(a), 3(b) coordinate tables"},
+    "fuselage": {"value": "approximated from Table 1 (length 55.677 in, max depth 6.589 in at sta 11.850, max width 5.278 in at sta 32.828, base dia 3.750 in) and the Fig. 2 drawing; inlet faired over", "status": "APPROXIMATION - must be stated in the report"},
+    "tails": {"value": "NACA 65A006, 45 deg quarter-chord sweep; dimensions from Table 1", "source": "Table 1"}
+  },
+  "reference_values_model_scale": {
+    "area_in2": 326.97,
+    "chord_in": 5.587,
+    "span_in": 58.524,
+    "moment_center": "on model centerline at the wing pivot (0.40 root chord)",
+    "source": "Table 1, Test Procedure section"
+  },
+  "tunnel_conditions": {
+    "dynamic_pressure_psf": 700,
+    "reynolds_reference_chord": [2.5e6, 3.9e6],
+    "note": "Re varies with Mach at constant q; the exact Re per run is read from the report's run data when digitizing. Euler runs need only Mach and angle; Re is used for the friction estimate.",
+    "corrections_applied_in_tunnel": "angle corrected for flow angularity (0.02-0.10 deg); NO blockage or buoyancy corrections; base pressure corrected (look-up table for runs without cavity pressure)"
+  },
+  "cases": [
+    {"id": "F8_M1.40_S60_A0", "mach": 1.40, "sweep_deg": 60, "aoa_deg": 0.0},
+    {"id": "F8_M1.40_S60_A3", "mach": 1.40, "sweep_deg": 60, "aoa_deg": 3.0},
+    {"id": "F8_M1.40_S60_A6", "mach": 1.40, "sweep_deg": 60, "aoa_deg": 6.0},
+    {"id": "F8_M1.20_S45_A0", "mach": 1.20, "sweep_deg": 45, "aoa_deg": 0.0},
+    {"id": "F8_M1.20_S45_A3", "mach": 1.20, "sweep_deg": 45, "aoa_deg": 3.0},
+    {"id": "F8_M1.20_S45_A6", "mach": 1.20, "sweep_deg": 45, "aoa_deg": 6.0},
+    {"id": "F8_M0.80_S30_A0", "mach": 0.80, "sweep_deg": 30, "aoa_deg": 0.0},
+    {"id": "F8_M0.80_S30_A3", "mach": 0.80, "sweep_deg": 30, "aoa_deg": 3.0},
+    {"id": "F8_M0.80_S30_A6", "mach": 0.80, "sweep_deg": 30, "aoa_deg": 6.0}
+  ],
+  "solver": {"value": "SU2 8.6.0 Euler (config/su2_euler_template.cfg) + flat-plate friction estimate; medium mesh (L2) plus the 3-level mesh check at the Mach 1.40 case", "status": "PROPOSED"},
+  "wind_tunnel_comparison": {
+    "quantities": ["CL vs alpha", "CD at matched CL", "Cm vs CL", "rolling moment Cl vs alpha (sign and size)"],
+    "data_form": "plotted only; curves must be digitized. Which figure holds each case is OPEN until the figures are indexed",
+    "digitizing_tool": {"value": null, "status": "OPEN", "source": "needs a decision: a new tool (e.g. WebPlotDigitizer) would be added to the materials list"}
+  },
+  "pass_criteria_gate_G2": {
+    "lift_curve_slope_within_pct": 5,
+    "CL_at_fixed_alpha_abs": 0.03,
+    "CD_at_fixed_CL_within_pct": 10,
+    "Cm_slope_within_pct": 15,
+    "rolling_moment": "correct sign",
+    "status": "PROPOSED"
+  },
+  "limits_rule_S7": "Use only alpha <= 10 deg (report: poor transonic repeatability above ~10 deg). All 9 cases are 0-6 deg."
+}

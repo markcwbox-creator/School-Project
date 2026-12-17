@@ -1,0 +1,8 @@
+# Pinned packages for the quarantined SUAVE environment (Python 3.7.9).
+# See docs/08_Security_and_Liability_Rules.md rule S4: install nothing else here.
+numpy==1.16.6
+scipy==1.2.3
+scikit-learn==0.19.2
+matplotlib==3.0.3
+plotly==4.14.3
+pyKriging==0.2.0

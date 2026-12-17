@@ -84,6 +84,8 @@ def check_s2():
     for rel, row in logged.items():
         p = ROOT / rel
         if not p.exists():
+            if rel.startswith("tools/"):   # local-only installers, not in git; checked where present
+                continue
             problems.append(f"S2 logged file missing: {rel}")
             continue
         if not row.get("source_url", "").startswith("https://"):
