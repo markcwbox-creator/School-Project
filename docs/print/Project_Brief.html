@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oblique-Wing C608 Fuel Study: Full Project Brief</title>
+<style>
+  @page { size: Letter; margin: 0.75in 0.8in 0.8in 0.8in; }
+  body { font-family: Georgia, "Times New Roman", serif; font-size: 11pt; line-height: 1.42; color: #111; }
+  h1 { font-size: 23pt; margin: 0 0 4pt 0; }
+  h2 { font-size: 15pt; border-bottom: 1.5px solid #333; padding-bottom: 2pt; margin-top: 0; page-break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 13pt 0 4pt 0; page-break-after: avoid; }
+  .part { page-break-before: always; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt 0; font-size: 9.6pt; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #777; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+  th { background: #e6e6e6; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.2pt; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; background: #f3f3f3; border: 1px solid #ccc;
+        padding: 6pt; white-space: pre-wrap; page-break-inside: avoid; line-height: 1.3; }
+  .box { border: 1.5px solid #333; padding: 6pt 9pt; margin: 8pt 0; page-break-inside: avoid; }
+  .warn { border-left: 5px solid #b00; background: #fbeeee; padding: 5pt 9pt; margin: 8pt 0; page-break-inside: avoid; }
+  .tip { border-left: 5px solid #06c; background: #eef4fb; padding: 5pt 9pt; margin: 8pt 0; page-break-inside: avoid; }
+  .ok { border-left: 5px solid #080; background: #eef8ee; padding: 5pt 9pt; margin: 8pt 0; page-break-inside: avoid; }
+  .tag { font-family: Consolas, monospace; font-size: 8.3pt; padding: 0 3pt; border: 1px solid #666; border-radius: 2pt; white-space: nowrap; }
+  .small { font-size: 9pt; color: #444; }
+  .toc td { border: none; padding: 0 4pt; font-size: 9.8pt; }
+  ol li, ul li { margin-bottom: 2pt; }
+  .line { border-bottom: 1px solid #bbb; height: 18pt; }
+  .ref p { margin: 0 0 5pt 0; padding-left: 22pt; text-indent: -22pt; font-size: 10pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<h1>Oblique-Wing C608 Fuel Study</h1>
+<p style="font-size:13.5pt;margin-top:0">Full project brief: everything you need to know, in one place</p>
+<p class="small"><b>Edition:</b> 17 December 2026. This brief replaces the earlier "Project Guide" wherever they differ: it includes every decision made up to today. The project files are in the GitHub repository <span class="mono">markcwbox-creator/School-Project</span>, and every file named here is in it.</p>
+
+<div class="box">
+<b>How to read this brief</b>
+<ul>
+<li><b>Short on time?</b> Read Part 1 (the study on one page), Part 2 (decisions made), Part 3 (decisions still needed) and Part 16 (next steps).</li>
+<li>Parts 4–12 explain the method, one stage at a time. Parts 13–14 are the materials list and the security rules. Parts 15–18 are the economics summary, next steps, glossary and references.</li>
+<li><b>Tags used throughout:</b>
+  <ul>
+  <li><span class="tag">DECIDED</span> means you made the decision, or it is taken from your research document.</li>
+  <li><span class="tag">PROPOSED</span> means it is my suggestion and still needs your OK.</li>
+  <li><span class="tag">OPEN</span> means it is blocked until you answer.</li>
+  </ul></li>
+<li>The single source of truth for every number is <span class="mono">config/study.json</span>. Each value in it carries one of the same three statuses and a source.</li>
+</ul>
+</div>
+
+<h3>Contents</h3>
+<table class="toc">
+<tr><td>1</td><td>The study on one page</td></tr>
+<tr><td>2</td><td>Decisions already made</td></tr>
+<tr><td>3</td><td>Decisions still needed from you</td></tr>
+<tr><td>4</td><td>What feeds into what: the full pipeline</td></tr>
+<tr><td>5</td><td>Geometry: one file for everything</td></tr>
+<tr><td>6</td><td>Meshing essentials</td></tr>
+<tr><td>7</td><td>The three simulation tiers and how cheap work is promoted to expensive work</td></tr>
+<tr><td>8</td><td>Angle of attack: the narrow band, with no extrapolation</td></tr>
+<tr><td>9</td><td>Engine, no afterburner, and the speed-limited rule</td></tr>
+<tr><td>10</td><td>Mission and fuel in SUAVE (and why an older Python is needed)</td></tr>
+<tr><td>11</td><td>Calibration and validation: ONERA M6 and the NASA F-8 oblique wing</td></tr>
+<tr><td>12</td><td>Pass/fail gates and uncertainty</td></tr>
+<tr><td>13</td><td>Materials list (all software, with download links)</td></tr>
+<tr><td>14</td><td>Security and liability rules (DO NOT DO)</td></tr>
+<tr><td>15</td><td>Economics: what it costs to run</td></tr>
+<tr><td>16</td><td>Next steps, in order</td></tr>
+<tr><td>17</td><td>Glossary</td></tr>
+<tr><td>18</td><td>References and reading list</td></tr>
+</table>
+
+<!-- ============================== 1 ============================== -->
+<div class="part">
+<h2>1. The study on one page</h2>
+
+<div class="box">
+<b>Research question.</b> Does an oblique-wing version of NASA's C608 aircraft (the X-59 low-boom design used in the 3rd AIAA Sonic Boom Prediction Workshop) burn less fuel than the standard C608 on an 800-mile mission carrying 200 kg of cargo?
+</div>
+
+<table>
+<tr><th style="width:28%">Item</th><th>What it is</th></tr>
+<tr><td>Baseline aircraft</td><td>NASA C608 (X-59 design). Official geometry file <span class="mono">c608_boomworkshop_v5_whole.stp</span> from NASA's workshop site <span class="tag">DECIDED</span></td></tr>
+<tr><td>Modification</td><td>The C608's wing replaced by a single oblique (pivoting, "scissor") wing. Pivot position is measured as a fraction of the root chord <span class="tag">DECIDED</span>. The number of designs is <span class="tag">OPEN</span> (Q2).</td></tr>
+<tr><td>Mission</td><td>800 miles, 200 kg payload. Takeoff and landing are excluded. Speeds and altitudes come from your flight table, which has 11 conditions from Mach 0.4 at 3,000 m up to Mach 2.0 at 18,000 m.</td></tr>
+<tr><td>Official cruise condition (NASA)</td><td>Mach 1.4 at 53,200 ft, U.S. Standard Atmosphere 1976. Reference area 37.16 m² for the half model, so 74.32 m² for the whole aircraft.</td></tr>
+<tr><td>Engine rule</td><td>No afterburner, ever. If a design can't reach a speed on dry thrust, it flies the fastest speed it can and the run is flagged <span class="mono">SPEED_LIMITED</span> <span class="tag">DECIDED</span></td></tr>
+<tr><td>Main tools</td><td>Gmsh (meshing) → SU2 (CFD) → a lift and drag table → SUAVE (mission and fuel). VSPAERO in OpenVSP is used for low-cost screening.</td></tr>
+<tr><td>Atmosphere</td><td>ISA / U.S. Standard Atmosphere 1976 <span class="tag">DECIDED</span></td></tr>
+<tr><td>Calibration</td><td>ONERA M6 (standard SU2 check), then NASA's F-8 oblique-wing wind-tunnel data up to Mach 1.40 <span class="tag">PROPOSED</span></td></tr>
+<tr><td>Output</td><td>Fuel burned by each design over the 800 miles, with an uncertainty range (Monte Carlo), and a flag for any design that could not fly the planned speeds.</td></tr>
+</table>
+
+<h3>The method in five sentences</h3>
+<ol>
+<li>Every design starts as the same official NASA shape. Only the wing changes.</li>
+<li>A low-cost tool (VSPAERO) screens many wing options, and only the promising ones go on to the expensive flow solver (SU2).</li>
+<li>SU2 computes lift and drag at a few angles of attack per speed, inside the narrow band that normal cruise flight actually uses. Nothing outside that band is guessed.</li>
+<li>Those numbers form a table. SUAVE flies the 800-mile mission with it, using an engine model with no afterburner, and adds up the fuel.</li>
+<li>Every step has a numeric pass/fail check. The whole chain is first tested against real NASA wind-tunnel data for an oblique wing.</li>
+</ol>
+</div>
+
+<!-- ============================== 2 ============================== -->
+<div class="part">
+<h2>2. Decisions already made</h2>
+<table>
+<tr><th style="width:24%">Topic</th><th>Decision</th><th style="width:22%">Where it's recorded</th></tr>
+<tr><td>CFD solver</td><td>SU2 (version 8.6.0, OpenMP build)</td><td>Materials list</td></tr>
+<tr><td>Atmosphere</td><td>ISA / U.S. Standard Atmosphere 1976</td><td><span class="mono">study.json</span></td></tr>
+<tr><td>Pivot measure</td><td>Fraction of root chord</td><td><span class="mono">study.json</span></td></tr>
+<tr><td>Afterburner</td><td>Never used. Dry thrust only.</td><td><span class="mono">study.json</span>, Part 9</td></tr>
+<tr><td>Unreachable speed (Q13)</td><td>Fly the fastest speed the design can hold on dry thrust. Flag the run <span class="mono">SPEED_LIMITED</span> and state it explicitly in the results.</td><td><span class="mono">study.json</span></td></tr>
+<tr><td>Angle of attack</td><td>Narrow band around cruise only, no extrapolation outside the SU2 angles</td><td>Part 8</td></tr>
+<tr><td>Software stack (Q15)</td><td>SUAVE for mission and fuel, following the published pipeline of Karpuk, Liu & Elham (2020)</td><td><span class="mono">study.json</span></td></tr>
+<tr><td>Baseline geometry (Q1)</td><td>The official NASA STEP file (whole aircraft)</td><td><span class="mono">study.json</span>, Part 5</td></tr>
+<tr><td>Geometry files</td><td>One geometry file for all software. SU2 runs natively on a mesh of the STEP file, and SUAVE receives SU2's results plus dimensions measured from the same STEP.</td><td>Part 5</td></tr>
+<tr><td>Third-party software</td><td>Used <b>unmodified</b>, in its latest official release. No patching or debugging of downloaded packages.</td><td>Part 14, rule S5</td></tr>
+<tr><td>SUAVE's broken function</td><td>Handled by running SUAVE in the older environment it was written for (Python 3.7.9 + scikit-learn 0.19.2), rather than editing SUAVE. The go-ahead to install it is still <span class="tag">OPEN</span>.</td><td>Part 10</td></tr>
+<tr><td>Low-resolution SU2</td><td>Most runs on the coarse mesh. A few medium and fine runs measure the coarse-mesh error.</td><td>Parts 7, 15</td></tr>
+<tr><td>Security</td><td>Formal DO NOT DO rules, enforced by an automatic test</td><td>Part 14</td></tr>
+<tr><td>Materials section</td><td>A standing list of every tool, with version, licence and download link</td><td>Part 13</td></tr>
+</table>
+</div>
+
+<!-- ============================== 3 ============================== -->
+<div class="part">
+<h2>3. Decisions still needed from you</h2>
+<p>These are the open items, starting with the ones that block the most work. The blank lines are for your answers.</p>
+<table>
+<tr><th style="width:6%">#</th><th style="width:40%">Question</th><th>Why it matters / my suggestion</th></tr>
+<tr><td>A</td><td><b>Go-ahead to install</b> Python 3.7.9 + scikit-learn 0.19.2 + pyKriging 0.2.0 in their own folder, then test unmodified SUAVE</td><td>Needed before SUAVE can use SU2 data. Security reasoning is in Part 10.</td></tr>
+<tr><td>B</td><td><b>Approve the F-8 calibration plan</b> (Ames wing, 9 SU2 runs, approximated fuselage)</td><td>See Part 11. Without calibration the results can't be trusted.</td></tr>
+<tr><td>Q2</td><td>How many oblique-wing designs? One (50% pivot, C608 aspect ratio), or 3 pivots × 22 aspect ratios?</td><td>Suggestion: screen all of them in VSPAERO, and send only the best 1–3 to SU2.</td></tr>
+<tr><td>Q10</td><td>Weights (empty weight, fuel, takeoff weight). The STEP file contains <b>none</b>. Use (a) NASA's published X-59 figures, cited, or (b) SUAVE's weight-estimate formulas?</td><td>Needed to work out lift required and fuel burn. Suggestion: (a), with (b) as a cross-check.</td></tr>
+<tr><td>Q14</td><td>SU2 angle-of-attack budget: A = 3 angles everywhere (135 runs), B = 112 runs, C = 102 runs</td><td>Suggestion: A, on the coarse mesh (about 45 hours of PC time)</td></tr>
+<tr><td>Q3</td><td>Sweep definition: does 0° mean a straight wing (perpendicular to the fuselage)?</td><td>Every sweep number depends on it.</td></tr>
+<tr><td>Q4</td><td>Mission split between subsonic and supersonic cruise; keep the Mach 1.7 and 2.0 rows?; fix the "sound barrier crossing (down)" row</td><td>NASA describes the X-59 as designed to cruise at about Mach 1.4.</td></tr>
+<tr><td>Q5</td><td>Wing planform (elliptic or straight-tapered) and airfoil</td><td>The F-8 airfoils (Part 11) are one documented option.</td></tr>
+<tr><td>Q6</td><td>How the wing attaches: on a pylon above the fuselage, or at the old wing position</td><td>The F-8 tests found a raised pivot added drag.</td></tr>
+<tr><td>Q7</td><td>Engine model: SUAVE's built-in turbofan, or NASA pyCycle</td><td>With SUAVE chosen, its own turbofan model means one less tool to defend.</td></tr>
+<tr><td>Q8</td><td>OK to use VSPAERO's normal subsonic mode for Mach 0.4–0.9?</td><td>Otherwise every subsonic point needs SU2.</td></tr>
+<tr><td>Q9</td><td>The fuel-saving goal: a new target, or "measure the difference with a 95% interval"?</td><td>Defines what counts as a "yes" for the hypothesis.</td></tr>
+<tr><td>Q11</td><td>Any cloud budget (AWS) or Kaggle account?</td><td>Only matters if your PC is too slow.</td></tr>
+<tr><td>Q12</td><td>Should the GitHub repository be public or private?</td><td>It is public now.</td></tr>
+</table>
+<p class="small">Answers:</p>
+<div class="line"></div><div class="line"></div><div class="line"></div><div class="line"></div>
+</div>
+
+<!-- ============================== 4 ============================== -->
+<div class="part">
+<h2>4. What feeds into what: the full pipeline</h2>
+<pre>
+ NASA C608 STEP file  ----------------------------+------------------------------+
+ (one geometry file)                              |                              |
+        |                                         | measured dimensions          |
+        v                                         | (areas, lengths, chords)     |
+ [1] CAD edit: remove C608 wing, add oblique      |                              |
+     wing at pivot/sweep/AR  (Gmsh CAD kernel)    |                              |
+        |                                         |                              |
+        v                                         v                              |
+ [2] Gmsh meshes: L1 coarse / L2 medium / L3 fine        [6] Friction drag       |
+        |                                                (flat-plate estimate    |
+        v                                                 from wetted areas)     |
+ [3] SU2 Euler (most runs, coarse)  ---&gt; CL, CD, moments per run                 |
+     SU2 RANS (a few validation runs)                         |                  |
+        |                                                     |                  |
+        v                                                     v                  |
+ [4] Gates: residuals, mesh study (GCI), held-out angle check (G5), RANS check (G4)
+        |
+        v
+ [5] Curve fit inside the SU2 angle band (lift: straight line; drag: quadratic
+     in lift), no extrapolation --&gt; plain-text lift/drag table (AoA, Mach, CL, CD)
+        |
+        v
+ [7] SUAVE 2.5.2 (unmodified, Python 3.7 environment)
+        reads: plain-text table  +  weights (Q10)  +  engine model (Q7, dry only)
+               +  mission profile (800 mi, 200 kg)  +  US Std Atmosphere 1976
+        |
+        v
+ [8] Reachability: is dry thrust &gt;= drag at each speed?  yes -&gt; fly as planned
+                                                         no  -&gt; fastest reachable
+                                                                speed, SPEED_LIMITED
+        v
+ [9] Fuel burned per design  --&gt;  [10] Monte Carlo uncertainty (n = 2000)
+        --&gt; violin plots, difference vs baseline with 95% interval
+
+ Running alongside: [V] calibration -- ONERA M6 and NASA F-8 oblique wing
+                    (same mesh/SU2 settings, compared with wind-tunnel data)
+ Screening before [3]: VSPAERO (OpenVSP) ranks many wing options cheaply.
+</pre>
+
+<table>
+<tr><th style="width:5%">Step</th><th style="width:18%">Tool</th><th>Takes in</th><th>Puts out</th></tr>
+<tr><td>1</td><td>Gmsh (CAD part)</td><td>C608 STEP; pivot, sweep, aspect ratio, airfoil</td><td>Oblique-wing geometry, derived from the official file</td></tr>
+<tr><td>2</td><td>Gmsh</td><td>Geometry; size factors 1.4 / 1.0 / 0.714</td><td>3 meshes per design (<span class="mono">.su2</span>)</td></tr>
+<tr><td>3</td><td>SU2 8.6.0</td><td>Mesh; Mach, angle, ISA conditions (from <span class="mono">scripts/isa.py</span>); template <span class="mono">.cfg</span></td><td>Lift, drag and moment coefficients; convergence history</td></tr>
+<tr><td>4</td><td>Project scripts</td><td>SU2 results</td><td>Pass/fail record (<span class="mono">results/gates.md</span>)</td></tr>
+<tr><td>5</td><td><span class="mono">scripts/aoa_model.py</span></td><td>SU2 points at 3 angles</td><td>Plain-text table; outside the band = empty (NaN)</td></tr>
+<tr><td>6</td><td>Friction estimate</td><td>Wetted areas measured from the STEP; Reynolds number</td><td>Skin-friction drag added to Euler drag</td></tr>
+<tr><td>7</td><td>SUAVE</td><td>Table, weights, engine, mission</td><td>Fuel burned, time, speed and altitude along the mission</td></tr>
+<tr><td>8</td><td><span class="mono">scripts/reachability.py</span></td><td>Drag, maximum dry thrust, weight</td><td>Status per point: <span class="mono">REACHABLE</span> / <span class="mono">UNREACHABLE_DRY</span> / <span class="mono">NO_TRIM</span> / <span class="mono">NO_DATA</span>, then the mission is flagged <span class="mono">SPEED_LIMITED</span> if needed</td></tr>
+<tr><td>9–10</td><td>Python (NumPy, SciPy, Matplotlib)</td><td>Fuel results and uncertainty ranges</td><td>Final comparison and graphs</td></tr>
+</table>
+</div>
+
+<!-- ============================== 5 ============================== -->
+<div class="part">
+<h2>5. Geometry: one file for everything</h2>
+<div class="ok"><b>Rule:</b> the official NASA STEP file is the only aircraft shape in the study. No second geometry file is ever made for another program.</div>
+<ul>
+<li><b>Source:</b> <span class="mono">c608_boomworkshop_v5_whole.stp</span> (42 MB, dated 2 August 2019), from <span class="mono">lbpw-ftp.larc.nasa.gov/sbpw3/c608/geometry/</span>. The whole-aircraft version is needed because an oblique wing is not mirror-symmetric, so half-models don't work.</li>
+<li><b>What the file contains:</b> shape only. NASA's case page states the geometry already includes the cruise attitude (it is set at 0° angle of attack with the rotation built in). It contains <b>no weight, fuel or mass data</b>.</li>
+<li><b>Oblique variants:</b> made by editing the STEP in a CAD tool (Gmsh's built-in CAD kernel): remove the C608 wing, then attach the oblique wing. How easy this is depends on whether the wing is a separate piece inside the file. <span class="tag">TO CHECK</span> as the first build task.</li>
+<li><b>SU2</b> runs on a mesh made directly from that geometry.</li>
+<li><b>SUAVE</b> never gets its own shape. It reads SU2's lift and drag table through its built-in <span class="mono">training_file</span> option, plus a short list of numbers measured from the STEP (wing area, wetted areas, lengths) for friction drag and weights.</li>
+</ul>
+<div class="tip"><b>Why this matters:</b> two programs working from two different shapes is a liability. Any difference between them would contaminate the comparison. With one shape, every difference between baseline and oblique wing comes from the wing change alone.</div>
+</div>
+
+<!-- ============================== 6 ============================== -->
+<div class="part">
+<h2>6. Meshing essentials</h2>
+<h3>What a mesh is</h3>
+<p>SU2 can't solve the airflow everywhere at once. It splits the air around the aircraft into millions of small cells (tetrahedra and prisms) and solves the flow equations in each one. That collection of cells is the mesh. Smaller cells give more accurate answers but take longer to compute.</p>
+<h3>The three refinement levels (rubric: at least 3)</h3>
+<table>
+<tr><th>Level</th><th>Gmsh <span class="mono">MeshSizeFactor</span></th><th>Cells (relative)</th><th>Use</th></tr>
+<tr><td>L1 coarse</td><td>1.4</td><td>about 0.36×</td><td>Most production runs</td></tr>
+<tr><td>L2 medium</td><td>1.0</td><td>1×</td><td>Spot checks, finalists</td></tr>
+<tr><td>L3 fine</td><td>0.714</td><td>about 2.7×</td><td>Mesh study only</td></tr>
+</table>
+<p>The cell size shrinks by the same ratio (r = 1.4) at each level. That constant ratio is what the <b>Grid Convergence Index</b> (GCI; Roache 1994, Celik et al. 2008) needs. GCI turns the change in results between levels into an error bar, and it requires r ≥ 1.3.</p>
+<h3>Key settings</h3>
+<ul>
+<li><b>Full span</b> (no symmetry plane), because the oblique wing is asymmetric.</li>
+<li><b>Far-field boundary</b> many body lengths away, so the edges of the domain don't disturb the flow.</li>
+<li><b>Euler meshes</b> don't need fine wall layers (no viscosity is modelled). <b>RANS meshes</b> need thin prism layers so the first cell is very close to the wall (y⁺ ≈ 1). The first-cell height comes from <span class="mono">scripts/isa.py</span>; for example, 6.1 × 10⁻⁶ m at 16,800 m altitude and Mach 1.4.</li>
+<li><b>Refinement near shocks</b> and the wing's leading and trailing edges.</li>
+</ul>
+<div class="warn"><b>Known difficulty:</b> Gmsh makes prism layers for 3-D RANS meshes with difficulty. The fallback is wall functions (a coarser first cell plus a wall model), which must be stated if used.</div>
+<p>The full explanation is in <span class="mono">docs/03_Meshing_Explained.md</span>.</p>
+</div>
+
+<!-- ============================== 7 ============================== -->
+<div class="part">
+<h2>7. The three simulation tiers and how cheap work is promoted to expensive work</h2>
+<table>
+<tr><th>Tier</th><th>Tool</th><th>Physics</th><th>Cost per run</th><th>Role</th></tr>
+<tr><td>T1</td><td>VSPAERO (OpenVSP)</td><td>Vortex-lattice (thin-wing theory)</td><td>Minutes</td><td>Screen every wing option, rank them</td></tr>
+<tr><td>T2</td><td>SU2 Euler + friction estimate</td><td>Full compressible flow, captures shocks and wave drag; friction added separately</td><td>About 20 min (coarse) to 1 h (medium)</td><td>Production numbers for the fuel comparison</td></tr>
+<tr><td>T3</td><td>SU2 RANS (Spalart-Allmaras)</td><td>Adds viscosity and boundary layers</td><td>About 12 h</td><td>Checks that Euler + friction is good enough (gate G4)</td></tr>
+</table>
+<h3>Promotion rules</h3>
+<ul>
+<li><b>P1:</b> only the best-ranked VSPAERO designs (plus the baseline) go to SU2.</li>
+<li><b>P2:</b> every SU2 design runs at the mission's steady flight conditions, at 3 angles in the narrow band.</li>
+<li><b>P3:</b> a few conditions (cruise, transonic) are repeated in RANS to check Euler + friction.</li>
+</ul>
+<h3>Why most work can be done on the coarse mesh</h3>
+<p>This is standard practice, on two conditions:</p>
+<ol>
+<li><b>Measure the coarse-mesh error.</b> Run a handful of cases on all three levels and compute the GCI. That difference becomes an error bar in the results.</li>
+<li><b>Compare designs on the same mesh rules.</b> The baseline and oblique wing get identical mesh settings, so much of the coarse-mesh error cancels. The <i>difference</i> in fuel is more trustworthy than either fuel number alone.</li>
+</ol>
+</div>
+
+<!-- ============================== 8 ============================== -->
+<div class="part">
+<h2>8. Angle of attack: the narrow band, with no extrapolation</h2>
+<h3>The idea</h3>
+<p>In steady cruise, an aircraft only uses a small range of angles of attack: the angle needed to hold its weight, which falls slowly as fuel burns off. So SU2 is only run in a <b>narrow band</b> that brackets the trimmed angle between the start and end of the mission. Nothing outside the SU2 angles is ever estimated.</p>
+<ul>
+<li><b>3 SU2 angles per condition</b> (budget option A).</li>
+<li><b>Lift</b> is fitted as a straight line in angle of attack, the textbook linear lift curve.</li>
+<li><b>Drag</b> is fitted as a quadratic in lift (the textbook drag polar: CD = c₀ + c₁·CL + c₂·CL²).</li>
+<li><b>Outside the band, the value is empty (NaN).</b> If the mission would need an angle outside the band, that point is marked rather than guessed.</li>
+<li>VSPAERO is only used to decide <i>where</i> to put the band, never for the values.</li>
+<li><b>Gate G5</b> checks the fit: one extra SU2 angle, halfway between two fitted angles and left out of the fit, must match within |ΔCL| ≤ 0.015 and |ΔCD| ≤ 10 counts (or 5%).</li>
+</ul>
+<p>The code is <span class="mono">scripts/aoa_model.py</span>, tested by <span class="mono">scripts/tests/test_aoa_and_reachability.py</span> (14 of 14 checks pass).</p>
+
+<h3>Published justification (open access)</h3>
+<ul>
+<li><b>Karpuk, Liu & Elham (2020), <i>Aerospace</i> 7(7), 87.</b> They used SUAVE + OpenVSP + SU2 Euler + a friction estimate to compute mission fuel. In Section 6 they compared Euler + friction with RANS, and it matched inside the mission's lift range (CL about 0.1–0.35) but drifted outside it. That directly supports restricting to the band.</li>
+<li><b>Zhang, Jungo, Gastaldi & Melin (2018), <i>Aerospace</i> 5(2), 47.</b> Section 5.1 shows vortex-lattice and SU2 Euler lift agreeing between −5° and +5°. Section 5.2 builds lookup tables of lift and drag for flight simulation, the same idea as the table here.</li>
+</ul>
+<div class="box"><b>Suggested sentence for your report:</b> "Following Karpuk, Liu and Elham (2020), aerodynamic coefficients were computed with SU2 Euler solutions plus a flat-plate skin-friction estimate, restricted to the angle-of-attack band required for steady cruise. Those authors showed this approach agrees with RANS within the mission lift-coefficient range. The resulting coefficients were tabulated for mission analysis (cf. Zhang et al., 2018), and no values were extrapolated beyond the computed angles."</div>
+</div>
+
+<!-- ============================== 9 ============================== -->
+<div class="part">
+<h2>9. Engine, no afterburner, and the speed-limited rule</h2>
+<ul>
+<li>The X-59 uses a GE F414-GE-100, whose detailed performance data aren't public. The study uses an unclassified substitute engine model instead of estimates of F414 data <span class="tag">DECIDED</span>.</li>
+<li><b>Which model</b> is <span class="tag">OPEN</span> (Q7):
+  <ul>
+  <li><b>SUAVE's built-in turbofan:</b> keeps everything inside the published stack.</li>
+  <li><b>NASA pyCycle:</b> a mixed-flow turbofan example loosely based on the F110 (Hendricks & Gray, 2019). Its afterburner would be switched off.</li>
+  </ul></li>
+<li><b>No afterburner, ever.</b> Only maximum dry thrust is available.</li>
+</ul>
+<h3>Reachability statuses (per flight condition)</h3>
+<table>
+<tr><th>Status</th><th>Meaning</th></tr>
+<tr><td class="mono">REACHABLE</td><td>Dry thrust ≥ drag at the trimmed angle</td></tr>
+<tr><td class="mono">UNREACHABLE_DRY</td><td>The aircraft can hold its weight there, but drag exceeds maximum dry thrust</td></tr>
+<tr><td class="mono">NO_TRIM</td><td>The lift needed requires an angle outside the SU2 band</td></tr>
+<tr><td class="mono">NO_DATA</td><td>No SU2 data for that condition</td></tr>
+</table>
+<div class="box"><b>Mission rule <span class="tag">DECIDED</span>:</b> if a design can't reach a planned speed, it flies the fastest speed it can hold on dry thrust. The run is flagged <span class="mono">SPEED_LIMITED</span> and called out explicitly in the results, along with its longer trip time.</div>
+</div>
+
+<!-- ============================== 10 ============================== -->
+<div class="part">
+<h2>10. Mission and fuel in SUAVE (and why an older Python is needed)</h2>
+<h3>Why SUAVE</h3>
+<p>SUAVE is a peer-reviewed, open-source aircraft design environment from Stanford (Lukaczyk et al., 2015). Karpuk, Liu & Elham (2020) used it with OpenVSP and SU2 Euler to compute mission fuel. Using it means the mission and fuel method is a published one, not something written for this project.</p>
+<h3>How the SU2 table gets into SUAVE</h3>
+<p>SUAVE's supersonic SU2 analysis has a <span class="mono">training_file</span> setting (<span class="mono">SU2_inviscid_Super.py</span>, lines 198–222). Given a plain-text file with columns <i>angle of attack, Mach, CL, CD</i>, it uses that table instead of running SU2 itself. This is a built-in option, not a modification.</p>
+<h3>The problem in the official release</h3>
+<ul>
+<li>The latest official SUAVE is 2.5.2 (17 March 2022). The last code change on GitHub was in February 2024.</li>
+<li>Its supersonic SU2 analysis fits its curve with <span class="mono">sklearn.gaussian_process.GaussianProcess</span>, a class scikit-learn removed in version 0.20 (2018). It also imports <span class="mono">pyKriging</span>.</li>
+<li>This was checked on both official GitHub branches. Your local copy matches them exactly, so the problem is in the official release.</li>
+<li>So unmodified SUAVE can't run that path with any current scikit-learn.</li>
+</ul>
+<h3>The fix: the environment it was written for, not edited code</h3>
+<table>
+<tr><th>Item</th><th>Version</th><th>Why this version</th></tr>
+<tr><td>Python</td><td>3.7.9</td><td>scikit-learn 0.19.2 only has Windows builds up to Python 3.7. SUAVE needs 3.6 or newer. 3.7.9 is the last 3.7 with an official Windows installer.</td></tr>
+<tr><td>scikit-learn</td><td>0.19.2</td><td>The last version that still has <span class="mono">GaussianProcess</span></td></tr>
+<tr><td>pyKriging</td><td>0.2.0</td><td>Imported by the same SUAVE file</td></tr>
+</table>
+<h3>Security check of the old versions</h3>
+<p>The OSV.dev vulnerability database (checked 16 December 2026) lists three advisories for scikit-learn 0.19.2. None affects this study's use:</p>
+<table>
+<tr><th>Advisory</th><th>What it is</th><th>Applies here?</th></tr>
+<tr><td>CVE-2020-13092 (disputed)</td><td>Opening an untrusted saved model with <span class="mono">joblib.load</span> can run code</td><td>No. Forbidden by rule S1, and enforced by an automatic test</td></tr>
+<tr><td>CVE-2020-28975 (disputed)</td><td>A crafted SVM model file can crash the program</td><td>No. No SVM models are used</td></tr>
+<tr><td>CVE-2024-5206</td><td>A text-processing tool keeps extra training words</td><td>No. No text processing and no sensitive data</td></tr>
+</table>
+<p>Python 3.7 has had no security fixes since June 2023. That's why the 3.7 environment is quarantined: offline, used only for SUAVE, and reading only this project's own plain-text results (rule S4).</p>
+<div class="warn"><b>One method caveat:</b> SUAVE's curve fit (a Gaussian process) will return a value at any angle, including outside the SU2 band. So the project's own scripts check, after each mission, that every angle SUAVE used lies inside the SU2 band. Any point outside it is flagged. That check is project code; SUAVE itself is not changed.</div>
+<p class="small">Alternative if the old environment won't install: SUAVE (current Python) flies the mission, and the project's own tested table code supplies lift and drag. It is listed only as a fallback.</p>
+</div>
+
+<!-- ============================== 11 ============================== -->
+<div class="part">
+<h2>11. Calibration and validation: ONERA M6 and the NASA F-8 oblique wing</h2>
+<h3>Step 1: ONERA M6, the standard SU2 check</h3>
+<p>A swept wing with published surface-pressure data (Schmitt & Charpin, 1979), at Mach 0.84. It is already set up and running on your PC: a 100-iteration smoke test gave CL 0.2849 and CD 0.01195. It checks that SU2 and the mesh settings are correct (gates G0 and G1).</p>
+
+<h3>Step 2: NASA F-8 oblique wing, the real calibration <span class="tag">PROPOSED</span></h3>
+<p>NASA tested a 0.087-scale F-8 fighter model fitted with an oblique wing in the Ames 11-Foot Transonic Wind Tunnel. All three reports are public U.S. government works, downloaded to <span class="mono">docs/papers/nasa_owra/</span>.</p>
+<table>
+<tr><th>Report</th><th>Pages</th><th>Content</th></tr>
+<tr><td>Kennelly et al. (1999), NASA/TM-1999-209579. <b>Main case.</b></td><td>581</td><td>"Ames wing": aspect ratio 10.47, supercritical airfoils 14% → 12% thick</td></tr>
+<tr><td>Kennelly et al. (1990), NASA TM-102230</td><td>436</td><td>"Rockwell wing", same model and conditions: a second check</td></tr>
+<tr><td>Graham, Jones & Summers (1973), NASA TM X-62,273</td><td>92</td><td>Earlier elliptical wing. Scanned images only</td></tr>
+</table>
+<h3>How extensive the data are (main case)</h3>
+<ul>
+<li><b>Sweep:</b> 0°, 30°, 45°, 60°, 65°. <b>Mach:</b> 0.30 to 1.40 (11 values). <b>Angle of attack:</b> −5° to +18°.</li>
+<li><b>Measured:</b> all six force and moment components, including the rolling and yawing moments unique to oblique wings. Also oil-flow pictures.</li>
+<li><b>Geometry:</b> airfoil coordinates and wing and tail dimensions are fully tabulated.</li>
+<li><b>Published trend to reproduce:</b> 60° sweep is best at supersonic speeds up to Mach 1.40.</li>
+</ul>
+<h3>Catches</h3>
+<ul>
+<li><b>Forces are plotted, not tabulated.</b> Curves must be read off the graphs (digitized), and the reading error added to the uncertainty.</li>
+<li><b>Fuselage only partly defined</b> (length, depth, width, a drawing). It would be approximated, and the approximation stated.</li>
+<li><b>No tunnel-wall corrections were applied,</b> and drag precision was limited. Repeatability was poor above about 10° angle of attack in some transonic runs, which is well above the cruise band.</li>
+</ul>
+<h3>Proposed plan: 9 SU2 runs</h3>
+<ol>
+<li>Rebuild the F-8 model (Ames wing, low pivot) from the report's tables.</li>
+<li>Run SU2 Euler + friction at 3 angles between 0° and 6°:
+  <ul>
+  <li>Mach 1.40 at 60° sweep;</li>
+  <li>Mach 1.20 at 45°;</li>
+  <li>Mach 0.80 at 30°.</li>
+  </ul></li>
+<li>Compare with the digitized curves. Proposed limits: |ΔCL| ≤ 0.03, drag within 10%, rolling moment of the correct sign.</li>
+</ol>
+</div>
+
+<!-- ============================== 12 ============================== -->
+<div class="part">
+<h2>12. Pass/fail gates and uncertainty</h2>
+<table>
+<tr><th>Gate</th><th>What is checked</th><th>Pass if</th><th>If it fails</th></tr>
+<tr><td>G0</td><td>SU2 tutorial case</td><td>Runs; density residual drops ≥ 6 orders of magnitude</td><td>Fix the installation</td></tr>
+<tr><td>G1 Euler</td><td>ONERA M6 pressure vs experiment, 7 stations</td><td>Mean |ΔCp| ≤ 0.10 away from the shock; shock within ±8% chord</td><td>Refine near the shock</td></tr>
+<tr><td>G1 mesh</td><td>GCI on CL, CD</td><td>GCI ≤ 2% (CL), ≤ 5% (CD); asymptotic ratio 0.9–1.1</td><td>Add a finer level</td></tr>
+<tr><td>G2</td><td>Oblique-wing calibration (F-8)</td><td>Lift-curve slope within 5%; minimum drag within 10%; pitching-moment slope within 15%; roll trend correct sign</td><td>Check the geometry rebuild and mesh</td></tr>
+<tr><td>G3</td><td>GCI on C608</td><td>Same as G1 mesh</td><td>Use L3 as the production mesh</td></tr>
+<tr><td>G4</td><td>Euler + friction vs RANS</td><td>|ΔCD| ≤ 10%; |ΔCL| ≤ 5%; the oblique-minus-baseline difference has the same sign and is within 25%</td><td>Apply and report a viscous correction</td></tr>
+<tr><td>G5</td><td>Angle fit inside the band</td><td>Held-out angle: |ΔCL| ≤ 0.015, |ΔCD| ≤ 10 counts or 5%</td><td>Add a 4th angle for that condition type</td></tr>
+<tr><td>S</td><td>Security rules</td><td><span class="mono">test_security_rules.py</span> passes</td><td>Remove the offending code or file</td></tr>
+</table>
+<h3>Uncertainty</h3>
+<p>The final fuel difference is reported with a 95% interval from a Monte Carlo analysis (n = 2000). It combines these sources:</p>
+<ul>
+<li>mesh error (GCI);</li>
+<li>Euler-vs-RANS error (G4);</li>
+<li>the curve-fit check (G5);</li>
+<li>calibration error against the F-8 data, including digitizing error;</li>
+<li>engine model uncertainty;</li>
+<li>weight uncertainty.</li>
+</ul>
+<p>Results are shown as violin plots of the fuel burned by each design.</p>
+</div>
+
+<!-- ============================== 13 ============================== -->
+<div class="part">
+<h2>13. Materials list (all software, with download links)</h2>
+<p class="small">The full version, with licences and APA software citations, is in <span class="mono">docs/07_Materials_List.md</span>. Versions are as installed on the study PC (Windows 11 Pro, 64-bit). All software is used unmodified.</p>
+<table>
+<tr><th>Software</th><th>Version</th><th>Role</th><th>Download</th></tr>
+<tr><td>Python</td><td>3.13.13</td><td>Project scripts</td><td class="mono">python.org/downloads/windows/</td></tr>
+<tr><td>Python (SUAVE environment)</td><td>3.7.9</td><td>Runs unmodified SUAVE <span class="tag">awaiting go-ahead</span></td><td class="mono">python.org/downloads/release/python-379/</td></tr>
+<tr><td>OpenVSP + VSPAERO</td><td>3.50.4</td><td>Low-cost screening</td><td class="mono">openvsp.org/download.php</td></tr>
+<tr><td>SU2 (OpenMP build)</td><td>8.6.0</td><td>CFD (Euler, RANS)</td><td class="mono">github.com/su2code/SU2/releases/tag/v8.6.0</td></tr>
+<tr><td>Gmsh</td><td>4.15.2</td><td>Meshing, CAD editing of the STEP file</td><td class="mono">gmsh.info · pypi.org/project/gmsh/</td></tr>
+<tr><td>SUAVE</td><td>2.5.2</td><td>Mission, weights, fuel</td><td class="mono">github.com/suavecode/SUAVE/releases/tag/2.5.2</td></tr>
+<tr><td>scikit-learn (SUAVE environment)</td><td>0.19.2</td><td>Required by SUAVE's supersonic SU2 analysis</td><td class="mono">pypi.org/project/scikit-learn/0.19.2/</td></tr>
+<tr><td>pyKriging (SUAVE environment)</td><td>0.2.0</td><td>Imported by SUAVE</td><td class="mono">pypi.org/project/pyKriging/0.2.0/</td></tr>
+<tr><td>NumPy / SciPy / pandas</td><td>2.5.1 / 1.18.0 / 3.1.2</td><td>Maths, fits, tables</td><td class="mono">pypi.org</td></tr>
+<tr><td>Matplotlib</td><td>3.11.2</td><td>Graphs</td><td class="mono">pypi.org/project/matplotlib/</td></tr>
+<tr><td>pyCycle / OpenMDAO</td><td>4.4.0 / 3.45.2</td><td>Engine model (only if chosen, Q7)</td><td class="mono">github.com/OpenMDAO/pyCycle · openmdao.org</td></tr>
+<tr><td>JSBSim</td><td>1.3.3</td><td>Optional cross-check (likely dropped)</td><td class="mono">github.com/JSBSim-Team/jsbsim</td></tr>
+<tr><td>ParaView</td><td>6.x (to install)</td><td>Viewing flow results</td><td class="mono">paraview.org/download/</td></tr>
+<tr><td>Microsoft MPI</td><td>10.x</td><td>Only for SU2's MPI build (optional)</td><td class="mono">learn.microsoft.com (Microsoft MPI)</td></tr>
+<tr><td>Git</td><td>2.54.0</td><td>Version control (GitHub)</td><td class="mono">git-scm.com/downloads</td></tr>
+<tr><td>pypdf</td><td>6.10.2</td><td>Assembling printable PDFs</td><td class="mono">pypi.org/project/pypdf/</td></tr>
+<tr><td>Microsoft Edge (headless)</td><td>built in</td><td>HTML → PDF printing</td><td>Preinstalled</td></tr>
+</table>
+<h3>Data</h3>
+<table>
+<tr><th>Data</th><th>Source</th></tr>
+<tr><td>C608 geometry and cruise conditions</td><td class="mono">lbpw.larc.nasa.gov/sbpw3/c608</td></tr>
+<tr><td>F-8 oblique-wing wind-tunnel reports (3)</td><td class="mono">ntrs.nasa.gov (IDs 20050243387, 19920022969, 19730024241)</td></tr>
+<tr><td>ONERA M6 mesh and case</td><td class="mono">github.com/su2code/Tutorials</td></tr>
+<tr><td>Open-access method papers (2)</td><td class="mono">doi.org/10.3390/aerospace7070087 · doi.org/10.3390/aerospace5020047</td></tr>
+</table>
+<p class="small">Every downloaded file is logged in <span class="mono">docs/downloads_log.csv</span> with its URL, date and SHA-256 fingerprint.</p>
+</div>
+
+<!-- ============================== 14 ============================== -->
+<div class="part">
+<h2>14. Security and liability rules (DO NOT DO)</h2>
+<p>These rules are binding at every stage, with no exceptions. The full text is in <span class="mono">docs/08_Security_and_Liability_Rules.md</span>. Rules S1 and S2 are enforced automatically by <span class="mono">scripts/tests/test_security_rules.py</span>; run it before every commit.</p>
+<table>
+<tr><th style="width:7%">Rule</th><th style="width:38%">DO NOT</th><th>Do instead / why</th></tr>
+<tr><td>S1</td><td>Open saved-model files from outside the project (<span class="mono">.pkl</span>, <span class="mono">.joblib</span>, <span class="mono">.pt</span>, pickled <span class="mono">.npy</span>…), or use <span class="mono">pickle.load</span>, <span class="mono">joblib.load</span>, <span class="mono">allow_pickle=True</span>, <span class="mono">eval</span>/<span class="mono">exec</span>, and similar functions</td><td>These formats can run hidden code when opened (CVE-2020-13092). Pass data between tools only as plain text (CSV, TXT, JSON).</td></tr>
+<tr><td>S2</td><td>Download from mirrors, file-sharing sites, forums, or "free CAD model" sites</td><td>Only NASA and each tool's official site. Log every download with its SHA-256 fingerprint. A file that changes after download is caught automatically.</td></tr>
+<tr><td>S3</td><td>Run any script, program or macro that comes with downloaded data</td><td>Downloaded files are only opened as data (PDF, geometry, mesh, text table) in the program meant for them.</td></tr>
+<tr><td>S4</td><td>Use the Python 3.7 environment for anything else, install extras into it, or let it go online</td><td>It is quarantined: offline, only for SUAVE, only reading the project's own results.</td></tr>
+<tr><td>S5</td><td>Edit or patch SUAVE, SU2, OpenVSP, Gmsh or any downloaded tool</td><td>Standard, unmodified releases are what make the study defensible.</td></tr>
+<tr><td>S6</td><td>Commit passwords, keys, e-mail addresses or personal data to the public repository</td><td>Check licences before committing downloaded files.</td></tr>
+<tr><td>S7</td><td>Use wind-tunnel data outside the limits its authors state</td><td>Label any comparison outside those limits.</td></tr>
+</table>
+<div class="box"><b>Liability statement for your report:</b> "All software used in this study is unmodified, officially released, and listed with its version, licence and source in the Materials section. All external data were obtained from U.S. government (NASA) or open-access publisher sources, are logged with their download URL, date and SHA-256 checksum, and were opened only as data (documents, geometry, plain-text tables). No serialized executable objects (e.g., Python pickle files) from any external source were loaded at any stage. A legacy Python 3.7 environment, required by the unmodified SUAVE 2.5.2 release, was isolated, used offline, and restricted to processing the study's own plain-text results."</div>
+</div>
+
+<!-- ============================== 15 ============================== -->
+<div class="part">
+<h2>15. Economics: what it costs to run</h2>
+<p>The real cost is your PC's time, not money. These are rough estimates for this PC (SU2 OpenMP build, 8 threads); real times depend on the final mesh sizes.</p>
+<table>
+<tr><th>Run type</th><th>Time per run</th><th>Planned number</th><th>Total</th></tr>
+<tr><td>VSPAERO screening</td><td>Minutes</td><td>All wing options</td><td>Overnight-scale</td></tr>
+<tr><td>SU2 Euler, coarse (L1)</td><td>About 20 min</td><td>About 135 (budget A)</td><td>About 45 h</td></tr>
+<tr><td>SU2 Euler, medium and fine (mesh study, spot checks)</td><td>1–3 h</td><td>About 10</td><td>About 20 h</td></tr>
+<tr><td>F-8 calibration (Euler)</td><td>About 1 h</td><td>9</td><td>About 9 h</td></tr>
+<tr><td>ONERA M6 (Euler and RANS, 3 levels)</td><td>1–12 h</td><td>About 7</td><td>About 40 h</td></tr>
+<tr><td>SU2 RANS checks on C608</td><td>About 12 h</td><td>A few</td><td>About 36 h</td></tr>
+</table>
+<ul>
+<li><b>Total:</b> roughly one to two weeks of the PC running overnight and at weekends.</li>
+<li><b>Electricity:</b> about $15–25 for the whole project, assuming a PC drawing about 300 W at about $0.15/kWh. Check your own rate.</li>
+<li><b>Cloud computing</b> only matters if you need results faster (Q11). Prices would be looked up if you have a budget.</li>
+<li><b>Biggest savings:</b> the coarse mesh for most runs, the narrow angle band (3 angles, not a full sweep), and VSPAERO screening before SU2.</li>
+</ul>
+</div>
+
+<!-- ============================== 16 ============================== -->
+<div class="part">
+<h2>16. Next steps, in order</h2>
+<ol>
+<li><b>You:</b> answer item A (install go-ahead), item B (F-8 plan), Q2, Q10 and Q14 from Part 3.</li>
+<li><b>You:</b> install ParaView yourself (it needs you to accept its licence): <span class="mono">winget install --id Kitware.ParaView</span></li>
+<li>Download the official C608 STEP into <span class="mono">data/downloads/nasa_lbpw/</span>, log it, and check whether the wing is a separate piece that can be swapped.</li>
+<li>Set up the quarantined Python 3.7.9 environment, then test that unmodified SUAVE reads a sample plain-text table.</li>
+<li>Write the Gmsh meshing script (3 levels) and run the ONERA M6 mesh study (gates G0, G1).</li>
+<li>Rebuild the F-8 oblique-wing model, run the 9 calibration cases, and digitize the matching wind-tunnel curves (gate G2).</li>
+<li>Build the C608 baseline and oblique-wing geometries from the STEP, then run the VSPAERO screening.</li>
+<li>Run the SU2 production cases (coarse mesh, 3 angles), the mesh study (G3), the RANS checks (G4) and the held-out angle checks (G5).</li>
+<li>Build the engine model (dry only), then run the missions in SUAVE with the speed-limited rule.</li>
+<li>Monte Carlo uncertainty, final graphs, and the write-up.</li>
+</ol>
+</div>
+
+<!-- ============================== 17 ============================== -->
+<div class="part">
+<h2>17. Glossary</h2>
+<table>
+<tr><th style="width:24%">Term</th><th>Meaning</th></tr>
+<tr><td>Angle of attack (α)</td><td>The angle between the wing and the oncoming air. More angle gives more lift, up to stall.</td></tr>
+<tr><td>CL, CD, Cm</td><td>Lift, drag and pitching-moment coefficients: forces divided by dynamic pressure × reference area, so different sizes and speeds can be compared.</td></tr>
+<tr><td>Drag count</td><td>0.0001 of CD</td></tr>
+<tr><td>Drag polar</td><td>The curve of drag against lift; here CD = c₀ + c₁·CL + c₂·CL²</td></tr>
+<tr><td>Euler equations</td><td>The flow equations without viscosity. They capture shocks and wave drag, but not friction, so friction is added separately.</td></tr>
+<tr><td>RANS</td><td>Reynolds-Averaged Navier-Stokes: adds viscosity and turbulence (here the Spalart-Allmaras model). More accurate, much more expensive.</td></tr>
+<tr><td>VSPAERO / vortex-lattice</td><td>A fast thin-wing method in OpenVSP. Good for ranking, weak near Mach 1.</td></tr>
+<tr><td>Mesh / cell</td><td>The air around the aircraft split into small pieces, in which the equations are solved</td></tr>
+<tr><td>GCI</td><td>Grid Convergence Index: an error bar from comparing 3 mesh levels</td></tr>
+<tr><td>y⁺</td><td>A measure of how close the first mesh cell is to the wall. RANS needs about 1.</td></tr>
+<tr><td>Oblique wing</td><td>A single wing that pivots, so one tip moves forward and the other back. It reduces wave drag at high speed (R. T. Jones).</td></tr>
+<tr><td>Sweep / skew</td><td>How far the oblique wing is rotated from straight-across</td></tr>
+<tr><td>Dry thrust</td><td>Engine thrust without afterburner</td></tr>
+<tr><td>Trim</td><td>The steady condition where lift equals weight and the moments balance</td></tr>
+<tr><td>Surrogate / Gaussian process</td><td>A curve fitted through computed points so values in between can be looked up</td></tr>
+<tr><td>Monte Carlo</td><td>Repeating the calculation thousands of times with inputs varied within their uncertainty, to get a range for the result</td></tr>
+<tr><td>Pickle file</td><td>A Python file format that stores whole program objects. It can run hidden code when opened, hence rule S1.</td></tr>
+<tr><td>SHA-256</td><td>A fingerprint of a file. If even one byte changes, the fingerprint changes.</td></tr>
+<tr><td>CVE</td><td>Common Vulnerabilities and Exposures: a public ID for a known security problem</td></tr>
+<tr><td>STEP file</td><td>A standard CAD format for exact 3-D shapes</td></tr>
+</table>
+</div>
+
+<!-- ============================== 18 ============================== -->
+<div class="part ref">
+<h2>18. References and reading list</h2>
+<h3>Read first (open access, in the repository)</h3>
+<p>Karpuk, S., Liu, Y., &amp; Elham, A. (2020). Multi-fidelity design optimization of a long-range blended wing body aircraft with new airframe technologies. <i>Aerospace, 7</i>(7), 87. https://doi.org/10.3390/aerospace7070087 <b>Read Sections 4, 6 and 8.</b></p>
+<p>Zhang, M., Jungo, A., Gastaldi, A. A., &amp; Melin, T. (2018). Aircraft geometry and meshing with common language schema CPACS for variable-fidelity MDO applications. <i>Aerospace, 5</i>(2), 47. https://doi.org/10.3390/aerospace5020047 <b>Read Sections 5.1–5.2.</b></p>
+<p>Kennelly, R. A., Jr., Carmichael, R. L., Smith, S. C., Strong, J. M., &amp; Kroo, I. M. (1999). <i>Experimental aerodynamic characteristics of an oblique wing for the F-8 OWRA</i> (NASA/TM-1999-209579). NASA Ames Research Center. https://ntrs.nasa.gov/citations/20050243387 <b>Read the text pages 1–13, Table 1 and Figure 3.</b></p>
+<h3>Calibration data</h3>
+<p>Kennelly, R. A., Jr., Kroo, I. M., Strong, J. M., &amp; Carmichael, R. L. (1990). <i>Transonic wind tunnel test of a 14 percent thick oblique wing</i> (NASA TM-102230). NASA Ames Research Center. https://ntrs.nasa.gov/citations/19920022969</p>
+<p>Graham, L. A., Jones, R. T., &amp; Summers, J. L. (1973). <i>Wind tunnel tests of an F-8 airplane model equipped with an oblique wing</i> (NASA TM X-62,273). NASA Ames Research Center. https://ntrs.nasa.gov/citations/19730024241</p>
+<p>Schmitt, V., &amp; Charpin, F. (1979). Pressure distributions on the ONERA-M6-wing at transonic Mach numbers. In <i>Experimental data base for computer program assessment</i> (AGARD AR-138). AGARD.</p>
+<h3>Software</h3>
+<p>Economon, T. D., Palacios, F., Copeland, S. R., Lukaczyk, T. W., &amp; Alonso, J. J. (2016). SU2: An open-source suite for multiphysics simulation and design. <i>AIAA Journal, 54</i>(3), 828–846. https://doi.org/10.2514/1.J053813</p>
+<p>Geuzaine, C., &amp; Remacle, J.-F. (2009). Gmsh: A 3-D finite element mesh generator with built-in pre- and post-processing facilities. <i>International Journal for Numerical Methods in Engineering, 79</i>(11), 1309–1331. https://doi.org/10.1002/nme.2579</p>
+<p>Lukaczyk, T. W., Wendorff, A. D., Colonno, M., Economon, T. D., Alonso, J. J., Orra, T. H., &amp; Ilario, C. (2015). SUAVE: An open-source environment for multi-fidelity conceptual vehicle design. <i>16th AIAA/ISSMO Multidisciplinary Analysis and Optimization Conference</i> (AIAA 2015-3087). https://doi.org/10.2514/6.2015-3087</p>
+<p>McDonald, R. A., &amp; Gloudemans, J. R. (2022). Open Vehicle Sketch Pad: An open source parametric geometry and analysis tool for conceptual aircraft design. <i>AIAA SciTech 2022 Forum</i> (AIAA 2022-0004). https://doi.org/10.2514/6.2022-0004</p>
+<p>Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., … Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. <i>Journal of Machine Learning Research, 12</i>, 2825–2830.</p>
+<p>Hendricks, E. S., &amp; Gray, J. S. (2019). pyCycle: A tool for efficient optimization of gas turbine engine cycles. <i>Aerospace, 6</i>(8), 87. https://doi.org/10.3390/aerospace6080087</p>
+<h3>Method</h3>
+<p>Celik, I. B., Ghia, U., Roache, P. J., Freitas, C. J., Coleman, H., &amp; Raad, P. E. (2008). Procedure for estimation and reporting of uncertainty due to discretization in CFD applications. <i>Journal of Fluids Engineering, 130</i>(7), 078001. https://doi.org/10.1115/1.2960953</p>
+<p>Roache, P. J. (1994). Perspective: A method for uniform reporting of grid refinement studies. <i>Journal of Fluids Engineering, 116</i>(3), 405–413. https://doi.org/10.1115/1.2910291</p>
+<p>Kennedy, M. C., &amp; O'Hagan, A. (2000). Predicting the output from a complex computer code when fast approximations are available. <i>Biometrika, 87</i>(1), 1–13. https://doi.org/10.1093/biomet/87.1.1</p>
+<p>Park, M. A., &amp; Carter, M. B. (2021). Nearfield summary and analysis of the Third AIAA Sonic Boom Prediction Workshop C608 low boom demonstrator. <i>AIAA SciTech 2021 Forum</i> (AIAA 2021-0345). https://doi.org/10.2514/6.2021-0345</p>
+<p>U.S. Standard Atmosphere, 1976. (1976). NOAA, NASA &amp; U.S. Air Force.</p>
+<p class="small" style="padding-left:0;text-indent:0;margin-top:10pt">Project documents for deeper reading: <span class="mono">docs/01_Procedure.md</span> (the numbered procedure), <span class="mono">02_Data_Flow.md</span>, <span class="mono">03_Meshing_Explained.md</span>, <span class="mono">04_Engine_Model_Options.md</span>, <span class="mono">05_Open_Questions.md</span>, <span class="mono">06_AoA_Strategy.md</span>, <span class="mono">07_Materials_List.md</span>, <span class="mono">08_Security_and_Liability_Rules.md</span>, <span class="mono">09_Calibration_F8_OWRA.md</span>.</p>
+</div>
+
+</body>
+</html>

@@ -12,6 +12,7 @@ Measures how much fuel an oblique-wing modification of NASA's C608 low-boom demo
 | [docs/06_AoA_Strategy.md](docs/06_AoA_Strategy.md) | full angle-of-attack curves from few SU2 runs (multi-fidelity), tested |
 | [docs/08_Security_and_Liability_Rules.md](docs/08_Security_and_Liability_Rules.md) | **DO NOT DO** rules (downloads, file loading, old Python, no patching), enforced by `scripts/tests/test_security_rules.py` |
 | [docs/09_Calibration_F8_OWRA.md](docs/09_Calibration_F8_OWRA.md) | calibration case: NASA F-8 oblique-wing wind-tunnel data, extent and plan |
+| [docs/print/Project_Brief.pdf](docs/print/Project_Brief.pdf) | **start here**: 25-page printable brief covering every decision, method, cost, calibration, materials and security rule |
 | [docs/07_Materials_List.md](docs/07_Materials_List.md) | materials section: every software tool and data file, with versions, licences and download links |
 | [docs/print/Project_Guide.pdf](docs/print/Project_Guide.pdf) | **printable guide** (32 pages + two attached open-access papers): everything explained, published justification, the SUAVE option |
 | [docs/05_Open_Questions.md](docs/05_Open_Questions.md) | decisions still needed before the geometry and meshes can be built |
