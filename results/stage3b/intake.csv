@@ -1,0 +1,3 @@
+run_id,mach,aircraft,wing,mean_total_pressure,unevenness,fan_face_mach,flow_through_face
+3_Oblique_AR8_P50_S60_M1.40_A+2_coarse,1.4,Oblique,below,0.95196,0.08089,0.3846,0.3106
+4_Baseline_M1.40_A+2_coarse,1.4,Baseline,original,0.96631,0.10715,0.41,0.33207

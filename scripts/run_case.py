@@ -5,7 +5,7 @@
   options: --threads N (per run)   --jobs J (runs at the same time)   --dry-run   --iter N (short tests only; marks the result TEST_ONLY)
 
 Each run gets results/runs/<RUN_ID>/ holding the exact config, history.csv, SU2's log and summary.json.
-A run is CONVERGED only if SU2's own stopping rule was met. Anything else is reported, never hidden.
+A run is CONVERGED only if the stopping rule in docs/12 was met. Anything else is reported, never hidden.
 """
 import argparse, csv, hashlib, json, math, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -93,7 +93,7 @@ def run(row, args):
     extra = (["MARKER_SYM= ( SYMMETRY )"] if ref["half"] else []) + [engine_markers(mach, ref)]
     text = (ROOT / "config/su2_euler_template.cfg").read_text(encoding="utf-8")
     for k, v in dict(MACH=mach, AOA=row["alpha_deg"], P_PA=p, T_K=t, XREF=ref["x"], ZREF=ref["z"], CREF=ref["chord_m"],
-                     SREF=ref["area_m2"], WALLS=ref.get("walls", "BODY"), PLOT="BODY, FAN_FACE" if "engine" in ref else "BODY", EXTRA_MARKERS="\n".join(x for x in extra if x), CFL=ref.get("cfl", 25.0), CFL_MAX=ref.get("cfl_max", "1e10"),
+                     SREF=ref["area_m2"], WALLS=ref.get("walls", "BODY"), PLOT="BODY, FAN_FACE" if "engine" in ref else "BODY", EXTRA_MARKERS="\n".join(x for x in extra if x), CFL=ref.get("cfl", 25.0), CFL_MAX=ref.get("cfl_max", "1e10"), STOP_ON=ref.get("stop_on", "REL_RMS_DENSITY, LIFT, DRAG"),
                      ITER=args.iter or 3000, MESH=os.path.relpath(mesh, out).replace("\\", "/")).items():
         text = text.replace("{" + k + "}", str(v))
     assert not re.search(r"\{[A-Z_]+\}", text), "a blank in the settings file was not filled"
@@ -114,10 +114,12 @@ def summarise(out, row, code, seconds, memory, mesh, args):
     if hist.exists():
         rows = list(csv.reader(open(hist))); names = [n.strip().strip('"') for n in rows[0]]
         if len(rows) > 1: last = {n: float(v) for n, v in zip(names, rows[-1])}
-    good = code == 0 and "All convergence criteria satisfied" in log and all(math.isfinite(v) for v in last.values())
+    peak = max((float(r[names.index("rms[Rho]")]) for r in rows[1:]), default=0.0) if last else 0.0; fall = peak - last.get("rms[Rho]", peak)
+    enough = fall >= REF[row["aircraft"]].get("density_orders_below_peak", 0.0)        # the C608's own rule; other cases use SU2's 6-orders test
+    good = enough and code == 0 and "All convergence criteria satisfied" in log and all(math.isfinite(v) for v in last.values())
     status = "TEST_ONLY" if args.iter else "CONVERGED" if good else "NOT_CONVERGED" if code == 0 else "CRASHED"
     s = dict(run_id=row["run_id"], status=status, exit_code=code, steps=int(last.get("Inner_Iter", -1)) + 1,
-             density_error_drop=last.get("relrms[Rho]"), CL=last.get("CL"), CD=last.get("CD"), CY=last.get("CSF"),
+             density_error_drop=last.get("relrms[Rho]"), density_error_below_peak=round(fall, 3), CL=last.get("CL"), CD=last.get("CD"), CY=last.get("CSF"),
              C_roll=last.get("CMx"), Cm=last.get("CMy"), C_yaw=last.get("CMz"), minutes=round(seconds / 60, 2),
              threads=args.threads, peak_memory_GB=round(memory, 2), mesh=mesh.name, mesh_sha256=sha(mesh),
              config_sha256=sha(out / "run.cfg"), input_row=row)

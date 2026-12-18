@@ -89,10 +89,12 @@ def build(row, test_factor=None):
     grow("SurfacesList", skin, s["surface"], 120 if len(skin) < 10 else 30)
     if "edge" in s:
         grow("CurvesList", sorted({c for _, c in gmsh.model.getBoundary([(2, t) for t in skin], combined=False, oriented=False)}), s["edge"], 400)
-    if "BYPASS_EXHAUST" in groups:                      # the 3 cm slot under the C608's nozzle needs its own fine patch
-        b = field.add("Box")
-        for k, v in dict(VIn=0.014 * f, VOut=1e3, XMin=26.95, XMax=27.25, YMin=-0.5, YMax=0.5, ZMin=-0.76, ZMax=-0.58).items(): field.setNumber(b, k, v)
-        fields.append(b)
+    if "BYPASS_EXHAUST" in groups:                      # two thin places on the C608's nozzle need their own fine patches
+        for size, x0, x1, y, z0, z1 in ((0.014, 26.95, 27.25, 0.5, -0.76, -0.58),      # the 3 cm bypass slot
+                                        (0.025, 27.15, 27.70, 0.55, -0.65, -0.25)):    # the nozzle lip, where one bad cell stopped SU2 from finishing
+            b = field.add("Box")
+            for k, v in dict(VIn=size * f, VOut=1e3, XMin=x0, XMax=x1, YMin=-y, YMax=y, ZMin=z0, ZMax=z1).items(): field.setNumber(b, k, v)
+            fields.append(b)
     low = field.add("Min"); field.setNumbers(low, "FieldsList", fields); field.setAsBackgroundMesh(low)
     curved = "per_circle" in s                          # aircraft also refine where the surface bends (leading edges, nose, tips)
     for k, v in {"Mesh.MeshSizeExtendFromBoundary": int(curved), "Mesh.MeshSizeFromPoints": 0,

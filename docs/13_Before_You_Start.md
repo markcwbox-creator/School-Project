@@ -45,7 +45,7 @@ These are my suggestions, in files you can edit: `config/design.json` (wing area
 |---|---|---|---|
 | ONERA coarse / medium / fine | 0.20 / 0.52 / 1.38 million | 4 / 8 / 25 minutes | 0.5 / 1.2 / 2.9 GB |
 | F-8 coarse | 0.93 million | 31 to 47 minutes, sharing the processor | 2.4 GB |
-| C608 oblique coarse | 1.41 million | TIME_C608 | 3.5 GB |
+| C608 oblique coarse | 1.52 million | 25 minutes | 3.7 GB |
 
 ## Engine table: what was found
 **Your decision (2026-12-17):** use the NASA 55-tonne supersonic concept engine for both aircraft and say so openly, if real tables exist.

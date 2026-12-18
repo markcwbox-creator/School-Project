@@ -57,6 +57,8 @@ Each mesh must be within 10% of its target cell count. For the C608 the limit is
 
 **When a run is finished.** A run is finished when its density error has dropped by at least 6 orders of magnitude **and** lift and drag have each changed by less than 0.00001 over the last 100 steps. A run that has not met this rule after 3,000 steps is marked NOT CONVERGED. It is never reported as a normal result.
 
+*C608 runs use a different rule (proposed 18 December 2026, before any C608 result was accepted):* lift and drag have each changed by less than 0.00001 over the last 100 steps, **and** the density error is at least 3 orders of magnitude below its highest value. The 6-order rule cannot be met because the engine's high-pressure exhaust bends around a very thin nozzle edge. In a test run, 2 of 302,594 points on that edge held 99% of the remaining error. The rest of the flow had settled. Both aircraft use the same rule.
+
 **Angles of attack.** Every C608 condition uses four angles: **−2°, 0°, +2° and +4°**. Zero is the cruise angle built into NASA's C608 file, in which the body is already tilted up by 2.15°. These small angles cover steady, level flight and avoid stall. No value is estimated outside the tested range. If an aircraft needs an angle outside it, one more run is added 2° beyond that end. If that is still not enough, the condition is marked NO TRIM.
 
 ## Stage 0: Check the software
@@ -192,6 +194,8 @@ The C608's engine intake is on top of the body, behind the wing. The oblique win
 5. Fit a straight line to lift against angle of attack, and a quadratic curve to drag against lift. Leave out one angle at a time and predict it from the others to measure the fitting error. Never use the curves outside −2° to +4° (or the added angle).
 
 **Runs:** 36 + 100 + 2 = **138**.
+
+**Test runs so far (18 December 2026, personal computer, coarse mesh, Mach 1.40, +2°):** both aircraft finished normally in 23 to 25 minutes each, with the fan face at Mach 0.38 and 0.41. The oblique wing in this test (aspect ratio 8, 50% pivot, 60° sweep) was not chosen by Stage 3, and the two aircraft were not at the same lift. These two runs show that the method works. They do not show which aircraft is better.
 
 ## Stage 5: Measure the error
 
