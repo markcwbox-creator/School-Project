@@ -1,0 +1,341 @@
+Warning: values set on the vehicle that no class declares; they cannot be design variables:
+  vehicle.design_cruise_alt
+  vehicle.design_mach_number
+  vehicle.design_range
+  vehicle.flight_envelope.limit_load
+  vehicle.fuselages.fuselage.seat_pitch
+  vehicle.fuselages.fuselage.seats_abreast
+  vehicle.networks.fuel.identical_propulsors
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.nacelle_diameter
+  vehicle.total_length
+  vehicle.wings.main_wing.dynamic_pressure_ratio
+  vehicle.wings.main_wing.high_mach
+  vehicle.wings.vertical_stabilizer.dynamic_pressure_ratio
+  vehicle.wings.vertical_stabilizer.high_mach
+
+  Energy Network Topology Analysis
+  --------------------------------------------------
+  Chemical propulsors:   ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+  Electrical propulsors: []
+  Fuel tanks:            ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+  Batteries:             []
+  Fuel cells:            []
+  Generators:            []
+  Electrical motors:     []
+  Has chemical path:     True
+  Has electrical path:   False
+  Distributor: fuel_line (chemical)
+    Providers: ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+    Consumers: ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+
+ 
+
+  Segment 1: cruise
+  Resolved phi = 0.0  (fuel/electric split)
+  --------------------------------------------------
+
+ Warning: Weight Analysis type not defined
+
+          +----------------------------------------------------+
+          |              MISSION SOLVER INITIATED              |
+          +----------------------------------------------------+
+          
+ |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:02<00:00,  2.95s/seg]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:02<00:00,  2.95s/seg]
+Warning: values set on the vehicle that no class declares; they cannot be design variables:
+  vehicle.design_cruise_alt
+  vehicle.design_mach_number
+  vehicle.design_range
+  vehicle.flight_envelope.limit_load
+  vehicle.fuselages.fuselage.seat_pitch
+  vehicle.fuselages.fuselage.seats_abreast
+  vehicle.networks.fuel.identical_propulsors
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.nacelle_diameter
+  vehicle.total_length
+  vehicle.wings.main_wing.dynamic_pressure_ratio
+  vehicle.wings.main_wing.high_mach
+  vehicle.wings.vertical_stabilizer.dynamic_pressure_ratio
+  vehicle.wings.vertical_stabilizer.high_mach
+
+  Energy Network Topology Analysis
+  --------------------------------------------------
+  Chemical propulsors:   ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+  Electrical propulsors: []
+  Fuel tanks:            ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+  Batteries:             []
+  Fuel cells:            []
+  Generators:            []
+  Electrical motors:     []
+  Has chemical path:     True
+  Has electrical path:   False
+  Distributor: fuel_line (chemical)
+    Providers: ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+    Consumers: ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+
+ 
+
+  Segment 1: cruise
+  Resolved phi = 0.0  (fuel/electric split)
+  --------------------------------------------------
+
+ Warning: Weight Analysis type not defined
+
+          +----------------------------------------------------+
+          |              MISSION SOLVER INITIATED              |
+          +----------------------------------------------------+
+          
+ |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:03<00:00,  3.24s/seg]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:03<00:00,  3.24s/seg]
+Warning: values set on the vehicle that no class declares; they cannot be design variables:
+  vehicle.design_cruise_alt
+  vehicle.design_mach_number
+  vehicle.design_range
+  vehicle.flight_envelope.limit_load
+  vehicle.fuselages.fuselage.seat_pitch
+  vehicle.fuselages.fuselage.seats_abreast
+  vehicle.networks.fuel.identical_propulsors
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.nacelle_diameter
+  vehicle.total_length
+  vehicle.wings.main_wing.dynamic_pressure_ratio
+  vehicle.wings.main_wing.high_mach
+  vehicle.wings.vertical_stabilizer.dynamic_pressure_ratio
+  vehicle.wings.vertical_stabilizer.high_mach
+
+  Energy Network Topology Analysis
+  --------------------------------------------------
+  Chemical propulsors:   ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+  Electrical propulsors: []
+  Fuel tanks:            ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+  Batteries:             []
+  Fuel cells:            []
+  Generators:            []
+  Electrical motors:     []
+  Has chemical path:     True
+  Has electrical path:   False
+  Distributor: fuel_line (chemical)
+    Providers: ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+    Consumers: ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+
+ 
+
+  Segment 1: cruise
+  Resolved phi = 0.0  (fuel/electric split)
+  --------------------------------------------------
+
+ Warning: Weight Analysis type not defined
+
+          +----------------------------------------------------+
+          |              MISSION SOLVER INITIATED              |
+          +----------------------------------------------------+
+          
+ |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:03<00:00,  3.10s/seg]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:03<00:00,  3.10s/seg]
+Warning: values set on the vehicle that no class declares; they cannot be design variables:
+  vehicle.design_cruise_alt
+  vehicle.design_mach_number
+  vehicle.design_range
+  vehicle.flight_envelope.limit_load
+  vehicle.fuselages.fuselage.seat_pitch
+  vehicle.fuselages.fuselage.seats_abreast
+  vehicle.networks.fuel.identical_propulsors
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.nacelle_diameter
+  vehicle.total_length
+  vehicle.wings.main_wing.dynamic_pressure_ratio
+  vehicle.wings.main_wing.high_mach
+  vehicle.wings.vertical_stabilizer.dynamic_pressure_ratio
+  vehicle.wings.vertical_stabilizer.high_mach
+
+  Energy Network Topology Analysis
+  --------------------------------------------------
+  Chemical propulsors:   ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+  Electrical propulsors: []
+  Fuel tanks:            ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+  Batteries:             []
+  Fuel cells:            []
+  Generators:            []
+  Electrical motors:     []
+  Has chemical path:     True
+  Has electrical path:   False
+  Distributor: fuel_line (chemical)
+    Providers: ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+    Consumers: ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+
+ 
+
+  Segment 1: cruise
+  Resolved phi = 0.0  (fuel/electric split)
+  --------------------------------------------------
+
+ Warning: Weight Analysis type not defined
+
+          +----------------------------------------------------+
+          |              MISSION SOLVER INITIATED              |
+          +----------------------------------------------------+
+          
+ |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:03<00:00,  3.16s/seg]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:03<00:00,  3.16s/seg]
+Warning: values set on the vehicle that no class declares; they cannot be design variables:
+  vehicle.design_cruise_alt
+  vehicle.design_mach_number
+  vehicle.design_range
+  vehicle.flight_envelope.limit_load
+  vehicle.fuselages.fuselage.seat_pitch
+  vehicle.fuselages.fuselage.seats_abreast
+  vehicle.networks.fuel.identical_propulsors
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.nacelle_diameter
+  vehicle.total_length
+  vehicle.wings.main_wing.dynamic_pressure_ratio
+  vehicle.wings.main_wing.high_mach
+  vehicle.wings.vertical_stabilizer.dynamic_pressure_ratio
+  vehicle.wings.vertical_stabilizer.high_mach
+
+  Energy Network Topology Analysis
+  --------------------------------------------------
+  Chemical propulsors:   ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+  Electrical propulsors: []
+  Fuel tanks:            ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+  Batteries:             []
+  Fuel cells:            []
+  Generators:            []
+  Electrical motors:     []
+  Has chemical path:     True
+  Has electrical path:   False
+  Distributor: fuel_line (chemical)
+    Providers: ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+    Consumers: ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+
+ 
+
+  Segment 1: cruise
+  Resolved phi = 0.0  (fuel/electric split)
+  --------------------------------------------------
+
+ Warning: Weight Analysis type not defined
+
+          +----------------------------------------------------+
+          |              MISSION SOLVER INITIATED              |
+          +----------------------------------------------------+
+          
+ |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:01<00:00,  1.19s/seg]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:01<00:00,  1.19s/seg]
+Warning: values set on the vehicle that no class declares; they cannot be design variables:
+  vehicle.design_cruise_alt
+  vehicle.design_mach_number
+  vehicle.design_range
+  vehicle.flight_envelope.limit_load
+  vehicle.fuselages.fuselage.seat_pitch
+  vehicle.fuselages.fuselage.seats_abreast
+  vehicle.networks.fuel.identical_propulsors
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.nacelle_diameter
+  vehicle.total_length
+  vehicle.wings.main_wing.dynamic_pressure_ratio
+  vehicle.wings.main_wing.high_mach
+  vehicle.wings.vertical_stabilizer.dynamic_pressure_ratio
+  vehicle.wings.vertical_stabilizer.high_mach
+
+  Energy Network Topology Analysis
+  --------------------------------------------------
+  Chemical propulsors:   ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+  Electrical propulsors: []
+  Fuel tanks:            ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+  Batteries:             []
+  Fuel cells:            []
+  Generators:            []
+  Electrical motors:     []
+  Has chemical path:     True
+  Has electrical path:   False
+  Distributor: fuel_line (chemical)
+    Providers: ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+    Consumers: ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+
+ 
+
+  Segment 1: cruise
+  Resolved phi = 0.0  (fuel/electric split)
+  --------------------------------------------------
+
+ Warning: Weight Analysis type not defined
+
+          +----------------------------------------------------+
+          |              MISSION SOLVER INITIATED              |
+          +----------------------------------------------------+
+          
+ |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m          [0m| 0/1 segs [00:00<?, ?seg/s]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:02<00:00,  2.71s/seg]Solving cruise:  |[32m██████████[0m| 1/1 segs [00:02<00:00,  2.71s/seg]
+RUN  | normal | SPEED_LIMITED | 16030.140087565373 | 1.1916445465966279 | 358.25 | 25.6
+RUN  | repeat | SPEED_LIMITED | 16030.140087565373 | 1.1916445465966279 | 358.25 | 25.6
+RUN  | wrong_wing | SPEED_LIMITED | 16030.140087565373 | 1.1916445465966279 | 358.25 | 38.400000000000006
+RUN  | drag_plus_10pct | SPEED_LIMITED | 17522.619328591296 | 1.2343151594045942 | 358.25 | 25.6
+RUN  | wrong_wing_overwrite_on | SPEED_LIMITED | 24932.312917593725 | 1.3848718983526385 | 910.9800000000001 | 38.400000000000006
+RUN  | drag_x4 | SPEED_LIMITED | 55965.8731838735 | 1.9904488786763184 | 358.25 | 25.6
+B_normal_solved | FAIL | flag SPEED_LIMITED; throttle max 1.192; angle 2.84 to 3.20 deg
+C_table_match | PASS | largest difference CL 0.00e+00, CD 3.47e-18
+D_force_balance | FAIL | largest error: thrust-drag 2.70e-14, lift-weight 2.18e-14
+E_fuel_two_ways | FAIL | RCAIDE 16030.1 kg; mass loss 16030.1 kg; Breguet 16205.4 kg (1.08% apart)
+F_wrong_wing_ignored | FAIL | fuel change 0.00e+00; RCAIDE wing span 25.60 -> 38.40 m
+G_trap_drag | PASS | fuel change 9.31% (needs at least 5%)
+H_trap_reference | PASS | fuel change 55.53%; reference area 358.2 -> 911.0 m2
+I_impossible_speed | PASS | flag SPEED_LIMITED; throttle max 1.990
+J_settings | PASS | {'afterburner': False, 'pickle_reuse': False, 'weight_estimates': False, 'reference_overwrite': False}
+K_repeatable | FAIL | fuel change 0.00e+00
+exit code 1

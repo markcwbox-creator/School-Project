@@ -1,0 +1,4 @@
+# Send Docker only the two things the recipe copies
+*
+!tools/downloads/rcaide_linux
+!setup/rcaide_linux.requirements.txt

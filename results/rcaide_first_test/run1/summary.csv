@@ -1,0 +1,11 @@
+check,result,detail
+B_normal_solved,FAIL,flag SPEED_LIMITED; throttle max 1.192; angle 2.84 to 3.20 deg
+C_table_match,PASS,"largest difference CL 0.00e+00, CD 3.47e-18"
+D_force_balance,FAIL,"largest error: thrust-drag 2.70e-14, lift-weight 2.18e-14"
+E_fuel_two_ways,FAIL,RCAIDE 16030.1 kg; mass loss 16030.1 kg; Breguet 16205.4 kg (1.08% apart)
+F_wrong_wing_ignored,FAIL,fuel change 0.00e+00; RCAIDE wing span 25.60 -> 38.40 m
+G_trap_drag,PASS,fuel change 9.31% (needs at least 5%)
+H_trap_reference,PASS,fuel change 55.53%; reference area 358.2 -> 911.0 m2
+I_impossible_speed,PASS,flag SPEED_LIMITED; throttle max 1.990
+J_settings,PASS,"{'afterburner': False, 'pickle_reuse': False, 'weight_estimates': False, 'reference_overwrite': False}"
+K_repeatable,FAIL,fuel change 0.00e+00
