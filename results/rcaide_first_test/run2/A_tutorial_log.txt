@@ -1,0 +1,146 @@
+Warning: values set on the vehicle that no class declares; they cannot be design variables:
+  vehicle.design_cruise_alt
+  vehicle.design_mach_number
+  vehicle.design_range
+  vehicle.flight_envelope.limit_load
+  vehicle.fuselages.fuselage.seat_pitch
+  vehicle.fuselages.fuselage.seats_abreast
+  vehicle.networks.fuel.identical_propulsors
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.inner_right_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_left_turbojet.nacelle_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.design_mach_number
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.inlet_diameter
+  vehicle.networks.fuel.propulsors.outer_right_turbojet.nacelle_diameter
+  vehicle.total_length
+  vehicle.wings.main_wing.dynamic_pressure_ratio
+  vehicle.wings.main_wing.high_mach
+  vehicle.wings.vertical_stabilizer.dynamic_pressure_ratio
+  vehicle.wings.vertical_stabilizer.high_mach
+
+  Energy Network Topology Analysis
+  --------------------------------------------------
+  Chemical propulsors:   ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+  Electrical propulsors: []
+  Fuel tanks:            ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+  Batteries:             []
+  Fuel cells:            []
+  Generators:            []
+  Electrical motors:     []
+  Has chemical path:     True
+  Has electrical path:   False
+  Distributor: fuel_line (chemical)
+    Providers: ['tank_9', 'tank_10', 'tank_1_and_4', 'tank_5_and_8', 'tank_6_and_7', 'tank_5a_and_7a', 'tank_2_and_3', 'tank_11']
+    Consumers: ['outer_right_turbojet', 'inner_right_turbojet', 'inner_left_turbojet', 'outer_left_turbojet']
+
+ 
+
+  Segment 1: climb_1
+  Resolved phi = 0.0  (fuel/electric split)
+  --------------------------------------------------
+Warning: Computed payload weight is greater than maximum payload weight
+Warning: OEW plus payload plus fuel (196607.4 kg) exceeds MTOW (185070.0 kg)
+Warning: Prescribed takeoff mass (185070.0 kg) differs from OEW plus payload plus fuel (196607.4 kg); the mission flies the prescribed takeoff mass
+
+Performing Weights Analysis
+--------------------------------------------------------
+Propulsion Architecture: Conventional
+Aircraft Type          : Transport
+Method                 : FLOPS
+
+=== WEIGHT BREAKDOWN REPORT ===
+
+Structural Components:
+Component                    Weight (kg)
+----------------------------------------
+Wings                           33668.78
+Empennage                        1192.10
+Fuselage                        13882.88
+Landing Gear                     6546.83
+Nacelle                          3432.70
+Booms                               0.00
+Paint                               0.00
+----------------------------------------
+Total                           58723.29
+
+Propulsion Components:
+Component                    Weight (kg)
+----------------------------------------
+Engines                         14111.26
+Thrust Reversers                    0.00
+Miscellaneous                       0.00
+Fuel System                      1378.02
+Fuel Tanks                          0.00
+Electrical Cabling                  0.00
+Thermal Management                  0.00
+Battery                             0.00
+Motors                              0.00
+----------------------------------------
+Total                           15489.27
+
+Systems:
+Component                    Weight (kg)
+----------------------------------------
+Control Systems                  1965.64
+Apu                                 0.00
+Electrical                       1592.33
+Avionics                          695.40
+Hydraulics                       1133.28
+Furnishings                      7742.48
+Air Conditioner                  1796.73
+Instruments                       439.46
+----------------------------------------
+Total                           15365.32
+
+Payload Breakdown:
+Component                    Weight (kg)
+----------------------------------------
+Passengers                       8845.05
+Baggage                          1360.78
+Cargo                               0.00
+----------------------------------------
+Total                           10205.83
+
+Operational Items Breakdown:
+Component                    Weight (kg)
+----------------------------------------
+Misc                              608.11
+Flight Crew                       204.12
+Flight Attendants                 281.23
+Passenger Service                1260.24
+Cargo Containers                    0.00
+----------------------------------------
+Total                            2353.69
+
+Overall Summary:
+Metric                       Weight (kg)
+----------------------------------------
+Operating Empty Weight          91931.57
+Payload Weight                  10205.83
+Fuel Weight                     94470.00   prescribed
+Takeoff Weight                 185070.00   prescribed
+Zero Fuel Weight                88537.28
+Max Takeoff Weight             185070.00
+Fuel Tank Capacity              94470.00
+
+Mass Limit Checks:
+  VIOLATED: OEW plus payload plus fuel (196607.4 kg) exceeds MTOW (185070.0 kg)
+  VIOLATED: Prescribed takeoff mass (185070.0 kg) differs from OEW plus payload plus fuel (196607.4 kg); the mission flies the prescribed takeoff mass
+
+===============================
+
+
+ Creating aerodynamic surrogate ...
+
+          +----------------------------------------------------+
+          |              MISSION SOLVER INITIATED              |
+          +----------------------------------------------------+
+          
+ |[32m          [0m| 0/12 segs [00:00<?, ?seg/s]Solving climb_1:  |[32m          [0m| 0/12 segs [00:00<?, ?seg/s]Solving climb_1:  |[32m▊         [0m| 1/12 segs [00:03<00:38,  3.46s/seg]Solving climb_2:  |[32m▊         [0m| 1/12 segs [00:03<00:38,  3.46s/seg]Solving climb_2:  |[32m█▋        [0m| 2/12 segs [03:20<19:35, 117.60s/seg]Solving climb_3:  |[32m█▋        [0m| 2/12 segs [03:20<19:35, 117.60s/seg]Solving climb_3:  |[32m██▌       [0m| 3/12 segs [03:27<10:01, 66.82s/seg] Solving climb_4:  |[32m██▌       [0m| 3/12 segs [03:27<10:01, 66.82s/seg]Solving climb_4:  |[32m███▎      [0m| 4/12 segs [03:33<05:43, 42.96s/seg]Solving climb_5:  |[32m███▎      [0m| 4/12 segs [03:33<05:43, 42.96s/seg]Solving climb_5:  |[32m████▏     [0m| 5/12 segs [03:42<03:33, 30.52s/seg]Solving climbing_cruise:  |[32m████▏     [0m| 5/12 segs [03:42<03:33, 30.52s/seg]Solving climbing_cruise:  |[32m█████     [0m| 6/12 segs [04:06<02:50, 28.44s/seg]Solving level_cruise:  |[32m█████     [0m| 6/12 segs [04:06<02:50, 28.44s/seg]   Solving level_cruise:  |[32m█████▊    [0m| 7/12 segs [04:19<01:56, 23.34s/seg]Solving descent_1:  |[32m█████▊    [0m| 7/12 segs [04:19<01:56, 23.34s/seg]   Solving descent_1:  |[32m██████▋   [0m| 8/12 segs [04:26<01:12, 18.02s/seg]Solving descent_2:  |[32m██████▋   [0m| 8/12 segs [04:26<01:12, 18.02s/seg]Solving descent_2:  |[32m███████▌  [0m| 9/12 segs [04:32<00:43, 14.38s/seg]Solving descent_3:  |[32m███████▌  [0m| 9/12 segs [04:32<00:43, 14.38s/seg]Solving descent_3:  |[32m████████▎ [0m| 10/12 segs [04:37<00:22, 11.39s/seg]Solving descent_4:  |[32m████████▎ [0m| 10/12 segs [04:37<00:22, 11.39s/seg]Solving descent_4:  |[32m█████████▏[0m| 11/12 segs [04:41<00:09,  9.11s/seg]Solving approach:  |[32m█████████▏[0m| 11/12 segs [04:41<00:09,  9.11s/seg] Solving approach:  |[32m██████████[0m| 12/12 segs [04:44<00:00,  7.33s/seg]Solving approach:  |[32m██████████[0m| 12/12 segs [04:44<00:00, 23.70s/seg]
+exit code 0

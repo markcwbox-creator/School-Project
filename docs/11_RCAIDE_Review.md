@@ -1,6 +1,6 @@
 # 11 — RCAIDE review (replacement for SUAVE)
 
-Written 2026-12-17, after reading RCAIDE's source code, README, validation notes and tutorials. **Update, same day: the native Windows install was tried and is blocked (§6). Corrections to the first version are listed in §7.** Every claim below has a link you can open to check it. Code links point to one fixed version of the code (commit `a3165c5`), so the line numbers won't shift.
+Written 2026-12-17, after reading RCAIDE's source code, README, validation notes and tutorials. **Update, same day: the native Windows install is blocked (§6), and the Linux container version works (§8). Corrections to the first version are listed in §7.** Every claim below has a link you can open to check it. Code links point to one fixed version of the code (commit `a3165c5`), so the line numbers won't shift.
 
 ## 1. Why the switch
 
@@ -82,7 +82,7 @@ Page numbers refer to the journal PDF.
 
 | Item | SUAVE 2.5.2 | RCAIDE 2.5.1 with project table-reader |
 |---|---|---|
-| Runs on this PC without weakening security | No (blocked file) | **No, not natively** (vtk blocked, §6). Linux container untested. |
+| Runs on this PC without weakening security | No (blocked file) | Not natively (vtk blocked, §6). **Yes in a Linux container** (§8). |
 | Old Python needed | Yes (3.9 or older) | No (3.10–3.13) |
 | Lift from SU2 | Yes | Yes, through our reader class |
 | Drag from SU2 | **No** (textbook formulas) | **Yes**, through our reader class |
@@ -122,7 +122,7 @@ Page numbers refer to the journal PDF.
 
 vtk is a 3D-graphics library. This study doesn't need it, but RCAIDE loads it at start-up, so RCAIDE can't start without it. The blocked files come from official builds that Defender finds clean. The likely reason for the block is that they are unsigned and not yet recognised by Microsoft's reputation service. Smart App Control was left on, and no RCAIDE file was edited.
 
-**Next option:** the same official RCAIDE release in a Linux container (Docker), where official Linux builds of vtk, h5py and numpy exist. Smart App Control does not check files inside the container, so the project's own checks (official source, fingerprints, no network at run time) have to do that job. Awaiting the user's decision.
+**Next option:** the same official RCAIDE release in a Linux container (Docker), where official Linux builds of vtk, h5py and numpy exist. Smart App Control does not check files inside the container, so the project's own checks (official source, fingerprints, no network at run time) have to do that job. The user approved this on 2026-12-17; results are in §8.
 
 **SU2 versions checked the same day:** SU2 8.6.0 (30 Oct 2026) is the newest release and is the one installed. RCAIDE has an unreleased `feature-integrate_SU2` branch. It is 547 commits behind the main code and includes a pickle file, so it is not used.
 
@@ -132,3 +132,38 @@ vtk is a 3D-graphics library. This study doesn't need it, but RCAIDE loads it at
 - It said the base class handles `process`. It does not.
 - It said the drag code matches the paper. That had not been checked in full; it only partly matches (§3.6).
 - It said releases were monthly. They are irregular.
+
+## 8. Container test results (2026-12-17)
+
+**Result: run 1 FAILED 5 of 10 mission checks. After one rule was corrected, run 2 passed 11 of 11.** The unmodified Concorde tutorial finished with every segment solved in both runs.
+
+**These runs used made-up lift and drag and the Concorde tutorial aircraft.** They test that the software is connected correctly. They are not results about the C608 or an oblique wing, and no SU2 output has been used yet.
+
+### What changed between the runs
+The rules were committed before the first run (`fdf7cae`), and run 1 was committed unchanged (`d20f3b3`). Run 1 flagged a flyable case as too fast because Claude had assumed throttle 1.0 was RCAIDE's maximum. RCAIDE's documentation says 1.0 is the **takeoff** setting, and the in-flight limit is `1 / rated_takeoff_temperature_ratio` (1.278 for this engine). The rule was corrected and a stricter check (L) added in `2e5d533`, before run 2. This was a change made **after seeing results**. Evidence that it only changed the label: fuel burned is identical in both runs (16,030.14 kg).
+
+### Run 2
+| Check | Result |
+|---|---|
+| B. Solved and within limits | Pass: 93.3% of the engine's temperature limit |
+| C. Uses exactly the table's lift and drag | Pass |
+| D. Forces balance when recalculated separately | Pass |
+| E. Fuel agrees two ways | Pass: RCAIDE 16,030 kg, Breguet equation 16,205 kg (1.08% apart) |
+| F. Wing 1.5x too big in RCAIDE | Pass: fuel change is zero |
+| G. Trap: 10% more drag must change fuel | Pass: +9.31% |
+| H. Trap: wrong wing must matter when RCAIDE may overwrite the reference area | Pass: +55.5% |
+| I. Impossible speed is flagged | Pass |
+| L. Limit is sharp | Pass: +10% drag is normal (96.6%), +35% is flagged (104.3%) |
+| J. Unsafe settings are off | Pass |
+| K. Repeat run is identical | Pass |
+
+### Rules this adds to the study
+1. **`overwrite_reference` must be off.** RCAIDE's default is on, and check H shows it would have changed fuel by 55%.
+2. **RCAIDE does not stop at the engine limit.** With 4x drag it reported a solved flight at 156% of the turbine temperature limit. Every run must be checked by our own flag.
+3. **RCAIDE returns numbers even when a segment is not solved,** so every run's solved flag must be checked.
+
+### Limits of this evidence
+- Check E shares RCAIDE's fuel flow and thrust, so it tests the range calculation, not the engine model.
+- The tutorial's answers were not compared with real Concorde data. It only ran and solved.
+
+**How to check it yourself:** rules in `config/first_test.json`, code in `scripts/rcaide_su2/`, container recipe in `docker/Dockerfile`, and every input, solved point and log in `results/rcaide_first_test/`. All are plain text.
