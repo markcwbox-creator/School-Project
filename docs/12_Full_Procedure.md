@@ -12,12 +12,13 @@ The simulation method is checked against real wind-tunnel data before it is used
 | 1 | Check the flow solver on a simple wing | Nothing. Accuracy against published data. | 4 Euler, 1 RANS |
 | 2 | Check the method on a small aircraft with an oblique wing | Nothing. Accuracy against wind-tunnel data. | 11 Euler |
 | 3 | Choose the oblique wing design | **Lowest drag at the lift needed for cruise** | 72 Euler |
+| 3B | Test whether the wing belongs below the body | Nothing. Tests one question. | 2 Euler, 1 RANS |
 | 4 | Measure lift and drag of both aircraft | Nothing. Every condition is measured the same way. | 138 Euler |
 | 5 | Measure the error in Stage 4 | Nothing. Size of the error. | 8 Euler, 4 RANS |
 | 6 | Calculate fuel burned | **Lowest fuel flow at each speed, by choosing the sweep angle** | 2 missions |
 | 7 | Calculate the uncertainty | Nothing. Confidence in the result. | 4,000 missions |
 
-**Total: 233 Euler runs and 5 RANS runs, or 238 flow simulations.** Every run is listed with its own ID in `runs/planned/experiment_matrix.csv`.
+**Total: 235 Euler runs and 6 RANS runs, or 241 flow simulations.** Every run is listed with its own ID in `runs/planned/experiment_matrix.csv`.
 
 *Euler* simulations ignore air friction, so they are fast. *RANS* simulations include friction and turbulence, so they are slow. Most runs use Euler, with friction added separately.
 
@@ -108,13 +109,38 @@ These are the exact angles measured in the wind tunnel. Larger angles are not us
 **Goal:** find the wing with the lowest drag at the lift needed for cruise.
 
 1. Use NASA's official C608 geometry file as the only source of the aircraft's shape.
-2. Cut off the original wing at the sides of the body, 0.52 m from the centreline. NASA supplies the aircraft as two halves, so join them into one solid. Attach an oblique wing with the same area (57.7 m²). Use the airfoil shape tested in Stage 2.
+2. Cut off the original wing at the sides of the body, 0.52 m from the centreline. NASA supplies the aircraft as two halves, so join them into one solid. Attach an oblique wing with the same area (57.7 m²) **below** the body. Use the airfoil shape tested in Stage 2.
 3. Build 9 designs: aspect ratios of **6, 8 and 10**, each with the pivot at **50%, 75% and 90%** of the root chord, measured from the trailing edge. Aspect ratio is measured at 0° sweep.
 4. Run every design on the coarse mesh at Mach 0.90 with 30° sweep and Mach 1.40 with 60° sweep, at all four angles.
 5. Calculate the drag of each design at the lift needed for level flight.
 6. Choose the design with the lowest drag at Mach 1.40. If two designs are within 2%, choose the one with less drag at Mach 0.90.
 
 **Runs:** 9 designs × 2 conditions × 4 angles = **72**.
+
+## Stage 3B: Test whether the wing belongs below the body
+
+The C608's engine intake is on top of the body, behind the wing. The oblique wing is placed below the body to keep its disturbed air away from the intake. This stage tests whether that reason is true.
+
+**Question:** does attaching the oblique wing above the body disturb the air entering the engine more than attaching it below?
+
+**Null hypothesis:** there is no meaningful difference between the two positions.
+
+**Alternative hypothesis:** attaching the wing above the body disturbs the intake air more.
+
+1. Use the wing chosen in Stage 3. Attach it above the body at the same distance from the nose, with the smallest gap that clears the body. Change nothing else.
+2. Run it at +2° in the two conditions used in Stage 3: Mach 1.40 with 60° sweep, and Mach 0.90 with 30° sweep. Use the coarse mesh.
+3. Run the Mach 1.40 case once more with RANS. Euler shows shock waves and swirling air, but not the slow air that friction leaves behind a wing.
+4. Compare each run with the matching below-body run from Stages 3 and 5, which has the same wing, mesh, speed and angle. Use the original C608 as the normal case.
+5. At the engine intake, measure the average total pressure (how much of the air's energy is left) and its unevenness, which is the highest minus the lowest total pressure divided by the average.
+6. Record lift and drag as well.
+
+**Decision rule (applied after Stage 5, which supplies the RANS comparison and the mesh error):** reject the null hypothesis if, at Mach 1.40, the above-body wing gives an average total pressure at least 1% lower, or an unevenness at least 0.02 higher, than the below-body wing. The difference must appear in both the Euler and RANS runs, and must be larger than the mesh error measured on the below-body wing in Stage 5. Mach 0.90 is reported as supporting evidence.
+
+**If the null hypothesis is not rejected:** the report states that the test did not show an airflow advantage for the below-body position. The study still uses the below-body wing, and the airflow reason is not claimed. If the above-body wing is better, that is also reported.
+
+**Limit of this test:** the wing was chosen for the below-body position, and only one wing is tested above the body. The result does not show that every above-body design is worse.
+
+**Runs:** 2 Euler + 1 RANS = **3**. No extra below-body runs are needed.
 
 ## Stage 4: Measure both aircraft
 
@@ -183,7 +209,7 @@ These are the exact angles measured in the wind tunnel. Larger angles are not us
 - Sonic boom is not measured. The C608 was shaped to be quiet, and changing its wing will change its boom.
 - Pivot strength, wing bending and aircraft control are not tested.
 - Both aircraft use a NASA concept engine, not the aircraft's real engine. No published table was found that covers it from takeoff speed to Mach 1.4, so the table is calculated. Between Mach 0.5 and Mach 1.4 there is no published data to check it against.
-- The F-8 fuselage is approximated.
+- The F-8 fuselage is approximated, and the F-8 wing is above the body while the study's wing is below it.
 
 ## References
 

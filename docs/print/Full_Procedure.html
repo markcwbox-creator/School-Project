@@ -39,6 +39,12 @@ th,td{border:1px solid #888;padding:4pt 6pt;text-align:left;vertical-align:top}t
 <td>72 Euler</td>
 </tr>
 <tr>
+<td>3B</td>
+<td>Test whether the wing belongs below the body</td>
+<td>Nothing. Tests one question.</td>
+<td>2 Euler, 1 RANS</td>
+</tr>
+<tr>
 <td>4</td>
 <td>Measure lift and drag of both aircraft</td>
 <td>Nothing. Every condition is measured the same way.</td>
@@ -64,7 +70,7 @@ th,td{border:1px solid #888;padding:4pt 6pt;text-align:left;vertical-align:top}t
 </tr>
 </tbody>
 </table>
-<p><strong>Total: 233 Euler runs and 5 RANS runs, or 238 flow simulations.</strong> Every run is listed with its own ID in <code>runs/planned/experiment_matrix.csv</code>.</p>
+<p><strong>Total: 235 Euler runs and 6 RANS runs, or 241 flow simulations.</strong> Every run is listed with its own ID in <code>runs/planned/experiment_matrix.csv</code>.</p>
 <p><em>Euler</em> simulations ignore air friction, so they are fast. <em>RANS</em> simulations include friction and turbulence, so they are slow. Most runs use Euler, with friction added separately.</p>
 <h2>Variables</h2>
 <p><strong>Independent variables:</strong> aircraft type (original C608 or oblique wing), wing aspect ratio, pivot position, sweep angle, Mach number and angle of attack.</p>
@@ -187,13 +193,30 @@ th,td{border:1px solid #888;padding:4pt 6pt;text-align:left;vertical-align:top}t
 <p><strong>Goal:</strong> find the wing with the lowest drag at the lift needed for cruise.</p>
 <ol>
 <li>Use NASA's official C608 geometry file as the only source of the aircraft's shape.</li>
-<li>Cut off the original wing at the sides of the body, 0.52 m from the centreline. NASA supplies the aircraft as two halves, so join them into one solid. Attach an oblique wing with the same area (57.7 m²). Use the airfoil shape tested in Stage 2.</li>
+<li>Cut off the original wing at the sides of the body, 0.52 m from the centreline. NASA supplies the aircraft as two halves, so join them into one solid. Attach an oblique wing with the same area (57.7 m²) <strong>below</strong> the body. Use the airfoil shape tested in Stage 2.</li>
 <li>Build 9 designs: aspect ratios of <strong>6, 8 and 10</strong>, each with the pivot at <strong>50%, 75% and 90%</strong> of the root chord, measured from the trailing edge. Aspect ratio is measured at 0° sweep.</li>
 <li>Run every design on the coarse mesh at Mach 0.90 with 30° sweep and Mach 1.40 with 60° sweep, at all four angles.</li>
 <li>Calculate the drag of each design at the lift needed for level flight.</li>
 <li>Choose the design with the lowest drag at Mach 1.40. If two designs are within 2%, choose the one with less drag at Mach 0.90.</li>
 </ol>
 <p><strong>Runs:</strong> 9 designs × 2 conditions × 4 angles = <strong>72</strong>.</p>
+<h2>Stage 3B: Test whether the wing belongs below the body</h2>
+<p>The C608's engine intake is on top of the body, behind the wing. The oblique wing is placed below the body to keep its disturbed air away from the intake. This stage tests whether that reason is true.</p>
+<p><strong>Question:</strong> does attaching the oblique wing above the body disturb the air entering the engine more than attaching it below?</p>
+<p><strong>Null hypothesis:</strong> there is no meaningful difference between the two positions.</p>
+<p><strong>Alternative hypothesis:</strong> attaching the wing above the body disturbs the intake air more.</p>
+<ol>
+<li>Use the wing chosen in Stage 3. Attach it above the body at the same distance from the nose, with the smallest gap that clears the body. Change nothing else.</li>
+<li>Run it at +2° in the two conditions used in Stage 3: Mach 1.40 with 60° sweep, and Mach 0.90 with 30° sweep. Use the coarse mesh.</li>
+<li>Run the Mach 1.40 case once more with RANS. Euler shows shock waves and swirling air, but not the slow air that friction leaves behind a wing.</li>
+<li>Compare each run with the matching below-body run from Stages 3 and 5, which has the same wing, mesh, speed and angle. Use the original C608 as the normal case.</li>
+<li>At the engine intake, measure the average total pressure (how much of the air's energy is left) and its unevenness, which is the highest minus the lowest total pressure divided by the average.</li>
+<li>Record lift and drag as well.</li>
+</ol>
+<p><strong>Decision rule (applied after Stage 5, which supplies the RANS comparison and the mesh error):</strong> reject the null hypothesis if, at Mach 1.40, the above-body wing gives an average total pressure at least 1% lower, or an unevenness at least 0.02 higher, than the below-body wing. The difference must appear in both the Euler and RANS runs, and must be larger than the mesh error measured on the below-body wing in Stage 5. Mach 0.90 is reported as supporting evidence.</p>
+<p><strong>If the null hypothesis is not rejected:</strong> the report states that the test did not show an airflow advantage for the below-body position. The study still uses the below-body wing, and the airflow reason is not claimed. If the above-body wing is better, that is also reported.</p>
+<p><strong>Limit of this test:</strong> the wing was chosen for the below-body position, and only one wing is tested above the body. The result does not show that every above-body design is worse.</p>
+<p><strong>Runs:</strong> 2 Euler + 1 RANS = <strong>3</strong>. No extra below-body runs are needed.</p>
 <h2>Stage 4: Measure both aircraft</h2>
 <ol>
 <li>Run the original C608 and the chosen oblique-wing design at every condition below, at −2°, 0°, +2° and +4°, on the coarse mesh.</li>
@@ -327,7 +350,7 @@ th,td{border:1px solid #888;padding:4pt 6pt;text-align:left;vertical-align:top}t
 <li>Sonic boom is not measured. The C608 was shaped to be quiet, and changing its wing will change its boom.</li>
 <li>Pivot strength, wing bending and aircraft control are not tested.</li>
 <li>Both aircraft use a NASA concept engine, not the aircraft's real engine. No published table was found that covers it from takeoff speed to Mach 1.4, so the table is calculated. Between Mach 0.5 and Mach 1.4 there is no published data to check it against.</li>
-<li>The F-8 fuselage is approximated.</li>
+<li>The F-8 fuselage is approximated, and the F-8 wing is above the body while the study's wing is below it.</li>
 </ul>
 <h2>References</h2>
 <p>MIT Laboratory for Aviation and the Environment. (2025). <em>pyNA: Python noise assessment</em> (Commit 7afcfd4) [Computer software and data]. GitHub. https://github.com/MIT-LAE/pyna</p>

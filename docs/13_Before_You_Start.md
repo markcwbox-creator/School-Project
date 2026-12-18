@@ -7,7 +7,7 @@ Written 2026-12-17. This page is for you, not for the report.
 |---|---|
 | SU2 runs on this PC | ONERA M6 example converged, `results/benchmark/onera_m6_tutorial/` |
 | RCAIDE runs and uses only our table | Doc 11 §8 |
-| Run list | `runs/planned/experiment_matrix.csv`, 238 runs |
+| Run list | `runs/planned/experiment_matrix.csv`, 241 runs |
 | F-8 case list | Doc 09, `config/calibration_f8.json` |
 | C608 file | Downloaded from NASA, no threats found, measured: `geometry/c608_summary.json` |
 | C608 body without its wing | One closed solid, no gaps in its surface mesh |
@@ -32,7 +32,7 @@ Written 2026-12-17. This page is for you, not for the report.
 | 2 | Wing shape and airfoil | The F-8 Ames wing shape and airfoils | It is the one we check against wind-tunnel data |
 | 3 | Mach 1.7 and 2.0 | Remove | The F-8 data stops at Mach 1.40 and NASA's C608 case is Mach 1.4 |
 | 4 | Cruise altitude | 53,200 ft (16,215 m), replacing 16,800 m | It is NASA's official C608 condition |
-| 5 | Wing attachment | Above or below the body | Above matches the F-8 model, but the C608's engine intake is on top of the body, behind the wing. Below keeps the wing's airflow out of the intake, but differs from the F-8 check |
+| 5 | Wing attachment | **DECIDED 2026-12-17: below the body** | Stage 3B tests the reason with 3 above-body runs. Its limits (1% and 0.02) are proposals |
 | 6 | Starting weight | **No suggestion yet** | Needs a NASA source that can be cited |
 | 7 | "800 miles" | Statute miles (1,287 km) | Your wording was "regular mile" |
 | 8 | Design goal of 10% | Report the measured difference with its 95% interval | You noted that the 10% figure was wrong |
@@ -44,8 +44,8 @@ Measured: 3.62 seconds per step per million cells (ONERA M6, 8 threads). The num
 | Work | Estimate |
 |---|---|
 | One coarse C608 run | 18 to 90 minutes |
-| All 233 Euler runs | 80 to 400 hours of computer time |
-| 5 RANS runs | Not measured yet |
+| All 235 Euler runs | 81 to 403 hours of computer time |
+| 6 RANS runs | Not measured yet |
 
 This assumes time grows in step with cell count. Memory for the 11.2-million-cell mesh has not been tested.
 

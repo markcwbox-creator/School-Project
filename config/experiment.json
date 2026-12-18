@@ -16,6 +16,7 @@
   "f8_mesh_check": {"mach": 1.40, "sweep_deg": 60, "alpha_deg": 1.99},
   "c608_alpha_deg": [-2, 0, 2, 4],
   "screening": {"aspect_ratios": [6, 8, 10], "pivots_pct_chord_from_trailing_edge": [50, 75, 90], "points_mach_sweep": [[0.90, 30], [1.40, 60]]},
+  "above_body_test": {"_why": "User decision 2026-12-17: wing goes below the body; a few above-body runs test whether that choice is justified. Below-body partners are already in Stages 3 and 5.", "euler_points_mach_sweep": [[1.40, 60], [0.90, 30]], "rans_points_mach_sweep": [[1.40, 60]], "alpha_deg": 2},
   "main_sweeps_by_mach": {"0.40": [0, 15, 30], "0.50": [0, 15, 30], "0.80": [15, 30, 45], "0.90": [30, 45, 60], "0.95": [30, 45, 60], "1.05": [30, 45, 60], "1.10": [30, 45, 60], "1.20": [30, 45, 60], "1.40": [30, 45, 60]},
   "mesh_check": {"points_mach_sweep": [[0.90, 30], [1.40, 60]], "alpha_deg": 2},
   "repeat_runs": 2,

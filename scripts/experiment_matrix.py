@@ -38,6 +38,11 @@ for ar in s["aspect_ratios"]:
             for a in A:
                 add("3", "Oblique", "C608", "Euler", "coarse", mach, sweep, a, ar, p)
 
+t = E["above_body_test"]                    # same winning wing, attached above the body instead of below
+for solver, mesh, pts in (("Euler", "coarse", t["euler_points_mach_sweep"]), ("RANS", "rans", t["rans_points_mach_sweep"])):
+    for mach, sweep in pts:
+        add("3B", "Oblique", "C608", solver, mesh, mach, sweep, t["alpha_deg"], "WIN", "WIN", "above_body")
+
 reused = {(m, sw) for m, sw in s["points_mach_sweep"]}
 for key, sweeps in E["main_sweeps_by_mach"].items():
     for a in A:
@@ -65,7 +70,7 @@ with open(out, "w", encoding="utf-8", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
 sp = E["measured_speed"]
-for st in "12345":
+for st in ("1", "2", "3", "3B", "4", "5"):
     e = [r for r in rows if r["stage"] == st and r["solver"] == "Euler"]
     h = sum(r["cells_millions"] for r in e) * sp["seconds_per_iteration_per_million_cells"] / 3600
     print(f"Stage {st}: {len(e):3d} Euler, {sum(r['stage'] == st and r['solver'] == 'RANS' for r in rows)} RANS, "

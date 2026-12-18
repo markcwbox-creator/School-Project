@@ -87,6 +87,9 @@ run_id,stage,aircraft,solver,mesh,cells_millions,mach,sweep_deg,alpha_deg,aspect
 3_Oblique_AR10_P90_S60_M1.40_A+0_coarse,3,Oblique,Euler,coarse,1.5,1.4,60,0,10,90,
 3_Oblique_AR10_P90_S60_M1.40_A+2_coarse,3,Oblique,Euler,coarse,1.5,1.4,60,2,10,90,
 3_Oblique_AR10_P90_S60_M1.40_A+4_coarse,3,Oblique,Euler,coarse,1.5,1.4,60,4,10,90,
+3B_Oblique_ARWIN_PWIN_S60_M1.40_A+2_coarse_above_body,3B,Oblique,Euler,coarse,1.5,1.4,60,2,WIN,WIN,above_body
+3B_Oblique_ARWIN_PWIN_S30_M0.90_A+2_coarse_above_body,3B,Oblique,Euler,coarse,1.5,0.9,30,2,WIN,WIN,above_body
+3B_Oblique_ARWIN_PWIN_S60_M1.40_A+2_rans_above_body,3B,Oblique,RANS,rans,,1.4,60,2,WIN,WIN,above_body
 4_Baseline_M0.40_A-2_coarse,4,Baseline,Euler,coarse,1.5,0.4,,-2,,,
 4_Baseline_M0.40_A+0_coarse,4,Baseline,Euler,coarse,1.5,0.4,,0,,,
 4_Baseline_M0.40_A+2_coarse,4,Baseline,Euler,coarse,1.5,0.4,,2,,,
