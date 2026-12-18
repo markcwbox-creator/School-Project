@@ -13,6 +13,10 @@ The study is an **iterative workflow with validation gates**. Cheap screening (V
 **Dependent variable:** fuel burned (kg) over the mission, excluding takeoff and landing.
 **Controls (held identical for both aircraft):** wing area, reference area/length/moment point, payload 200 kg, takeoff weight, engine model (dry thrust only, no afterburner), ISA atmosphere, mission profile, mesh-sizing rules and refinement factors, solver settings, convergence criteria.
 
+**Not controlled, but measured and reported:** wing volume. It can differ between designs and affects supersonic wave drag, so each design's value is listed beside its results.
+
+**Geometry check:** each SU2 mesh must match its CAD file's surface area and volume to within 0.5%.
+
 ## 5.1 Software (installed 15 Dec 2026; `setup/check_install.py` re-checks it)
 | Tool | Version | Role |
 |---|---|---|

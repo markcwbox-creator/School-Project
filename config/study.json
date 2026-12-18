@@ -312,5 +312,22 @@
       "status": "PROPOSED",
       "source": "constant refinement ratio r = 1.4 in cell size (about 2.7x cells per level); GCI needs r >= 1.3"
     }
+  },
+  "geometry_checks": {
+    "cad_vs_mesh_tolerance_pct": {
+      "value": 0.5,
+      "status": "CONFIRMED",
+      "source": "User answer 2026-12-17. Applies to surface area and volume, SU2 mesh compared with its own CAD file"
+    },
+    "wing_area_held_constant": {
+      "value": true,
+      "status": "CONFIRMED",
+      "source": "User answer 2026-12-17. Oblique wing area = C608 wing area (lift related)"
+    },
+    "wing_volume_held_constant": {
+      "value": false,
+      "status": "CONFIRMED",
+      "source": "User answer 2026-12-17: wing volume is not a control. Measured and reported for every design, because it affects supersonic wave drag"
+    }
   }
 }
