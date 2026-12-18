@@ -106,7 +106,10 @@
     "wing_area": {
       "value": "held equal to C608 wing area",
       "status": "CONFIRMED",
-      "source": "research doc p.2 (Liu et al. 2026; NASA GRC)"
+      "source": "research doc p.2 (Liu et al. 2026; NASA GRC)",
+      "measured_value_m2": 57.725,
+      "measured_status": "PROPOSED",
+      "measured_source": "geometry/c608_summary.json: planform including the part through the body. Outside the body only: 45.114. Not 74.32, which is NASA's coefficient reference area"
     },
     "planform": {
       "value": null,

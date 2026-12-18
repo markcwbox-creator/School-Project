@@ -18,3 +18,6 @@ runs/planned/T1_vspaero.csv
 *.log
 validation/**/template_test.cfg
 results/env_check.txt
+
+# large CAD files: download link and fingerprint are in docs/downloads_log.csv
+geometry/*.st*p

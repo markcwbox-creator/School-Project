@@ -24,9 +24,9 @@ for mesh in ("tutorial", "coarse", "medium", "fine"):
     add("1", "ONERA", "ONERA_M6", "Euler", mesh, o["mach"], "", o["alpha_deg"])
 add("1", "ONERA", "ONERA_M6", "RANS", "official_rans", o["mach"], "", o["alpha_deg"])
 
-for mach, sweep in E["f8_coarse_cases"]:
-    for a in E["f8_alpha_deg"]:
-        add("2", "F8", "F8_OWRA", "Euler", "coarse", mach, sweep, a)
+for c in E["f8_coarse_cases"]:             # angles the wind tunnel actually measured
+    for a in c["alpha_deg"]:
+        add("2", "F8", "F8_OWRA", "Euler", "coarse", c["mach"], c["sweep_deg"], a)
 f = E["f8_mesh_check"]
 for mesh in ("medium", "fine"):
     add("2", "F8", "F8_OWRA", "Euler", mesh, f["mach"], f["sweep_deg"], f["alpha_deg"])

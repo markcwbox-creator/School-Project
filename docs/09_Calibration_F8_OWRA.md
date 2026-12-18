@@ -1,5 +1,7 @@
 # Calibration case: NASA F-8 Oblique Wing Research Aircraft (OWRA) wind-tunnel data
 
+> **Update 2026-12-17:** reading the graphs by eye is no longer needed. They are line drawings, so `scripts/f8_wind_tunnel_data.py` extracts the exact points. The test angles also changed. See `config/calibration_f8.json`.
+
 **Purpose:** check that the study's toolchain (Gmsh → SU2 → lift and drag table → SUAVE) predicts the forces on a real **oblique wing** before it is trusted on the oblique-wing C608.
 
 **Source checks:** all three reports below were downloaded from NASA NTRS on 2026-12-17. Each is marked "Public Use Permitted" (U.S. Government work). Each file is logged in `docs/downloads_log.csv` with its SHA-256 checksum and stored in `docs/papers/nasa_owra/`.

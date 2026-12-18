@@ -1,0 +1,18 @@
+{
+  "length_m": 28.613,
+  "span_m": 8.992,
+  "skin_area_m2": 229.393,
+  "volume_m3": 32.604,
+  "left_right_volume_difference_pct": 0.102,
+  "wing_area_outside_body_m2": 45.114,
+  "wing_area_through_body_m2": 57.725,
+  "wing_chord_at_body_side_m": 11.27,
+  "wing_aspect_ratio": 1.401,
+  "nasa_reference_area_m2": 74.32,
+  "body_without_wing": {
+    "solids": 1,
+    "volume_m3": 25.383,
+    "open_mesh_edges": 0
+  },
+  "removed_wing_volume_m3": 7.222
+}

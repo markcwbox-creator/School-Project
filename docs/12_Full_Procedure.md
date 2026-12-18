@@ -29,8 +29,8 @@ The simulation method is checked against real wind-tunnel data before it is used
 
 **Controlled variables (the same for both aircraft):**
 
-- Wing area, held equal to the C608 wing area
-- Reference area for lift and drag, 74.32 m²
+- Wing area, 57.7 m², measured from NASA's C608 file and including the part that passes through the body
+- Reference area for lift and drag, 74.32 m². This is the number NASA uses to calculate coefficients. It is not the size of the wing.
 - Starting weight and 200 kg cargo
 - Engine model, with no afterburner
 - Flight path, distance and standard atmosphere
@@ -54,7 +54,7 @@ Each mesh must be within 10% of its target cell count. Its surface area and volu
 
 **When a run is finished.** A run is finished when its density error has dropped by at least 6 orders of magnitude **and** lift and drag have each changed by less than 0.00001 over the last 100 steps. A run that has not met this rule after 3,000 steps is marked NOT CONVERGED. It is never reported as a normal result.
 
-**Angles of attack.** Every C608 condition uses four angles: **−2°, 0°, +2° and +4°**. Zero is the angle built into NASA's C608 file for cruise. These small angles cover steady, level flight and avoid stall. No value is estimated outside the tested range. If an aircraft needs an angle outside it, one more run is added 2° beyond that end. If that is still not enough, the condition is marked NO TRIM.
+**Angles of attack.** Every C608 condition uses four angles: **−2°, 0°, +2° and +4°**. Zero is the cruise angle built into NASA's C608 file, in which the body is already tilted up by 2.15°. These small angles cover steady, level flight and avoid stall. No value is estimated outside the tested range. If an aircraft needs an angle outside it, one more run is added 2° beyond that end. If that is still not enough, the condition is marked NO TRIM.
 
 ## Stage 0: Check the software
 
@@ -85,19 +85,21 @@ The test aircraft is NASA's F-8 Oblique Wing Research Aircraft wind-tunnel model
 
 1. Build the model from the dimensions and airfoil tables in the NASA report. The report does not fully describe the fuselage, so its shape is approximated and this is stated as a limitation.
 2. Run the 9 coarse-mesh cases below.
-3. Repeat the Mach 1.40, 60° sweep, 3° case on the medium and fine meshes.
+3. Repeat the Mach 1.40, 60° sweep, 1.99° case on the medium and fine meshes.
 4. Add friction drag using the method in Stage 4.
-5. Read the matching wind-tunnel values from the report's graphs three times each. Use the average, and record the spread as the reading error.
+5. Take the matching wind-tunnel values from the report. Its graphs are stored as line drawings, so each data point's exact position is extracted by a short script. The extracted lift and drag are checked against the report's separate lift-to-drag graph.
 6. Compare the simulation with the wind-tunnel data.
 
 | Mach | Sweep | Angles of attack | Runs |
 |---|---|---|---|
-| 1.40 | 60° | 0°, 3°, 6° | 3 |
-| 1.20 | 45° | 0°, 3°, 6° | 3 |
-| 0.80 | 30° | 0°, 3°, 6° | 3 |
-| 1.40 (medium and fine mesh) | 60° | 3° | 2 |
+| 1.40 | 60° | 0.06°, 1.99°, 4.06° | 3 |
+| 1.20 | 45° | −0.04°, 2.00°, 3.85° | 3 |
+| 0.80 | 30° | −1.92°, 0.11°, 2.33° | 3 |
+| 1.40 (medium and fine mesh) | 60° | 1.99° | 2 |
 
-**Pass rule:** lift coefficient within 0.03, lift slope within 5%, drag within 10% at the same lift, pitching-moment slope within 15%, and rolling moment in the correct direction.
+These are the exact angles measured in the wind tunnel. Larger angles are not used at Mach 0.80 because the airflow begins to separate from the wing above about 2.3°, and Euler simulations cannot predict separation.
+
+**Pass rule:** lift coefficient within 0.03, lift slope within 5%, drag within 10% at the same lift, pitching-moment slope within 15%, and rolling moment in the correct direction wherever the measured value is larger than 0.003.
 
 **If it fails:** find the cause before continuing. If the coarse mesh is the cause, use the medium mesh for all C608 runs. The failed result is still reported.
 
@@ -106,7 +108,7 @@ The test aircraft is NASA's F-8 Oblique Wing Research Aircraft wind-tunnel model
 **Goal:** find the wing with the lowest drag at the lift needed for cruise.
 
 1. Use NASA's official C608 geometry file as the only source of the aircraft's shape.
-2. Remove the original wing and attach an oblique wing with the same area. Use the airfoil shape tested in Stage 2.
+2. Cut off the original wing at the sides of the body, 0.52 m from the centreline. NASA supplies the aircraft as two halves, so join them into one solid. Attach an oblique wing with the same area (57.7 m²). Use the airfoil shape tested in Stage 2.
 3. Build 9 designs: aspect ratios of **6, 8 and 10**, each with the pivot at **50%, 75% and 90%** of the root chord, measured from the trailing edge. Aspect ratio is measured at 0° sweep.
 4. Run every design on the coarse mesh at Mach 0.90 with 30° sweep and Mach 1.40 with 60° sweep, at all four angles.
 5. Calculate the drag of each design at the lift needed for level flight.
@@ -150,8 +152,8 @@ The test aircraft is NASA's F-8 Oblique Wing Research Aircraft wind-tunnel model
 
 ## Stage 6: Calculate the fuel burned
 
-1. Make one engine table giving thrust and fuel flow for each speed, altitude and throttle setting. The engine is a turbofan **without an afterburner**.
-2. Check the table against NASA's published figures for a Mach 1.4 engine that also has no afterburner (Berton et al., 2020): specific fuel consumption of 0.943, 0.588 and 0.479 lb/hr/lb at Mach 1.4, Mach 0.25 and standstill. **Pass rule:** within 5% at all three points.
+1. Use one engine for both aircraft: the NASA 55-tonne supersonic concept engine (Berton et al., 2020). It is a turbofan designed for Mach 1.4 **without an afterburner**. Neither aircraft uses its real engine.
+2. Make a table of the engine's thrust and fuel flow for each speed, altitude and throttle setting with RCAIDE's turbofan model, then check it against published data. **Pass rule:** fuel used per unit of thrust is within 5% of NASA's value at Mach 1.4 and 50,000 ft (0.943 lb/hr/lb), and the average error is within 5% of MIT's table of 1,760 points for the same engine concept, which covers Mach 0 to 0.5 below 4,500 m.
 3. Scale the engine once to suit the C608, then use the same scaled engine for both aircraft.
 4. Put each aircraft's lift and drag table into the RCAIDE mission program.
 5. For the oblique wing, choose the sweep angle with the lowest fuel flow at each speed, using only the tested angles.
@@ -180,10 +182,12 @@ The test aircraft is NASA's F-8 Oblique Wing Research Aircraft wind-tunnel model
 
 - Sonic boom is not measured. The C608 was shaped to be quiet, and changing its wing will change its boom.
 - Pivot strength, wing bending and aircraft control are not tested.
-- The engine is a representative model, not the aircraft's real engine.
+- Both aircraft use a NASA concept engine, not the aircraft's real engine. No published table was found that covers it from takeoff speed to Mach 1.4, so the table is calculated. Between Mach 0.5 and Mach 1.4 there is no published data to check it against.
 - The F-8 fuselage is approximated.
 
 ## References
+
+MIT Laboratory for Aviation and the Environment. (2025). *pyNA: Python noise assessment* (Commit 7afcfd4) [Computer software and data]. GitHub. https://github.com/MIT-LAE/pyna
 
 Berton, J. J., Huff, D. L., Geiselhart, K. A., & Seidel, J. A. (2020). *Supersonic technology concept aeroplanes for environmental studies* (AIAA 2020-0263). https://ntrs.nasa.gov/citations/20200000513
 

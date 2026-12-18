@@ -8,15 +8,16 @@ Written 2026-12-17. This page is for you, not for the report.
 | SU2 runs on this PC | ONERA M6 example converged, `results/benchmark/onera_m6_tutorial/` |
 | RCAIDE runs and uses only our table | Doc 11 §8 |
 | Run list | `runs/planned/experiment_matrix.csv`, 238 runs |
-| F-8 report and case list | Doc 09, `config/calibration_f8.json` |
+| F-8 case list | Doc 09, `config/calibration_f8.json` |
+| C608 file | Downloaded from NASA, no threats found, measured: `geometry/c608_summary.json` |
+| C608 body without its wing | One closed solid, no gaps in its surface mesh |
+| F-8 wind-tunnel values | 44 exact points with 7 quantities each, `validation/f8_owra/wind_tunnel_points.csv` |
 
 ## Not built yet
 | # | Item | Needed for |
 |---|---|---|
 | 1 | Meshing script | Stages 1–5 |
 | 2 | F-8 model geometry | Stage 2 |
-| 3 | F-8 wind-tunnel values read from the graphs | Stage 2 |
-| 4 | C608 file from NASA; check that its wing can be removed cleanly | Stage 3 |
 | 5 | Oblique wing geometry | Stage 3 |
 | 6 | RANS mesh for the C608. This is the hardest item and may not work | Stage 5 |
 | 7 | Friction calculation and batch runner | Stages 2–5 |
@@ -31,10 +32,11 @@ Written 2026-12-17. This page is for you, not for the report.
 | 2 | Wing shape and airfoil | The F-8 Ames wing shape and airfoils | It is the one we check against wind-tunnel data |
 | 3 | Mach 1.7 and 2.0 | Remove | The F-8 data stops at Mach 1.40 and NASA's C608 case is Mach 1.4 |
 | 4 | Cruise altitude | 53,200 ft (16,215 m), replacing 16,800 m | It is NASA's official C608 condition |
-| 5 | Wing attachment | **No suggestion yet** | Needs a look at the C608 file |
+| 5 | Wing attachment | Above or below the body | Above matches the F-8 model, but the C608's engine intake is on top of the body, behind the wing. Below keeps the wing's airflow out of the intake, but differs from the F-8 check |
 | 6 | Starting weight | **No suggestion yet** | Needs a NASA source that can be cited |
 | 7 | "800 miles" | Statute miles (1,287 km) | Your wording was "regular mile" |
 | 8 | Design goal of 10% | Report the measured difference with its 95% interval | You noted that the 10% figure was wrong |
+| 9 | Wing area to hold constant | 57.7 m² (includes the part through the body) | It is the usual way to define wing area. The other choice is 45.1 m², only the part outside the body. **74.32 m² must not be used as the wing size** |
 
 ## Time on this PC
 Measured: 3.62 seconds per step per million cells (ONERA M6, 8 threads). The number of steps for an aircraft is not known yet, so this uses 200 to 1,000 steps.
@@ -48,11 +50,21 @@ Measured: 3.62 seconds per step per million cells (ONERA M6, 8 threads). The num
 This assumes time grows in step with cell count. Memory for the 11.2-million-cell mesh has not been tested.
 
 ## Engine table: what was found
-| Option | Result |
-|---|---|
-| NASA Aviary engine tables (6 turbofans checked, open source) | Real ready-made tables, but all stop at **Mach 0.9 or lower** |
-| NASA 55-tonne supersonic concept engine (Berton et al., 2020) | Mach 1.4, no afterburner, public-domain design. Only **3 operating points** are printed. A fuller "release package" is cited by other papers, but no download was found |
-| Community F404 model on GitHub | Its own page says it is not validated |
-| JSBSim F100 file | Made by a generator, not measured data (doc 04) |
+**Your decision (2026-12-17):** use the NASA 55-tonne supersonic concept engine for both aircraft and say so openly, if real tables exist.
 
-**Suggested:** make the table once with RCAIDE's turbofan model, check it against NASA's 3 points, then use it as a plain lookup table. RCAIDE can read such a table directly. Two cautions: three points cannot prove the whole table, and NASA's engine mixes its two exhaust streams while RCAIDE's model may not. You could also email NASA Glenn to ask for the release package.
+**Result: real tables exist for only part of the range.**
+
+| Source | Covers | Use |
+|---|---|---|
+| NASA (Berton et al., 2020) | 3 operating points, including Mach 1.4 cruise | Check the cruise point |
+| MIT pyNA table, saved in `engine/mit_stca/` | 1,760 points, Mach 0 to 0.5, below 4,500 m | Check low speed |
+| Nothing found | Mach 0.5 to 1.4, and above 4,500 m | **Must be calculated** |
+| NASA Aviary (6 tables checked) | Mach 0.9 or lower, other engines | Not used |
+| NASA TP-3001 (F404 engine) | Compares ways of measuring thrust | No usable table |
+
+MIT's table matches NASA's fuel use per unit of thrust within about 0.5% at the two points they share. The full NASA "release package" is cited by MIT but no public download was found. Asking NASA Glenn or MIT for it is the only way to get a complete published table.
+
+## From NASA's notes for the C608 file
+1. **The nose is already tilted up.** The shape is rotated 2.15° to include the design angle, so "0°" in this study means 2.15° for the aircraft body.
+2. **Air flows through the engine.** The file has engine intake and exhaust surfaces that need their own settings. NASA gives those settings **only for Mach 1.4**. The method for the other 8 speeds is not decided yet. Both aircraft must use the same settings.
+3. NASA's notes are labelled "PRELIMINARY, for evaluation purposes before official release".

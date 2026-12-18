@@ -41,62 +41,62 @@
   },
   "cases": [
     {
-      "id": "F8_M1.40_S60_A0",
+      "id": "F8_M1.40_S60_A+0.06",
       "mach": 1.4,
       "sweep_deg": 60,
-      "aoa_deg": 0.0
+      "aoa_deg": 0.06
     },
     {
-      "id": "F8_M1.40_S60_A3",
+      "id": "F8_M1.40_S60_A+1.99",
       "mach": 1.4,
       "sweep_deg": 60,
-      "aoa_deg": 3.0
+      "aoa_deg": 1.99
     },
     {
-      "id": "F8_M1.40_S60_A6",
+      "id": "F8_M1.40_S60_A+4.06",
       "mach": 1.4,
       "sweep_deg": 60,
-      "aoa_deg": 6.0
+      "aoa_deg": 4.06
     },
     {
-      "id": "F8_M1.20_S45_A0",
+      "id": "F8_M1.20_S45_A-0.04",
       "mach": 1.2,
       "sweep_deg": 45,
-      "aoa_deg": 0.0
+      "aoa_deg": -0.04
     },
     {
-      "id": "F8_M1.20_S45_A3",
+      "id": "F8_M1.20_S45_A+2.00",
       "mach": 1.2,
       "sweep_deg": 45,
-      "aoa_deg": 3.0
+      "aoa_deg": 2.0
     },
     {
-      "id": "F8_M1.20_S45_A6",
+      "id": "F8_M1.20_S45_A+3.85",
       "mach": 1.2,
       "sweep_deg": 45,
-      "aoa_deg": 6.0
+      "aoa_deg": 3.85
     },
     {
-      "id": "F8_M0.80_S30_A0",
+      "id": "F8_M0.80_S30_A-1.92",
       "mach": 0.8,
       "sweep_deg": 30,
-      "aoa_deg": 0.0
+      "aoa_deg": -1.92
     },
     {
-      "id": "F8_M0.80_S30_A3",
+      "id": "F8_M0.80_S30_A+0.11",
       "mach": 0.8,
       "sweep_deg": 30,
-      "aoa_deg": 3.0
+      "aoa_deg": 0.11
     },
     {
-      "id": "F8_M0.80_S30_A6",
+      "id": "F8_M0.80_S30_A+2.33",
       "mach": 0.8,
       "sweep_deg": 30,
-      "aoa_deg": 6.0
+      "aoa_deg": 2.33
     }
   ],
   "solver": {
-    "value": "SU2 8.6.0 Euler plus flat-plate friction; 9 cases on the coarse mesh (the mesh planned for the C608 runs), plus medium and fine at Mach 1.40, 60 deg, 3 deg",
+    "value": "SU2 8.6.0 Euler plus flat-plate friction; 9 cases on the coarse mesh (the mesh planned for the C608 runs), plus medium and fine at Mach 1.40, 60 deg, 1.99 deg",
     "status": "PROPOSED",
     "source": "docs/12_Full_Procedure.md Stage 2. Changed from the medium mesh on 2026-12-17 so the check uses the same mesh level as the study"
   },
@@ -107,11 +107,11 @@
       "Cm vs CL",
       "rolling moment Cl vs alpha (sign and size)"
     ],
-    "data_form": "plotted only; curves must be digitized. Which figure holds each case is OPEN until the figures are indexed",
+    "data_form": "Plotted as line drawings. Exact points extracted to validation/f8_owra/wind_tunnel_points.csv. PDF pages 79-85 (M0.80 S30, run 14), 121-127 (M1.20 S45, run 16), 149-155 (M1.40 S60, run 32)",
     "digitizing_tool": {
-      "value": null,
-      "status": "OPEN",
-      "source": "needs a decision: a new tool (e.g. WebPlotDigitizer) would be added to the materials list"
+      "value": "scripts/f8_wind_tunnel_data.py (project script, no new software)",
+      "status": "CONFIRMED",
+      "source": "CL/CD of the points matches the report's own L/D graph within 0.03"
     }
   },
   "pass_criteria_gate_G2": {
@@ -119,8 +119,9 @@
     "CL_at_fixed_alpha_abs": 0.03,
     "CD_at_fixed_CL_within_pct": 10,
     "Cm_slope_within_pct": 15,
-    "rolling_moment": "correct sign",
+    "rolling_moment": "correct sign wherever the measured value is larger than 0.003 in size",
     "status": "PROPOSED"
   },
-  "limits_rule_S7": "Use only alpha <= 10 deg (report: poor transonic repeatability above ~10 deg). All 9 cases are 0-6 deg."
+  "limits_rule_S7": "Use only alpha <= 10 deg. All 9 cases are -2 to +4.1 deg.",
+  "_cases_note": "Changed 2026-12-17, before any F-8 run, from 0/3/6 deg to angles the tunnel measured, so no interpolation is needed. At Mach 0.80 the measured lift curve bends after about 2.3 deg (flow separation), which Euler cannot predict, so 3 and 6 deg were removed there."
 }

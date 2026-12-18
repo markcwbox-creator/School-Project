@@ -8,9 +8,12 @@
     "C608": {"coarse": 1.5, "medium": 4.1, "fine": 11.2}
   },
   "onera_m6": {"mach": 0.8395, "alpha_deg": 3.06},
-  "f8_coarse_cases": [[1.40, 60], [1.20, 45], [0.80, 30]],
-  "f8_alpha_deg": [0, 3, 6],
-  "f8_mesh_check": {"mach": 1.40, "sweep_deg": 60, "alpha_deg": 3},
+  "f8_coarse_cases": [
+    {"mach": 1.40, "sweep_deg": 60, "alpha_deg": [0.06, 1.99, 4.06]},
+    {"mach": 1.20, "sweep_deg": 45, "alpha_deg": [-0.04, 2.00, 3.85]},
+    {"mach": 0.80, "sweep_deg": 30, "alpha_deg": [-1.92, 0.11, 2.33]}
+  ],
+  "f8_mesh_check": {"mach": 1.40, "sweep_deg": 60, "alpha_deg": 1.99},
   "c608_alpha_deg": [-2, 0, 2, 4],
   "screening": {"aspect_ratios": [6, 8, 10], "pivots_pct_chord_from_trailing_edge": [50, 75, 90], "points_mach_sweep": [[0.90, 30], [1.40, 60]]},
   "main_sweeps_by_mach": {"0.40": [0, 15, 30], "0.50": [0, 15, 30], "0.80": [15, 30, 45], "0.90": [30, 45, 60], "0.95": [30, 45, 60], "1.05": [30, 45, 60], "1.10": [30, 45, 60], "1.20": [30, 45, 60], "1.40": [30, 45, 60]},
