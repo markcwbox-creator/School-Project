@@ -1,6 +1,6 @@
 # 11 — RCAIDE review (replacement for SUAVE)
 
-Written 2026-12-17, after reading RCAIDE's source code, README, validation notes and tutorials. **Nothing has been installed yet.** Every claim below has a link you can open to check it. Code links point to one fixed version of the code (commit `a3165c5`), so the line numbers won't shift.
+Written 2026-12-17, after reading RCAIDE's source code, README, validation notes and tutorials. **Update, same day: the native Windows install was tried and is blocked (§6). Corrections to the first version are listed in §7.** Every claim below has a link you can open to check it. Code links point to one fixed version of the code (commit `a3165c5`), so the line numbers won't shift.
 
 ## 1. Why the switch
 
@@ -19,7 +19,7 @@ The user's decision (2026-12-17) was to use the newer, maintained software. That
 | Full name | Research Community Aerospace Interdisciplinary Design Environment | [README](https://github.com/leadsgroup/RCAIDE_LEADS/blob/a3165c5f08375d5bdfc05cf9ac4b8bac64a03f7e/README.md) |
 | Developer | LEADS lab, University of Illinois Urbana-Champaign (Prof. Matthew Clarke) | README, "Contributing" |
 | Package | `RCAIDE-LEADS` 2.5.1, published 2026-12-16 (13 releases since Dec 2024) | https://pypi.org/project/RCAIDE-LEADS/2.5.1/ |
-| Code type | **Pure Python** (`py3-none-any` wheel, 3.8 MB). No compiled files of its own, so Smart App Control has nothing to block in RCAIDE itself, and all of it can be read. | PyPI "Download files" |
+| Code type | **Pure Python** (`py3-none-any` wheel, 3.8 MB). No compiled files of its own, and all of it can be read. Its *dependencies* do contain compiled files, and Windows blocks some of them (§6). | PyPI "Download files" |
 | Wheel SHA-256 | `59ae354393bbeebca5e92dd3b9a59168c4b9fc2277afde59b1975ef6ddc9f3e9` | PyPI "Download files" → "view hashes" |
 | Python | 3.10–3.13 (your normal Python 3.13 qualifies) | PyPI classifiers |
 | Licence | AGPL-3.0. Fine for a public school project that uses it unmodified. | PyPI / `LICENSE` |
@@ -40,7 +40,7 @@ The user's decision (2026-12-17) was to use the newer, maintained software. That
 - So a small class in *our* repo (`scripts/`) can subclass RCAIDE's base `Aerodynamics` class ([Aerodynamics.py](https://github.com/leadsgroup/RCAIDE_LEADS/blob/a3165c5f08375d5bdfc05cf9ac4b8bac64a03f7e/RCAIDE/Framework/Analyses/Aerodynamics/Aerodynamics.py)). It would read SU2's CL/CD table and write those two numbers. Then **every lift and drag value in the mission comes from SU2 on the STEP geometry.**
 - Two small requirements, found in the code:
   - The vehicle must contain a wing tagged `main_wing` with a mean aerodynamic chord and a span (lines 37–38). These are used only to turn moment coefficients into moments, and our class sets those coefficients to zero. They will be filled with the STEP/NASA values.
-  - The mission's set-up step checks for a `process.compute` entry, and the base class handles that ([Pre_Process/aerodynamics.py line 86](https://github.com/leadsgroup/RCAIDE_LEADS/blob/a3165c5f08375d5bdfc05cf9ac4b8bac64a03f7e/RCAIDE/Library/Mission/Common/Pre_Process/aerodynamics.py#L86)).
+  - The mission's set-up step checks for a `process.compute` entry, but the base `Aerodynamics` class does **not** create `process`, so our class must create an empty one itself ([Pre_Process/aerodynamics.py line 86](https://github.com/leadsgroup/RCAIDE_LEADS/blob/a3165c5f08375d5bdfc05cf9ac4b8bac64a03f7e/RCAIDE/Library/Mission/Common/Pre_Process/aerodynamics.py#L86)).
   - **Both are to be confirmed in the first test (§5).**
 
 ### 3.2 Supersonic flight
@@ -62,7 +62,7 @@ The throttle is an unknown the solver finds. Whether it caps throttle at 1.0, or
 ### 3.5 Security points found in the code
 
 - **Pickle loading exists, but it's switched off by default.** The VLM can reload saved training data with `pickle.load` ([VLM line 175](https://github.com/leadsgroup/RCAIDE_LEADS/blob/a3165c5f08375d5bdfc05cf9ac4b8bac64a03f7e/RCAIDE/Framework/Analyses/Aerodynamics/Vortex_Lattice_Method.py#L175)). It only does so when `reuse_training_data = True`, and the default is `False` ([Aerodynamics.py line 67](https://github.com/leadsgroup/RCAIDE_LEADS/blob/a3165c5f08375d5bdfc05cf9ac4b8bac64a03f7e/RCAIDE/Framework/Analyses/Aerodynamics/Aerodynamics.py#L67)). Rule S1 already bans pickle loading. Our setup won't use the VLM at all, and a test will check that `reuse_training_data` is never `True`.
-- **Dependencies:** RCAIDE pulls in about 30 packages (numpy, scipy, scikit-learn, numba, vtk, pyvista, h5py and others). These are current, widely used releases, which is the kind of file Smart App Control already trusts. They should go in a **separate virtual environment** (RCAIDE's own advice, README "Installing RCAIDE"), pinned with a lock file, and every compiled file should go through the same Defender scan and red-flag check used for scikit-learn.
+- **Dependencies:** RCAIDE pulls in about 30 packages (numpy, scipy, scikit-learn, numba, vtk, pyvista, h5py and others). Smart App Control blocks several of their compiled files on this PC (§6). They should go in a **separate virtual environment** (RCAIDE's own advice, README "Installing RCAIDE"), pinned with a lock file, and every compiled file should go through the same Defender scan and red-flag check used for scikit-learn.
 - **Freshness:** 2.5.1 came out one day before this review, and it's a big jump from 1.5.0. It gets pinned exactly, and the wheel fingerprint above gets logged.
 
 ### 3.6 What the paper says, checked against the code
@@ -72,7 +72,7 @@ Page numbers refer to the journal PDF.
 | Topic | Paper | Code (2.5.1 / commit `a3165c5`) | Effect on the study |
 |---|---|---|---|
 | **SU2** | Table 1 (p. 3) lists "SU2" as an aerodynamics method. §3.2 (p. 5) describes the route: RCAIDE geometry → STL (VTK) → Gmsh → SU2 → surrogate. | **Not in the released code.** No SU2 files exist in the repository, and the README calls it work in progress (line 260). | Even if it shipped, it would mesh **RCAIDE's own simplified geometry**, not NASA's STEP file. That would be a second geometry. **Our route (SU2 on the STEP mesh → table → project reader class) stays the correct one-geometry route.** |
-| **Supersonic drag** | §3.2 (pp. 4–5): textbook equations for supersonic lift-dependent wave drag (Eq. 13–14) and volume wave drag for wings (Eq. 15) and bodies (Eq. 16). | Matches `Common/Drag/compressibility_drag.py`. | Not used. Our class supplies SU2 drag instead. Could serve as an optional sanity check. |
+| **Supersonic drag** | §3.2 (pp. 4–5): textbook equations for supersonic lift-dependent wave drag (Eq. 13–14) and volume wave drag for wings (Eq. 15) and bodies (Eq. 16). | **Only partly matches** `Common/Drag/compressibility_drag.py`. The lift-dependent supersonic term agrees (Eq. 13–14). The volume term does not: the code uses one whole-aircraft formula instead of the paper's separate wing and body formulas (Eq. 15–16). The transonic curvature constant is 0.46 in the code and 0.23 in the paper. | Not used. Our class supplies SU2 drag instead. Could serve as an optional sanity check. |
 | **Mission solver** | §4.2 (p. 9): pseudospectral (Chebyshev) collocation; SciPy `fsolve` or SLSQP; residual tolerance 1×10⁻⁶ (Eq. 50); unknowns include angle of attack and throttle. | Matches: segments set `force_x`/`force_z` residuals. | Report the solver and tolerance in the Method section. The paper **doesn't say whether throttle is bounded at 1.0**, so test §5 step 3(c) is still needed. |
 | **Supersonic validation** | §5.3 Case 2 (pp. 12–13): Concorde, with the afterburner **on**. Validated only on lift-to-drag ratio at two points: Mach 0.93 (L/D 11.3) and Mach 2.02 (L/D 7.1), from a 1980 Aérospatiale/BAe case study [124]. No fuel-burn error is reported. | Concorde is a tutorial, not a VnV validation test. | RCAIDE's supersonic **aerodynamics** has thin validation, so using SU2 for aerodynamics is the right call. The mission/fuel-burn validation is subsonic only: the Boeing 787-8 Madrid–Bogotá flight (AV183) predicted about 47 t of fuel against about 49 t actual, **4.08% deviation** (p. 12). |
 | **Engine model** | Table 2 (p. 7): turbojet and turbofan are "polytropic" cycle models. The turbojet's only reference is [81], a Stanford course reader that the paper itself lists as **"Unpublished … not publicly distributed"** (references, p. 17). The turbofan is benchmarked against GE90 data (GSP; Proesmans & Vos [88]) on p. 10. | Turbofan validation test exists (GE90-94B); no turbojet test. | **The turbojet model's source can't be checked by a reader.** That affects open question Q7: a turbofan model (published, validated) or a separately validated engine deck is easier to defend than RCAIDE's turbojet. To decide with the user. |
@@ -82,14 +82,14 @@ Page numbers refer to the journal PDF.
 
 | Item | SUAVE 2.5.2 | RCAIDE 2.5.1 with project table-reader |
 |---|---|---|
-| Runs on this PC without weakening security | No (blocked file) | Expected yes (pure Python, current dependencies) — **to test** |
+| Runs on this PC without weakening security | No (blocked file) | **No, not natively** (vtk blocked, §6). Linux container untested. |
 | Old Python needed | Yes (3.9 or older) | No (3.10–3.13) |
 | Lift from SU2 | Yes | Yes, through our reader class |
 | Drag from SU2 | **No** (textbook formulas) | **Yes**, through our reader class |
 | Second geometry | Needed | Not needed. Only reference numbers come from the STEP/NASA case. |
 | Any third-party file edited | — | No |
 | Supersonic mission solver | Yes | Yes (Concorde tutorial) |
-| Maintained | Last release 2022 | Releases monthly; last 2026-12-16 |
+| Maintained | Last release 2022 | 13 releases since Dec 2024, irregular; last 2026-12-16 |
 
 **What carries over unchanged:** the pipeline up to and including the SU2 table, the angle-of-attack band, the reachability statuses, the Monte Carlo, and the F-8 calibration plan.
 
@@ -106,6 +106,29 @@ Page numbers refer to the journal PDF.
    - (d) `afterburner_active` stays `False` and `reuse_training_data` stays `False`.
 4. Write the results to `docs/11_RCAIDE_Review.md` §6, then commit and push.
 
-## 6. Test results
+## 6. Test results (2026-12-17)
 
-Not run yet.
+**Result: FAILED at `import RCAIDE` on native Windows.** Steps 2 and 3 of §5 (Concorde tutorial, table-reader mission, "geometry is unused" check, throttle limit) **were not run**.
+
+| Step | Result |
+|---|---|
+| Download RCAIDE 2.5.1 and 61 dependencies from PyPI | 62 of 62 match PyPI's SHA-256 |
+| Windows Defender scan | No threats found |
+| Red-flag search of RCAIDE's 1,242 Python files | No network code, no `eval`/`exec`, no bundled pickle files. It can launch two external programs (AVL, DFDC) and can load pickles in two places; neither is used here. |
+| Newest numpy 2.5.5 | Blocked by Smart App Control. Version 2.5.1 loads. |
+| h5py 3.16.0 | Blocked. Version 3.15.1 loads. |
+| vtk 9.7.2, 9.7.1, 9.6.1, 9.5.2, 9.4.2, 9.4.1, 9.4.0 (Python 3.13) | **All blocked** |
+| vtk 9.5.2, 9.4.2, 9.3.1 (Python 3.11) | **All blocked** |
+
+vtk is a 3D-graphics library. This study doesn't need it, but RCAIDE loads it at start-up, so RCAIDE can't start without it. The blocked files come from official builds that Defender finds clean. The likely reason for the block is that they are unsigned and not yet recognised by Microsoft's reputation service. Smart App Control was left on, and no RCAIDE file was edited.
+
+**Next option:** the same official RCAIDE release in a Linux container (Docker), where official Linux builds of vtk, h5py and numpy exist. Smart App Control does not check files inside the container, so the project's own checks (official source, fingerprints, no network at run time) have to do that job. Awaiting the user's decision.
+
+**SU2 versions checked the same day:** SU2 8.6.0 (30 Oct 2026) is the newest release and is the one installed. RCAIDE has an unreleased `feature-integrate_SU2` branch. It is 547 commits behind the main code and includes a pickle file, so it is not used.
+
+## 7. Corrections to the first version of this review
+
+- It said the dependencies were the kind of file Smart App Control already trusts. That was an assumption, and the test showed it was wrong.
+- It said the base class handles `process`. It does not.
+- It said the drag code matches the paper. That had not been checked in full; it only partly matches (§3.6).
+- It said releases were monthly. They are irregular.

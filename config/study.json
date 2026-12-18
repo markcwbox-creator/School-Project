@@ -33,7 +33,7 @@
     },
     "software_stack": {
       "value": "RCAIDE-LEADS 2.5.1 (mission, atmosphere, engine, fuel) with lift and drag from the SU2 table via a project-side aerodynamics class; no third-party file edited",
-      "status": "CONFIRMED (install test pending)",
+      "status": "CONFIRMED by user; native Windows install BLOCKED (doc 11 section 6); run environment OPEN",
       "source": "User decision 2026-12-17 ('use the newer thing'); review in docs/11_RCAIDE_Review.md",
       "superseded": "SUAVE 2.5.2 (docs/10_SUAVE_Environment_Test.md)"
     }

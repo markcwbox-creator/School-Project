@@ -1,0 +1,17 @@
+# Compiled packages pinned to the official versions already trusted by
+# Windows Smart App Control on this PC (same versions as the main Python 3.13).
+# Brand-new releases (e.g. numpy 2.5.5) were blocked: no reputation yet.
+numpy==2.5.1
+scipy==1.18.0
+scikit-learn==1.9.1
+pillow==12.2.0
+fonttools==4.68.0
+charset-normalizer==3.4.7
+contourpy==1.4.0
+kiwisolver==1.5.1
+matplotlib==3.11.2
+pandas==3.1.2
+numba==0.68.1
+llvmlite==0.50.0
+h5py==3.15.1
+# vtk: no version tried loads on this PC (docs/11_RCAIDE_Review.md section 6)
