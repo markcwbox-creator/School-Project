@@ -77,6 +77,8 @@ The only programs ever run are the official installers and releases listed in th
 
 ## S4. The old Python 3.7 environment is quarantined
 
+> **Retired 2026-12-17:** SUAVE and this environment are no longer used (docs 10 and 11). The rule stands for as long as the folder exists.
+
 The Python 3.7.9 + scikit-learn 0.19.2 environment exists only to run unmodified SUAVE 2.5.2. Python 3.7 has had no security fixes since June 2023.
 
 **DO NOT:**
@@ -107,8 +109,20 @@ Before adding a downloaded file to the repository, check its licence in `docs/do
 
 Wind-tunnel data are used only within the conditions the source report says are reliable. Example: NASA TM-1999-209579 reports poor repeatability for some transonic runs above about 10° angle of attack, and applied no blockage or buoyancy corrections. Any comparison outside those limits must be labelled as such in the report.
 
+## S8. A person must be able to audit everything
+
+Set by the user on 2026-12-17.
+
+- **Project code, settings, inputs, results and logs** are kept in plain text (Python, JSON, CSV, Markdown). No result may exist only inside a binary file.
+- **Every reported number must be traceable** to its run: the settings, the geometry file's SHA-256, the mesh, the software version and the raw output.
+- **Every calculation step must be repeatable by hand** on at least one worked example.
+- **Any container must be built from a readable recipe** in this repository, with every package named, versioned and fingerprinted.
+- **Limit, stated openly:** compiled third-party files (parts of SU2, Gmsh, numpy, vtk and Python itself) cannot be read line by line. For these the audit checks that they are the official files (published SHA-256 where available), scans them, and tests their answers against known results such as ONERA M6 and the F-8 wind-tunnel data.
+
 ---
 
 ## Liability statement (for the report)
 
-> All software used in this study is unmodified, officially released, and listed with its version, licence and source in the Materials section. All external data were obtained from U.S. government (NASA) or open-access publisher sources, are logged with their download URL, date and SHA-256 checksum, and were opened only as data (documents, geometry, plain-text tables). No serialized executable objects (e.g., Python pickle files) from any external source were loaded at any stage. A legacy Python 3.7 environment, required by the unmodified SUAVE 2.5.2 release, was isolated, used offline, and restricted to processing the study's own plain-text results.
+> All software used in this study is unmodified, officially released, and listed with its version, licence and source in the Materials section. All external data were obtained from U.S. government (NASA) or open-access publisher sources, are logged with their download URL, date and SHA-256 checksum, and were opened only as data (documents, geometry, plain-text tables). No serialized executable objects (e.g., Python pickle files) from any external source were loaded at any stage. Third-party compiled files were not audited line by line; they were obtained from official sources, checked against published fingerprints where available, and their results tested against published data.
+
+*Draft: confirm every sentence is still true when the study is finished, before using it in the report.*
