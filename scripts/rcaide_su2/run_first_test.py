@@ -95,6 +95,9 @@ def fly(name, table, wing_scale=1.0, overwrite_reference=False):
     with open(out / f"points_{name}.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f); w.writerow(r); w.writerows(zip(*[[repr(float(x)) for x in col_] for col_ in r.values()]))
     r["solved"] = s.state.numerics.mission_solver.converged is True
+    # Throttle 1.0 is the takeoff rating. The in-flight limit is the design turbine temperature.
+    ratio = [p.rated_takeoff_temperature_ratio for n in v.networks for p in n.propulsors]
+    r["temperature_fraction"] = r["throttle"] * max(ratio)
     r["Sref"] = float(v.reference_area)
     r["wing_span"] = float(v.wings.main_wing.spans.projected)
     r["fuel"] = float(r["fuel_used_kg"][-1])
@@ -110,7 +113,7 @@ def flag(r):
     """The study's rule. Anything that is not clearly a normal flight gets a flag."""
     if not r["solved"] or not np.all(np.isfinite(r["CD"])):
         return "NOT_SOLVED"
-    return "SPEED_LIMITED" if np.max(r["throttle"]) > lim["max_throttle"] else "NORMAL"
+    return "SPEED_LIMITED" if np.max(r["temperature_fraction"]) > lim["max_turbine_temperature_fraction"] else "NORMAL"
 
 
 results, info = [], []
@@ -121,11 +124,11 @@ rel = lambda a, b: abs(a - b) / abs(b)
 def attempt(name, *args, **kw):
     try:
         r = fly(name, *args, **kw)
-        info.append((name, flag(r), r["fuel"], float(np.max(r["throttle"])), r["Sref"], r["wing_span"]))
+        info.append((name, flag(r), r["fuel"], float(np.max(r["throttle"])), float(np.max(r["temperature_fraction"])), r["Sref"], r["wing_span"]))
         return r
     except Exception as e:
         (out / f"error_{name}.txt").write_text(traceback.format_exc(), encoding="utf-8")
-        info.append((name, f"CRASHED: {type(e).__name__}: {str(e)[:150]}", "", "", "", ""))
+        info.append((name, f"CRASHED: {type(e).__name__}: {str(e)[:150]}", "", "", "", "", ""))
         return None
 
 t1, t110, t4 = write_table("normal", 1.0), write_table("drag_plus_10pct", 1.1), write_table("drag_x4", 4.0)
@@ -135,6 +138,7 @@ wrong = attempt("wrong_wing", t1, wing_scale=1.5)
 drag = attempt("drag_plus_10pct", t110)
 trap = attempt("wrong_wing_overwrite_on", t1, wing_scale=1.5, overwrite_reference=True)
 hard = attempt("drag_x4", t4)
+over = attempt("drag_plus_35pct", write_table("drag_plus_35pct", 1.35))
 
 if n is None:
     for k in crit["checks"]:
@@ -142,7 +146,7 @@ if n is None:
 else:
     ok = flag(n) == "NORMAL"
     inside = n["alpha_deg"].min() >= min(tab["alpha_deg"]) and n["alpha_deg"].max() <= max(tab["alpha_deg"])
-    check("B_normal_solved", ok and inside, f"flag {flag(n)}; throttle max {n['throttle'].max():.3f}; angle {n['alpha_deg'].min():.2f} to {n['alpha_deg'].max():.2f} deg")
+    check("B_normal_solved", ok and inside, f"flag {flag(n)}; turbine temperature {100*n['temperature_fraction'].max():.1f}% of limit; angle {n['alpha_deg'].min():.2f} to {n['alpha_deg'].max():.2f} deg")
     # separate lookup: read the file again, use numpy only
     rows = [r for r in csv.DictReader(open(t1, encoding="utf-8")) if float(r["mach"]) == case["mach"]]
     A, L, Dr = (np.array([float(r[k]) for r in rows]) for k in ("alpha_deg", "CL", "CD"))
@@ -169,6 +173,8 @@ else:
     d = rel(trap["fuel"], n["fuel"]) if trap else float("nan")
     check("H_trap_reference", trap is not None and trap["solved"] and d > lim["wrong_wing_fuel_change_rel"], f"fuel change {100*d:.2f}%; reference area {n['Sref']:.1f} -> {trap['Sref'] if trap else float('nan'):.1f} m2")
     check("I_impossible_speed", hard is not None and flag(hard) != "NORMAL", f"flag {flag(hard) if hard else 'CRASHED'}; throttle max {np.max(hard['throttle']) if hard else float('nan'):.3f}")
+    check("L_limit_is_sharp", good(drag) and over is not None and flag(over) == "SPEED_LIMITED",
+          "; ".join(f"{k}: {flag(x)} at {100*np.max(x['temperature_fraction']):.1f}% of limit" if x else f"{k}: crashed" for k, x in (("+10% drag", drag), ("+35% drag", over))))
     check("J_settings", not any(n["settings"].values()), str(n["settings"]))
     d = rel(again["fuel"], n["fuel"]) if again else float("nan")
     check("K_repeatable", good(again) and d <= lim["repeat_run_rel"], f"fuel change {d:.2e}")
@@ -176,7 +182,7 @@ else:
 with open(out / "summary.csv", "w", encoding="utf-8", newline="") as f:
     w = csv.writer(f); w.writerow(["check", "result", "detail"]); w.writerows(results)
 with open(out / "runs.csv", "w", encoding="utf-8", newline="") as f:
-    w = csv.writer(f); w.writerow(["run", "flag", "fuel_kg", "max_throttle", "reference_area_m2", "rcaide_wing_span_m"]); w.writerows(info)
+    w = csv.writer(f); w.writerow(["run", "flag", "fuel_kg", "max_throttle", "max_turbine_temperature_fraction", "reference_area_m2", "rcaide_wing_span_m"]); w.writerows(info)
 for r in info: print("RUN ", *r, sep=" | ")
 for r in results: print(*r, sep=" | ")
 sys.exit(0 if all(r[1] == "PASS" for r in results) else 1)
