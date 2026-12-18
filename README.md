@@ -14,6 +14,8 @@ Measures how much fuel an oblique-wing modification of NASA's C608 low-boom demo
 | [docs/09_Calibration_F8_OWRA.md](docs/09_Calibration_F8_OWRA.md) | calibration case: NASA F-8 oblique-wing wind-tunnel data, extent and plan |
 | [docs/print/Project_Brief.pdf](docs/print/Project_Brief.pdf) | **start here**: 25-page printable brief covering every decision, method, cost, calibration, materials and security rule |
 | [docs/10_SUAVE_Environment_Test.md](docs/10_SUAVE_Environment_Test.md) | SUAVE environment test (superseded by RCAIDE): 3 blocking findings |
+| [docs/12_Full_Procedure.md](docs/12_Full_Procedure.md) | **Current procedure**, ready to paste into the report (also as [PDF](docs/print/Full_Procedure.pdf)) |
+| [docs/13_Before_You_Start.md](docs/13_Before_You_Start.md) | What is ready, what is missing, decisions needed, engine table search |
 | [docs/11_RCAIDE_Review.md](docs/11_RCAIDE_Review.md) | RCAIDE (SUAVE successor) review with checkable code links; chosen mission tool; first test passed in a Linux container, see §8 |
 | [config/calibration_f8.json](config/calibration_f8.json) | the 9 approved F-8 oblique-wing calibration cases, reference values, pass limits |
 | [docs/07_Materials_List.md](docs/07_Materials_List.md) | materials section: every software tool and data file, with versions, licences and download links |

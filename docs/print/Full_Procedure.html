@@ -1,0 +1,337 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Procedure</title><style>@page{size:Letter;margin:.8in}body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.45;color:#111;max-width:7in;margin:0 auto}
+h1{font-size:20pt}h2{font-size:14pt;margin:18pt 0 6pt;break-after:avoid}table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:10pt}
+th,td{border:1px solid #888;padding:4pt 6pt;text-align:left;vertical-align:top}th{background:#eee}tr{break-inside:avoid}li{margin:2pt 0}code{font-size:9.5pt;overflow-wrap:anywhere}p{overflow-wrap:anywhere}</style></head><body><h1>Procedure</h1>
+<h2>Overview</h2>
+<p>This study tests whether replacing the wing of NASA's C608 aircraft (the X-59 design) with an oblique wing reduces the fuel burned on an 800-mile flight carrying 200 kg of cargo. Takeoff and landing are not included. All testing is done by computer simulation.</p>
+<p>The simulation method is checked against real wind-tunnel data before it is used on the C608. Each stage must pass its check before the next stage begins.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Purpose</th>
+<th>What is being optimized</th>
+<th>Runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Check the software works</td>
+<td>Nothing. Pass or fail.</td>
+<td>Software tests</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Check the flow solver on a simple wing</td>
+<td>Nothing. Accuracy against published data.</td>
+<td>4 Euler, 1 RANS</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Check the method on a small aircraft with an oblique wing</td>
+<td>Nothing. Accuracy against wind-tunnel data.</td>
+<td>11 Euler</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Choose the oblique wing design</td>
+<td><strong>Lowest drag at the lift needed for cruise</strong></td>
+<td>72 Euler</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Measure lift and drag of both aircraft</td>
+<td>Nothing. Every condition is measured the same way.</td>
+<td>138 Euler</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Measure the error in Stage 4</td>
+<td>Nothing. Size of the error.</td>
+<td>8 Euler, 4 RANS</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Calculate fuel burned</td>
+<td><strong>Lowest fuel flow at each speed, by choosing the sweep angle</strong></td>
+<td>2 missions</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Calculate the uncertainty</td>
+<td>Nothing. Confidence in the result.</td>
+<td>4,000 missions</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total: 233 Euler runs and 5 RANS runs, or 238 flow simulations.</strong> Every run is listed with its own ID in <code>runs/planned/experiment_matrix.csv</code>.</p>
+<p><em>Euler</em> simulations ignore air friction, so they are fast. <em>RANS</em> simulations include friction and turbulence, so they are slow. Most runs use Euler, with friction added separately.</p>
+<h2>Variables</h2>
+<p><strong>Independent variables:</strong> aircraft type (original C608 or oblique wing), wing aspect ratio, pivot position, sweep angle, Mach number and angle of attack.</p>
+<p><strong>Dependent variable:</strong> fuel burned (kg) over the 800-mile flight, excluding takeoff and landing.</p>
+<p><strong>Controlled variables (the same for both aircraft):</strong></p>
+<ul>
+<li>Wing area, held equal to the C608 wing area</li>
+<li>Reference area for lift and drag, 74.32 m²</li>
+<li>Starting weight and 200 kg cargo</li>
+<li>Engine model, with no afterburner</li>
+<li>Flight path, distance and standard atmosphere</li>
+<li>Mesh rules, solver settings and stopping rules</li>
+</ul>
+<p><strong>Measured but not controlled:</strong> wing volume. A thicker wing usually makes more drag at supersonic speed, so the volume of every wing is reported beside its results.</p>
+<h2>Simulation settings</h2>
+<p><strong>Meshes.</strong> The air around each aircraft is divided into small cells. Three mesh sizes are made. Each is 1.4 times finer than the last, which gives about 2.7 times more cells.</p>
+<table>
+<thead>
+<tr>
+<th>Aircraft</th>
+<th>Coarse</th>
+<th>Medium</th>
+<th>Fine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ONERA M6 (half wing)</td>
+<td>0.20 million</td>
+<td>0.55 million</td>
+<td>1.50 million</td>
+</tr>
+<tr>
+<td>F-8 oblique-wing model (whole aircraft)</td>
+<td>1.0 million</td>
+<td>2.7 million</td>
+<td>7.4 million</td>
+</tr>
+<tr>
+<td>C608, both versions (whole aircraft)</td>
+<td>1.5 million</td>
+<td>4.1 million</td>
+<td>11.2 million</td>
+</tr>
+</tbody>
+</table>
+<p>Each mesh must be within 10% of its target cell count. Its surface area and volume must be within 0.5% of the original CAD file. A mesh is rejected if any cell is inverted. Whole aircraft are meshed because an oblique wing is not symmetric. The outer boundary is 20 aircraft lengths away.</p>
+<p><strong>Solver.</strong> SU2 8.6.0 is used for all flow simulations. The numerical settings come from SU2's official ONERA M6 example. Only the mesh, surface names, speed, angle, air conditions and reference values are changed between aircraft.</p>
+<p><strong>When a run is finished.</strong> A run is finished when its density error has dropped by at least 6 orders of magnitude <strong>and</strong> lift and drag have each changed by less than 0.00001 over the last 100 steps. A run that has not met this rule after 3,000 steps is marked NOT CONVERGED. It is never reported as a normal result.</p>
+<p><strong>Angles of attack.</strong> Every C608 condition uses four angles: <strong>−2°, 0°, +2° and +4°</strong>. Zero is the angle built into NASA's C608 file for cruise. These small angles cover steady, level flight and avoid stall. No value is estimated outside the tested range. If an aircraft needs an angle outside it, one more run is added 2° beyond that end. If that is still not enough, the condition is marked NO TRIM.</p>
+<h2>Stage 0: Check the software</h2>
+<ol>
+<li>Install the software listed in the Materials section and check each download against its published fingerprint.</li>
+<li>Run the RCAIDE test. It checks that the mission program uses only the supplied lift and drag table, and that it flags impossible speeds.</li>
+<li>Run SU2's official ONERA M6 example without changing it.</li>
+</ol>
+<p><strong>Pass rule:</strong> all RCAIDE checks pass, and SU2's density error drops by at least 6 orders of magnitude.</p>
+<p><strong>Result:</strong> passed on 17 December 2026. SU2's error dropped by 6.8 orders of magnitude in 187 steps, giving a lift coefficient of 0.2849 and a drag coefficient of 0.0120. The RCAIDE test failed on its first run because of an incorrect engine limit in the test rules. The limit was corrected, and the second run passed all 11 checks.</p>
+<h2>Stage 1: Check the solver on a simple wing</h2>
+<p>The ONERA M6 is a small wing that was tested in a wind tunnel and is widely used to check flow solvers.</p>
+<ol>
+<li>Set Mach 0.8395 and an angle of attack of 3.06°.</li>
+<li>Use the Stage 0 example as the first Euler run.</li>
+<li>Make coarse, medium and fine meshes using this study's own mesh rules, and run each one.</li>
+<li>Run one RANS simulation using SU2's official RANS mesh.</li>
+<li>Compare the pressure along the wing with the wind-tunnel data from Schmitt and Charpin (1979) at all 7 measuring positions.</li>
+<li>Use the three meshes to calculate the mesh error with the Grid Convergence Index (Celik et al., 2008).</li>
+</ol>
+<p><strong>Pass rule:</strong> the average pressure coefficient error away from the shock wave is 0.10 or less for Euler and 0.07 or less for RANS. The medium-mesh error is 2% or less for lift and 5% or less for drag.</p>
+<h2>Stage 2: Check the method on a small oblique-wing aircraft</h2>
+<p>The test aircraft is NASA's F-8 Oblique Wing Research Aircraft wind-tunnel model. The model is 8.7% of full size, with a wingspan of 1.49 m. It was chosen because it has an oblique wing and was tested at both subsonic and supersonic speeds, up to Mach 1.40 (Kennelly et al., 1999).</p>
+<ol>
+<li>Build the model from the dimensions and airfoil tables in the NASA report. The report does not fully describe the fuselage, so its shape is approximated and this is stated as a limitation.</li>
+<li>Run the 9 coarse-mesh cases below.</li>
+<li>Repeat the Mach 1.40, 60° sweep, 3° case on the medium and fine meshes.</li>
+<li>Add friction drag using the method in Stage 4.</li>
+<li>Read the matching wind-tunnel values from the report's graphs three times each. Use the average, and record the spread as the reading error.</li>
+<li>Compare the simulation with the wind-tunnel data.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Mach</th>
+<th>Sweep</th>
+<th>Angles of attack</th>
+<th>Runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.40</td>
+<td>60°</td>
+<td>0°, 3°, 6°</td>
+<td>3</td>
+</tr>
+<tr>
+<td>1.20</td>
+<td>45°</td>
+<td>0°, 3°, 6°</td>
+<td>3</td>
+</tr>
+<tr>
+<td>0.80</td>
+<td>30°</td>
+<td>0°, 3°, 6°</td>
+<td>3</td>
+</tr>
+<tr>
+<td>1.40 (medium and fine mesh)</td>
+<td>60°</td>
+<td>3°</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pass rule:</strong> lift coefficient within 0.03, lift slope within 5%, drag within 10% at the same lift, pitching-moment slope within 15%, and rolling moment in the correct direction.</p>
+<p><strong>If it fails:</strong> find the cause before continuing. If the coarse mesh is the cause, use the medium mesh for all C608 runs. The failed result is still reported.</p>
+<h2>Stage 3: Choose the oblique wing</h2>
+<p><strong>Goal:</strong> find the wing with the lowest drag at the lift needed for cruise.</p>
+<ol>
+<li>Use NASA's official C608 geometry file as the only source of the aircraft's shape.</li>
+<li>Remove the original wing and attach an oblique wing with the same area. Use the airfoil shape tested in Stage 2.</li>
+<li>Build 9 designs: aspect ratios of <strong>6, 8 and 10</strong>, each with the pivot at <strong>50%, 75% and 90%</strong> of the root chord, measured from the trailing edge. Aspect ratio is measured at 0° sweep.</li>
+<li>Run every design on the coarse mesh at Mach 0.90 with 30° sweep and Mach 1.40 with 60° sweep, at all four angles.</li>
+<li>Calculate the drag of each design at the lift needed for level flight.</li>
+<li>Choose the design with the lowest drag at Mach 1.40. If two designs are within 2%, choose the one with less drag at Mach 0.90.</li>
+</ol>
+<p><strong>Runs:</strong> 9 designs × 2 conditions × 4 angles = <strong>72</strong>.</p>
+<h2>Stage 4: Measure both aircraft</h2>
+<ol>
+<li>Run the original C608 and the chosen oblique-wing design at every condition below, at −2°, 0°, +2° and +4°, on the coarse mesh.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Mach</th>
+<th>Flight phase</th>
+<th>Oblique sweep angles</th>
+<th>Original C608 runs</th>
+<th>Oblique runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.40</td>
+<td>Approach</td>
+<td>0°, 15°, 30°</td>
+<td>4</td>
+<td>12</td>
+</tr>
+<tr>
+<td>0.50</td>
+<td>Early climb</td>
+<td>0°, 15°, 30°</td>
+<td>4</td>
+<td>12</td>
+</tr>
+<tr>
+<td>0.80</td>
+<td>Climb and descent</td>
+<td>15°, 30°, 45°</td>
+<td>4</td>
+<td>12</td>
+</tr>
+<tr>
+<td>0.90</td>
+<td>Subsonic cruise</td>
+<td>30°, 45°, 60°</td>
+<td>4</td>
+<td>8 (4 reused)</td>
+</tr>
+<tr>
+<td>0.95</td>
+<td>Transonic</td>
+<td>30°, 45°, 60°</td>
+<td>4</td>
+<td>12</td>
+</tr>
+<tr>
+<td>1.05</td>
+<td>Transonic</td>
+<td>30°, 45°, 60°</td>
+<td>4</td>
+<td>12</td>
+</tr>
+<tr>
+<td>1.10</td>
+<td>Transonic</td>
+<td>30°, 45°, 60°</td>
+<td>4</td>
+<td>12</td>
+</tr>
+<tr>
+<td>1.20</td>
+<td>Supersonic acceleration</td>
+<td>30°, 45°, 60°</td>
+<td>4</td>
+<td>12</td>
+</tr>
+<tr>
+<td>1.40</td>
+<td>Supersonic cruise</td>
+<td>30°, 45°, 60°</td>
+<td>4</td>
+<td>8 (4 reused)</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td><strong>36</strong></td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table>
+<ol start="2">
+<li>Repeat the original C608 run at Mach 1.40 and 0° two more times to check that the same inputs give the same answer.</li>
+<li>Calculate friction drag from the measured surface area, flight speed and altitude, using a standard flat-plate formula for turbulent air.</li>
+<li>Add friction drag to the Euler drag to get total drag.</li>
+<li>Fit a straight line to lift against angle of attack, and a quadratic curve to drag against lift. Leave out one angle at a time and predict it from the others to measure the fitting error. Never use the curves outside −2° to +4° (or the added angle).</li>
+</ol>
+<p><strong>Runs:</strong> 36 + 100 + 2 = <strong>138</strong>.</p>
+<h2>Stage 5: Measure the error</h2>
+<ol>
+<li>Run both aircraft at +2° on the medium and fine meshes, at Mach 0.90 and Mach 1.40. For the oblique wing, use 30° sweep at Mach 0.90 and 60° at Mach 1.40. This is 8 Euler runs.</li>
+<li>Calculate the error of the coarse mesh from the three mesh sizes.</li>
+<li>Run the same four conditions with RANS to check the friction estimate. This is 4 RANS runs.</li>
+</ol>
+<p><strong>Pass rule:</strong> coarse-mesh error is 2% or less for lift and 5% or less for drag. Euler plus friction drag is within 10% of RANS drag. Both methods must agree on which aircraft has less drag.</p>
+<p><strong>If it fails:</strong> repeat Stage 4 on the medium mesh, or correct the friction drag using the RANS results. Either change is reported.</p>
+<h2>Stage 6: Calculate the fuel burned</h2>
+<ol>
+<li>Make one engine table giving thrust and fuel flow for each speed, altitude and throttle setting. The engine is a turbofan <strong>without an afterburner</strong>.</li>
+<li>Check the table against NASA's published figures for a Mach 1.4 engine that also has no afterburner (Berton et al., 2020): specific fuel consumption of 0.943, 0.588 and 0.479 lb/hr/lb at Mach 1.4, Mach 0.25 and standstill. <strong>Pass rule:</strong> within 5% at all three points.</li>
+<li>Scale the engine once to suit the C608, then use the same scaled engine for both aircraft.</li>
+<li>Put each aircraft's lift and drag table into the RCAIDE mission program.</li>
+<li>For the oblique wing, choose the sweep angle with the lowest fuel flow at each speed, using only the tested angles.</li>
+<li>Fly both aircraft on the same 800-mile path: climb and accelerate, cruise at Mach 1.40, then slow down and descend.</li>
+<li>Record the fuel burned and the flight time.</li>
+</ol>
+<p><strong>Speed limit rule:</strong> if an aircraft cannot reach a speed without an afterburner, it flies at the fastest speed it can hold and the result is marked <strong>SPEED LIMITED</strong>.</p>
+<h2>Stage 7: Calculate the uncertainty</h2>
+<ol>
+<li>Repeat each aircraft's mission 2,000 times. Each time, randomly change the inputs within the errors measured in Stages 1, 2, 4, 5 and 6.</li>
+<li>Change the engine by the same amount for both aircraft, because they share an engine.</li>
+<li>Calculate the mean, standard deviation and 95% interval of the fuel difference.</li>
+<li>Repeat the oblique-wing mission with 125, 250, 375 and 500 kg of extra weight, because a real pivot adds weight that the simulation does not include.</li>
+</ol>
+<p><strong>Conclusion rule:</strong> the oblique wing saves fuel only if the whole 95% interval shows a saving. If the interval includes zero, the result is reported as no clear difference.</p>
+<h2>Safety and fairness</h2>
+<ul>
+<li>All simulations are done on a computer. There is no physical hazard.</li>
+<li>Pass rules are saved before each stage is run. Any later change is dated and explained.</li>
+<li>Failed, unfinished and speed-limited runs are reported, not deleted.</li>
+<li>Both aircraft always use the same rules and settings.</li>
+</ul>
+<h2>Limitations</h2>
+<ul>
+<li>Sonic boom is not measured. The C608 was shaped to be quiet, and changing its wing will change its boom.</li>
+<li>Pivot strength, wing bending and aircraft control are not tested.</li>
+<li>The engine is a representative model, not the aircraft's real engine.</li>
+<li>The F-8 fuselage is approximated.</li>
+</ul>
+<h2>References</h2>
+<p>Berton, J. J., Huff, D. L., Geiselhart, K. A., &amp; Seidel, J. A. (2020). <em>Supersonic technology concept aeroplanes for environmental studies</em> (AIAA 2020-0263). https://ntrs.nasa.gov/citations/20200000513</p>
+<p>Celik, I. B., Ghia, U., Roache, P. J., Freitas, C. J., Coleman, H., &amp; Raad, P. E. (2008). Procedure for estimation and reporting of uncertainty due to discretization in CFD applications. <em>Journal of Fluids Engineering, 130</em>(7), 078001. https://doi.org/10.1115/1.2960953</p>
+<p>Clarke, M. A., Guidotti, M., Shekar, S. S., Molloy, A., Boggan, C., &amp; Guerrero, Y. N. (2026). RCAIDE: A multidisciplinary analysis toolbox for aircraft design and flight simulation. <em>Aerospace Science and Technology, 177</em>, 112328. https://doi.org/10.1016/j.ast.2026.112328</p>
+<p>Kennelly, R. A., Jr., Carmichael, R. L., Smith, S. C., Strong, J. M., &amp; Kroo, I. M. (1999). <em>Experimental aerodynamic characteristics of an oblique wing for the F-8 OWRA</em> (NASA/TM-1999-209579). https://ntrs.nasa.gov/citations/20050243387</p>
+<p>Schmitt, V., &amp; Charpin, F. (1979). Pressure distributions on the ONERA-M6-wing at transonic Mach numbers. In <em>Experimental data base for computer program assessment</em> (AGARD AR-138).</p>
+</body></html>

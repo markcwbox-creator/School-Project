@@ -1,0 +1,20 @@
+{
+  "_readme": "Exact plan for every CFD run. scripts/experiment_matrix.py turns this into runs/planned/experiment_matrix.csv. Status PROPOSED until the user approves docs/13_Before_You_Start.md.",
+  "status": "PROPOSED",
+  "measured_speed": {"seconds_per_iteration_per_million_cells": 3.62, "source": "ONERA M6 tutorial on this PC, 8 threads, 2026-12-17: 582,752 cells, 2.11 s per iteration", "iterations_low": 200, "iterations_high": 1000},
+  "cell_targets_millions": {
+    "ONERA_M6": {"tutorial": 0.583, "coarse": 0.20, "medium": 0.55, "fine": 1.50},
+    "F8_OWRA": {"coarse": 1.0, "medium": 2.7, "fine": 7.4},
+    "C608": {"coarse": 1.5, "medium": 4.1, "fine": 11.2}
+  },
+  "onera_m6": {"mach": 0.8395, "alpha_deg": 3.06},
+  "f8_coarse_cases": [[1.40, 60], [1.20, 45], [0.80, 30]],
+  "f8_alpha_deg": [0, 3, 6],
+  "f8_mesh_check": {"mach": 1.40, "sweep_deg": 60, "alpha_deg": 3},
+  "c608_alpha_deg": [-2, 0, 2, 4],
+  "screening": {"aspect_ratios": [6, 8, 10], "pivots_pct_chord_from_trailing_edge": [50, 75, 90], "points_mach_sweep": [[0.90, 30], [1.40, 60]]},
+  "main_sweeps_by_mach": {"0.40": [0, 15, 30], "0.50": [0, 15, 30], "0.80": [15, 30, 45], "0.90": [30, 45, 60], "0.95": [30, 45, 60], "1.05": [30, 45, 60], "1.10": [30, 45, 60], "1.20": [30, 45, 60], "1.40": [30, 45, 60]},
+  "mesh_check": {"points_mach_sweep": [[0.90, 30], [1.40, 60]], "alpha_deg": 2},
+  "repeat_runs": 2,
+  "monte_carlo_samples_per_aircraft": 2000
+}

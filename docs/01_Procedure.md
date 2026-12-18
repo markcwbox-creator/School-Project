@@ -1,3 +1,5 @@
+> **Superseded 2026-12-17 by [12_Full_Procedure.md](12_Full_Procedure.md).** Kept for its history.
+
 # 5. Procedure (draft for the rubric "Masterful" level)
 
 > Status tags: **CONFIRMED** (from your research doc), **PROPOSED** (my suggestion, needs your OK), **OPEN** (needs an answer, see [05_Open_Questions.md](05_Open_Questions.md)).
