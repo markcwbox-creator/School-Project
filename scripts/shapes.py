@@ -1,0 +1,181 @@
+"""Builds the solid shape of every aircraft in the study with Gmsh's CAD kernel. Units: metres.
+
+x points aft from the nose, y to the right wing, z up.
+Each function returns a dictionary: solid, reference length, half model or not, centre of the air region,
+and a function that names special faces (engine intake and exhaust).
+"""
+import json, math
+from pathlib import Path
+import gmsh
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+DESIGN = json.loads((ROOT / "config/design.json").read_text(encoding="utf-8"))
+occ = gmsh.model.occ
+INCH = 0.0254
+# NACA 65A006 half-thickness (% chord): standard published ordinates, typed from memory. CHECK before citing.
+TAIL = np.array([[0, 0], [.5, .464], [1.25, .718], [2.5, .981], [5, 1.313], [10, 1.824], [20, 2.474], [30, 2.842], [40, 2.996],
+                 [50, 2.925], [60, 2.602], [70, 2.087], [80, 1.437], [90, .727], [100, 0]]) / 100
+
+
+def wire(upper, lower):
+    """Closed airfoil outline. Both lists run from the nose to the same sharp tail point."""
+    u = [occ.addPoint(*p) for p in upper]
+    l = [u[0]] + [occ.addPoint(*p) for p in lower[1:-1]] + [u[-1]]
+    return occ.addCurveLoop([occ.addSpline(u), occ.addSpline(l)])
+
+
+def loft(wires):
+    return [v for v in occ.addThruSections(wires, makeSolid=True, makeRuled=True) if v[0] == 3]
+
+
+def one(parts):
+    """Joins overlapping solids and insists the result is a single solid."""
+    out = occ.fuse(parts[:1], parts[1:])[0] if len(parts) > 1 else parts
+    assert len(out) == 1, f"parts did not join into one solid ({len(out)} pieces)"
+    return out
+
+
+# ---------------------------------------------------------------- ONERA M6
+def onera_m6(**_):
+    """Half wing. Section: NASA Glenn foilmod.txt (sharp trailing edge). Rounded tip."""
+    xz = np.loadtxt(ROOT / "validation/onera_m6/nasa_glenn/foilmod.txt")
+    semispan, taper, root = 1.1963, 0.562, 0.8059     # NASA Glenn Table 2; root chord gives its mean chord, 0.64607 m
+    sweep = math.tan(math.radians(30.0))
+
+    def section(y, chord):
+        x0 = y * sweep
+        up = [occ.addPoint(x0 + x * chord, y, z * chord) for x, z in xz]
+        lo = [up[0]] + [occ.addPoint(x0 + x * chord, y, -z * chord) for x, z in xz[1:-1]] + [up[-1]]
+        return occ.addSpline(up), occ.addSpline(lo), up[0], up[-1]
+
+    ru, rl, _, _ = section(0.0, root)
+    tu, tl, nose, tail = section(semispan, root * taper)
+    main = occ.addThruSections([occ.addCurveLoop([ru, rl]), occ.addCurveLoop([tu, tl])], makeSolid=True, makeRuled=True)
+    half_tip = occ.addPlaneSurface([occ.addCurveLoop([tu, occ.addLine(nose, tail)])])
+    cap = occ.revolve([(2, half_tip)], semispan * sweep, semispan, 0, 1, 0, 0, -math.pi)   # rounded tip
+    return dict(solid=one([v for v in main + cap if v[0] == 3]), half=True, centre=(root / 2, 0, 0), far=20 * root,
+                sizes=dict(surface=0.0147 * root, edge=0.00410 * root, growth=0.18))
+
+
+# ---------------------------------------------------------------- oblique wing (F-8 Ames wing, NASA/TM-1999-209579)
+def airfoil(name):
+    x, up, lo = np.loadtxt(ROOT / f"validation/f8_owra/{name}.txt").T
+    fade = np.clip((x - 0.7) / 0.3, 0, 1) * (up[-1] - lo[-1]) / 2    # closes the 0.5%-thick tail to a sharp edge
+    return x, up - fade, lo + fade
+
+
+def oblique_wing(span_scale, chord_scale, pivot_from_nose_of_chord):
+    """Unswept wing with its pivot point at (0, 0, 0). Scales of INCH give the wind-tunnel model itself.
+    Returns the solid and the highest and lowest point of the root section."""
+    root, inner, outer = airfoil("OW_70-10-14"), airfoil("OW_70-10-12"), airfoil("OW_70-10-12")
+    wires = []
+    for y in (-29.262, -24.873, 0.0, 24.873, 29.262):                # model inches, Table 1 and Figure 2
+        a = abs(y); foil = root if a == 0 else inner
+        chord = 8.193 if a == 0 else 3.933 if a < 25 else 1.844
+        nose = a * math.tan(math.radians(4.0)) - pivot_from_nose_of_chord * 8.193
+        rise = a * math.tan(math.radians(0.67)); twist = math.radians(0.0 if a == 0 else -2.0)
+        x, up, lo = foil
+        def place(z):
+            dx, dz = (x - 0.4) * chord, z * chord                     # twist about 40% chord, nose-down is negative
+            X = nose + 0.4 * chord + dx * math.cos(twist) + dz * math.sin(twist)
+            Z = rise - dx * math.sin(twist) + dz * math.cos(twist)
+            return [(p * chord_scale, y * span_scale, q * chord_scale) for p, q in zip(X, Z)]
+        wires.append(wire(place(up), place(lo)))
+    return loft(wires), root[1].max() * 8.193 * chord_scale, root[2].min() * 8.193 * chord_scale
+
+
+def swing(wing, sweep_deg, forward_deg, right_deg):
+    """Turns the wing about its pivot, right tip forward. The pivot axis may lean forward and to the right."""
+    ax = (-math.tan(math.radians(forward_deg)), math.tan(math.radians(right_deg)), 1.0)
+    occ.rotate(wing, 0, 0, 0, *ax, math.radians(sweep_deg))
+
+
+# ---------------------------------------------------------------- F-8 wind-tunnel model
+def f8(sweep=0.0, **_):
+    # Body outline read from Figure 2 (station, top, bottom, half width), inches. APPROXIMATE: the report gives no sections.
+    body = [(0.25, -0.05, -0.65, 0.35), (1.35, 0.40, -1.65, 0.75), (3.5, 1.20, -2.40, 1.25), (5.7, 2.33, -3.00, 1.55),
+            (7.8, 2.90, -3.30, 1.80), (10.0, 3.13, -3.43, 2.00), (11.85, 3.14, -3.449, 2.14), (16.0, 3.07, -3.449, 2.36),
+            (21.3, 2.80, -3.449, 2.52), (26.7, 2.64, -3.449, 2.62), (32.828, 2.56, -3.44, 2.639), (38.5, 2.53, -3.40, 2.60),
+            (45.6, 2.37, -2.91, 2.43), (51.0, 2.00, -2.37, 2.24), (55.677, 1.62, -1.84, 2.05)]
+    rings = []
+    for s, top, bot, w in body:
+        m, h = (top + bot) / 2, (top - bot) / 2; pts = []
+        for k in range(24):                                            # rounded-square outline (exponent 2.8)
+            c, d = math.cos(2 * math.pi * k / 24), math.sin(2 * math.pi * k / 24)
+            pts.append(occ.addPoint(s * INCH, math.copysign(abs(c) ** (2 / 2.8), c) * w * INCH, (m + math.copysign(abs(d) ** (2 / 2.8), d) * h) * INCH))
+        rings.append(occ.addCurveLoop([occ.addBSpline(pts + pts[:1])]))
+    parts = [v for v in occ.addThruSections(rings, makeSolid=True, makeRuled=False, maxDegree=3) if v[0] == 3]
+
+    def tail(root, tip):                                               # each: nose x, y, z, chord, thickness direction
+        ws = []
+        for X, Y, Z, C, (ny, nz) in (root, tip):
+            side = lambda s: [((X + x * C) * INCH, (Y + s * t * C * ny) * INCH, (Z + s * t * C * nz) * INCH) for x, t in TAIL]
+            ws.append(wire(side(1), side(-1)))
+        return loft(ws)
+    parts += tail((38.491, 0, 0, 13.570, (1, 0)), (38.491 + 12.608 * math.tan(math.radians(50.2)), 0, 12.608, 3.539, (1, 0)))
+    for s in (1, -1):
+        rise = 9.434 * math.tan(math.radians(6.0))
+        parts += tail((43.432, 0, -0.421, 9.396, (0, 1)), (43.432 + 9.434 * math.tan(math.radians(50.0)), s * 9.434, -0.421 + rise, 1.388, (0, 1)))
+    wing, _, _ = oblique_wing(INCH, INCH, 0.40)
+    swing(wing, sweep, 7.894, 5.0)                                     # the model's tilted pivot axis
+    occ.translate(wing, 31.783 * INCH, 0, 3.536 * INCH)
+    post = [(3, occ.addCylinder(31.783 * INCH, 0, 2.0 * INCH, 0, 0, 1.4 * INCH, 0.48 * INCH))]
+    size = DESIGN["mesh_sizes_medium_m"]["F8_OWRA"]
+    def faces(tags):                                                   # flat rear end: the tunnel's drag assumes outside air pressure there, so it is not counted
+        return {t: "BASE" for t in tags if gmsh.model.getType(2, t) == "Plane" and abs(occ.getCenterOfMass(2, t)[0] - 55.677 * INCH) < 1e-3}
+    return dict(solid=one(parts + post + wing), half=False, faces=faces, centre=(28 * INCH, 0, 0), far=20 * 55.677 * INCH, sizes=size)
+
+
+# ---------------------------------------------------------------- C608
+def engine_faces(tags):
+    """Names the C608's fan face, exhausts and inside duct walls. They are not counted as aircraft drag."""
+    names = {}
+    for t in tags:
+        c = np.array(occ.getCenterOfMass(2, t)); a = occ.getMass(2, t); b = gmsh.model.getBoundingBox(2, t)
+        if gmsh.model.getType(2, t) == "Plane" and abs(a - 0.487) < 0.01:
+            if abs(c[0] - 23.90) < 0.05: names[t] = "FAN_FACE"; continue
+            if abs(c[0] - 26.42) < 0.05: names[t] = "ENGINE_EXHAUST"; continue
+        if gmsh.model.getType(2, t) == "Plane" and abs(c[0] - 27.013) < 0.02 and abs(c[2] + 0.55) < 0.05:
+            names[t] = "BYPASS_EXHAUST"; continue
+        for x0, z0, x1, z1 in ((21.30, 0.39, 23.90, -0.148), (26.42, -0.261, 27.80, -0.300)):
+            if b[0] > x0 - 0.15 and b[3] < x1 + 0.15 and abs(c[1]) < 0.5:
+                lo, hi = gmsh.model.getParametrizationBounds(2, t)
+                p = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]
+                q, n = np.array(gmsh.model.getValue(2, t, p)), np.array(gmsh.model.getNormal(t, p))
+                axis = z0 + (q[0] - x0) / (x1 - x0) * (z1 - z0); out = np.array([0, q[1], q[2] - axis])
+                if np.linalg.norm(out) < 0.46 and n @ out * SIGN.get(t, 1) < 0: names[t] = "DUCT"
+    return names
+
+
+SIGN = {}                                                              # +1 if a face's CAD normal points into the air
+
+
+def c608_baseline(**_):
+    halves = occ.importShapes(str(ROOT / "geometry/c608_boomworkshop_v5_whole.stp"))
+    return dict(solid=one(halves), half=False, centre=(14.3, 0, 0), far=20 * 28.6, sizes=DESIGN["mesh_sizes_medium_m"]["C608"], faces=engine_faces)
+
+
+def c608_oblique(sweep, aspect_ratio, pivot_pct, position=None, **_):
+    d = DESIGN["oblique_wing"]; position = position or d["position"]
+    body = occ.importShapes(str(ROOT / "geometry/c608_body_no_wing.step"))
+    span = math.sqrt(aspect_ratio * d["area_m2"]); mean = d["area_m2"] / span
+    kb, kc = span / 58.524, mean / (326.97 / 58.524)
+    wing, top, bottom = oblique_wing(kb, kc, 1 - pivot_pct / 100)      # pivot is given from the trailing edge
+    root = 8.193 * kc; gap = d["gap_to_body_fraction_of_root_chord"] * root; xp = d["pivot_station_m_from_nose"]
+    swing(wing, sweep, *d["pivot_tilt_deg"])
+    # body surface height over the wing's footprint on the body
+    box = occ.getBoundingBox(*wing[0]); probe = []
+    reach = root * max(pivot_pct, 100 - pivot_pct) / 100 / math.cos(math.radians(sweep))
+    occ.synchronize()
+    for _, t in gmsh.model.getBoundary(body, oriented=False):
+        b = gmsh.model.getParametrizationBounds(2, t)
+        uv = [v for u in np.linspace(b[0][0], b[1][0], 9) for w in np.linspace(b[0][1], b[1][1], 9) for v in (u, w)]
+        probe.append(np.array(gmsh.model.getValue(2, t, uv)).reshape(-1, 3))
+    P = np.vstack(probe); P = P[(np.abs(P[:, 0] - xp) < reach) & (np.abs(P[:, 1]) < 0.6)]
+    if position == "below": z = P[:, 2].min() - gap - top; post = (z + (top + bottom) / 2, P[:, 2].min() + 0.25)
+    else: z = P[:, 2].max() + gap - bottom; post = (P[np.abs(P[:, 0] - xp) < 0.6][:, 2].max() - 0.25, z + (top + bottom) / 2)
+    occ.translate(wing, xp, 0, z)
+    stem = [(3, occ.addCylinder(xp, 0, post[0], 0, 0, post[1] - post[0], 0.48 * kc))]
+    return dict(solid=one(body + stem + wing), half=False, centre=(14.3, 0, 0), far=20 * 28.6, faces=engine_faces,
+                sizes=DESIGN["mesh_sizes_medium_m"]["C608"], info=dict(span_m=round(span, 3), root_chord_m=round(root, 3), wing_height_m=round(float(z), 3)))

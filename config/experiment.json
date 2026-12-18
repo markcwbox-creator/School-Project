@@ -3,7 +3,7 @@
   "status": "PROPOSED",
   "measured_speed": {"seconds_per_iteration_per_million_cells": 3.62, "source": "ONERA M6 tutorial on this PC, 8 threads, 2026-12-17: 582,752 cells, 2.11 s per iteration", "iterations_low": 200, "iterations_high": 1000},
   "cell_targets_millions": {
-    "ONERA_M6": {"tutorial": 0.583, "coarse": 0.20, "medium": 0.55, "fine": 1.50},
+    "ONERA_M6": {"tutorial": 0.583, "coarse": 0.20, "medium": 0.55, "fine": 1.50, "extrafine": 3.75},
     "F8_OWRA": {"coarse": 1.0, "medium": 2.7, "fine": 7.4},
     "C608": {"coarse": 1.5, "medium": 4.1, "fine": 11.2}
   },

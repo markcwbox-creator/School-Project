@@ -1,0 +1,142 @@
+"""Builds SU2 meshes with Gmsh. Every mesh in the study uses the same rules.
+
+  python scripts/make_mesh.py --run RUN_ID        the mesh a run in the run list needs
+  python scripts/make_mesh.py --run RUN_ID --size-factor 3     rough test mesh (name gets _TEST)
+
+Going from coarse to medium to fine multiplies EVERY cell size by 1/1.4, which the mesh-error
+method (GCI) requires. Writes meshes/<name>.su2 (too big for GitHub) and meshes/<name>.json.
+A mesh that fails a check is not written.
+"""
+import argparse, csv, json, sys
+from pathlib import Path
+import gmsh
+import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import shapes
+
+ROOT = Path(__file__).resolve().parent.parent
+occ = gmsh.model.occ
+LEVEL = {"tutorial": None, "coarse": 1.4, "medium": 1.0, "fine": 1 / 1.4, "extrafine": 1 / 1.96}
+TARGET = json.loads((ROOT / "config/experiment.json").read_text(encoding="utf-8"))["cell_targets_millions"]
+SHAPE = {"ONERA": (shapes.onera_m6, "ONERA_M6"), "F8": (shapes.f8, "F8_OWRA"),
+         "Baseline": (shapes.c608_baseline, "C608"), "Oblique": (shapes.c608_oblique, "C608")}
+
+
+def with_winner(row):
+    """Rows marked WIN use the wing that Stage 3 picked (config/winning_wing.json, written by scripts/pick_wing.py)."""
+    if "WIN" not in (row["aspect_ratio"], row["pivot_pct"]): return row
+    w = json.loads((ROOT / "config/winning_wing.json").read_text(encoding="utf-8")); return dict(row, aspect_ratio=str(w["aspect_ratio"]), pivot_pct=str(w["pivot_pct"]))
+
+
+def mesh_name(row):
+    parts = [row["aircraft"]]
+    if row["sweep_deg"] != "": parts.append(f"S{row['sweep_deg']}")
+    if row["aircraft"] == "Oblique": parts += [f"AR{row['aspect_ratio']}", f"P{row['pivot_pct']}"]
+    if "above_body" in row["note"]: parts.append("above")
+    return "_".join(parts + [row["mesh"]])
+
+
+def points():
+    ids, xyz, _ = gmsh.model.mesh.getNodes(); P = np.zeros((int(ids.max()) + 1, 3)); P[ids.astype(int)] = xyz.reshape(-1, 3)
+    return P
+
+
+def triangles(faces):
+    return np.vstack([gmsh.model.mesh.getElements(2, t)[2][0].reshape(-1, 3).astype(int) for t in faces])
+
+
+def enclosed_volume(faces):
+    """Volume inside the skin triangles (divergence theorem). All triangles face the same way."""
+    P, q = points(), triangles(faces)
+    return float(abs(np.einsum("ij,ij->i", P[q[:, 0]], np.cross(P[q[:, 1]], P[q[:, 2]])).sum() / 6))
+
+
+def build(row, test_factor=None):
+    make, key = SHAPE[row["aircraft"]]; level = row["mesh"]
+    gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0); gmsh.option.setString("Geometry.OCCTargetUnit", "M")
+    number = lambda k: float(row[k]) if row[k] != "" else 0.0
+    body = make(sweep=number("sweep_deg"), aspect_ratio=number("aspect_ratio"), pivot_pct=number("pivot_pct"),
+                position="above" if "above_body" in row["note"] else None)
+    occ.synchronize()
+    far_r, centre, f = body["far"], body["centre"], test_factor or LEVEL[level]
+    cad_area = sum(occ.getMass(2, t) for _, t in gmsh.model.getBoundary(body["solid"], oriented=False)
+                   if not (body["half"] and abs(occ.getCenterOfMass(2, t)[1]) < 1e-6))
+    air = [(3, occ.addSphere(*centre, far_r))]
+    if body["half"]:
+        air = occ.intersect(air, [(3, occ.addBox(centre[0] - 2 * far_r, 0, centre[2] - 2 * far_r, 4 * far_r, 2 * far_r, 4 * far_r))])[0]
+    fluid, _ = occ.cut(air, body["solid"]); occ.synchronize()
+    assert len(fluid) == 1, f"the air must be one connected region, found {len(fluid)}"
+
+    # ---- name the boundaries
+    far, sym, skin = [], [], []
+    for _, signed in gmsh.model.getBoundary(fluid, oriented=True):
+        t = abs(signed); shapes.SIGN[t] = -1 if signed > 0 else 1; b = gmsh.model.getBoundingBox(2, t)
+        if body["half"] and gmsh.model.getType(2, t) == "Plane" and abs(occ.getCenterOfMass(2, t)[1]) < 1e-6: sym.append(t)
+        elif b[3] - b[0] > far_r: far.append(t)
+        else: skin.append(t)
+    special = body["faces"](skin) if "faces" in body else {}
+    groups = {"BODY": [t for t in skin if t not in special], "FARFIELD": far, "SYMMETRY": sym}
+    for t, n in special.items(): groups.setdefault(n, []).append(t)
+    for n, tags in groups.items():
+        if tags: gmsh.model.addPhysicalGroup(2, tags, name=n)
+    gmsh.model.addPhysicalGroup(3, [fluid[0][1]], name="FLUID")
+
+    # ---- cell sizes
+    s, field, fields = body["sizes"], gmsh.model.mesh.field, []
+    def grow(kind, tags, size, samples):
+        d = field.add("Distance"); field.setNumbers(d, kind, tags); field.setNumber(d, "Sampling", samples)
+        m = field.add("MathEval"); field.setString(m, "F", f"{f} * ({size} + {s['growth']} * F{d})"); fields.append(m)
+    grow("SurfacesList", skin, s["surface"], 120 if len(skin) < 10 else 30)
+    if "edge" in s:
+        grow("CurvesList", sorted({c for _, c in gmsh.model.getBoundary([(2, t) for t in skin], combined=False, oriented=False)}), s["edge"], 400)
+    if "BYPASS_EXHAUST" in groups:                      # the 3 cm slot under the C608's nozzle needs its own fine patch
+        b = field.add("Box")
+        for k, v in dict(VIn=0.014 * f, VOut=1e3, XMin=26.95, XMax=27.25, YMin=-0.5, YMax=0.5, ZMin=-0.76, ZMax=-0.58).items(): field.setNumber(b, k, v)
+        fields.append(b)
+    low = field.add("Min"); field.setNumbers(low, "FieldsList", fields); field.setAsBackgroundMesh(low)
+    curved = "per_circle" in s                          # aircraft also refine where the surface bends (leading edges, nose, tips)
+    for k, v in {"Mesh.MeshSizeExtendFromBoundary": int(curved), "Mesh.MeshSizeFromPoints": 0,
+                 "Mesh.MeshSizeFromCurvature": s["per_circle"] / f if curved else 0,
+                 "Mesh.MeshSizeMin": f * min(s["smallest"], 0.014) if curved else 0, "Mesh.MeshSizeMax": f * far_r / 5,
+                 "Mesh.Algorithm": 5 if not curved else 6, "Mesh.Algorithm3D": 1, "Mesh.Optimize": 1, "General.NumThreads": 1}.items():
+        gmsh.option.setNumber(k, v)
+    gmsh.model.mesh.setOutwardOrientation(fluid[0][1])
+    # Reference volume from a skin mesh twice as fine. (The CAD kernel's own volume was 1.5% off on the ONERA wing
+    # when checked by hand, so it is not used.)
+    gmsh.option.setNumber("Mesh.MeshSizeFactor", 0.5); gmsh.model.mesh.generate(2); reference = enclosed_volume(skin)
+    gmsh.model.mesh.clear(); gmsh.option.setNumber("Mesh.MeshSizeFactor", 1.0)
+    gmsh.logger.start()
+    try: gmsh.model.mesh.generate(3)
+    except Exception: print("\n".join(l for l in gmsh.logger.get() if "PLC" in l or "rror" in l or "ntersect" in l or "point" in l)[-1500:]); raise
+    [gmsh.model.mesh.optimize(m) for m in (("", "Netgen", "Relocate3D", "Netgen", "Relocate3D", "Netgen") if curved else ("Relocate3D",))]
+
+    # ---- checks
+    tets = gmsh.model.mesh.getElements(3)[1][0]; n = len(tets)
+    quality = np.array(gmsh.model.mesh.getElementQualities(tets, "minSICN")); P, q = points(), triangles(skin)
+    area = float(np.linalg.norm(np.cross(P[q[:, 1]] - P[q[:, 0]], P[q[:, 2]] - P[q[:, 0]]), axis=1).sum() / 2)
+    volume, target = enclosed_volume(skin), (TARGET[key][level] * 1e6)
+    pct = lambda a, b: round((a / b - 1) * 100, 3)
+    name = mesh_name(row) + ("_TEST" if test_factor else "")
+    own = [t for t in skin if t not in special]             # skin that counts as the aircraft (no duct or engine faces)
+    report = dict(mesh=name, aircraft_skin_m2=round(sum(occ.getMass(2, t) for t in own), 5), size_factor=round(f, 4), cells=n, target_cells=int(target), off_target_pct=pct(n, target), skin_triangles=len(q),
+                  skin_area_m2=round(area, 5), area_error_pct=pct(area, cad_area), volume_m3=round(volume, 6), volume_error_pct=pct(volume, reference),
+                  worst_cell_quality=round(float(quality.min()), 4), inverted_cells=int((quality <= 0).sum()),
+                  poor_cells_pct=round(float((quality < 0.1).mean() * 100), 4), faces={k: len(v) for k, v in groups.items() if v}, **body.get("info", {}))
+    room = 35 if key == "C608" else 10                     # both C608 versions must use identical cell sizes, so their totals differ
+    checks = {f"cells within {room}% of target": abs(report["off_target_pct"]) <= room, "skin area within 0.5%": abs(report["area_error_pct"]) <= 0.5,
+              "volume within 0.5%": abs(report["volume_error_pct"]) <= 0.5, "no inverted cells": report["inverted_cells"] == 0,
+              "under 0.1% poor cells": report["poor_cells_pct"] < 0.1}
+    report["checks"] = {k: "PASS" if v else "FAIL" for k, v in checks.items()}
+    print(json.dumps(report, indent=2)); (ROOT / "meshes").mkdir(exist_ok=True)
+    good = all(checks.values()) if not test_factor else report["inverted_cells"] == 0
+    (ROOT / f"meshes/{name}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if good:
+        gmsh.option.setNumber("Mesh.SaveAll", 0); tmp = ROOT / f"meshes/{name}.part.su2"; gmsh.write(str(tmp)); tmp.replace(ROOT / f"meshes/{name}.su2")     # a half-written mesh can never be used
+    gmsh.finalize()
+    return good
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser(); a.add_argument("--run", required=True); a.add_argument("--size-factor", type=float); args = a.parse_args()
+    rows = {r["run_id"]: r for r in csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8"))}
+    sys.exit(0 if build(with_winner(rows[args.run]), args.size_factor) else 1)

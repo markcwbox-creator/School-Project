@@ -20,7 +20,7 @@ def add(stage, body, model, solver, mesh, mach, sweep, alpha, ar="", pivot="", n
 
 
 o = E["onera_m6"]
-for mesh in ("tutorial", "coarse", "medium", "fine"):
+for mesh in ("tutorial", "coarse", "medium", "fine", "extrafine"):
     add("1", "ONERA", "ONERA_M6", "Euler", mesh, o["mach"], "", o["alpha_deg"])
 add("1", "ONERA", "ONERA_M6", "RANS", "official_rans", o["mach"], "", o["alpha_deg"])
 

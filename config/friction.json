@@ -1,0 +1,9 @@
+{
+  "_readme": "Skin area (m2) and length (m) used for the friction estimate. Friction changes slowly with length, so these lengths need not be exact.",
+  "Baseline": [{"part": "wing", "skin_m2": 91.1, "length_m": 5.67}, {"part": "body, tails and nacelle", "skin_m2": "rest", "length_m": 28.6}],
+  "Oblique": [{"part": "wing", "skin_m2": "wing", "length_m": "wing"}, {"part": "body, tails and nacelle", "skin_m2": "rest", "length_m": 28.6}],
+  "F8": [{"part": "wing", "skin_m2": 0.426, "length_m": 0.142}, {"part": "body and tails", "skin_m2": "rest", "length_m": 1.414}],
+  "F8_reynolds_per_m": "from the tunnel report, see config/calibration_f8.json",
+  "wing_skin_to_area_ratio": 2.02,
+  "status": "PROPOSED. Fully turbulent, insulated smooth skin, no extra factor for thickness because SU2 already includes pressure drag."
+}

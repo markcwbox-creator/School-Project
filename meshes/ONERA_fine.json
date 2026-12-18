@@ -1,0 +1,27 @@
+{
+  "mesh": "ONERA_fine",
+  "size_factor": 0.7143,
+  "cells": 1379700,
+  "target_cells": 1500000,
+  "off_target_pct": -8.02,
+  "skin_triangles": 91778,
+  "skin_area_m2": 1.55775,
+  "area_error_pct": -0.008,
+  "volume_m3": 0.033783,
+  "volume_error_pct": -0.019,
+  "worst_cell_quality": 0.1814,
+  "inverted_cells": 0,
+  "poor_cells_pct": 0.0,
+  "faces": {
+    "BODY": 3,
+    "FARFIELD": 1,
+    "SYMMETRY": 1
+  },
+  "checks": {
+    "cells within 10% of target": "PASS",
+    "skin area within 0.5%": "PASS",
+    "volume within 0.5%": "PASS",
+    "no inverted cells": "PASS",
+    "under 0.1% poor cells": "PASS"
+  }
+}

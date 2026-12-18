@@ -21,3 +21,8 @@ results/env_check.txt
 
 # large CAD files: download link and fingerprint are in docs/downloads_log.csv
 geometry/*.st*p
+
+# large per-run output, remade by running the case again (settings, history and summary are kept)
+results/runs/**/surface_flow.csv
+results/runs/**/forces_breakdown.dat
+results/test_fake/

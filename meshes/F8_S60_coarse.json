@@ -1,0 +1,28 @@
+{
+  "mesh": "F8_S60_coarse",
+  "aircraft_skin_m2": 1.21106,
+  "size_factor": 1.4,
+  "cells": 930624,
+  "target_cells": 1000000,
+  "off_target_pct": -6.938,
+  "skin_triangles": 182636,
+  "skin_area_m2": 1.21882,
+  "area_error_pct": -0.002,
+  "volume_m3": 0.023351,
+  "volume_error_pct": -0.138,
+  "worst_cell_quality": 0.2393,
+  "inverted_cells": 0,
+  "poor_cells_pct": 0.0,
+  "faces": {
+    "BODY": 22,
+    "FARFIELD": 1,
+    "BASE": 1
+  },
+  "checks": {
+    "cells within 10% of target": "PASS",
+    "skin area within 0.5%": "PASS",
+    "volume within 0.5%": "PASS",
+    "no inverted cells": "PASS",
+    "under 0.1% poor cells": "PASS"
+  }
+}

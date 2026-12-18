@@ -1,0 +1,8 @@
+check,this table,published,fraction difference,result
+"cruise M1.4 50,000 ft: fuel per thrust",0.943,0.943,0.0,input
+"cruise M1.4 50,000 ft: thrust lbf",3330,3330,-0.0,input
+sea level M0.25 hot day: fuel per thrust,0.5922,0.588,0.0072,PASS
+sea level M0.25 hot day: thrust lbf,12605,14140,-0.1086,FAIL
+sea level static hot day: fuel per thrust,0.4773,0.479,-0.0035,PASS
+sea level static hot day: thrust lbf,15101,16620,-0.0914,PASS
+"MIT table, 126 points at 50-100% thrust: mean size of fuel-per-thrust difference",0.0095,0,-0.0056,PASS

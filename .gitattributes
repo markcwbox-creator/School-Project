@@ -1,0 +1,5 @@
+# Linux scripts must keep Linux line endings or they will not start on AWS
+*.sh text eol=lf
+aws/Dockerfile text eol=lf
+aws/requirements.txt text eol=lf
+docker/Dockerfile text eol=lf

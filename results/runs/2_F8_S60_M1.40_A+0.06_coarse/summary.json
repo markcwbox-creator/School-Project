@@ -1,0 +1,33 @@
+{
+  "run_id": "2_F8_S60_M1.40_A+0.06_coarse",
+  "status": "CONVERGED",
+  "exit_code": 0,
+  "steps": 533,
+  "density_error_drop": -6.041037174,
+  "CL": 0.0720460514,
+  "CD": 0.0284819677,
+  "CY": 0.003821754905,
+  "C_roll": -0.02246045854,
+  "Cm": -0.0008162880696,
+  "C_yaw": -0.04436618989,
+  "minutes": 47.08,
+  "threads": 8,
+  "peak_memory_GB": 2.37,
+  "mesh": "F8_S60_coarse.su2",
+  "mesh_sha256": "4c983b2c4b6e0385ab8eb938ca781c883ca45389af52699a5cce6256021d4d3f",
+  "config_sha256": "3187a270279a689a541e23a5db9afedcd59811ff92230859a0623435b75c0bdb",
+  "input_row": {
+    "run_id": "2_F8_S60_M1.40_A+0.06_coarse",
+    "stage": "2",
+    "aircraft": "F8",
+    "solver": "Euler",
+    "mesh": "coarse",
+    "cells_millions": "1.0",
+    "mach": "1.4",
+    "sweep_deg": "60",
+    "alpha_deg": "0.06",
+    "aspect_ratio": "",
+    "pivot_pct": "",
+    "note": ""
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "run_id": "1_ONERA_M0.84_A+3.06_medium",
+  "status": "CONVERGED",
+  "exit_code": 0,
+  "steps": 228,
+  "density_error_drop": null,
+  "CL": 0.2784264143,
+  "CD": 0.01048666127,
+  "CY": 0.01495832147,
+  "C_roll": 0.2259749215,
+  "Cm": -0.2008993825,
+  "C_yaw": 0.02903318023,
+  "minutes": 8.45,
+  "threads": 8,
+  "peak_memory_GB": 1.16,
+  "mesh": "ONERA_medium.su2",
+  "mesh_sha256": "be7a95b207c3e6e4a78428a9c739c58153497d499c4356d0ce62a44eea5bb0db",
+  "config_sha256": "978de99a4b45583ab9dd9137c69b076042324b80cf1d4acf35dfa505179d41b7",
+  "input_row": {
+    "run_id": "1_ONERA_M0.84_A+3.06_medium",
+    "stage": "1",
+    "aircraft": "ONERA",
+    "solver": "Euler",
+    "mesh": "medium",
+    "cells_millions": "0.55",
+    "mach": "0.8395",
+    "sweep_deg": "",
+    "alpha_deg": "3.06",
+    "aspect_ratio": "",
+    "pivot_pct": "",
+    "note": ""
+  }
+}

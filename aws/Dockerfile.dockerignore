@@ -1,0 +1,3 @@
+# Send Docker only the package list
+*
+!aws/requirements.txt

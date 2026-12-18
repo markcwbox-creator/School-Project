@@ -1,0 +1,17 @@
+{
+  "_readme": "Every shape choice you can tune. Change a number here, delete the meshes folder, run again. PROPOSED = chosen by Claude, not yet approved by the user.",
+  "oblique_wing": {
+    "area_m2": 57.725, "area_status": "PROPOSED (C608 wing area including the part through the body)",
+    "planform_and_airfoils": "NASA F-8 Ames wing, stretched to the chosen area and aspect ratio", "planform_status": "PROPOSED",
+    "pivot_station_m_from_nose": 20.68, "pivot_station_status": "PROPOSED (centre of the original wing's exposed area)",
+    "gap_to_body_fraction_of_root_chord": 0.05, "gap_status": "PROPOSED (about the same as the F-8 model)",
+    "pivot_tilt_deg": [0.0, 0.0], "pivot_tilt_status": "PROPOSED (vertical pivot; the F-8 model's pivot is tilted)",
+    "position": "below", "position_status": "CONFIRMED by user 2026-12-17"
+  },
+  "c608_intake_for_cabin_air": {"value": "closed on both aircraft", "status": "PROPOSED"},
+  "mesh_sizes_medium_m": {
+    "_why": "Multiplied by 1.4 for coarse and divided by 1.4 for fine. Both C608 versions use the same numbers.",
+    "F8_OWRA": {"surface": 0.0064, "smallest": 0.00075, "per_circle": 21, "growth": 0.128},
+    "C608": {"surface": 0.0800, "smallest": 0.0080, "per_circle": 25, "growth": 0.095}
+  }
+}

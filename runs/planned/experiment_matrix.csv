@@ -3,6 +3,7 @@ run_id,stage,aircraft,solver,mesh,cells_millions,mach,sweep_deg,alpha_deg,aspect
 1_ONERA_M0.84_A+3.06_coarse,1,ONERA,Euler,coarse,0.2,0.8395,,3.06,,,
 1_ONERA_M0.84_A+3.06_medium,1,ONERA,Euler,medium,0.55,0.8395,,3.06,,,
 1_ONERA_M0.84_A+3.06_fine,1,ONERA,Euler,fine,1.5,0.8395,,3.06,,,
+1_ONERA_M0.84_A+3.06_extrafine,1,ONERA,Euler,extrafine,3.75,0.8395,,3.06,,,
 1_ONERA_M0.84_A+3.06_official_rans,1,ONERA,RANS,official_rans,,0.8395,,3.06,,,
 2_F8_S60_M1.40_A+0.06_coarse,2,F8,Euler,coarse,1.0,1.4,60,0.06,,,
 2_F8_S60_M1.40_A+1.99_coarse,2,F8,Euler,coarse,1.0,1.4,60,1.99,,,

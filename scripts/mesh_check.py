@@ -1,0 +1,27 @@
+"""Stage 5: mesh error for both aircraft, with the same method as Stage 1 (Celik et al., 2008). Writes results/stage5/mesh_error.csv."""
+import csv, json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from compare_onera import gci
+from make_mesh import mesh_name, with_winner
+
+ROOT = Path(__file__).resolve().parent.parent; plan = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")))
+if not (ROOT / "config/winning_wing.json").exists(): sys.exit("Stage 3 has not picked a wing yet")
+win = json.loads((ROOT / "config/winning_wing.json").read_text()); key = lambda r: (r["aircraft"], r["mach"], r["sweep_deg"], r["alpha_deg"], r["mesh"]); found = {}
+for r in plan:
+    if r["solver"] != "Euler" or r["note"] or r["stage"] not in ("3", "4", "5"): continue
+    if r["stage"] == "3" and (float(r["aspect_ratio"]), float(r["pivot_pct"])) != (float(win["aspect_ratio"]), float(win["pivot_pct"])): continue
+    f = ROOT / "results/runs" / r["run_id"] / "summary.json"
+    if f.exists() and (s := json.loads(f.read_text()))["status"] == "CONVERGED": found[key(r)] = (s, json.loads((ROOT / "meshes" / f"{mesh_name(with_winner(r))}.json").read_text())["cells"])
+out, missing = [], []
+for r in plan:
+    if r["stage"] != "5" or r["mesh"] != "medium": continue
+    three = [found.get(key(dict(r, mesh=m))) for m in ("fine", "medium", "coarse")]; name = f"{r['aircraft']} Mach {r['mach']}"
+    if None in three: missing.append(name); continue
+    for q, lim in (("CL", 0.02), ("CD", 0.05)):
+        v = [t[0][q] for t in three]; g = gci(v, [t[1] for t in three]); error = abs(v[2] - g["exact_estimate"]) / abs(g["exact_estimate"]) * 1.25 if g["behaviour"] == "steady" else (max(v) - min(v)) / abs(v[0])
+        out.append([name, q, *v, g["behaviour"], round(g["observed_order"], 3), f"{100 * error:.2f}%", f"{100 * lim:g}%", "PASS" if error <= lim else "FAIL"])
+(ROOT / "results/stage5").mkdir(parents=True, exist_ok=True)
+with open(ROOT / "results/stage5/mesh_error.csv", "w", newline="", encoding="utf-8") as f: csv.writer(f).writerows([["case", "quantity", "fine", "medium", "coarse", "behaviour", "observed_order", "coarse_mesh_error", "limit", "result"]] + out)
+for o in out: print(*o, sep=" | ")
+if missing: sys.exit("not finished yet: " + ", ".join(missing))

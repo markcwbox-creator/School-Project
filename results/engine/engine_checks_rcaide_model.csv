@@ -1,0 +1,6 @@
+check,RCAIDE turbofan model,published,fraction difference,result
+"cruise M1.4 50,000 ft: fuel per thrust",1.1737,0.943,0.2447,FAIL
+"same, with NASA-style full expansion added in the last step",1.0292,0.943,0.0914,FAIL
+sea level static: fuel per thrust,0.5934,0.479,0.2389,information
+sea level M0.25: fuel per thrust,0.7013,0.588,0.1927,information
+"MIT table, 126 points: mean difference",0.1635,0,0.1635,FAIL

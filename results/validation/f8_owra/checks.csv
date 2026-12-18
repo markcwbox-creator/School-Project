@@ -1,0 +1,5 @@
+case,check,value,result
+2_F8_S60_M1.40_A+0.06_coarse,lift within 0.03,0.0394,FAIL
+2_F8_S60_M1.40_A+0.06_coarse,drag within 10% at the same lift,-8.8%,PASS
+2_F8_S60_M1.40_A+1.99_coarse,lift within 0.03,0.0474,FAIL
+2_F8_S60_M1.40_A+1.99_coarse,drag within 10% at the same lift,-10.5%,FAIL
