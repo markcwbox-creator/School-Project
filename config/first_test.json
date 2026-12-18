@@ -1,0 +1,34 @@
+{
+  "_readme": "Pass/fail rules for the first RCAIDE test. Committed BEFORE any mission was run. Changing them later shows up in git history. The lift and drag here are MADE-UP numbers that only test the plumbing. They say nothing about the C608 or the oblique wing.",
+  "aircraft": "Official RCAIDE 2.5.1 Concorde tutorial aircraft and engines, afterburner off",
+  "case": {"mach": 2.02, "altitude_ft": 55000, "distance_miles": 800, "start_mass_kg": 140000},
+  "synthetic_table": {
+    "mach": [1.8, 2.02, 2.2],
+    "alpha_deg": [0, 2, 4, 6, 8, 10, 12],
+    "CL": "0.045 * alpha_deg",
+    "CD": "0.010 + 0.5 * CL^2"
+  },
+  "limits": {
+    "table_match_abs": 1e-6,
+    "force_balance_rel": 0.001,
+    "fuel_vs_mass_change_rel": 0.001,
+    "fuel_vs_breguet_rel": 0.02,
+    "wrong_wing_fuel_change_rel": 1e-6,
+    "drag_plus_10pct_min_fuel_change_rel": 0.05,
+    "repeat_run_rel": 1e-9,
+    "max_throttle": 1.0
+  },
+  "checks": {
+    "A_tutorial": "The unmodified official Concorde tutorial finishes and every segment is solved",
+    "B_normal_solved": "Our mission is solved, with throttle <= 1 and angle of attack inside the table",
+    "C_table_match": "Lift and drag used in the mission equal the table, looked up by separate code",
+    "D_force_balance": "Lift + thrust balance weight + drag, recalculated by separate code",
+    "E_fuel_two_ways": "Fuel burned equals the aircraft's mass loss, and agrees with the textbook Breguet range equation",
+    "F_wrong_wing_ignored": "Making RCAIDE's own wing 1.5x too big does not change fuel burned",
+    "G_trap_drag": "TRAP: 10% more drag in the table must change fuel burned. If not, the table is not really being used",
+    "H_trap_reference": "TRAP: with RCAIDE's overwrite_reference setting turned on, the wrong wing MUST change fuel burned. If not, check F cannot detect anything",
+    "I_impossible_speed": "With 4x drag the run must be flagged, never reported as normal",
+    "J_settings": "Afterburner, pickle reuse, RCAIDE weight estimates and reference overwrite are all off",
+    "K_repeatable": "Running the same case twice gives the same fuel burned"
+  }
+}
