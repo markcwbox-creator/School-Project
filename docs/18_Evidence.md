@@ -72,12 +72,22 @@
 | Stability margins: 6 dB and 45°, and half of that for uncertain cases | Mansur et al. (2009) | p. 2 of the PDF, Introduction, paragraph 1 | Read. They quote the U.S. military standard MIL-F-9490D. Free, and replaces the paid SAE AS94900 |
 | ONERA M6 pressures | Schmitt & Charpin (1979) | – | **Check first.** Data came from SU2's and NASA's copies |
 | Friction formula (Van Driest II) | Mason (n.d.) | pp. D-33 to D-35, "Turbulent flow" | Read. Free. Every step of our formula is there |
-| Why that formula | Hopkins (1972) | – | **Check first.** Mason (p. D-33) says it is NASA's source for the method |
+| Why that formula | Hopkins (1972) | p. 1, Introduction, paragraph 1 | Read (copy sent by the user). Of the methods compared, it "gave the most satisfactory agreement with the experimental results" |
+| Friction formula, NASA's own equations | Hopkins (1972) | pp. 2–3, equations (1) to (17) | Read. Ours has the same equations, except Sutherland's viscosity formula, which p. 3 says agrees with theirs within 3% above 111 K |
+| Friction formula, check against NASA's chart | Hopkins (1972) | p. 38, Figure 4(h), "CF vs Rex (Tw/Taw = 1.0)" | Read. Our values are within 2% at Mach 0, 1 and 2 (8 points read by eye) |
+| Longer wings have less induced drag | NASA Glenn Research Center (n.d.-a) | Paragraph starting "The aspect ratio is" | Read. "Long, slender, high aspect ratio wings have lower induced drag than short, thick, low aspect ratio wings." |
+| Engine inlet pressure loss | NASA Glenn Research Center (n.d.-b) | Line "Mil. Spec., M > 1" | Read. The same formula as ours |
+| Engine calculation method | Koenig & Fishbach (1972) | – | **Check first.** A free NASA report on matching engine parts. Our script is simpler: part efficiencies stay constant. It was written from general engine theory, not copied from this report |
+| Engine part efficiencies (seven numbers) | **No source** | `config/engine.json`, "assumed_PROPOSED" | Normal values chosen by Claude, because NASA does not publish this engine's. Checked against NASA's and MIT's results |
+| F-8 tail airfoil NACA 65A006 | Loftin (1948) | Table for NACA 65A006 | **Check first. The 15 points in `scripts/shapes.py` were typed from memory by Claude.** Compare them before Stage 2 |
+| Flap effect below Mach 1 | Glauert (1927) | – | **Check first** |
+| Flap effect above Mach 1 (flap length ÷ chord) | **No source** | `scripts/control.py`, `flap` | Simple supersonic theory. Needs a source or a decision |
+| How SU2 calculates the flow between cells (JST) | Jameson et al. (1981) | – | **Check first.** Cited as the source of the method |
 | Air model | U.S. Standard Atmosphere (1976) | – | **Check first** |
 | Gas properties | McBride et al. (2002) | – | **Check first** |
 | C608 shape, area, engine settings | Park & Carter (2021) | – | **Check first.** Values came from NASA's C608 case files |
 | Turbulence model | Spalart & Allmaras (1992) | – | **Check first.** Cited as the source of the model |
-| SU2, Gmsh, NumPy, SciPy | Economon (2016); Geuzaine (2009); Harris (2020); Virtanen (2020) | Whole paper | Cited as the software itself, so no page is needed |
+| SU2, Gmsh, NumPy, SciPy, pandas, Matplotlib | Economon (2016); Geuzaine (2009); Harris (2020); Virtanen (2020); McKinney (2010); Hunter (2007) | Whole paper | Cited as the software itself, so no page is needed |
 
 **arXiv:** one search found no paper there about oblique-wing aircraft. Three NASA reports that may help were refused to automatic readers, so a person has to open them:
 

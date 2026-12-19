@@ -1,7 +1,7 @@
 """Makes the engine table: thrust and fuel flow against speed, altitude and power. Then checks it.
 
 A mixed-flow turbofan, like NASA's concept engine: fan -> split -> compressor -> burner -> two turbines -> mixer -> nozzle.
-Method: standard textbook matching (Mattingly, Elements of Propulsion, ch. 8; Walsh & Fletcher, Gas Turbine Performance).
+Method: matching of engine parts, the approach of Koenig & Fishbach (1972), NASA TN D-6552 (free), but simpler.
 Part efficiencies stay constant; both turbines stay choked; nozzle throat and mixer openings keep their size.
 Usage: python scripts/engine_table.py   ->  results/engine/
 """

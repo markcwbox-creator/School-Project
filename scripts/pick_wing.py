@@ -6,6 +6,7 @@ Rule: least total drag (pressure + friction + balance) at the lift needed for le
 Every design and its numbers are saved in results/stage3/, including the ones that could not fly."""
 import csv, json, sys
 from pathlib import Path
+import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import aero_tables as A, control, wing_design
 from isa import isa
@@ -33,15 +34,22 @@ def designs(stages):
     return out, trouble
 
 
+def drag_from_lift(runs, need):
+    """How fast pressure drag grows with lift. Fits CD = CDmin + K (CL - CL0)^2 to the runs (before balancing). Returns K, and the drag from lift at level flight (blank if the lowest point is outside the tested angles)."""
+    CL = np.array([r["CL"] for r in runs]); k, b, _ = np.polyfit(CL, [r["CD_euler"] for r in runs], 2)
+    return round(float(k), 5), (round(float(k * (need + b / (2 * k)) ** 2), 6) if k > 0 and CL.min() <= -b / (2 * k) <= CL.max() else "")
+
+
 def judge(found, trouble, machs, cg):
     table = []
     for w, d in found.items():
         row = dict(wing=w[0], aspect_ratio=w[1], pivot_pct=w[2])
         for m in machs:
             k = f"M{m:.2f}"; runs = d.get(m, []); x = None
-            if len(runs) < 3: row[f"CD_{k}"], row[f"angle_{k}"], row[f"surface_share_{k}"] = "NO RESULT", "", ""; continue
-            runs = control.balanced_rows(runs, cg=cg)[0]; need = A.mass_of("Oblique") * 9.80665 / (0.7 * isa(A.REF["_altitude_m"][f"{m:.2f}"])[1] * m * m * A.AREA); x = A.drag_at(A.curve(runs), need)
+            if len(runs) < 3: row[f"CD_{k}"], row[f"angle_{k}"], row[f"surface_share_{k}"], row[f"K_{k}"], row[f"CD_from_lift_{k}"] = "NO RESULT", "", "", "", ""; continue
+            raw = runs; runs = control.balanced_rows(runs, cg=cg)[0]; need = A.mass_of("Oblique") * 9.80665 / (0.7 * isa(A.REF["_altitude_m"][f"{m:.2f}"])[1] * m * m * A.AREA); x = A.drag_at(A.curve(runs), need)
             row[f"CD_{k}"], row[f"angle_{k}"], row[f"surface_share_{k}"] = (round(x[1], 6), round(x[0], 3), round(A.share_at(runs, x[0]), 3)) if x else ("CANNOT FLY LEVEL", "", "")
+            row[f"K_{k}"], row[f"CD_from_lift_{k}"] = drag_from_lift(raw, need)
         row["problems"] = "; ".join(trouble.get(w, [])); row["can_fly"] = all(isinstance(row[f"CD_M{m:.2f}"], float) and row[f"surface_share_M{m:.2f}"] <= 1 for m in machs); table.append(row)
     return sorted(table, key=lambda r: (not r["can_fly"], r["CD_M1.40"] if isinstance(r["CD_M1.40"], float) else 9))
 

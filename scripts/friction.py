@@ -1,6 +1,7 @@
 """Friction drag of a smooth, fully turbulent skin. Added to SU2's friction-free drag.
 
-Flat plate, Van Driest II method, which NASA recommends (Hopkins, 1972, NASA TN D-6945). Every step is in a free source:
+Flat plate, Van Driest II method, which NASA recommends (Hopkins, 1972, NASA TN D-6945). The equations are on pp. 2-3 of that report
+and, step by step, in a free course text:
 Mason, W. H., Applied Computational Aerodynamics, Appendix D, pp. D-33 to D-35. https://archive.aoe.vt.edu/mason/Mason_f/CAtxtAppD5.pdf
 """
 import math

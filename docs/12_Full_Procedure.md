@@ -43,7 +43,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 ## Stage 0: Install and test the software
 
 - **Optimizing for:** nothing. Pass or fail
-- **Software:** Docker, SU2 8.6.0, RCAIDE-LEADS 2.5.1, Gmsh 4.15.2, Python 3.13, NumPy, SciPy, pandas, Git
+- **Software:** Docker, SU2 8.6.0, RCAIDE-LEADS 2.5.1, Gmsh 4.15.2, Python 3.13, NumPy, SciPy, pandas, Matplotlib, Pillow, Git
 
 1. Rent one AWS machine: type `c7i` or `c7a`, 64 virtual processors, 128 GB of memory, 200 GB disk, Amazon Linux 2023.
 2. Install Docker and Git:
@@ -63,7 +63,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
    - **Engine script:** makes a table of thrust and fuel flow. **Pass:** fuel use is within 5% of NASA's two sea-level values and of the MIT table on average.
 6. **Saved:** `results/benchmark`, `results/first_test`, `results/engine`.
 
-- **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
+- **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); McKinney (2010); Hunter (2007); Clark et al. (n.d.); Python Software Foundation (n.d.); Docker, Inc. (n.d.); Anthropic (2026); NASA Glenn Research Center (n.d.-b); Koenig & Fishbach (1972); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
 
 ## Stage 0B: Verify the setup on AWS
 
@@ -117,7 +117,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
   - ==For C608 Euler runs, the density error has fallen 1,000 times from its highest value (D1).==
 - **If a run does not count:** mark it, report it, and do not use it. Never delete it.
 - **Saved for every run:** `run.cfg` (settings), `history.csv` (every step), `summary.json` (results, cell count, time, memory, fingerprints), `surface_flow.csv` (skin pressures), mesh report
-- **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Spalart & Allmaras (1992); U.S. Standard Atmosphere (1976); Park & Carter (2021)
+- **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Jameson et al. (1981); Spalart & Allmaras (1992); U.S. Standard Atmosphere (1976); Park & Carter (2021)
 
 ## Stage 1: Validate on the ONERA M6 wing
 
@@ -163,7 +163,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 8. **If it fails:** use the coarse, fine and RANS runs to find the cause. If it is the mesh, use the fine mesh in Stage 4. If it is friction, add the measured error in Stage 7.
 9. **Saved:** `results/validation/f8_owra`.
 
-- **Sources:** Kennelly et al. (1999); Hopkins (1972); Mason (n.d.)
+- **Sources:** Kennelly et al. (1999); Loftin (1948); Hopkins (1972); Mason (n.d.)
 
 # Part B: Designing Modeled Planes
 
@@ -197,6 +197,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 
 6. **Aspect ratio.** SU2 runs the shaped wing at Mach 1.40 with aspect ratios 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18 and 20. Number 10 is already done (21 × 4 = 84 runs).
 7. ==Aspect ratios above 13 are run and reported but cannot be chosen (D14).== A longer wing is heavier and bends more, and this study gives every wing the same weight.
+   - `pick_wing.py` also reports how fast each wing's pressure drag grows with lift. This is K in CD = CDmin + K × (CL − CL0)², fitted to the four angles. Longer wings should have a smaller K (NASA Glenn Research Center, n.d.-a). At Mach 1.40, K includes wave drag from lift, so it is not induced drag alone.
 8. `pick_wing.py` keeps the 5 aspect ratios with the least drag. SU2 runs them at Mach 0.90 and 30° sweep (20 runs).
 9. **Pivot.** SU2 runs the best aspect ratio with the pivot at 50% and 75% of the center chord, at both speeds (16 runs). 60% is already done. The percentage is measured from the back edge toward the cockpit.
 10. In every step, `friction.py` adds friction drag, and `control.py` adds the drag of the control surfaces that stop rolling and pitching.
@@ -210,7 +211,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 14. **Comes out:** one wing, with its airfoil, outline, twist, mounting angle, aspect ratio and pivot. The same wing is used in every later stage.
 15. **Saved:** `results/stage3/` (a table for every step), `config/wing_shape.json`, `config/shortlist.json`, `config/winning_wing.json`.
 
-- **Sources:** Graham et al. (1973); Kennelly et al. (1990, 1999); Liu et al. (2026); Park & Carter (2021); Hopkins (1972); Mason (n.d.)
+- **Sources:** Graham et al. (1973); Kennelly et al. (1990, 1999); Liu et al. (2026); Park & Carter (2021); NASA Glenn Research Center (n.d.-a); Hopkins (1972); Mason (n.d.)
 
 ## Stage 3B: Test the wing above the body
 
@@ -230,7 +231,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 6. **Reject it if,** in both Euler and RANS at Mach 1.40, the above-body wing is worse by more than the mesh error and by at least ==1% of total pressure or 0.02 of unevenness (D12)==.
 7. **Saved:** `results/stage3b/intake.csv`, `results/stage3b/decision.txt` (after Stage 5).
 
-# Part B: The Main Test
+# Part B, continued: The Main Test
 
 ## Stage 4: Test both aircraft
 
@@ -294,7 +295,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 9. `aero_tables.py` picks the sweep with the lowest drag at each Mach number, at the lift needed for level flight.
 10. **Saved:** `results/control`, `results/aero`.
 
-- **Sources:** Alag et al. (1986); U.S. Department of Defense (1980); Peahl et al. (1986); Mansur et al. (2009)
+- **Sources:** Alag et al. (1986); Glauert (1927); U.S. Department of Defense (1980); Peahl et al. (1986); Mansur et al. (2009)
 
 ## Stage 5: High-resolution spot checks
 
@@ -482,15 +483,23 @@ Every row is one condition. Runs = wings × angles × repeats. The number in bra
 
 Alag, G. S., Kempel, R. W., Pahle, J. W., Bresina, J. J., & Bartoli, F. (1986). *Model-following control for an oblique-wing aircraft* (NASA TM-88269). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19860020395
 
+Anthropic. (2026). *Claude* (Opus 5.5) [Large language model]. https://claude.ai
+
 Berton, J. J., Huff, D. L., Geiselhart, K., & Seidel, J. (2020). *Supersonic technology concept aeroplanes for environmental studies* (AIAA 2020-0263). AIAA Scitech 2020 Forum. https://doi.org/10.2514/6.2020-0263
 
 Celik, I. B., Ghia, U., Roache, P. J., Freitas, C. J., Coleman, H., & Raad, P. E. (2008). Procedure for estimation and reporting of uncertainty due to discretization in CFD applications. *Journal of Fluids Engineering, 130*(7), Article 078001. https://doi.org/10.1115/1.2960953
 
+Clark, J. A., & contributors. (n.d.). *Pillow* (Version 12.2.0) [Computer software]. https://pypi.org/project/pillow/12.2.0/
+
 Clarke, M. A., Guidotti, M., Sankalp Shekar, S., Molloy, A., Boggan, C., & Guerrero, Y. N. (2026). RCAIDE: A multidisciplinary analysis toolbox for aircraft design and flight simulation. *Aerospace Science and Technology, 177*, Article 112328. https://doi.org/10.1016/j.ast.2026.112328
+
+Docker, Inc. (n.d.). *Docker Engine* [Computer software]. https://docs.docker.com/engine/
 
 Economon, T. D., Palacios, F., Copeland, S. R., Lukaczyk, T. W., & Alonso, J. J. (2016). SU2: An open-source suite for multiphysics simulation and design. *AIAA Journal, 54*(3), 828–846. https://doi.org/10.2514/1.J053813
 
 Geuzaine, C., & Remacle, J.-F. (2009). Gmsh: A 3-D finite element mesh generator with built-in pre- and post-processing facilities. *International Journal for Numerical Methods in Engineering, 79*(11), 1309–1331. https://doi.org/10.1002/nme.2579
+
+Glauert, H. (1927). *Theoretical relationships for an aerofoil with hinged flap* (ARC R&M 1095). Aeronautical Research Committee. https://reports.aerade.cranfield.ac.uk/handle/1826.2/1412
 
 Graham, L. A., Jones, R. T., & Summers, J. L. (1973). *Wind tunnel tests of an F-8 airplane model equipped with an oblique wing* (NASA TM X-62,273). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19730024241
 
@@ -498,13 +507,21 @@ Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., Virtanen, P., C
 
 Hopkins, E. J. (1972). *Charts for predicting turbulent skin friction from the Van Driest method (II)* (NASA TN D-6945). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19730001588
 
-Kennelly, R. A., Jr., Kroo, I. M., Strong, J. M., & Carmichael, R. L. (1990). *Transonic wind tunnel test of a 14 percent thick oblique wing* (NASA TM-102230). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19920022969
+Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering, 9*(3), 90–95. https://doi.org/10.1109/MCSE.2007.55
+
+Jameson, A., Schmidt, W., & Turkel, E. (1981). *Numerical solution of the Euler equations by finite volume methods using Runge Kutta time stepping schemes* (AIAA 81-1259). AIAA 14th Fluid and Plasma Dynamics Conference. https://doi.org/10.2514/6.1981-1259
 
 Kennelly, R. A., Jr., Carmichael, R. L., Smith, S. C., Strong, J. M., & Kroo, I. M. (1999). *Experimental aerodynamic characteristics of an oblique wing for the F-8 OWRA* (NASA/TM-1999-209579). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/20050243387
+
+Kennelly, R. A., Jr., Kroo, I. M., Strong, J. M., & Carmichael, R. L. (1990). *Transonic wind tunnel test of a 14 percent thick oblique wing* (NASA TM-102230). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19920022969
+
+Koenig, R. W., & Fishbach, L. H. (1972). *GENENG: A program for calculating design and off-design performance for turbojet and turbofan engines* (NASA TN D-6552). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19720011133
 
 Liu, Z., Sun, H., Zhang, H., Li, J., & Fu, W. (2026). Aerodynamic effects of the oblique angle and the asymmetric leading-edge sweep on an oblique-wing aircraft. *Aerospace, 13*(1), Article 91. https://doi.org/10.3390/aerospace13010091
 
 Lockheed Martin. (n.d.). *X-59 quiet supersonic technology X-plane* [Product card]. https://www.lockheedmartin.com/content/dam/lockheed-martin/aero/documents/quietSuperSonic/P22-01661%20Product%20Card%20X-59.pdf
+
+Loftin, L. K., Jr. (1948). *Theoretical and experimental data for a number of NACA 6A-series airfoil sections* (NACA Report 903). National Advisory Committee for Aeronautics. https://ntrs.nasa.gov/citations/19930091970
 
 Mansur, M. H., Lusardi, J. A., Tischler, M. B., & Berger, T. (2009, May 27–29). *Achieving the best compromise between stability margins and disturbance rejection performance* [Paper presentation]. American Helicopter Society 65th Annual Forum, Grapevine, TX, United States. https://gcp-web.sjsu.edu/researchfoundation/docs/AHS_2009_Mansur.pdf
 
@@ -512,13 +529,21 @@ Mason, W. H. (n.d.). Appendix D: Programs. In *Applied computational aerodynamic
 
 McBride, B. J., Zehe, M. J., & Gordon, S. (2002). *NASA Glenn coefficients for calculating thermodynamic properties of individual species* (NASA/TP-2002-211556). National Aeronautics and Space Administration.
 
+McKinney, W. (2010). Data structures for statistical computing in Python. In *Proceedings of the 9th Python in Science Conference* (pp. 51–56).
+
 MIT Laboratory for Aviation and the Environment. (2025). *pyNA: Python noise assessment* (Commit 7afcfd4) [Computer software]. GitHub. https://github.com/MIT-LAE/pyna
+
+NASA Glenn Research Center. (n.d.-a). *Induced drag coefficient*. https://www.grc.nasa.gov/www/k-12/VirtualAero/BottleRocket/airplane/induced.html
+
+NASA Glenn Research Center. (n.d.-b). *Inlet performance*. https://www.grc.nasa.gov/www/K-12/airplane/inleth.html
 
 National Oceanic and Atmospheric Administration, National Aeronautics and Space Administration, & United States Air Force. (1976). *U.S. standard atmosphere, 1976* (NOAA-S/T 76-1562; NASA-TM-X-74335). U.S. Government Printing Office.
 
 Park, M. A., & Carter, M. B. (2021). *Nearfield summary and analysis of the third AIAA sonic boom prediction workshop C608 low boom demonstrator* (AIAA 2021-0345). AIAA Scitech 2021 Forum. https://doi.org/10.2514/6.2021-0345
 
 Peahl, D. L., Kolkailah, F., & Sandlin, D. R. (1986). *A survey of handling qualities criteria and their applications to high performance aircraft* (NASA grant NCC2-338). https://ntrs.nasa.gov/citations/19860021266
+
+Python Software Foundation. (n.d.). *Python* (Version 3.13) [Computer software]. https://www.python.org/
 
 Schmitt, V., & Charpin, F. (1979). Pressure distributions on the ONERA-M6-wing at transonic Mach numbers. In *Experimental data base for computer program assessment* (AGARD AR-138). Advisory Group for Aerospace Research and Development.
 
@@ -527,4 +552,3 @@ Spalart, P., & Allmaras, S. (1992). *A one-equation turbulence model for aerodyn
 U.S. Department of Defense. (1980). *Flying qualities of piloted airplanes* (MIL-F-8785C).
 
 Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., . . . van Mulbregt, P. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. *Nature Methods, 17*(3), 261–272. https://doi.org/10.1038/s41592-019-0686-2
-
