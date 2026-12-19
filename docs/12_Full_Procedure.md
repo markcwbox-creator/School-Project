@@ -112,9 +112,9 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 - **Reference area:** 74.32 m². **Reference length:** 27.432 m (both from NASA)
 - **Engine in every C608 run:** air flows through it. The fan face is set to Mach 0.40. Exhaust pressures and temperatures are NASA's Mach 1.40 ratios, used at every speed
 - **A run counts if:**
-  - Lift and drag change by less than 0.00001 over 100 steps (RANS: 500 steps).
+  - Lift and drag change by less than 0.00001 over 100 steps (C608 Euler runs: 200 steps; RANS: 500 steps).
   - The density error has fallen by 6 orders of magnitude (ONERA and F-8) or 4 orders (RANS).
-  - ==For C608 Euler runs, the density error has fallen 1,000 times from its highest value (D1).==
+  - For C608 Euler runs, the density error has fallen at least 500 times (2.7 orders) from its highest value. This is below the usual 3 to 4 orders in NASA's guide, so lift and drag must also stay steady for 200 steps, which the same guide accepts (NPARC Alliance, 2021).
 - **If a run does not count:** mark it, report it, and do not use it. Never delete it.
 - **Saved for every run:** `run.cfg` (settings), `history.csv` (every step), `summary.json` (results, cell count, time, memory, fingerprints), `surface_flow.csv` (skin pressures), mesh report
 - **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Jameson et al. (1981); NPARC Alliance (2021); Spalart & Allmaras (1992); National Oceanic and Atmospheric Administration et al. (1976); Park & Carter (2021)

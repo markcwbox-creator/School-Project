@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 16:16 | decision | D1 decided by the user: a C608 Euler run counts if its density error falls at least 500 times from its highest value and lift and drag stay steady for 200 steps (was 1,000 times and 100 steps) | The user chose option A | The 8 PC test runs stopped after 168 to 241 steps under the old 100-step test, so they cannot show 200 steady steps. They stay NOT_CONVERGED |
 | 2026-12-19 16:08 | correction | The previous commit added two NASA PDFs before their download log entries; this commit adds the entries | A script stopped partway | None |
 | 2026-12-19 16:08 | clarification | Stage 4 now says the Mach 0.40 runs are reported but not used for fuel | The user asked why | None |
 | 2026-12-19 16:08 | source | Found: NASA's convergence guide for D1, NACA RM L7L04 for the supersonic flap rule, and NASA/TM-2005-213660 for shaft efficiency (0.92 and 0.93, not 0.99). No source found for the D12 limits | The user asked for sources | Shaft efficiency left at 0.99 until the user decides. Effect of 0.925: up to 7.8% at Mach 0.50, 0 at Mach 1.40 |
@@ -85,6 +86,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 16:09:04 | [4b7fcd9](https://github.com/markcwbox-creator/School-Project/commit/4b7fcd9afc6234ec9a816de9c06fab7008142000a7c2eb028aa09a0f2a42b139) | Sources for the convergence rule, supersonic flap rule and shaft efficiency; explain Mach 0.40; add missing download log entries | 8 files, 30 insertions, 11 deletions |
 | 2026-12-19 16:07:24 | [0acb5b0](https://github.com/markcwbox-creator/School-Project/commit/0acb5b04a14d2cad5fbd94a672b24b2a90ec5042ff6e99b30f5a242167264552) | Sources for the convergence rule, supersonic flap rule and shaft efficiency; explain the Mach 0.40 runs | 4 files, 1 insertion |
 | 2026-12-19 15:02:37 | [5579bfa](https://github.com/markcwbox-creator/School-Project/commit/5579bfab5559d121a37b853c3ffc580f7b399f9281b0d22a60dc575ceb233a5b) | Audit fixes: outdated counts, citation format, Stage 0 thrust limit | 7 files, 11 insertions, 8 deletions |
 | 2026-12-19 14:58:51 | [5914ba4](https://github.com/markcwbox-creator/School-Project/commit/5914ba477d03f36e080294dbe734cdf08a5fc75b921745db5658cd517d69f1dc) | Use published engine values (NASA CR-168219, CFM56-7B27 model), record link check | 15 files, 1655 insertions, 1637 deletions |

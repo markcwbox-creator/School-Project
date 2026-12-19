@@ -30,7 +30,6 @@ Adding every missing angle is 32 more runs (408 to 440). Dropping the five sweep
 
 | Code | Question | What I put in |
 |---|---|---|
-| D1 | How far must SU2's leftover error fall before a C608 run counts? | Now 1,000 times. All 8 PC test runs leveled off at 590 to 710 times, with lift and drag steady. NASA's guide (NPARC Alliance, 2021) says usually 1,000 to 10,000 times, or forces that stop changing. Options: A) 500 times plus steady forces; B) keep 1,000 and change solver settings; C) steady forces only |
 | D4 | Where does the oblique wing sit? | Pivot 20.68 m from the nose (center of the original wing), vertical pivot, gap 5% of the center chord up to 0.20 m |
 | D5 | Which angles of attack? | −2°, 0°, +2°, +4°. You asked for few and shallow |
 | D6 | Where is the balance point? NASA does not publish it | Where the original balances by itself at Mach 1.40 |
@@ -46,6 +45,7 @@ The page, paragraph and quote behind each wing choice are in [18_Evidence.md](18
 
 ## Already decided by you
 
+- D1, finishing rule for C608 runs: error at least 500 times smaller than its highest value, with lift and drag steady for 200 steps (19 December)
 - All 22 aspect ratios from your draft (19 December). **Correction:** this page used to say you chose 6, 8 and 10. I suggested that without saying it dropped your list, and wrongly recorded it as your choice
 - Pivots at 50%, 60% and 75%, and a shaped wing with a tested mounting angle (19 December)
 - Nothing above Mach 1.40 (your draft went to 2.0)
