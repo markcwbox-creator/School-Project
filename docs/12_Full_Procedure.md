@@ -117,7 +117,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
   - ==For C608 Euler runs, the density error has fallen 1,000 times from its highest value (D1).==
 - **If a run does not count:** mark it, report it, and do not use it. Never delete it.
 - **Saved for every run:** `run.cfg` (settings), `history.csv` (every step), `summary.json` (results, cell count, time, memory, fingerprints), `surface_flow.csv` (skin pressures), mesh report
-- **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Jameson et al. (1981); Spalart & Allmaras (1992); National Oceanic and Atmospheric Administration et al. (1976); Park & Carter (2021)
+- **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Jameson et al. (1981); NPARC Alliance (2021); Spalart & Allmaras (1992); National Oceanic and Atmospheric Administration et al. (1976); Park & Carter (2021)
 
 ## Stage 1: Validate on the ONERA M6 wing
 
@@ -262,9 +262,10 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 4. **Replication:** ==SU2 repeats the original at Mach 1.40 and 0° two more times (3 runs of the same condition) (D10).==
    - **Pass:** lift and drag agree within 0.1%.
    - SU2 has no random part, so repeats only check that the setup is consistent. Random replication is done in Stage 7, with 2,000 pairs.
-5. Never estimate a value outside the tested angles. If an aircraft needs a larger angle, add one run 2° further.
-6. **Comes out:** lift, drag, side force and turning effects for every condition.
-7. **Saved:** `results/runs/<run ID>`, `results/stage4/repeat_check.csv`.
+5. The Mach 0.40 runs (approach) are reported but not used for fuel, because the flight leaves out takeoff and landing. It starts and ends at Mach 0.50.
+6. Never estimate a value outside the tested angles. If an aircraft needs a larger angle, add one run 2° further.
+7. **Comes out:** lift, drag, side force and turning effects for every condition.
+8. **Saved:** `results/runs/<run ID>`, `results/stage4/repeat_check.csv`.
 
 - **Sources:** Park & Carter (2021); National Oceanic and Atmospheric Administration et al. (1976)
 
@@ -295,7 +296,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 9. `aero_tables.py` picks the sweep with the lowest drag at each Mach number, at the lift needed for level flight.
 10. **Saved:** `results/control`, `results/aero`.
 
-- **Sources:** Alag et al. (1986); Glauert (1927); U.S. Department of Defense (1980); Peahl et al. (1986); Mansur et al. (2009)
+- **Sources:** Alag et al. (1986); Glauert (1927); Tucker (1948); U.S. Department of Defense (1980); Peahl et al. (1986); Mansur et al. (2009)
 
 ## Stage 5: High-resolution spot checks
 
@@ -543,6 +544,8 @@ NASA Glenn Research Center. (n.d.-b). *Inlet performance*. https://www.grc.nasa.
 
 National Oceanic and Atmospheric Administration, National Aeronautics and Space Administration, & United States Air Force. (1976). *U.S. standard atmosphere, 1976* (NOAA-S/T 76-1562; NASA-TM-X-74335). U.S. Government Printing Office.
 
+NPARC Alliance. (2021, February 10). *Examining iterative convergence*. NASA Glenn Research Center. https://www.grc.nasa.gov/WWW/wind/valid/tutorial/iterconv.html
+
 Pantalone, G., de la Rosa Blanco, E., & Willcox, K. (2016). *TASOPT engine model development* (Report No. PARTNER-COE-2016-004). Partnership for AiR Transportation Noise and Emissions Reduction. https://ascent.aero/documents/2020/02/tasopt-engine-model-development.pdf/
 
 Park, M. A., & Carter, M. B. (2021). *Nearfield summary and analysis of the third AIAA sonic boom prediction workshop C608 low boom demonstrator* (AIAA 2021-0345). AIAA Scitech 2021 Forum. https://doi.org/10.2514/6.2021-0345
@@ -556,5 +559,7 @@ Schmitt, V., & Charpin, F. (1979). Pressure distributions on the ONERA-M6-wing a
 Spalart, P., & Allmaras, S. (1992). *A one-equation turbulence model for aerodynamic flows* (AIAA 92-0439). 30th Aerospace Sciences Meeting and Exhibit. https://doi.org/10.2514/6.1992-439
 
 U.S. Department of Defense. (1980). *Flying qualities of piloted airplanes* (MIL-F-8785C).
+
+Tucker, W. A. (1948). *Notes on geared tabs at supersonic speeds* (NACA RM L7L04). National Advisory Committee for Aeronautics. https://ntrs.nasa.gov/citations/19930085835
 
 Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., . . . van Mulbregt, P. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. *Nature Methods, 17*(3), 261–272. https://doi.org/10.1038/s41592-019-0686-2

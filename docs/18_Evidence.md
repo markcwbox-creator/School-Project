@@ -67,6 +67,7 @@
 | F-8 equations for testing the control script | Alag et al. (1986) | Table 1(a) and Figure 3 | Read earlier. Page number: check first |
 | Handling limits (MIL-F-8785C values) | Peahl et al. (1986) | Tables 2, 4 and 5 | Read earlier. Page numbers: check first |
 | Weights | Lockheed Martin (n.d.) | Product card, specifications list | Read |
+| Finishing rule for a run (D1) | NPARC Alliance (2021), NASA Glenn | "Residuals" and "Results" paragraphs | Read. Residuals are usually reduced "3-4" orders of magnitude and then "level-off"; lift and drag can also count as converged when they stop changing. Our C608 runs level off at 2.8 orders, below that usual range |
 | Grid Convergence Index | Celik et al. (2008) | – | **Check first.** The publisher's site refused the request |
 | Handling limits, original | U.S. Department of Defense (1980) | – | **Check first.** Only read through Peahl et al. |
 | Stability margins: 6 dB and 45°, and half of that for uncertain cases | Mansur et al. (2009) | p. 2 of the PDF, Introduction, paragraph 1 | Read. They quote the U.S. military standard MIL-F-9490D. Free, and replaces the paid SAE AS94900 |
@@ -85,10 +86,12 @@
 | Burner efficiency 0.999 and 5% pressure drop | NASA CR-168219 (General Electric, 1983) | p. 5, Table II, "Component Performance at Maximum Cruise Thrust", column "Final FPS Requirements" | Read. The test result was 0.9995 and 4.8%. This is NASA's Energy Efficient Engine, a high-bypass engine of the same maker and era, not the CFM56 itself |
 | Nozzle coefficient 0.996 | NASA CR-168219 | p. 34, Table XI, "FPS Component Performance - Maximum Cruise Conditions" | Read |
 | Fuel energy 42.8 MJ/kg (Jet A) | Gallagher et al. (2025) | Section on the hydrogen engine model | Read online. They raise it "from 42.8 MJ/kg for Jet-A" |
-| Shaft efficiency 0.99 | **No source yet** | `config/engine.json` | Not in either engine report |
+| Shaft efficiency 0.99 | **No source found for 0.99** | `config/engine.json` | The only NASA value found is 0.92 (high-pressure shaft) and 0.93 (low-pressure shaft) for a military engine example: Liew et al. (2005), NASA/TM-2005-213660, p. 23, Table 3, https://ntrs.nasa.gov/citations/20050188445. Using 0.925 would raise fuel per thrust by 0 at Mach 1.40, 1.8% at Mach 1.20, 4.5% at Mach 0.90 and 7.8% at Mach 0.50, on both aircraft. **Your decision (D11)** |
 | Mixing of the two exhaust streams | NASA CR-168219 | p. 34, Table XI | Their mixer is 83.8% effective. Ours mixes fully, which gives slightly more thrust. Not changed |
 
 **After changing to the published values (19 December):** every engine check passes. Sea-level thrust at Mach 0.25 is 9.9% low (limit 10%; it was 10.9% and failed before). The match with MIT's engine table moved from 0.9% to 1.8% (limit 5%).
+
+**Limits in D12 (cell count 35%, 2% tie, intake 1% and 0.02, balance 50%, pitch-to-bank 10%):** no published source found. They are choices made for this study, and must be reported as choices. The intake limits are normally set by SAE AIR1419, which is a paid document.
 
 **How much do these engine numbers matter?** Each was changed by a likely error (about 1 point). Fuel per thrust at Mach 1.40 does not change, because it is fixed to NASA's value. At Mach 1.20 it changes by 0.5% or less, at Mach 0.90 by 1.5% or less, and at Mach 0.50 by 2.1% or less. The nozzle number matters most. Both aircraft use the same engine, so most of this cancels in the comparison.
 
@@ -96,7 +99,7 @@
 |---|---|---|---|
 | F-8 tail airfoil NACA 65A006 | Loftin (1948) | p. 6, Figure 2(d), table "NACA 65A006 basic thickness form" | Read (copy sent by the user). Every point in `scripts/shapes.py` matches. Only the tail end differs: 0 instead of 0.013, so the shape closes |
 | Flap effect below Mach 1 | Glauert (1927) | – | **Check first** |
-| Flap effect above Mach 1 (flap length ÷ chord) | **No source** | `scripts/control.py`, `flap` | Simple supersonic theory. Needs a source or a decision |
+| Flap effect above Mach 1 (flap length ÷ chord) | Tucker (1948) | p. 6, paragraph 1 | Read. Under supersonic linear theory, "the 0.25c plain flap will have one-half the dα/dδf of the 0.50c plain flap": the effect grows in step with the flap's share of the chord |
 | How SU2 calculates the flow between cells (JST) | Jameson et al. (1981) | – | **Check first.** Cited as the source of the method |
 | Air model | U.S. Standard Atmosphere (1976) | – | **Check first** |
 | Gas properties | McBride et al. (2002) | – | **Check first** |

@@ -10,6 +10,9 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 16:08 | correction | The previous commit added two NASA PDFs before their download log entries; this commit adds the entries | A script stopped partway | None |
+| 2026-12-19 16:08 | clarification | Stage 4 now says the Mach 0.40 runs are reported but not used for fuel | The user asked why | None |
+| 2026-12-19 16:08 | source | Found: NASA's convergence guide for D1, NACA RM L7L04 for the supersonic flap rule, and NASA/TM-2005-213660 for shaft efficiency (0.92 and 0.93, not 0.99). No source found for the D12 limits | The user asked for sources | Shaft efficiency left at 0.99 until the user decides. Effect of 0.925: up to 7.8% at Mach 0.50, 0 at Mach 1.40 |
 | 2026-12-19 15:02 | audit | Full audit of the procedure. Fixed: outdated run counts in document 16, an outdated row in document 13, the atmosphere citation format, and a missing thrust limit in Stage 0. Larger findings are listed for the user | The user asked whether it is submit-ready | None |
 | 2026-12-19 14:57 | change | Engine: burner efficiency 0.995 to 0.999, nozzle 0.985 to 0.996 (NASA CR-168219), fuel energy 43.1 to 42.8 MJ/kg (Gallagher et al., 2025) | The user asked for real values from a comparable engine | Engine checks rerun on the PC: all pass. Sea-level thrust now 9.9% low (limit 10%) |
 | 2026-12-19 14:57 | check | All 58 cited links tested. Every NASA report page exists and shows the cited title; every package version and DOI exists. Earlier 403 errors were the sites refusing automatic requests | The user asked whether the pages were made up | None |
@@ -82,6 +85,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 16:07:24 | [0acb5b0](https://github.com/markcwbox-creator/School-Project/commit/0acb5b04a14d2cad5fbd94a672b24b2a90ec5042ff6e99b30f5a242167264552) | Sources for the convergence rule, supersonic flap rule and shaft efficiency; explain the Mach 0.40 runs | 4 files, 1 insertion |
 | 2026-12-19 15:02:37 | [5579bfa](https://github.com/markcwbox-creator/School-Project/commit/5579bfab5559d121a37b853c3ffc580f7b399f9281b0d22a60dc575ceb233a5b) | Audit fixes: outdated counts, citation format, Stage 0 thrust limit | 7 files, 11 insertions, 8 deletions |
 | 2026-12-19 14:58:51 | [5914ba4](https://github.com/markcwbox-creator/School-Project/commit/5914ba477d03f36e080294dbe734cdf08a5fc75b921745db5658cd517d69f1dc) | Use published engine values (NASA CR-168219, CFM56-7B27 model), record link check | 15 files, 1655 insertions, 1637 deletions |
 | 2026-12-19 13:06:28 | [46a663d](https://github.com/markcwbox-creator/School-Project/commit/46a663def8d591f31fe77a3bd66fa92482d887c371bd1889bb72f3f55efa9073) | Test all 22 aspect ratios at Mach 0.90 too, confirm tail airfoil and turbine efficiency against sources | 16 files, 137 insertions, 44 deletions |
