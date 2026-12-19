@@ -10,8 +10,19 @@ th,td{border:1px solid #888;padding:4pt 5pt;text-align:left;vertical-align:top}t
 def inline(t):
     t = html.escape(t, quote=False); keep = []
     t = re.sub(r"`([^`]+)`", lambda m: keep.append(m[1]) or f"\0{len(keep) - 1}\0", t)
-    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t); t = re.sub(r"\*(.+?)\*", r"<em>\1</em>", t); t = re.sub(r"(https?://[^\s<]+[^\s<.,)])", r'<a href="\1">\1</a>', t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t); t = re.sub(r"\*(.+?)\*", r"<em>\1</em>", t); t = re.sub(r"==(.+?)==", r"<mark>\1</mark>", t); t = re.sub(r"(https?://[^\s<]+[^\s<.,)])", r'<a href="\1">\1</a>', t)
     return re.sub(r"\0(\d+)\0", lambda m: f"<code>{keep[int(m[1])]}</code>", t)
+
+
+
+def nested(block):
+    """Numbered steps or bullets, with bullets one or two levels deep inside them."""
+    tag = "ol" if block[0][0].isdigit() else "ul"; items, start = [], f' start="{block[0].split(".")[0]}"' if tag == "ol" else ""
+    for l in block:
+        if not l.startswith(" "): items.append([re.sub(r"^(\d+\. |- )", "", l), []])
+        else: items[-1][1].append(l)
+    trim = lambda b: [l[len(b[0]) - len(b[0].lstrip()):] for l in b]
+    return f"<{tag}{start}>" + "".join(f"<li>{inline(t)}{nested(trim(sub)) if sub else ''}</li>" for t, sub in items) + f"</{tag}>"
 
 
 L = (ROOT / "docs/12_Full_Procedure.md").read_text(encoding="utf-8").split("\n"); out, i, first = [], 0, True
@@ -25,12 +36,12 @@ while i < len(L):
         while i < len(L) and L[i].startswith("|"): rows.append([c.strip() for c in L[i].strip().strip("|").split("|")] if L[i].strip("| ") else []); i += 1
         row = lambda r, tag: "<tr>" + "".join(f"<{tag}>{inline(c)}</{tag}>" for c in r) + "</tr>"
         out.append("<table>" + (row(rows[0], "th") if any(rows[0]) else "") + "".join(row(r, "td") for r in rows[2:]) + "</table>")
-    elif m := re.match(r"(\d+)\. |- ", s):
-        tag = "ol" if m[1] else "ul"; items = []; start = f' start="{m[1]}"' if m[1] else ""
-        while i < len(L) and (k := re.match(r"(?:\d+\. )(.*)" if m[1] else r"(?:- )(.*)", L[i])): items.append(f"<li>{inline(k[1])}</li>"); i += 1
-        out.append(f"<{tag}{start}>" + "".join(items) + f"</{tag}>")
+    elif re.match(r"\d+\. |- ", s):
+        block = []
+        while i < len(L) and (re.match(r"\d+\. |- |\s+- ", L[i])): block.append(L[i]); i += 1
+        out.append(nested(block))
     else: out.append(f"<p>{inline(s)}</p>"); i += 1
-OUT.with_suffix(".html").write_text(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Materials and Procedure</title><style>{STYLE}</style></head><body>' + "\n".join(out) + "</body></html>\n", encoding="utf-8")
+OUT.with_suffix(".html").write_text(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Procedure</title><style>{STYLE}</style></head><body>' + "\n".join(out) + "</body></html>\n", encoding="utf-8")
 pdf = OUT.with_suffix(".pdf"); pdf.unlink(missing_ok=True)      # so an old PDF can never be mistaken for a new one
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as own:
     subprocess.run([EDGE, "--headless", "--disable-gpu", f"--user-data-dir={own}", "--no-first-run", "--no-pdf-header-footer", f"--print-to-pdf={pdf}", OUT.with_suffix(".html").as_uri()], capture_output=True, timeout=120)

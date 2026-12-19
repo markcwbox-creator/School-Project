@@ -10,6 +10,10 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 00:37 | finding | PRELIMINARY: the oblique wing is copied from the F-8 and not optimized for the C608. Its outer part carried about 21% of the lift at +2 degrees, against 59% for the original wing. The mounting angle (0 degrees) was never chosen | Seen when drawing the two aircraft with draw_aircraft.py | No AWS results. Open decision D13 |
+| 2026-12-19 00:37 | change | New gate.py stops every stage until the validation before it has passed. Stages 1 and 2 now run the cheapest mesh first and stop at the first unusable run | Before this, only the text said to stop, and the most expensive runs went first. Saves AWS money | No results. Tested with made-up check files |
+| 2026-12-19 00:37 | correction | Document 16 lists every value I chose without the user's approval, and where the sweep angles, cruise height and control method differ from the user's draft of 15 December | The user makes the decisions. I had not shown these differences clearly | None yet. Choosing the draft's sweep angles adds up to 32 runs |
+| 2026-12-19 00:37 | change | Document 12 is now the procedure only, as a step list with the run matrix and APA sources. The explanations moved to document 17, the materials to document 07 | The user asked for the procedure section only, in list form | No results |
 | 2026-12-19 00:18 | change | The conclusion now says when the two aircraft cruised at different speeds | A slower aircraft burns less fuel, so the comparison would be unfair | No results |
 | 2026-12-19 00:18 | check | Stages 1 to 7 rehearsed in the AWS Linux box with made-up runs | Shows that the scripts fit together | No results |
 | 2026-12-19 00:18 | failed check | Oblique C608, preliminary: a pitch command makes it bank by 69% of the command (limit 10%). Its drag is about 35% higher than the original's at Mach 1.40 | One design, coarse mesh, unfinished runs. Settings not changed | Warning only |
@@ -60,6 +64,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 00:21:45 | [f46ca35](https://github.com/markcwbox-creator/School-Project/commit/f46ca3500867dd31e3e715331ccffb547f818ef8b318d67deaf83e178f5ed349) | List every script in Materials | 4 files, 6 insertions, 1 deletion |
 | 2026-12-19 00:20:52 | [42cbb20](https://github.com/markcwbox-creator/School-Project/commit/42cbb20282480825fe2caa84d4aa92c363b0a0b30a78b632ba17c2c30db2266d) | Corrected C608 test runs, AWS rehearsal record, like-for-like speed rule | 30 files, 2533 insertions, 7 deletions |
 | 2026-12-18 23:36:05 | [a6fe796](https://github.com/markcwbox-creator/School-Project/commit/a6fe79699a7deb3ee23024d615f8bd788787e05a2fae89c25f1bc4629acd6ae2) | Correct estimated times in the change log | 3 files, 27 insertions, 22 deletions |
 | 2026-12-18 23:35:29 | [7df165e](https://github.com/markcwbox-creator/School-Project/commit/7df165e46a207c8dfc0f7aa6933c3159e93e4a6bb35de74c9700eefc2ed866cf) | Procedure in full detail; seven fixes from testing the AWS scripts in Linux | 20 files, 408 insertions, 82 deletions |

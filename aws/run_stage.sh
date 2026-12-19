@@ -10,11 +10,15 @@ cfd() { box python scripts/run_case.py --stage "$1" --threads "$THREADS" --jobs 
 MEM=$(awk '/MemTotal/ {print int($2 / 1000000)}' /proc/meminfo); FINE_JOBS=$((MEM / 32)); [ "$FINE_JOBS" -ge 1 ] || FINE_JOBS=1; [ "$FINE_JOBS" -le "$JOBS" ] || FINE_JOBS=$JOBS
 # Large runs go first and a few at a time, or the machine runs out of memory: a fine C608 run needs about 28 GB, and a friction run may need 100 GB, so friction runs go one by one on all threads.
 heavy() { box python scripts/run_case.py --stage "$1" --mesh-level fine --threads "$THREADS" --jobs "$FINE_JOBS" --mesh-jobs "$FINE_JOBS" || true; box python scripts/run_case.py --stage "$1" --mesh-level rans --threads "$CPU" --jobs 1 --mesh-jobs 1 || true; }
+# Validation stages go from the cheapest mesh to the most expensive, and stop at the first level with a run that cannot be used.
+steps() { st="$1"; shift; for l in "$@"; do case "$l" in rans) t=$CPU; j=1;; fine|extrafine) t=$THREADS; j=$FINE_JOBS;; *) t=$THREADS; j=$JOBS;; esac
+  box python scripts/run_case.py --stage "$st" --mesh-level "$l" --threads "$t" --jobs "$j" --mesh-jobs "$j" || { echo "STOPPED at the $l mesh, before the more expensive runs. Read results/runs/*/summary.json, fix the cause, log it, and run this stage again."; exit 1; }; done; }
+box python scripts/gate.py "$S"                      # no stage starts until the validation before it has passed
 case "$S" in
   0) box python scripts/friction.py; box python scripts/engine_table.py; box python scripts/su2_example.py "$THREADS"; sh scripts/mission/first_test.sh;;
   0B) box python scripts/run_case.py 1_ONERA_M0.84_A+3.06_coarse --threads "$THREADS"; cfd P; box python scripts/verify_setup.py;;
-  1) heavy 1; cfd 1; box python scripts/compare_onera.py; box python scripts/friction_check.py || true;;
-  2) heavy 2; cfd 2; box python scripts/compare_f8.py; box python scripts/friction_check.py || true;;
+  1) steps 1 tutorial coarse medium fine extrafine rans; box python scripts/compare_onera.py; box python scripts/friction_check.py || true;;
+  2) steps 2 coarse medium fine rans; box python scripts/compare_f8.py; box python scripts/friction_check.py || true;;
   3) cfd 3; box python scripts/pick_wing.py;;
   3B) heavy 3B; cfd 3B; box python scripts/intake_check.py;;
   4) cfd 4; box python scripts/control_design.py; box python scripts/control.py || true; box python scripts/aero_tables.py; box python scripts/repeat_check.py;;

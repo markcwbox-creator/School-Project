@@ -1,0 +1,40 @@
+"""Stops a stage from starting until the validation before it has passed, so no AWS money is spent on a setup that does not work.
+Usage: python scripts/gate.py 3          (aws/run_stage.sh does this by itself)
+To go on after a failure on purpose, give a reason. It is written to results/gate_overrides.csv and must be reported:
+       OVERRIDE="my reason" sh aws/run_stage.sh 3"""
+import csv, os, sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent; R = ROOT / "results"
+SETUP = [("Stage 0B, setup", "verification/aws.csv", "")]
+ONERA = [("Stage 1, ONERA M6 wing", "validation/onera_m6/summary.csv", ""), ("Stage 1, friction", "friction_runs/checks.csv", "1_")]
+F8 = [("Stage 2, F-8 aircraft", "validation/f8_owra/checks.csv", ""), ("Stage 2, friction", "friction_runs/checks.csv", "2_")]
+NEEDS = {"0": [], "0B": [], "1": SETUP, "2": SETUP + ONERA}       # every later stage needs all of it
+
+
+def problems(stage):
+    bad = []
+    for name, file, start in NEEDS.get(stage, SETUP + ONERA + F8):
+        f = R / file
+        if not f.exists(): bad.append(f"{name}: not done yet (results/{file} is missing)"); continue
+        rows = [r for r in csv.DictReader(open(f, encoding="utf-8")) if next(iter(r.values())).startswith(start)]
+        if not any(r["result"] == "PASS" for r in rows): bad.append(f"{name}: no passed checks")
+        for r in rows:
+            v = list(r.values())
+            if "information" not in v and r["result"] != "PASS": bad.append(f"{name}: {v[0]} | {v[1]} | {v[2]} | {r['result'] or 'NOT DONE'}")
+    if stage not in NEEDS and (R / "validation/f8_owra/comparison.csv").exists():
+        n = sum(r["status"] == "CONVERGED" for r in csv.DictReader(open(R / "validation/f8_owra/comparison.csv", encoding="utf-8")))
+        if n < 12: bad.append(f"Stage 2, F-8 aircraft: only {n} of 12 runs can be used")
+    return bad
+
+
+if __name__ == "__main__":
+    stage = sys.argv[1]; bad = problems(stage); why = os.environ.get("OVERRIDE", "").strip()
+    if not bad: print(f"GATE: OPEN. Everything needed before Stage {stage} has passed."); sys.exit(0)
+    print(f"GATE: CLOSED. Stage {stage} was not started and nothing was spent on it. Fix these first:", *bad, sep="\n  ")
+    if not why: sys.exit(1)
+    f = R / "gate_overrides.csv"; new = not f.exists()
+    with open(f, "a", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh); w.writerows(([["time", "stage", "reason", "failed_checks"]] if new else []) + [[datetime.now().isoformat(timespec="seconds"), stage, why, " ; ".join(bad)]])
+    print(f"OVERRIDDEN by the person running it: {why}. Saved in results/gate_overrides.csv. Report this with the results.")
