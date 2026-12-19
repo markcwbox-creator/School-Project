@@ -62,8 +62,8 @@
         0.75,
         0.9
       ],
-      "status": "OPEN",
-      "source": "You confirmed 'fraction of the root chord'. The doc's Controls section says 50% only, the Procedure section says 50/75/90 - Q2"
+      "status": "CONFIRMED",
+      "source": "User answer 2026-12-18"
     },
     "pivot_measured_from": {
       "value": "trailing edge (so 0.90 is closest to the cockpit)",
@@ -72,31 +72,12 @@
     },
     "aspect_ratios": {
       "value": [
-        0.5,
-        1,
-        2,
-        3,
-        4,
-        5,
         6,
-        7,
         8,
-        8.5,
-        9,
-        9.5,
-        10,
-        10.5,
-        11,
-        11.5,
-        12,
-        13,
-        14,
-        16,
-        18,
-        20
+        10
       ],
-      "status": "OPEN",
-      "source": "Procedure section lists 22 ARs; Controls section says 'same baseline aspect ratio as the C608' - Q2"
+      "status": "CONFIRMED",
+      "source": "User answer 2026-12-18"
     },
     "aspect_ratio_defined_at": {
       "value": "sweep = 0 deg (unswept)",
@@ -104,21 +85,21 @@
       "source": "an oblique wing's effective span shrinks with cos(sweep), so AR must be pinned to one sweep"
     },
     "wing_area": {
-      "value": "held equal to C608 wing area",
+      "value": "same wetted area as the C608 wing",
       "status": "CONFIRMED",
-      "source": "research doc p.2 (Liu et al. 2026; NASA GRC)",
-      "measured_value_m2": 57.725,
-      "measured_status": "PROPOSED",
-      "measured_source": "geometry/c608_summary.json: planform including the part through the body. Outside the body only: 45.114. Not 74.32, which is NASA's coefficient reference area"
+      "source": "User answer 2026-12-18",
+      "measured_value_m2": 92.406,
+      "measured_status": "CONFIRMED",
+      "measured_source": "geometry/c608_summary.json wing_wetted_area_m2"
     },
     "planform": {
-      "value": null,
-      "status": "OPEN",
+      "value": "NASA F-8 Ames oblique wing",
+      "status": "PROPOSED",
       "source": "Q5: elliptic (R.T. Jones style) or straight-tapered?"
     },
     "airfoil": {
-      "value": null,
-      "status": "OPEN",
+      "value": "NASA F-8 OW 70-10 sections",
+      "status": "PROPOSED",
       "source": "Q5: waiting on your aerodynamics textbook"
     },
     "sweep_angles_deg": {
@@ -146,8 +127,8 @@
   "mission": {
     "range_miles": {
       "value": 800,
-      "status": "OPEN",
-      "source": "doc says '800 mile' and '800 regular mile' - statute miles assumed, Q4"
+      "status": "CONFIRMED",
+      "source": "User answer 2026-12-18: statute miles"
     },
     "payload_kg": {
       "value": 200,
@@ -160,9 +141,9 @@
       "source": "design goal: 'whole flight minus takeoff and landing'"
     },
     "max_mach_in_profile": {
-      "value": 2.0,
-      "status": "OPEN",
-      "source": "flight table goes to Mach 2.0 / 18,000 m; X-59 is designed for about Mach 1.4-1.5 - Q4"
+      "value": 1.4,
+      "status": "CONFIRMED",
+      "source": "User answer 2026-12-18: F-8 wind-tunnel data stops at Mach 1.40"
     }
   },
   "flight_conditions": [
@@ -219,18 +200,6 @@
       "mach": 1.4,
       "alt_m": 16800,
       "status": "CONFIRMED"
-    },
-    {
-      "name": "upper envelope",
-      "mach": 1.7,
-      "alt_m": 16800,
-      "status": "OPEN"
-    },
-    {
-      "name": "limit case",
-      "mach": 2.0,
-      "alt_m": 18000,
-      "status": "OPEN"
     }
   ],
   "angles_of_attack_deg": {

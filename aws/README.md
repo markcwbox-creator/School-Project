@@ -21,7 +21,7 @@ The PC builds and tests the study. AWS does the real runs. Both use the same scr
 | Disk | 200 GB | Meshes and saved results |
 | System | Amazon Linux 2023 or Ubuntu, 64-bit x86 | |
 
-With 8 threads per run, a machine with 64 virtual processors does 8 runs at the same time. All 236 friction-free runs need about 90 to 216 hours of 8-thread work, measured on the PC, so about 11 to 27 hours at 8 runs at a time. An AWS processor may be faster or slower: the small test in step 4 will show it. Check AWS's price page for today's prices. Spot machines are cheaper but can be stopped at any moment. That is safe here, because finished runs are skipped when a stage is repeated.
+With 8 threads per run, a machine with 64 virtual processors does 8 runs at the same time. All 257 friction-free runs need about 190 to 450 hours of 8-thread work, measured on the PC, so about 24 to 57 hours at 8 runs at a time. Most of that is the medium C608 mesh. An AWS processor may be faster or slower: the small test in step 4 will show it. Check AWS's price page for today's prices. Spot machines are cheaper but can be stopped at any moment. That is safe here, because finished runs are skipped when a stage is repeated.
 
 ## Steps
 

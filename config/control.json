@@ -1,0 +1,26 @@
+{
+  "_readme": "Balance and automatic control. The SAME rules and numbers are used for every aircraft. PROPOSED = Claude's suggestion, not yet approved.",
+  "centre_of_gravity": {"x_m": "auto", "status": "PROPOSED. auto = the point where the ORIGINAL C608 balances at Mach 1.4 cruise with no control deflection. The same point is used for both aircraft. NASA publishes no value for the C608."},
+  "inertia": "PROPOSED: calculated from the shape, as if the weight were spread evenly through it. The 250 kg pivot is added as a point.",
+  "surfaces": {
+    "_status": "PROPOSED sizes. The tail halves turn as a whole. Ailerons and rudder are flaps at the back edge.",
+    "tail": {"x_min_m": 25.5, "y_min_m": 0.75, "z_min_m": -0.95, "z_max_m": -0.50},
+    "fin": {"x_min_m": 23.8, "y_max_m": 0.17, "z_min_m": 0.80, "flap_fraction": 0.30},
+    "aileron": {"from": 0.60, "to": 0.90, "flap_fraction": 0.25}
+  },
+  "limits": {"deflection_deg": 20, "rate_deg_s": 60, "status": "PROPOSED"},
+  "actuator": {"speed_rad_s": 20, "computer_delay_s": 0.02, "status": "PROPOSED"},
+  "lqr": {
+    "_method": "Linear-quadratic regulator with integral action, the method family NASA used for its oblique-wing F-8 (TM-88269). Weights follow Bryson's rule: 1 / (largest acceptable value) squared.",
+    "largest_acceptable": {"V_m_s": 50, "alpha_deg": 3, "beta_deg": 2, "bank_deg": 8, "pitch_deg": 4, "roll_rate_deg_s": 15, "pitch_rate_deg_s": 8, "yaw_rate_deg_s": 8,
+                            "held_bank_deg_s": 12, "held_pitch_deg_s": 6, "held_beta_deg_s": 4, "surface_deg": 3}, "status": "PROPOSED. surface_deg was tuned on NASA's F-8 numbers only (tried 10, 7, 5, 4, 3, 2, 1.5) and frozen on 2026-12-18, before any C608 control result existed."
+  },
+  "design_points": [{"mach": 0.50, "sweep_deg": 30}, {"mach": 0.90, "sweep_deg": 30}, {"mach": 1.40, "sweep_deg": 60}],
+  "pass_rules": {
+    "pitch_damping": [0.30, 2.00], "dutch_roll_damping_min": 0.08, "dutch_roll_damping_times_frequency_min": 0.15, "dutch_roll_frequency_min": 0.4, "roll_time_constant_max_s": 1.4,
+    "_handling_source": "MIL-F-8785C, Level 1, Category B (cruise), as printed in: A Survey of Handling Qualities Criteria and Their Applications to High Performance Aircraft, California Polytechnic State University, NASA grant NCC2-338 (NTRS 19860021266), Tables 2, 4 and 5",
+    "gain_margin_db": 6, "phase_margin_deg": 45, "_margin_source": "SAE AS94900",
+    "uncertain_gain_margin_db": 3, "uncertain_phase_margin_deg": 22.5, "uncertainty": 0.20,
+    "trim_share_of_limit_max": 0.5, "cross_coupling_max": 0.10, "_own_rules": "The last two are this study's own (PROPOSED): steady balance may use at most half of any control, and a pitch command may move bank, and a bank command may move pitch, by at most 10% of the command. Sideslip is reported without a limit."
+  }
+}

@@ -92,7 +92,7 @@ def run(row, args):
     ref.update(_p=p, _t=t)
     extra = (["MARKER_SYM= ( SYMMETRY )"] if ref["half"] else []) + [engine_markers(mach, ref)]
     text = (ROOT / "config/su2_euler_template.cfg").read_text(encoding="utf-8")
-    for k, v in dict(MACH=mach, AOA=row["alpha_deg"], P_PA=p, T_K=t, XREF=ref["x"], ZREF=ref["z"], CREF=ref["chord_m"],
+    for k, v in dict(MACH=mach, AOA=row["alpha_deg"], BETA=row.get("beta_deg") or 0, P_PA=p, T_K=t, XREF=ref["x"], ZREF=ref["z"], CREF=ref["chord_m"],
                      SREF=ref["area_m2"], WALLS=ref.get("walls", "BODY"), PLOT="BODY, FAN_FACE" if "engine" in ref else "BODY", EXTRA_MARKERS="\n".join(x for x in extra if x), CFL=ref.get("cfl", 25.0), CFL_MAX=ref.get("cfl_max", "1e10"), STOP_ON=ref.get("stop_on", "REL_RMS_DENSITY, LIFT, DRAG"),
                      ITER=args.iter or 3000, MESH=os.path.relpath(mesh, out).replace("\\", "/")).items():
         text = text.replace("{" + k + "}", str(v))
@@ -136,7 +136,7 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("ids", nargs="*"); a.add_argument("--stage"); a.add_argument("--threads", type=int, default=8)
     a.add_argument("--jobs", type=int, default=1); a.add_argument("--mesh-jobs", type=int); a.add_argument("--mesh-level", help="only rows with this mesh, e.g. coarse")
     a.add_argument("--dry-run", action="store_true"); a.add_argument("--iter", type=int); args = a.parse_args()
-    table = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")))
+    table = [r for f in ("experiment_matrix", "pilot_runs") for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8"))]
     pick = [r for r in table if r["run_id"] in args.ids or (args.stage and r["stage"] == args.stage)]
     missing = set(args.ids) - {r["run_id"] for r in pick}
     if missing: sys.exit(f"not in the run list: {sorted(missing)}")

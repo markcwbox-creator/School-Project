@@ -4,6 +4,7 @@
   "skin_area_m2": 229.393,
   "volume_m3": 32.604,
   "left_right_volume_difference_pct": 0.102,
+  "wing_wetted_area_m2": 92.406,
   "wing_area_outside_body_m2": 45.114,
   "wing_area_through_body_m2": 57.725,
   "wing_chord_at_body_side_m": 11.27,

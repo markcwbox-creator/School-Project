@@ -11,25 +11,27 @@ E = json.loads((ROOT / "config" / "experiment.json").read_text(encoding="utf-8")
 CELLS, rows = E["cell_targets_millions"], []
 
 
-def add(stage, body, model, solver, mesh, mach, sweep, alpha, ar="", pivot="", note=""):
+def add(stage, body, model, solver, mesh, mach, sweep, alpha, ar="", pivot="", note="", beta=0):
     name = "_".join(str(x) for x in [stage, body, f"AR{ar}" if ar else "", f"P{pivot}" if pivot else "",
-                    f"S{sweep}" if sweep != "" else "", f"M{mach:.2f}", f"A{alpha:+g}", mesh, note] if x != "")
+                    f"S{sweep}" if sweep != "" else "", f"M{mach:.2f}", f"A{alpha:+g}", f"B{beta:+g}" if beta else "", mesh, note] if x != "")
     rows.append(OrderedDict(run_id=name, stage=stage, aircraft=body, solver=solver, mesh=mesh,
-                cells_millions=CELLS[model].get(mesh, ""), mach=mach, sweep_deg=sweep, alpha_deg=alpha,
+                cells_millions=CELLS[model].get(mesh, ""), mach=mach, sweep_deg=sweep, alpha_deg=alpha, beta_deg=beta,
                 aspect_ratio=ar, pivot_pct=pivot, note=note))
 
 
-o = E["onera_m6"]
+MAIN = E["main_mesh"]; o = E["onera_m6"]
 for mesh in ("tutorial", "coarse", "medium", "fine", "extrafine"):
     add("1", "ONERA", "ONERA_M6", "Euler", mesh, o["mach"], "", o["alpha_deg"])
 add("1", "ONERA", "ONERA_M6", "RANS", "official_rans", o["mach"], "", o["alpha_deg"])
 
-for c in E["f8_coarse_cases"]:             # angles the wind tunnel actually measured
+for c in E["f8_cases"]:             # angles the wind tunnel actually measured
     for a in c["alpha_deg"]:
-        add("2", "F8", "F8_OWRA", "Euler", "coarse", c["mach"], c["sweep_deg"], a)
+        add("2", "F8", "F8_OWRA", "Euler", MAIN, c["mach"], c["sweep_deg"], a)
 f = E["f8_mesh_check"]
-for mesh in ("medium", "fine"):
-    add("2", "F8", "F8_OWRA", "Euler", mesh, f["mach"], f["sweep_deg"], f["alpha_deg"])
+LEVELS = ("coarse", "medium", "fine")
+for mesh in LEVELS:
+    if mesh != MAIN: add("2", "F8", "F8_OWRA", "Euler", mesh, f["mach"], f["sweep_deg"], f["alpha_deg"])
+r8 = E["f8_rans"]; add("2", "F8", "F8_OWRA", "RANS", "rans", r8["mach"], r8["sweep_deg"], r8["alpha_deg"])
 
 s, A = E["screening"], E["c608_alpha_deg"]
 for ar in s["aspect_ratios"]:
@@ -38,28 +40,37 @@ for ar in s["aspect_ratios"]:
             for a in A:
                 add("3", "Oblique", "C608", "Euler", "coarse", mach, sweep, a, ar, p)
 
+for a in A:                                 # the original aircraft on the same mesh: gives the balance point used to compare the 9 designs
+    add("3", "Baseline", "C608", "Euler", "coarse", 1.40, "", a)
+
 t = E["above_body_test"]                    # same winning wing, attached above the body instead of below
 for solver, mesh, pts in (("Euler", "coarse", t["euler_points_mach_sweep"]), ("RANS", "rans", t["rans_points_mach_sweep"])):
     for mach, sweep in pts:
         add("3B", "Oblique", "C608", solver, mesh, mach, sweep, t["alpha_deg"], "WIN", "WIN", "above_body")
 
-reused = {(m, sw) for m, sw in s["points_mach_sweep"]}
+reused = {(m, sw) for m, sw in s["points_mach_sweep"]} if MAIN == "coarse" else set()      # Stage 3 runs are reused only if the mesh is the same
 for key, sweeps in E["main_sweeps_by_mach"].items():
     for a in A:
-        add("4", "Baseline", "C608", "Euler", "coarse", float(key), "", a)
+        add("4", "Baseline", "C608", "Euler", MAIN, float(key), "", a)
     for sw in sweeps:
         if (float(key), sw) in reused:
             continue                      # already flown in Stage 3 for the winning design
         for a in A:
-            add("4", "Oblique", "C608", "Euler", "coarse", float(key), sw, a, "WIN", "WIN")
+            add("4", "Oblique", "C608", "Euler", MAIN, float(key), sw, a, "WIN", "WIN")
 for i in range(E["repeat_runs"]):
-    add("4", "Baseline", "C608", "Euler", "coarse", 1.40, "", 0, note=f"repeat{i + 1}")
+    add("4", "Baseline", "C608", "Euler", MAIN, 1.40, "", 0, note=f"repeat{i + 1}")
+b = E["sideslip"]
+for key in E["main_sweeps_by_mach"]:
+    add("4", "Baseline", "C608", "Euler", MAIN, float(key), "", b["alpha_deg"], beta=b["beta_deg"])
+for mach, sweep in b["oblique_points_mach_sweep"]:
+    add("4", "Oblique", "C608", "Euler", MAIN, mach, sweep, b["alpha_deg"], "WIN", "WIN", beta=b["beta_deg"])
 
 m = E["mesh_check"]
 for mach, sweep in m["points_mach_sweep"]:
-    for mesh in ("medium", "fine"):
-        add("5", "Baseline", "C608", "Euler", mesh, mach, "", m["alpha_deg"])
-        add("5", "Oblique", "C608", "Euler", mesh, mach, sweep, m["alpha_deg"], "WIN", "WIN")
+    for mesh in LEVELS:
+        if mesh == MAIN: continue               # already in Stage 4
+        if (mesh, mach) != ("coarse", 1.40): add("5", "Baseline", "C608", "Euler", mesh, mach, "", m["alpha_deg"])
+        if mesh != "coarse": add("5", "Oblique", "C608", "Euler", mesh, mach, sweep, m["alpha_deg"], "WIN", "WIN")
     add("5", "Baseline", "C608", "RANS", "rans", mach, "", m["alpha_deg"])
     add("5", "Oblique", "C608", "RANS", "rans", mach, sweep, m["alpha_deg"], "WIN", "WIN")
 
@@ -69,6 +80,13 @@ out.parent.mkdir(parents=True, exist_ok=True)
 with open(out, "w", encoding="utf-8", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
+# ---- pilot runs: a few coarse runs on the personal computer that only prove the scripts work. Not part of the experiment.
+main_rows, rows = rows, []
+for a, beta in ((0, 0), (2, 0), (2, 2)):
+    add("P", "Baseline", "C608", "Euler", "coarse", 1.40, "", a, beta=beta); add("P", "Oblique", "C608", "Euler", "coarse", 1.40, 60, a, 8, 50, beta=beta)
+with open(ROOT / "runs/planned/pilot_runs.csv", "w", encoding="utf-8", newline="") as fh:
+    w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+rows = main_rows
 sp = E["measured_speed"]
 for st in ("1", "2", "3", "3B", "4", "5"):
     e = [r for r in rows if r["stage"] == st and r["solver"] == "Euler"]

@@ -49,6 +49,7 @@ normal = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]) / 2
 mid = tris.mean(1); y = np.abs(mid[:, 1])
 wing = (y > SIDE) & (mid[:, 0] > WING_X[0]) & (mid[:, 0] < WING_X[1]) & ~((mid[:, 0] > 24.5) & (y < 1.0))
 exposed = float(np.abs(normal[wing, 2]).sum() / 2)
+size = np.linalg.norm(normal, axis=1); wetted = float(size[wing & (np.abs(normal[:, 2]) > 0.5 * size)].sum())    # wing skin touching air; steep faces belong to the body side
 (f1, b1), (f2, b2) = chord(tris, 0.55), chord(tris, 0.80)
 side_chord = b1 - f1; slope = ((b2 - f2) - side_chord) / 0.25
 centre_chord = side_chord - slope * 0.55
@@ -68,6 +69,7 @@ out = {
     "length_m": r3(np.ptp(tris[:, :, 0])), "span_m": r3(np.ptp(tris[:, :, 1])),
     "skin_area_m2": r3(np.linalg.norm(normal, axis=1).sum()), "volume_m3": r3(sum(volumes)),
     "left_right_volume_difference_pct": r3(abs(volumes[0] - volumes[1]) / volumes[0] * 100),
+    "wing_wetted_area_m2": r3(wetted),
     "wing_area_outside_body_m2": r3(exposed), "wing_area_through_body_m2": r3(gross),
     "wing_chord_at_body_side_m": r3(side_chord), "wing_aspect_ratio": r3(np.ptp(tris[:, :, 1]) ** 2 / gross),
     "nasa_reference_area_m2": 74.32,

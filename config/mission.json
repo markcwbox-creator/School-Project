@@ -1,8 +1,9 @@
 {
   "_readme": "The flight and the uncertainty study. Change numbers here to fine-tune. PROPOSED = Claude's suggestion, not yet approved.",
-  "start_mass_kg": {"value": 11340, "status": "PROPOSED. 25,000 lb, an UNVERIFIED lead for the X-59's gross weight. Includes the 200 kg cargo."},
-  "extra_pivot_mass_kg": {"value": 0, "study": [125, 250, 375, 500], "status": "from doc 12, Stage 7"},
-  "distance_statute_miles": {"value": 800, "status": "PROPOSED reading of '800 regular mile'"},
+  "start_mass_kg": {"value": 11340, "status": "25,000 lb = 'Max Design Gross Weight' on Lockheed Martin's X-59 Product Card (read through a search engine; the site blocks automatic reading, so OPEN IT AND CHECK). NASA publishes no weight. Includes the 200 kg cargo."},
+  "extra_pivot_mass_kg": {"value": 250, "study": [0, 125, 375, 500], "status": "CONFIRMED by user 2026-12-18: 250 kg in the main result"},
+  "fuel_capacity_kg": {"value": 3946, "status": "8,700 lb, from a news article that repeats Lockheed's numbers. A flight that burns more is marked OVER_FUEL_CAPACITY. CHECK before citing."},
+  "distance_statute_miles": {"value": 800, "status": "CONFIRMED by user 2026-12-18"},
   "engine_scale": {"value": "auto", "cruise_thrust_fraction": 0.85, "status": "PROPOSED. Scaled once so the ORIGINAL C608 cruises at Mach 1.4 with 85% of full thrust at the start weight. The same engine then goes on both aircraft. A number here replaces the automatic choice."},
   "climb": [{"mach": 0.50, "altitude_m": 3000}, {"mach": 0.80, "altitude_m": 6000, "climb_rate_m_s": 12}, {"mach": 0.90, "altitude_m": 11000, "climb_rate_m_s": 8},
             {"mach": 1.20, "altitude_m": 13700, "climb_rate_m_s": 8}, {"mach": 1.40, "altitude_m": 16215, "climb_rate_m_s": 8}],

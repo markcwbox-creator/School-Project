@@ -117,6 +117,7 @@ def fly(table, mass, deck, top, lift=1.0, drag=1.0, save=None):
     P = pd.concat(pts); W = np.array(work).sum(0); energy_error = (W[0] - W[1] - W[2]) / W[0]
     angles = pd.read_csv(table).alpha_deg; low, high = angles.min(), angles.max()
     flag = ("NOT_SOLVED" if not P.solved.all() or not np.isfinite(P[["CL", "CD", "thrust_N"]].values).all() else "OUTSIDE_TESTED_ANGLES" if P.alpha_deg.min() < low - 1e-6 or P.alpha_deg.max() > high + 1e-6
+            else "OVER_FUEL_CAPACITY" if P.mass_kg.iloc[0] - P.mass_kg.iloc[-1] > M["fuel_capacity_kg"]["value"]
             else "SPEED_LIMITED" if P.throttle.max() > 1.0 + 1e-6
             else "BELOW_ENGINE_TABLE" if (P.throttle < P.min_throttle - 1e-6).any() else "ENERGY_ERROR" if abs(energy_error) > 0.02 else "OK")
     if save: P.to_csv(OUT / f"{save}.csv", index=False)

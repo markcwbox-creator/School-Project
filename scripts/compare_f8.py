@@ -10,7 +10,7 @@ import friction
 
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "results/validation/f8_owra"; OUT.mkdir(parents=True, exist_ok=True)
 REF = json.loads((ROOT / "config/reference_values.json").read_text(encoding="utf-8"))["F8"]; FR = json.loads((ROOT / "config/friction.json").read_text(encoding="utf-8"))["F8"]
-SPAN = 58.524 * 0.0254; tunnel = [{k: float(v) if v else None for k, v in r.items()} for r in csv.DictReader(open(ROOT / "validation/f8_owra/wind_tunnel_points.csv"))]
+MAIN = json.loads((ROOT / "config/experiment.json").read_text(encoding="utf-8"))["main_mesh"]; SPAN = 58.524 * 0.0254; tunnel = [{k: float(v) if v else None for k, v in r.items()} for r in csv.DictReader(open(ROOT / "validation/f8_owra/wind_tunnel_points.csv"))]
 
 
 def air(m):
@@ -32,7 +32,7 @@ for f in sorted((ROOT / "results/runs").glob("2_F8*/summary.json")):
     checks += [(s["run_id"], "lift within 0.03", q["CL_difference"], abs(q["CL_difference"]) <= 0.03), (s["run_id"], "drag within 10% at the same lift", f"{100 * d:+.1f}%", abs(d) <= 0.10)]
     if abs(q["roll_tunnel"]) > 0.003: checks.append((s["run_id"], "rolls the right way", f"{q['roll']} vs {q['roll_tunnel']}", q["roll"] * q["roll_tunnel"] > 0))
 for key in sorted({(r["mach"], r["sweep_deg"]) for r in rows if "mach" in r}):
-    g = sorted((r for r in rows if r.get("mach") == key[0] and r["sweep_deg"] == key[1] and r["mesh"] == "coarse"), key=lambda r: r["alpha_deg"])
+    g = sorted((r for r in rows if r.get("mach") == key[0] and r["sweep_deg"] == key[1] and r["mesh"] == MAIN), key=lambda r: r["alpha_deg"])
     if len(g) < 3: continue
     fit = lambda x, y: np.polyfit([r[x] for r in g], [r[y] for r in g], 1)[0]
     for what, v, lim in (("lift slope within 5%", fit("alpha_deg", "CL") / fit("alpha_deg", "CL_tunnel") - 1, 0.05), ("pitching slope within 15%", fit("CL", "Cm") / fit("CL_tunnel", "Cm_tunnel") - 1, 0.15)): checks.append((f"Mach {key[0]}, {key[1]:g} deg", what, f"{100 * v:+.1f}%", abs(v) <= lim))

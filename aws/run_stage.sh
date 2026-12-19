@@ -13,7 +13,7 @@ case "$S" in
   2) cfd 2; box python scripts/compare_f8.py;;
   3) cfd 3; box python scripts/pick_wing.py;;
   3B) cfd 3B; box python scripts/intake_check.py;;
-  4) cfd 4; box python scripts/aero_tables.py;;
+  4) cfd 4; box python scripts/control_design.py; box python scripts/control.py || true; box python scripts/aero_tables.py;;
   5) cfd 5; box python scripts/mesh_check.py;;
   6) box python scripts/engine_table.py; sh scripts/mission/box.sh fly.py results/mission; box python scripts/check_mission.py results/mission;;
   7) N="${SAMPLES:-2000}"; i=1; while [ "$i" -le "$CPU" ]; do sh scripts/mission/box.sh fly.py results/mission --monte-carlo "$N" --part "$i/$CPU" > "results/monte_carlo_$i.log" 2>&1 & i=$((i + 1)); done; wait; box python scripts/uncertainty.py results/mission;;

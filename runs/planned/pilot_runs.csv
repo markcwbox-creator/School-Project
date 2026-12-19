@@ -1,0 +1,7 @@
+run_id,stage,aircraft,solver,mesh,cells_millions,mach,sweep_deg,alpha_deg,beta_deg,aspect_ratio,pivot_pct,note
+P_Baseline_M1.40_A+0_coarse,P,Baseline,Euler,coarse,1.5,1.4,,0,0,,,
+P_Oblique_AR8_P50_S60_M1.40_A+0_coarse,P,Oblique,Euler,coarse,1.5,1.4,60,0,0,8,50,
+P_Baseline_M1.40_A+2_coarse,P,Baseline,Euler,coarse,1.5,1.4,,2,0,,,
+P_Oblique_AR8_P50_S60_M1.40_A+2_coarse,P,Oblique,Euler,coarse,1.5,1.4,60,2,0,8,50,
+P_Baseline_M1.40_A+2_B+2_coarse,P,Baseline,Euler,coarse,1.5,1.4,,2,2,,,
+P_Oblique_AR8_P50_S60_M1.40_A+2_B+2_coarse,P,Oblique,Euler,coarse,1.5,1.4,60,2,2,8,50,

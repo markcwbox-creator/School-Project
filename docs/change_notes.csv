@@ -1,0 +1,21 @@
+time,kind,what,why,results affected
+2026-12-15 22:28,start,"Project started: procedure, data flow, meshing guide","User request",none
+2026-12-15 22:32,user decision,"No afterburner. Speeds an aircraft cannot reach are marked, not forced","User",none
+2026-12-15 23:03,change,"Removed extrapolation outside tested angles","User: needs a published method",none
+2026-12-16 22:32,user decision,"Official C608 STEP file is the only aircraft shape","User",none
+2026-12-17 18:25,change,"Mission program changed from SUAVE to RCAIDE","Windows blocked SUAVE's old packages. Downloaded software is never edited",none
+2026-12-17 20:39,error,"RCAIDE test run 1: 5 of 10 checks failed","Claude set a wrong engine limit in the test rules. Corrected 20:40, run 2 passed 11 of 11","Run 1 only. Both runs are kept"
+2026-12-17 23:25,user decision,"Oblique wing goes below the body. Two flow cases above the body test that choice","User",none
+2026-12-18 02:40,error,"Wrong pressure scaling in the ONERA comparison script","Claude assumed the air pressure is 1 in SU2's scaled output. It is 1/(1.4 M^2)","ONERA pressure errors changed from 0.095/0.080/0.075 to 0.080/0.066/0.061. SU2's lift and drag were not affected"
+2026-12-18 02:40,error,"C608 engine intake let air reach the fan at Mach 1.73 instead of 0.40","Wrong kind of SU2 boundary setting chosen by Claude","All C608 runs before this. They were discarded. Drag had been 17% too high. Every run is now checked automatically"
+2026-12-18 02:40,error,"Two flow runs crashed","Claude edited the settings template while runs were starting","Those runs were repeated"
+2026-12-18 02:40,failed check,"ONERA mesh error 19% (limit 2%)","Meshes too coarse: the shock still moves","Extra-fine mesh added to the plan"
+2026-12-18 02:40,failed check,"F-8 lift 0.04 to 0.05 too high (limit 0.03)","Missing friction suspected, not proven","Friction run added to the plan"
+2026-12-18 02:40,failed check,"Engine thrust at sea level, Mach 0.25: 11% low (limit 10%)","Simplified engine model","Takeoff only, which is not flown"
+2026-12-18 04:18,rule change,"C608 stopping rule: density error 3 orders below its peak, instead of 6 below its start","Two points on a thin nozzle edge keep the error up","All C608 runs. Waiting for the user's approval"
+2026-12-18 04:18,rule change,"C608 mesh count limit 35% instead of 10%","Both aircraft must use the same cell sizes","C608 meshes. Waiting for the user's approval"
+2026-12-18 17:20,user decision,"Pivot weight 250 kg, equal wetted wing area, 9 wing designs, Mach 1.40 limit, statute miles, one control method for every aircraft","User","The oblique wing changed from 57.7 to 45.0 m2 outline area (92.4 m2 wetted). The earlier oblique run is void and was repeated"
+2026-12-18 17:20,change,"Main runs moved from the coarse to the medium mesh. 12 sideways runs, 4 Stage 3 runs and an F-8 friction run added","The real runs are on AWS, so PC memory is no longer the limit","Run list: 242 to 264"
+2026-12-18 17:45,check,"Control method reproduces NASA's uncontrolled oblique-wing F-8: 52.25 deg of bank against 52","Test of Claude's script on published data",none
+2026-12-18 17:50,setting,"Control strength set to 3 after trying 10, 7, 5, 4, 3, 2 and 1.5 on NASA's F-8 only. Then frozen","First value gave 28 deg phase margin (limit 45). Value 3 gives 49","Before any C608 control result"
+2026-12-18 18:54,failed check,"Pilot run of the original C608 at 0 deg missed the stopping rule: 2.95 orders, limit 3","Lift and drag were steady. The rule was not changed","Pilot only"

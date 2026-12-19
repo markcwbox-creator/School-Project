@@ -159,11 +159,16 @@ def c608_baseline(**_):
 def c608_oblique(sweep, aspect_ratio, pivot_pct, position=None, **_):
     d = DESIGN["oblique_wing"]; position = position or d["position"]
     body = occ.importShapes(str(ROOT / "geometry/c608_body_no_wing.step"))
-    span = math.sqrt(aspect_ratio * d["area_m2"]); mean = d["area_m2"] / span
-    kb, kc = span / 58.524, mean / (326.97 / 58.524)
-    wing, top, bottom = oblique_wing(kb, kc, 1 - pivot_pct / 100)      # pivot is given from the trailing edge
+    plan = d["wetted_area_m2"] / 2.02                                   # first guess of the outline area, then corrected with the wing's real skin
+    for _ in range(4):
+        span = math.sqrt(aspect_ratio * plan); kb, kc = span / 58.524, plan / span / (326.97 / 58.524)
+        wing, top, bottom = oblique_wing(kb, kc, 1 - pivot_pct / 100)  # pivot is given from the trailing edge
+        occ.synchronize(); skin = sum(occ.getMass(2, t) for _, t in gmsh.model.getBoundary(wing, oriented=False))
+        if abs(skin / d["wetted_area_m2"] - 1) < 1e-4: break
+        occ.remove(wing, recursive=True); plan *= d["wetted_area_m2"] / skin
+    else: raise AssertionError("wing skin area did not settle")
     root = 8.193 * kc; gap = d["gap_to_body_fraction_of_root_chord"] * root; xp = d["pivot_station_m_from_nose"]
-    swing(wing, sweep, *d["pivot_tilt_deg"])
+    wing_volume = occ.getMass(*wing[0]); swing(wing, sweep, *d["pivot_tilt_deg"])
     # body surface height over the wing's footprint on the body
     box = occ.getBoundingBox(*wing[0]); probe = []
     reach = root * max(pivot_pct, 100 - pivot_pct) / 100 / math.cos(math.radians(sweep))
@@ -178,4 +183,4 @@ def c608_oblique(sweep, aspect_ratio, pivot_pct, position=None, **_):
     occ.translate(wing, xp, 0, z)
     stem = [(3, occ.addCylinder(xp, 0, post[0], 0, 0, post[1] - post[0], 0.48 * kc))]
     return dict(solid=one(body + stem + wing), half=False, centre=(14.3, 0, 0), far=20 * 28.6, faces=engine_faces,
-                sizes=DESIGN["mesh_sizes_medium_m"]["C608"], info=dict(span_m=round(span, 3), root_chord_m=round(root, 3), wing_height_m=round(float(z), 3)))
+                sizes=DESIGN["mesh_sizes_medium_m"]["C608"], info=dict(span_m=round(span, 3), wing_wetted_area_m2=round(skin, 3), wing_outline_area_m2=round(plan, 3), wing_volume_m3=round(wing_volume, 3), root_chord_m=round(root, 3), wing_height_m=round(float(z), 3)))

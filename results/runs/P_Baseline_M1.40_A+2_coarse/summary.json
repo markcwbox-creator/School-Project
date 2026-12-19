@@ -1,5 +1,5 @@
 {
-  "run_id": "4_Baseline_M1.40_A+2_coarse",
+  "run_id": "P_Baseline_M1.40_A+2_coarse",
   "status": "CONVERGED",
   "exit_code": 0,
   "steps": 303,
@@ -18,8 +18,8 @@
   "mesh_sha256": "633a4940eac367d31cad817da527ee448329849ff8344861c2cfdbc06a0576d7",
   "config_sha256": "a90a4e5a367d89e795e4f4e43082e7c20b829116d81927c8da5271acc4576c9a",
   "input_row": {
-    "run_id": "4_Baseline_M1.40_A+2_coarse",
-    "stage": "4",
+    "run_id": "P_Baseline_M1.40_A+2_coarse",
+    "stage": "P",
     "aircraft": "Baseline",
     "solver": "Euler",
     "mesh": "coarse",
@@ -29,12 +29,14 @@
     "alpha_deg": "2",
     "aspect_ratio": "",
     "pivot_pct": "",
-    "note": ""
+    "note": "",
+    "beta_deg": "0"
   },
   "fan_face": {
     "mean_total_pressure": 0.96631,
     "unevenness": 0.10715,
     "fan_face_mach": 0.41,
     "flow_through_face": 0.33207
-  }
+  },
+  "renamed_from": "4_Baseline_M1.40_A+2_coarse"
 }

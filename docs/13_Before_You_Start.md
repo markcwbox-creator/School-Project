@@ -11,6 +11,8 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 | Engine intake check | `intake_check.py` | Real C608 run |
 | Wing choice and mesh error | `pick_wing.py`, `mesh_check.py` | Both refuse to answer while runs are missing. Not yet run on full data |
 | Friction, lift and drag tables | `friction.py`, `aero_tables.py` | Friction matches standard charts. Tables tested with fake data |
+| Control method | `control_design.py` | Reproduces NASA's published oblique-wing F-8 response within 1%, and passes every rule on that aircraft |
+| Balance and control of our aircraft | `control.py` | Pilot runs in progress |
 | Engine table | `engine_table.py` | Fuel use within 1% of NASA and MIT at low speed |
 | 800-mile flight and uncertainty | `mission/fly.py`, `check_mission.py`, `uncertainty.py` | Tested with fake data. Independent checks within 1.2% |
 | AWS package | `aws/` | **Written but not tested.** It needs downloads that you have not approved yet |
@@ -20,25 +22,36 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 |---|---|---|
 | ONERA mesh error is 19%, limit 2% | The three meshes do not show a steady trend | Extra-fine run on AWS |
 | F-8 lift is 0.04 to 0.05 too high, limit 0.03 | Probably missing friction, not proven | Remaining 9 runs, then a friction run |
-| Friction (RANS) runs | The 6 runs are on the list, but the runner skips them | Use SU2's official ONERA friction mesh first. A C608 friction mesh is hard and may not work |
+| Friction (RANS) runs | The 7 runs are on the list, but the runner skips them | Use SU2's official ONERA friction mesh first. A C608 friction mesh is hard and may not work |
 | Medium and fine C608 meshes | Never built. They may need more than 32 GB of memory | Build on AWS |
 | Uncertainty sizes in `config/mission.json` | Placeholders | Replace with the errors measured in Stages 1 to 5 |
 
-## Decisions
-| # | Decision | Suggested answer | Why |
-|---|---|---|---|
-| 1 | Wing designs | 3 aspect ratios (6, 8, 10) × 3 pivots, not 22 × 3 | 66 designs would need 528 screening runs |
-| 2 | Wing shape and airfoil | The F-8 Ames wing shape and airfoils | It is the one we check against wind-tunnel data |
-| 3 | Mach 1.7 and 2.0 | Remove | The F-8 data stops at Mach 1.40 and NASA's C608 case is Mach 1.4 |
-| 4 | Cruise altitude | 53,200 ft (16,215 m), replacing 16,800 m | It is NASA's official C608 condition |
-| 5 | Wing attachment | **DECIDED 2026-12-17: below the body** | Stage 3B tests the reason with 3 above-body runs. Its limits (1% and 0.02) are proposals |
-| 6 | Starting weight | **No suggestion yet** | Needs a NASA source that can be cited |
-| 7 | "800 miles" | Statute miles (1,287 km) | Your wording was "regular mile" |
-| 8 | Design goal of 10% | Report the measured difference with its 95% interval | You noted that the 10% figure was wrong |
-| 9 | Wing area to hold constant | 57.7 m² (includes the part through the body) | It is the usual way to define wing area. The other choice is 45.1 m², only the part outside the body. **74.32 m² must not be used as the wing size** |
+## Decisions you made (18 December 2026)
+| Decision | Answer |
+|---|---|
+| Starting weight | 11,340 kg (25,000 lb), Lockheed Martin's maximum design gross weight. NASA publishes none |
+| Pivot weight | 250 kg in the main result. 0, 125, 375 and 500 kg as a side study |
+| Wing designs | 9: aspect ratios 6, 8 and 10, with the pivot at 50%, 75% and 90% |
+| Wing area | Equal **wetted** area, 92.4 m² |
+| Highest speed | Mach 1.40, because the F-8 wind-tunnel data stops there |
+| Wing position | Below the body |
+| Distance | 800 statute miles |
+| Control | The same automatic control method for every aircraft, with balance measured |
+| Where it runs | AWS. Runs on the PC are pilot tests only |
+
+## Decisions still open
+| # | Decision | My suggestion |
+|---|---|---|
+| 1 | The size of the fuel goal | 5%. With the placeholder errors, the 95% interval is roughly ±6%, so a goal below that cannot be proven unless Stages 1 to 5 show smaller errors |
+| 2 | Balance point | Where the original C608 balances by itself at Mach 1.4 cruise |
+| 3 | Control surface sizes and limits | 25% ailerons, 30% rudder, ±20°, 60° per second |
+| 4 | Wing shape | The F-8 Ames wing and airfoils |
+| 5 | Cruise height | 53,200 ft, NASA's C608 condition |
+
+**Check by hand before you submit:** open Lockheed Martin's X-59 product card and confirm "Max Design Gross Weight 25,000 lbs". Their site blocks automatic reading, so I only saw it through a search engine. The 8,700 lb fuel figure comes from a news article.
 
 ## Choices marked PROPOSED
-These are my suggestions, in files you can edit: `config/design.json` (wing area, pivot 20.68 m from the nose, gap, vertical pivot, closed cabin-air intake), `config/mission.json` (start weight 11,340 kg from an unverified source, climb rates, engine size) and `config/engine.json` (part efficiencies).
+These are my suggestions, in files you can edit: `config/control.json` (balance and control), `config/design.json` (pivot 20.68 m from the nose, gap, vertical pivot, closed cabin-air intake), `config/mission.json` (climb rates, engine size) and `config/engine.json` (part efficiencies).
 
 ## Time and memory measured on this PC
 | Run | Cells | Time (8 threads) | Memory |

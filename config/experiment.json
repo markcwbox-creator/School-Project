@@ -8,7 +8,8 @@
     "C608": {"coarse": 1.5, "medium": 4.1, "fine": 11.2}
   },
   "onera_m6": {"mach": 0.8395, "alpha_deg": 3.06},
-  "f8_coarse_cases": [
+  "main_mesh": "medium", "_main_mesh_why": "AWS runs use the medium mesh for every result that is reported (Stages 2 and 4). Coarse is only for comparing wing designs with each other (Stage 3) and for the mesh-error check.",
+  "f8_cases": [
     {"mach": 1.40, "sweep_deg": 60, "alpha_deg": [0.06, 1.99, 4.06]},
     {"mach": 1.20, "sweep_deg": 45, "alpha_deg": [-0.04, 2.00, 3.85]},
     {"mach": 0.80, "sweep_deg": 30, "alpha_deg": [-1.92, 0.11, 2.33]}
@@ -20,5 +21,7 @@
   "main_sweeps_by_mach": {"0.40": [0, 15, 30], "0.50": [0, 15, 30], "0.80": [15, 30, 45], "0.90": [30, 45, 60], "0.95": [30, 45, 60], "1.05": [30, 45, 60], "1.10": [30, 45, 60], "1.20": [30, 45, 60], "1.40": [30, 45, 60]},
   "mesh_check": {"points_mach_sweep": [[0.90, 30], [1.40, 60]], "alpha_deg": 2},
   "repeat_runs": 2,
+  "sideslip": {"_why": "Needed for balance and control: how each aircraft reacts when air arrives from the side. The original C608 is done at every speed because it also measures the fin, which both aircraft share.", "beta_deg": 2, "alpha_deg": 2, "oblique_points_mach_sweep": [[0.50, 30], [0.90, 30], [1.40, 60]]},
+  "f8_rans": {"_why": "Tests whether missing friction explains the F-8 lift difference", "mach": 1.40, "sweep_deg": 60, "alpha_deg": 1.99},
   "monte_carlo_samples_per_aircraft": 2000
 }

@@ -1,7 +1,7 @@
 {
   "_readme": "Every shape choice you can tune. Change a number here, delete the meshes folder, run again. PROPOSED = chosen by Claude, not yet approved by the user.",
   "oblique_wing": {
-    "area_m2": 57.725, "area_status": "PROPOSED (C608 wing area including the part through the body)",
+    "wetted_area_m2": 92.406, "area_status": "CONFIRMED by user 2026-12-18: both wings have the same wetted area (skin touching air). Measured on NASA's file by scripts/c608_geometry.py",
     "planform_and_airfoils": "NASA F-8 Ames wing, stretched to the chosen area and aspect ratio", "planform_status": "PROPOSED",
     "pivot_station_m_from_nose": 20.68, "pivot_station_status": "PROPOSED (centre of the original wing's exposed area)",
     "gap_to_body_fraction_of_root_chord": 0.05, "gap_status": "PROPOSED (about the same as the F-8 model)",
