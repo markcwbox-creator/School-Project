@@ -12,7 +12,7 @@ from pathlib import Path
 import gmsh
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import shapes
+import shapes, wing_design
 
 ROOT = Path(__file__).resolve().parent.parent
 occ = gmsh.model.occ
@@ -23,15 +23,14 @@ SHAPE = {"ONERA": (shapes.onera_m6, "ONERA_M6"), "F8": (shapes.f8, "F8_OWRA"),
 
 
 def with_winner(row):
-    """Rows marked WIN use the wing that Stage 3 picked (config/winning_wing.json, written by scripts/pick_wing.py)."""
-    if "WIN" not in (row["aspect_ratio"], row["pivot_pct"]): return row
-    w = json.loads((ROOT / "config/winning_wing.json").read_text(encoding="utf-8")); return dict(row, aspect_ratio=str(w["aspect_ratio"]), pivot_pct=str(w["pivot_pct"]))
+    """Rows marked WIN, TOP or BEST use the wing that Stage 3 picked (see scripts/wing_design.py)."""
+    return wing_design.resolve(row)
 
 
 def mesh_name(row):
     parts = [row["aircraft"]]
     if row["sweep_deg"] != "": parts.append(f"S{row['sweep_deg']}")
-    if row["aircraft"] == "Oblique": parts += [f"AR{row['aspect_ratio']}", f"P{row['pivot_pct']}"]
+    if row["aircraft"] == "Oblique": parts += [f"AR{row['aspect_ratio']}", f"P{row['pivot_pct']}", row.get("wing") or wing_design.START]
     if "above_body" in row["note"]: parts.append("above")
     return "_".join(parts + [row["mesh"]])
 
@@ -55,7 +54,7 @@ def build(row, test_factor=None):
     make, key = SHAPE[row["aircraft"]]; level = row["mesh"]
     gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0); gmsh.option.setString("Geometry.OCCTargetUnit", "M")
     number = lambda k: float(row[k]) if row[k] != "" else 0.0
-    body = make(sweep=number("sweep_deg"), aspect_ratio=number("aspect_ratio"), pivot_pct=number("pivot_pct"),
+    body = make(sweep=number("sweep_deg"), aspect_ratio=number("aspect_ratio"), pivot_pct=number("pivot_pct"), wing=row.get("wing") or wing_design.START,
                 position="above" if "above_body" in row["note"] else None)
     occ.synchronize()
     far_r, centre, f = body["far"], body["centre"], test_factor or LEVEL[level]

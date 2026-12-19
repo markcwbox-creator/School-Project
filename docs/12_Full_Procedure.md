@@ -10,22 +10,22 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 | 0B | Verify the setup on AWS | Nothing (pass or fail) | Gmsh, SU2 | 8 checks |
 | 1 | Validate on the ONERA M6 wing | Accuracy | Gmsh, SU2 | 6 |
 | 2 | Validate on the F-8 oblique-wing aircraft | Accuracy | Gmsh, SU2 | 12 |
-| 3 | Choose the oblique wing | Lowest drag at cruise lift | Gmsh, SU2, Python | 76 |
+| 3 | Shape and choose the oblique wing | Lowest drag at cruise lift | Gmsh, SU2, Python | 152 |
 | 3B | Test the wing above the body | Nothing (one comparison) | Gmsh, SU2, Python | 3 |
 | 4 | Main test of both aircraft | Nothing (equal treatment) | Gmsh, SU2 | 158 |
 | 4B | Balance and control | Smallest control movement | Python | 0 |
 | 5 | High-resolution spot checks | Smallest known error | Gmsh, SU2 | 9 |
 | 6 | Turn drag into fuel burned | Lowest drag sweep at each speed | RCAIDE, Python | 0 |
 | 7 | Uncertainty | Confidence in the fuel difference | RCAIDE, Python | 0 |
-| **Total** | | | | **264** (257 Euler, 7 RANS) |
+| **Total** | | | | **340** (333 Euler, 7 RANS) |
 
 ## Order of work and stop points
 
-1. **Part A, prove the setup predicts real measurements (Stages 0, 0B, 1 and 2).** 27 runs: 18 from the run matrix and 9 setup checks. About 6% of the Euler work. No experiment run starts yet.
+1. **Part A, prove the setup predicts real measurements (Stages 0, 0B, 1 and 2).** 27 runs: 18 from the run matrix and 9 setup checks. About 5% of the Euler work. No experiment run starts yet.
 2. **Stop point.** Before each stage, `gate.py` reads the saved checks. If one needed check failed or is missing, the next stage does not start.
 3. **Part B, the experiment (Stages 3 to 7).** Starts only when every Part A check has passed.
 4. Inside Stages 1 and 2, runs go from the cheapest mesh to the most expensive. The stage stops at the first level with a run that cannot be used.
-5. After Stage 3, read the results before starting Stage 4, which is about 75% of the Euler work.
+5. After Stage 3, read the results before starting Stage 4, which is about two thirds of the Euler work.
 6. Going past a failed check needs a written reason: `OVERRIDE="reason" sh aws/run_stage.sh 3`. The reason is saved in `results/gate_overrides.csv` and reported.
 7. If a check fails, find the cause before paying for more runs:
 
@@ -59,11 +59,11 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 5. Run `sh aws/run_stage.sh 0`.
    - **SU2:** runs its own ONERA M6 example, unchanged. **Pass:** the density error falls by 6 orders of magnitude or more.
    - **RCAIDE:** runs its own Concorde example and 11 checks. **Pass:** all 11 pass.
-   - **Friction script:** compared with standard flat-plate charts. **Pass:** within 0.00005 at Mach 0.
+   - **Friction script:** NASA's recommended method (Van Driest II) compared with a second formula. **Pass:** within 3% from Mach 0 to 1.40.
    - **Engine script:** makes a table of thrust and fuel flow. **Pass:** fuel use is within 5% of NASA's two sea-level values and of the MIT table on average.
 6. **Saved:** `results/benchmark`, `results/first_test`, `results/engine`.
 
-- **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); White (2006)
+- **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
 
 ## Stage 0B: Verify the setup on AWS
 
@@ -163,43 +163,54 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 8. **If it fails:** use the coarse, fine and RANS runs to find the cause. If it is the mesh, use the fine mesh in Stage 4. If it is friction, add the measured error in Stage 7.
 9. **Saved:** `results/validation/f8_owra`.
 
-- **Sources:** Kennelly et al. (1999); White (2006)
+- **Sources:** Kennelly et al. (1999); Hopkins (1972); Mason (n.d.)
 
 # Part B: Designing Modeled Planes
 
-## Stage 3: Choose the oblique wing
+## Stage 3: Shape and choose the oblique wing
 
 - **Optimizing for:** lowest drag at the lift needed for level flight
-- **Software:** Gmsh, SU2, Python (`friction.py`, `control.py`, `pick_wing.py`)
-- **Goes in:** NASA's C608 shape file; 9 wing designs
-- **Runs:** 76, all Euler on the coarse mesh
+- **Software:** Gmsh, SU2, Python (`wing_design.py`, `shapes.py`, `friction.py`, `control.py`, `pick_wing.py`)
+- **Goes in:** NASA's C608 shape file; published oblique-wing shapes; 22 aspect ratios; 3 pivots
+- **Runs:** 152, all Euler on the coarse mesh
 
 1. Gmsh removes the original wing from NASA's C608 file, 0.52 m from the centerline on each side.
-2. Gmsh builds the oblique wing:
-   - Outline, airfoils and twist: ==NASA's F-8 oblique wing, not redesigned (D4)== (Kennelly et al., 1999, p. 3)
-   - Size: the skin touching air is 92.4 m², the same as the original wing
-   - Pivot: ==20.68 m from the nose, below the body, with a gap of 5% of the center chord (D4)==
-   - Angle of the wing on the body: ==0° at the center, falling to −2° at the 85% point (D13)==
+2. Gmsh builds each oblique wing:
+   - Size: the skin touching air is always 92.4 m², the same as the original wing
+   - Place: ==20.68 m from the nose, below the body. The gap is 5% of the center chord, up to 0.20 m (D4)==
    - Sweep: 0° is straight. The right side moves forward as the sweep increases
-3. Build 9 designs:
-   - Aspect ratios: ==6, 8 and 10 (D14)==
-   - Pivot: ==50%, 75% and 90% (D15)== of the center chord, measured from the back edge toward the cockpit
-4. Run `sh aws/run_stage.sh 3`.
-5. SU2 runs each design at ==−2°, 0°, +2° and +4° (D5)==:
-   - Mach 0.90, 30° sweep: 9 designs × 4 angles = 36 runs
-   - Mach 1.40, 60° sweep: 9 designs × 4 angles = 36 runs
-6. SU2 runs the original C608 at Mach 1.40 and the same 4 angles (4 runs).
-7. `friction.py` adds friction drag. `control.py` adds the drag of the control surfaces that stop rolling and pitching.
-8. `pick_wing.py` finds each design's drag at the lift needed for level flight:
-   - Lift coefficient = weight ÷ (0.7 × air pressure × Mach² × 74.32 m²)
-9. **A design moves on to Stage 4 if:**
-   - It can fly level inside the tested angles.
-   - It can be balanced with 20° of control movement or less.
-   - It has the lowest drag at Mach 1.40. ==If designs are within 2%, the one with the least drag at Mach 0.90 wins (D12).==
-10. **Comes out:** one winning aspect ratio and pivot position.
-11. **Saved:** `results/stage3/screening.csv`, `config/winning_wing.json`.
+3. Run `sh aws/run_stage.sh 3`. It does steps 4 to 12 in order. Every run uses ==−2°, 0°, +2° and +4° (D5)==.
+4. SU2 runs the original C608 at Mach 1.40 (4 runs). This gives the balance point.
+5. **Shape the wing.** Start from NASA's F-8 oblique wing, at aspect ratio 10 with the pivot at 60%. Change one part at a time, at Mach 1.40 and 60° sweep. After each step, `pick_wing.py` keeps the option with the least drag:
 
-- **Sources:** Park & Carter (2021); Kennelly et al. (1990, 1999); Liu et al. (2026)
+| Step | Part | Options | Source of the options | Runs |
+|---|---|---|---|---|
+| 5a | Airfoil and thickness | NASA OW 70-10: 14% thick at the center, 12% outside | Kennelly et al. (1999), p. 3 | 4 |
+| | | NASA SC(2)-0714, thinned to 12% at the center, 10% halfway, 8% at the tips | Kennelly et al. (1990), pp. 13–15; Liu et al. (2026), Section 2 | 4 |
+| 5b | Outline | Straight taper with a break at 85% (already run in 5a) | Kennelly et al. (1999), p. 3 | 0 |
+| | | Ellipse with a straight quarter-chord line | Graham et al. (1973), p. 4 | 4 |
+| 5c | Twist | Both tips 2° nose-down (already run) | Kennelly et al. (1999), p. 3 | 0 |
+| | | None | Kennelly et al. (1990), p. 4 | 4 |
+| | | From −2° at the forward tip to +1° at the rear tip | Liu et al. (2026), Section 2 | 4 |
+| 5d | Angle of the wing on the body | 0° (already run) | Graham et al. (1973), p. 8; Kennelly et al. (1999), p. 4 | 0 |
+| | | 2° and 4° nose-up | No source. Tested because the C608 has a different body | 8 |
+
+6. **Aspect ratio.** SU2 runs the shaped wing at Mach 1.40 with aspect ratios 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18 and 20. Number 10 is already done (21 × 4 = 84 runs).
+7. ==Aspect ratios above 13 are run and reported but cannot be chosen (D14).== A longer wing is heavier and bends more, and this study gives every wing the same weight.
+8. `pick_wing.py` keeps the 5 aspect ratios with the least drag. SU2 runs them at Mach 0.90 and 30° sweep (20 runs).
+9. **Pivot.** SU2 runs the best aspect ratio with the pivot at 50% and 75% of the center chord, at both speeds (16 runs). 60% is already done. The percentage is measured from the back edge toward the cockpit.
+10. In every step, `friction.py` adds friction drag, and `control.py` adds the drag of the control surfaces that stop rolling and pitching.
+11. `pick_wing.py` finds each wing's drag at the lift needed for level flight:
+    - Lift coefficient = weight ÷ (0.7 × air pressure × Mach² × 74.32 m²)
+12. **A wing can be chosen only if:**
+    - It can fly level inside the tested angles.
+    - It can be balanced with ==20° (D7)== of control movement or less.
+    - It has the lowest drag at Mach 1.40. ==In the final choice, if wings are within 2%, the one with the least drag at Mach 0.90 wins (D12).==
+13. A wing that cannot fly or gives no usable result is reported, not hidden.
+14. **Comes out:** one wing, with its airfoil, outline, twist, mounting angle, aspect ratio and pivot. The same wing is used in every later stage.
+15. **Saved:** `results/stage3/` (a table for every step), `config/wing_shape.json`, `config/shortlist.json`, `config/winning_wing.json`.
+
+- **Sources:** Graham et al. (1973); Kennelly et al. (1990, 1999); Liu et al. (2026); Park & Carter (2021); Hopkins (1972); Mason (n.d.)
 
 ## Stage 3B: Test the wing above the body
 
@@ -283,7 +294,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 9. `aero_tables.py` picks the sweep with the lowest drag at each Mach number, at the lift needed for level flight.
 10. **Saved:** `results/control`, `results/aero`.
 
-- **Sources:** Alag et al. (1986); U.S. Department of Defense (1980); Peahl et al. (1986); SAE International (n.d.)
+- **Sources:** Alag et al. (1986); U.S. Department of Defense (1980); Peahl et al. (1986); Mansur et al. (2009)
 
 ## Stage 5: High-resolution spot checks
 
@@ -376,87 +387,96 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 
 # Full run matrix
 
-Every row is one condition. Runs = designs × angles × repeats.
+Every row is one condition. Runs = wings × angles × repeats. The number in brackets is the step of Stage 3.
 
-| Stage | Aircraft | Solver | Mesh | Mach | Altitude (m) | Sweep (°) | Angles of attack (°) | Sideslip (°) | Aspect ratios | Pivots (%) | Runs |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | ONERA M6 wing | Euler | SU2's own | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | 1 |
-| 1 | ONERA M6 wing | Euler | Coarse | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | 1 |
-| 1 | ONERA M6 wing | Euler | Medium | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | 1 |
-| 1 | ONERA M6 wing | Euler | Fine | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | 1 |
-| 1 | ONERA M6 wing | Euler | Extra-fine | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | 1 |
-| 1 | ONERA M6 wing | RANS | Friction layers | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | 1 |
-| 2 | F-8 model | Euler | Medium | 1.40 | Wind tunnel | 60 | +0.06, +1.99, +4.06 | 0 | – | – | 3 |
-| 2 | F-8 model | Euler | Medium | 1.20 | Wind tunnel | 45 | −0.04, +2, +3.85 | 0 | – | – | 3 |
-| 2 | F-8 model | Euler | Medium | 0.80 | Wind tunnel | 30 | −1.92, +0.11, +2.33 | 0 | – | – | 3 |
-| 2 | F-8 model | Euler | Coarse | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | 1 |
-| 2 | F-8 model | Euler | Fine | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | 1 |
-| 2 | F-8 model | RANS | Friction layers | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | 1 |
-| 3 | Oblique C608 | Euler | Coarse | 0.90 | 11,000 | 30 | −2, 0, +2, +4 | 0 | 6, 8, 10 | 50, 75, 90 | 36 |
-| 3 | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | 6, 8, 10 | 50, 75, 90 | 36 |
-| 3 | Original C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | Fixed | −2, 0, +2, +4 | 0 | – | – | 4 |
-| 3B | Oblique C608, wing above | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | 1 |
-| 3B | Oblique C608, wing above | Euler | Coarse | 0.90 | 11,000 | 30 | +2 | 0 | Winner | Winner | 1 |
-| 3B | Oblique C608, wing above | RANS | Friction layers | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | 1 |
-| 4 | Original C608 | Euler | Medium | 0.40 | 3,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.40 | 3,000 | ==0 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.40 | 3,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.40 | 3,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 0.50 | 3,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==0 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 0.80 | 6,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.80 | 6,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.80 | 6,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.80 | 6,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 0.90 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 0.95 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.95 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.95 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.95 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 1.05 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.05 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.05 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.05 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 1.10 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.10 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.10 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.10 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 1.20 | 13,700 | Fixed | −2, 0, +2, +4 | 0 | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.20 | 13,700 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.20 | 13,700 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.20 | 13,700 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | Fixed | −2, 0, +2, +4 | 0 | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | 4 |
-| 4 | Original C608, 2 repeats | Euler | Medium | 1.40 | ==16,215 (D2)== | Fixed | 0 | 0 | – | – | 2 |
-| 4 | Original C608 | Euler | Medium | 0.40 | 3,000 | Fixed | +2 | 2 | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 0.50 | 3,000 | Fixed | +2 | 2 | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 0.80 | 6,000 | Fixed | +2 | 2 | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 0.90 | 11,000 | Fixed | +2 | 2 | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 0.95 | 11,000 | Fixed | +2 | 2 | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 1.05 | 11,000 | Fixed | +2 | 2 | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 1.10 | 11,000 | Fixed | +2 | 2 | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 1.20 | 13,700 | Fixed | +2 | 2 | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | Fixed | +2 | 2 | – | – | 1 |
-| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==30 (D3)== | +2 | 2 | Winner | Winner | 1 |
-| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==30 (D3)== | +2 | 2 | Winner | Winner | 1 |
-| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==60 (D3)== | +2 | 2 | Winner | Winner | 1 |
-| 5 | Original C608 | Euler | Coarse | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | 1 |
-| 5 | Original C608 | Euler | Fine | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | 1 |
-| 5 | Oblique C608 | Euler | Fine | 0.90 | 11,000 | 30 | +2 | 0 | Winner | Winner | 1 |
-| 5 | Original C608 | RANS | Friction layers | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | 1 |
-| 5 | Oblique C608 | RANS | Friction layers | 0.90 | 11,000 | 30 | +2 | 0 | Winner | Winner | 1 |
-| 5 | Original C608 | Euler | Fine | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | 1 |
-| 5 | Oblique C608 | Euler | Fine | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | 1 |
-| 5 | Original C608 | RANS | Friction layers | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | 1 |
-| 5 | Oblique C608 | RANS | Friction layers | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | 1 |
-| **Total** | | | | | | | | | | | **264** |
+| Stage | Aircraft | Solver | Mesh | Mach | Altitude (m) | Sweep (°) | Angles of attack (°) | Sideslip (°) | Wing shape | Aspect ratio | Pivot (%) | Runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | ONERA M6 wing | Euler | SU2's own | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | ONERA M6 wing | Euler | Coarse | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | ONERA M6 wing | Euler | Medium | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | ONERA M6 wing | Euler | Fine | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | ONERA M6 wing | Euler | Extra-fine | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | ONERA M6 wing | RANS | Friction layers | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 2 | F-8 model | Euler | Medium | 1.40 | Wind tunnel | 60 | +0.06, +1.99, +4.06 | 0 | – | – | – | 3 |
+| 2 | F-8 model | Euler | Medium | 1.20 | Wind tunnel | 45 | −0.04, +2, +3.85 | 0 | – | – | – | 3 |
+| 2 | F-8 model | Euler | Medium | 0.80 | Wind tunnel | 30 | −1.92, +0.11, +2.33 | 0 | – | – | – | 3 |
+| 2 | F-8 model | Euler | Coarse | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
+| 2 | F-8 model | Euler | Fine | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
+| 2 | F-8 model | RANS | Friction layers | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
+| 3 | Original C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 3 (5a) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Starting shape | 10 | 60 | 4 |
+| 3 (5a) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Airfoil SC(2) | 10 | 60 | 4 |
+| 3 (5b) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Ellipse | 10 | 60 | 4 |
+| 3 (5c) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | No twist | 10 | 60 | 4 |
+| 3 (5c) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Twist −2° to +1° | 10 | 60 | 4 |
+| 3 (5d) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Mounted at 2° | 10 | 60 | 4 |
+| 3 (5d) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Mounted at 4° | 10 | 60 | 4 |
+| 3 (6) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped | 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20 | 60 | 84 |
+| 3 (8) | Oblique C608 | Euler | Coarse | 0.90 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Shaped | Best 5 | 60 | 20 |
+| 3 (9) | Oblique C608 | Euler | Coarse | 0.90 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Shaped | Best | 50, 75 | 8 |
+| 3 (9) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped | Best | 50, 75 | 8 |
+| 3B | Oblique C608, wing above | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | Winner | 1 |
+| 3B | Oblique C608, wing above | Euler | Coarse | 0.90 | 11,000 | 30 | +2 | 0 | Winner | Winner | Winner | 1 |
+| 3B | Oblique C608, wing above | RANS | Friction layers | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | Winner | 1 |
+| 4 | Original C608 | Euler | Medium | 0.40 | 3,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.40 | 3,000 | ==0 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.40 | 3,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.40 | 3,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Original C608 | Euler | Medium | 0.50 | 3,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==0 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Original C608 | Euler | Medium | 0.80 | 6,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.80 | 6,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.80 | 6,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.80 | 6,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Original C608 | Euler | Medium | 0.90 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Original C608 | Euler | Medium | 0.95 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.95 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.95 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 0.95 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Original C608 | Euler | Medium | 1.05 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.05 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.05 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.05 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Original C608 | Euler | Medium | 1.10 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.10 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.10 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.10 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Original C608 | Euler | Medium | 1.20 | 13,700 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.20 | 13,700 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.20 | 13,700 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.20 | 13,700 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Original C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
+| 4 | Original C608, 2 repeats | Euler | Medium | 1.40 | ==16,215 (D2)== | Fixed | 0 | 0 | – | – | – | 2 |
+| 4 | Original C608 | Euler | Medium | 0.40 | 3,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | Original C608 | Euler | Medium | 0.50 | 3,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | Original C608 | Euler | Medium | 0.80 | 6,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | Original C608 | Euler | Medium | 0.90 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | Original C608 | Euler | Medium | 0.95 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | Original C608 | Euler | Medium | 1.05 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | Original C608 | Euler | Medium | 1.10 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | Original C608 | Euler | Medium | 1.20 | 13,700 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | Original C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==30 (D3)== | +2 | 2 | Winner | Winner | Winner | 1 |
+| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==30 (D3)== | +2 | 2 | Winner | Winner | Winner | 1 |
+| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==60 (D3)== | +2 | 2 | Winner | Winner | Winner | 1 |
+| 5 | Original C608 | Euler | Coarse | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
+| 5 | Original C608 | Euler | Fine | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
+| 5 | Oblique C608 | Euler | Fine | 0.90 | 11,000 | 30 | +2 | 0 | Winner | Winner | Winner | 1 |
+| 5 | Original C608 | RANS | Friction layers | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
+| 5 | Oblique C608 | RANS | Friction layers | 0.90 | 11,000 | 30 | +2 | 0 | Winner | Winner | Winner | 1 |
+| 5 | Original C608 | Euler | Fine | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | – | 1 |
+| 5 | Oblique C608 | Euler | Fine | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | Winner | 1 |
+| 5 | Original C608 | RANS | Friction layers | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | – | 1 |
+| 5 | Oblique C608 | RANS | Friction layers | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | Winner | 1 |
+| **Total** | | | | | | | | | | | | **340** |
 
 # Sources (APA 7)
 
@@ -472,7 +492,11 @@ Economon, T. D., Palacios, F., Copeland, S. R., Lukaczyk, T. W., & Alonso, J. J.
 
 Geuzaine, C., & Remacle, J.-F. (2009). Gmsh: A 3-D finite element mesh generator with built-in pre- and post-processing facilities. *International Journal for Numerical Methods in Engineering, 79*(11), 1309–1331. https://doi.org/10.1002/nme.2579
 
+Graham, L. A., Jones, R. T., & Summers, J. L. (1973). *Wind tunnel tests of an F-8 airplane model equipped with an oblique wing* (NASA TM X-62,273). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19730024241
+
 Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., Virtanen, P., Cournapeau, D., Wieser, E., Taylor, J., Berg, S., Smith, N. J., Kern, R., Picus, M., Hoyer, S., van Kerkwijk, M. H., Brett, M., Haldane, A., del Río, J. F., Wiebe, M., Peterson, P., . . . Oliphant, T. E. (2020). Array programming with NumPy. *Nature, 585*(7825), 357–362. https://doi.org/10.1038/s41586-020-2649-2
+
+Hopkins, E. J. (1972). *Charts for predicting turbulent skin friction from the Van Driest method (II)* (NASA TN D-6945). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19730001588
 
 Kennelly, R. A., Jr., Kroo, I. M., Strong, J. M., & Carmichael, R. L. (1990). *Transonic wind tunnel test of a 14 percent thick oblique wing* (NASA TM-102230). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19920022969
 
@@ -481,6 +505,10 @@ Kennelly, R. A., Jr., Carmichael, R. L., Smith, S. C., Strong, J. M., & Kroo, I.
 Liu, Z., Sun, H., Zhang, H., Li, J., & Fu, W. (2026). Aerodynamic effects of the oblique angle and the asymmetric leading-edge sweep on an oblique-wing aircraft. *Aerospace, 13*(1), Article 91. https://doi.org/10.3390/aerospace13010091
 
 Lockheed Martin. (n.d.). *X-59 quiet supersonic technology X-plane* [Product card]. https://www.lockheedmartin.com/content/dam/lockheed-martin/aero/documents/quietSuperSonic/P22-01661%20Product%20Card%20X-59.pdf
+
+Mansur, M. H., Lusardi, J. A., Tischler, M. B., & Berger, T. (2009, May 27–29). *Achieving the best compromise between stability margins and disturbance rejection performance* [Paper presentation]. American Helicopter Society 65th Annual Forum, Grapevine, TX, United States. https://gcp-web.sjsu.edu/researchfoundation/docs/AHS_2009_Mansur.pdf
+
+Mason, W. H. (n.d.). Appendix D: Programs. In *Applied computational aerodynamics*. Virginia Tech. https://archive.aoe.vt.edu/mason/Mason_f/CAtxtAppD5.pdf
 
 McBride, B. J., Zehe, M. J., & Gordon, S. (2002). *NASA Glenn coefficients for calculating thermodynamic properties of individual species* (NASA/TP-2002-211556). National Aeronautics and Space Administration.
 
@@ -492,8 +520,6 @@ Park, M. A., & Carter, M. B. (2021). *Nearfield summary and analysis of the thir
 
 Peahl, D. L., Kolkailah, F., & Sandlin, D. R. (1986). *A survey of handling qualities criteria and their applications to high performance aircraft* (NASA grant NCC2-338). https://ntrs.nasa.gov/citations/19860021266
 
-SAE International. (n.d.). *Aerospace – Flight control systems – Design, installation and test of piloted military aircraft, general specification for* (Standard AS94900).
-
 Schmitt, V., & Charpin, F. (1979). Pressure distributions on the ONERA-M6-wing at transonic Mach numbers. In *Experimental data base for computer program assessment* (AGARD AR-138). Advisory Group for Aerospace Research and Development.
 
 Spalart, P., & Allmaras, S. (1992). *A one-equation turbulence model for aerodynamic flows* (AIAA 92-0439). 30th Aerospace Sciences Meeting and Exhibit. https://doi.org/10.2514/6.1992-439
@@ -502,4 +528,3 @@ U.S. Department of Defense. (1980). *Flying qualities of piloted airplanes* (MIL
 
 Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., Larson, E., . . . van Mulbregt, P. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. *Nature Methods, 17*(3), 261–272. https://doi.org/10.1038/s41592-019-0686-2
 
-White, F. M. (2006). *Viscous fluid flow* (3rd ed.). McGraw-Hill.

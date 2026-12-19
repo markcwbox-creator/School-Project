@@ -10,6 +10,10 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 01:59 | change | The paid standard SAE AS94900 is replaced by a free paper that quotes MIL-F-9490D | No budget for paid standards | None. The limits are the same |
+| 2026-12-19 01:59 | change | Friction drag now uses the Van Driest II method instead of Prandtl-Schlichting with Eckert's reference temperature | The old source was a paid textbook. The new method is recommended by NASA and free to read | Friction drag changes by less than 3%. Earlier PC totals used the old formula |
+| 2026-12-19 01:59 | change | Stage 3 now shapes the wing first (airfoil, outline, twist, mounting angle), using published options, then tries all 22 aspect ratios, then the pivots | The user asked for a properly shaped, fair wing | No results. The choosing process was rehearsed with made-up runs |
+| 2026-12-19 01:59 | correction | Aspect ratios 6, 8 and 10 were recorded as the user's choice. They were my suggestion, made without saying that it dropped the user's list of 22. The full list is restored | The user pointed it out | No results. Stage 3 grows from 76 to 152 runs; the whole plan from 264 to 340 |
 | 2026-12-19 01:25 | correction | The procedure said Docker 29, which is the PC's version. Amazon sets the version on AWS, so setup.sh now records every version in results/versions.txt and stops early if Docker cannot check fingerprints. tmux is now installed before it is used | Found when checking the materials against what AWS really installs | No results. Not yet run on AWS |
 | 2026-12-19 01:25 | change | Materials rewritten as paragraphs with exact versions and official download addresses. The script table moved to scripts/README.md | The user asked for paragraph form with explicit download sites | No results |
 | 2026-12-19 00:43 | finding | Aspect ratios 6 and 8, and pivots 75% and 90%, are outside what the published oblique wings use | Found when reading Kennelly et al. (1999) and Liu et al. (2026) for fairness | None yet. Open decisions D14 and D15 |
@@ -68,6 +72,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 01:25:46 | [6f8dce5](https://github.com/markcwbox-creator/School-Project/commit/6f8dce5ea07d0d8446a4f31a4c1eefb9f6fce9154de7ac719bbf33b39e353dda) | Materials in paragraph form with official download addresses; setup records real versions | 14 files, 78 insertions, 67 deletions |
 | 2026-12-19 00:43:08 | [f1e9ff3](https://github.com/markcwbox-creator/School-Project/commit/f1e9ff3364b208f640b94428c2c8e30c4881a9cb8d12344b14a1b07ff90422ae) | Evidence for each source, and wing fairness check | 8 files, 96 insertions, 6 deletions |
 | 2026-12-19 00:38:09 | [e6495bc](https://github.com/markcwbox-creator/School-Project/commit/e6495bc843e88298afb6f6629ac13d225557160ef90a1ffe1c3fb06b6298fe1c) | Update change log | 1 file, 1 insertion |
 | 2026-12-19 00:38:07 | [37fff48](https://github.com/markcwbox-creator/School-Project/commit/37fff48f7323b746d012cdb3eded9b969ec4a6b7bc55630151fce0062228211a) | Procedure-only step list, open decisions, and a hard stop after failed validation | 15 files, 1341 insertions, 871 deletions |

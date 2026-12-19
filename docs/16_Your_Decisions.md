@@ -31,7 +31,7 @@ Adding every missing angle is 32 more runs (264 to 296). Dropping the five sweep
 | Code | Question | What I put in |
 |---|---|---|
 | D1 | How far must SU2's leftover error fall before a C608 run counts? | 1,000 times. The six PC test runs stopped at about 590 to 710 times and would all be rejected. I suggest 500 times, with lift and drag steady for 200 steps |
-| D4 | Wing outline, airfoils and where the pivot sits on the body? | NASA's F-8 wing and airfoils. Pivot 20.68 m from the nose (center of the original wing). Gap 5% of the center chord. You planned to use a textbook for the wing |
+| D4 | Where does the oblique wing sit? | Pivot 20.68 m from the nose (center of the original wing), vertical pivot, gap 5% of the center chord up to 0.20 m |
 | D5 | Which angles of attack? | −2°, 0°, +2°, +4°. You asked for few and shallow |
 | D6 | Where is the balance point? NASA does not publish it | Where the original balances by itself at Mach 1.40 |
 | D7 | Control surface sizes and limits? | Ailerons 25% and rudder 30% of the chord, 20° of movement, 60° per second |
@@ -40,15 +40,14 @@ Adding every missing angle is 32 more runs (264 to 296). Dropping the five sweep
 | D10 | How many replicates? | 3 runs of one condition (SU2 is not random), and 2,000 random pairs of flights |
 | D11 | Climb rates, and the two errors nothing measures? | 12 and 8 m/s. Fuel flow 3%, weight 2% |
 | D12 | Small limits I made up | C608 cell count 35%; designs within 2% count as tied; intake limits 1% and 0.02; balance 50% of the limit; pitch-to-bank 10% |
-| D13 | At what angle is the oblique wing fixed to the body? | 0°, copied from the F-8 model. The PC picture suggests this is too low: the wing carried only about a fifth of the lift. I suggest testing 0°, +2° and +4° on one design before Stage 3 (8 extra coarse runs) |
-| D14 | Keep aspect ratios 6, 8 and 10? | You chose these. I have since read that most published oblique wings are 9.5 to 13 (Liu et al., 2026), and NASA's is 10.47. I suggest 8, 10 and 12: same number of runs, and fairer to the oblique wing |
-| D15 | Keep pivots at 50%, 75% and 90%? | You chose these. Published pivots are at 50% and 60%, measured your way. I suggest 50%, 60% and 75% |
+| D14 | May a wing with an aspect ratio above 13 win? | No. All 22 are tested and reported, but the study doesn't add weight for longer wings, so their fuel results would look too good. 13 is the top of the published range |
 
 The page, paragraph and quote behind each wing choice are in [18_Evidence.md](18_Evidence.md).
 
 ## Already decided by you
 
-- 9 designs: aspect ratios 6, 8 and 10, and pivots 50%, 75% and 90% (your draft had 22 aspect ratios)
+- All 22 aspect ratios from your draft (19 December). **Correction:** this page used to say you chose 6, 8 and 10. I suggested that without saying it dropped your list, and wrongly recorded it as your choice
+- Pivots at 50%, 60% and 75%, and a shaped wing with a tested mounting angle (19 December)
 - Nothing above Mach 1.40 (your draft went to 2.0)
 - F-8 for validation (your draft had the 1973 Graham report)
 - RCAIDE for the flight (your draft had JSBSim), and coarse SU2 for screening (your draft had VSPAERO)

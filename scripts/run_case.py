@@ -67,10 +67,10 @@ def air_for(row):
 
 def build_meshes(rows, args):
     """Builds every mesh these runs need, once each, before any run starts."""
-    from make_mesh import mesh_name, with_winner
+    import wing_design; from make_mesh import mesh_name, with_winner
     need, skin = {}, {}
     for r in rows:
-        if r["mesh"] == "tutorial" or ("WIN" in (r["aspect_ratio"], r["pivot_pct"]) and not (ROOT / "config/winning_wing.json").exists()): continue
+        if r["mesh"] == "tutorial" or not wing_design.ready(r): continue
         n = mesh_name(with_winner(r))
         if (ROOT / "meshes" / f"{n}.su2").exists(): continue
         if r["solver"] == "RANS":                                   # a friction mesh grows from the Euler mesh of the same shape, which must exist first
@@ -92,14 +92,13 @@ def build_meshes(rows, args):
 
 def run(row, args):
     out = ROOT / "results/runs" / row["run_id"]; done = out / "summary.json"
-    if done.exists() and not args.iter and (old := json.loads(done.read_text()))["status"] == "CONVERGED" and old.get("computer", "Windows") == platform.system():      # a run from the PC is never reused on AWS
+    import wing_design; from make_mesh import mesh_name, with_winner
+    if not wing_design.ready(row): print("SKIPPED (Stage 3 has not picked this wing yet):", row["run_id"]); return False
+    row = with_winner(row)
+    if done.exists() and not args.iter and (old := json.loads(done.read_text()))["status"] == "CONVERGED" and old.get("computer", "Windows") == platform.system() and (row["mesh"] == "tutorial" or old["mesh"] == mesh_name(row) + ".su2"):      # a run from the PC, or with an older wing choice, is never reused
         print("already finished:", row["run_id"]); return True
     if row["mesh"] == "tutorial":
         ok = (ROOT / "results/benchmark/onera_m6_tutorial/history.csv").exists(); print("SU2's own example is done in Stage 0 (results/benchmark):", "finished" if ok else "NOT DONE"); return ok
-    if "WIN" in (row["aspect_ratio"], row["pivot_pct"]):
-        if not (ROOT / "config/winning_wing.json").exists(): print("SKIPPED (Stage 3 has not picked a wing yet):", row["run_id"]); return False
-    from make_mesh import mesh_name, with_winner
-    row = with_winner(row)
     mesh = ROOT / "meshes" / (mesh_name(row) + ".su2")
     if not args.dry_run and not mesh.exists(): print("SKIPPED (its mesh failed the checks):", row["run_id"]); return False
     ref, mach = dict(REF[row["aircraft"]]), float(row["mach"])

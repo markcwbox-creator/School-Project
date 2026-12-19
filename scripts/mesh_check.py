@@ -9,8 +9,9 @@ ROOT = Path(__file__).resolve().parent.parent; plan = list(csv.DictReader(open(R
 if not (ROOT / "config/winning_wing.json").exists(): sys.exit("Stage 3 has not picked a wing yet")
 win = json.loads((ROOT / "config/winning_wing.json").read_text()); key = lambda r: (r["aircraft"], r["mach"], r["sweep_deg"], r["alpha_deg"], r["mesh"]); found = {}
 for r in plan:
-    if r["solver"] != "Euler" or r["note"] or float(r["beta_deg"] or 0) or r["stage"] not in ("3", "4", "5"): continue
-    if r["stage"] == "3" and r["aircraft"] == "Oblique" and (float(r["aspect_ratio"]), float(r["pivot_pct"])) != (float(win["aspect_ratio"]), float(win["pivot_pct"])): continue
+    if r["solver"] != "Euler" or r["note"] or float(r["beta_deg"] or 0) or (not r["stage"].startswith("3") or r["stage"] == "3B") and r["stage"] not in ("4", "5"): continue
+    r = with_winner(r)
+    if r["aircraft"] == "Oblique" and (r["wing"], float(r["aspect_ratio"]), float(r["pivot_pct"])) != (win["wing"], float(win["aspect_ratio"]), float(win["pivot_pct"])): continue
     f = ROOT / "results/runs" / r["run_id"] / "summary.json"
     if f.exists() and (s := json.loads(f.read_text()))["status"] == "CONVERGED": found[key(r)] = (s, json.loads((ROOT / "meshes" / f"{mesh_name(with_winner(r))}.json").read_text())["cells"])
 MAIN = json.loads((ROOT / "config/experiment.json").read_text(encoding="utf-8"))["main_mesh"]; at = {"fine": 0, "medium": 1, "coarse": 2}[MAIN]; out, missing = [], []

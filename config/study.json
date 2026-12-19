@@ -59,11 +59,11 @@
     "pivot_positions_frac_root_chord": {
       "value": [
         0.5,
-        0.75,
-        0.9
+        0.6,
+        0.75
       ],
       "status": "CONFIRMED",
-      "source": "User answer 2026-12-18"
+      "source": "User message 2026-12-19 ('make the wing changes')"
     },
     "pivot_measured_from": {
       "value": "trailing edge (so 0.90 is closest to the cockpit)",
@@ -72,12 +72,31 @@
     },
     "aspect_ratios": {
       "value": [
+        0.5,
+        1,
+        2,
+        3,
+        4,
+        5,
         6,
+        7,
         8,
-        10
+        8.5,
+        9,
+        9.5,
+        10,
+        10.5,
+        11,
+        11.5,
+        12,
+        13,
+        14,
+        16,
+        18,
+        20
       ],
       "status": "CONFIRMED",
-      "source": "User answer 2026-12-18"
+      "source": "Research document 2026-12-15, p. 6, and user message 2026-12-19. The value [6, 8, 10] recorded here before was Claude's suggestion, wrongly marked as the user's choice."
     },
     "aspect_ratio_defined_at": {
       "value": "sweep = 0 deg (unswept)",
@@ -93,14 +112,14 @@
       "measured_source": "geometry/c608_summary.json wing_wetted_area_m2"
     },
     "planform": {
-      "value": "NASA F-8 Ames oblique wing",
-      "status": "PROPOSED",
-      "source": "Q5: elliptic (R.T. Jones style) or straight-tapered?"
+      "value": "chosen in Stage 3 from published shapes, see scripts/wing_design.py",
+      "status": "CONFIRMED",
+      "source": "User message 2026-12-19 (wing shaping)"
     },
     "airfoil": {
-      "value": "NASA F-8 OW 70-10 sections",
-      "status": "PROPOSED",
-      "source": "Q5: waiting on your aerodynamics textbook"
+      "value": "chosen in Stage 3 from published shapes, see scripts/wing_design.py",
+      "status": "CONFIRMED",
+      "source": "User message 2026-12-19 (wing shaping)"
     },
     "sweep_angles_deg": {
       "value": [

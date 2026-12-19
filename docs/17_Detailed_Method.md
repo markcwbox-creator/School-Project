@@ -1,4 +1,4 @@
-> Background with the full explanations and settings. **The procedure to submit is [12_Full_Procedure.md](12_Full_Procedure.md).** Where they differ, document 12 is right.
+> Background with the full explanations and settings. **The procedure to submit is [12_Full_Procedure.md](12_Full_Procedure.md).** Where they differ, document 12 is right. Stage 3 changed on 2026-12-19 (wing shaping and 22 aspect ratios) and is only described in document 12.
 
 # Detailed method
 
@@ -370,9 +370,9 @@ Both aircraft use the same balance point, control surfaces, method, settings and
 | Pitch damping ratio | Shows whether pitching motions die out | 0.30 to 2.00 | MIL-F-8785C, Level 1, cruise |
 | Side-to-side (Dutch roll) damping, damping × frequency, and frequency | Shows whether swaying motions die out | At least 0.08, 0.15 and 0.4 rad/s | MIL-F-8785C, Level 1, cruise |
 | Roll response time | Shows how quickly the aircraft answers a bank command | 1.4 s or less | MIL-F-8785C, Level 1, cruise |
-| Gain margin | How much stronger or weaker the aircraft's response can be than expected before it becomes unstable | 6 dB (a factor of 2) or more | SAE AS94900 |
-| Phase margin | How much delay the system can take before it becomes unstable | 45° or more | SAE AS94900 |
-| The same margins with every estimate wrong by up to 20% (100 random cases) | The aircraft model is not exact | Half the margins: 3 dB and 22.5° | SAE AS94900 |
+| Gain margin | How much stronger or weaker the aircraft's response can be than expected before it becomes unstable | 6 dB (a factor of 2) or more | MIL-F-9490D, from Mansur et al. (2009) |
+| Phase margin | How much delay the system can take before it becomes unstable | 45° or more | MIL-F-9490D, from Mansur et al. (2009) |
+| The same margins with every estimate wrong by up to 20% (100 random cases) | The aircraft model is not exact | Half the margins: 3 dB and 22.5° | MIL-F-9490D, from Mansur et al. (2009) |
 | Cross-coupling | The special problem of an oblique wing: pitching makes it bank | 10% of the command or less | This study (proposed) |
 | Full motion: 20° bank command and 2° pitch command | Shows that the controller still works when surfaces have limits | Reached within 10% after 15 s, without any surface reaching its limit | This study (proposed) |
 
@@ -565,7 +565,7 @@ MIT Laboratory for Aviation and the Environment. (2025). *pyNA: Python noise ass
 
 Peahl, D. L., Kolkailah, F., & Sandlin, D. R. (1986). *A survey of handling qualities criteria and their applications to high performance aircraft* (NASA grant NCC2-338). https://ntrs.nasa.gov/citations/19860021266
 
-SAE International. *AS94900: Aerospace – Flight control systems – Design, installation and test of piloted military aircraft, general specification for*.
+Mansur, M. H., Lusardi, J. A., Tischler, M. B., & Berger, T. (2009). *Achieving the best compromise between stability margins and disturbance rejection performance*. https://gcp-web.sjsu.edu/researchfoundation/docs/AHS_2009_Mansur.pdf
 
 Schmitt, V., & Charpin, F. (1979). Pressure distributions on the ONERA-M6-wing at transonic Mach numbers. In *Experimental data base for computer program assessment* (AGARD AR-138).
 

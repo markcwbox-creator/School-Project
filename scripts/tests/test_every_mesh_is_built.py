@@ -2,12 +2,12 @@
 import csv, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import make_mesh, run_case
-ROOT = run_case.ROOT; make_mesh.with_winner = lambda r: dict(r, aspect_ratio="8", pivot_pct="75") if "WIN" in (r["aspect_ratio"], r["pivot_pct"]) else r
+ROOT = run_case.ROOT; import wing_design; FAKE = {"winning_wing.json": dict(aspect_ratio="8", pivot_pct="75", wing="T.SC.F.2"), "shortlist.json": dict(aspect_ratios=["8", "9", "10", "11", "12"]), "wing_shape.json": dict(wing="T.SC.F.2")}; wing_design.load = lambda n: FAKE[n]; wing_design.ready = lambda r: True
 asked = []; run_case.subprocess.run = lambda cmd, **k: asked.append(cmd) or type("done", (), {"returncode": 0}); real = Path.exists; built = set()
 Path.exists = lambda f: f.name[:-4] in built if f.suffix == ".su2" and f.parent.name == "meshes" else True if f.name == "winning_wing.json" else real(f)
 class A: dry_run, mesh_jobs, jobs = False, 1, 1
 real_open = open; run_case.open = lambda f, *a, **k: real_open("nul" if run_case.WIN else "/dev/null", "w") if str(f).endswith(".log") else real_open(f, *a, **k); bad = 0
-for stage in "1 2 3 3B 4 5".split():                # in the order of the procedure
+for stage in "1 2 3A0 3A1 3A2 3A3 3A4 3 3T 3P 3B 4 5".split():                # in the order of the procedure
     rows = [r for r in csv.DictReader(real_open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")) if r["stage"] == stage]
     for level in ("fine", "rans", None):
         pick = [r for r in rows if level is None or r["mesh"] == level]; asked.clear(); run_case.build_meshes(pick, A)

@@ -20,11 +20,11 @@ def fan_face(folder):
 
 
 if __name__ == "__main__":
-    out = []; w = ROOT / "config/winning_wing.json"; WIN = (lambda j: (float(j["aspect_ratio"]), float(j["pivot_pct"])))(json.loads(w.read_text())) if w.exists() else None
+    out = []; w = ROOT / "config/winning_wing.json"; WIN = (lambda j: (j["wing"], float(j["aspect_ratio"]), float(j["pivot_pct"])))(json.loads(w.read_text())) if w.exists() else None
     for f in sorted((ROOT / "results/runs").glob("*/summary.json")):
         s = json.loads(f.read_text()); r = s["input_row"]
         if r["aircraft"] in ("Baseline", "Oblique") and s["status"] == "CONVERGED" and float(r["alpha_deg"]) == 2 and not float(r.get("beta_deg") or 0) and not r["note"].startswith("repeat") and r["stage"] != "P" and (r["mach"], r["sweep_deg"]) in (("1.4", ""), ("0.9", ""), ("1.4", "60"), ("0.9", "30")):
-            if r["stage"] == "3" and r["aircraft"] == "Oblique" and WIN and (float(r["aspect_ratio"]), float(r["pivot_pct"])) != WIN: continue      # a design that was not chosen
+            if r["stage"].startswith("3") and r["stage"] != "3B" and r["aircraft"] == "Oblique" and WIN and (r.get("wing"), float(r["aspect_ratio"]), float(r["pivot_pct"])) != WIN: continue      # a design that was not chosen
             out.append(dict(run_id=s["run_id"], solver=r["solver"], mesh=r["mesh"], mach=r["mach"], aircraft=r["aircraft"], wing="original" if r["aircraft"] == "Baseline" else "above" if "above_body" in r["note"] else "below", **fan_face(f.parent)))
     if not out: sys.exit("no finished C608 runs yet")
     (ROOT / "results/stage3b").mkdir(parents=True, exist_ok=True)

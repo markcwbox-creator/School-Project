@@ -26,10 +26,10 @@ def y_plus(folder):
 
 def partner(s):
     """The finished Euler run at the same condition, finest mesh first."""
-    r = s["input_row"]; same = ("aircraft", "mach", "sweep_deg", "alpha_deg", "aspect_ratio", "pivot_pct"); found = {}
+    r = s["input_row"]; same = ("aircraft", "mach", "sweep_deg", "alpha_deg", "aspect_ratio", "pivot_pct", "wing"); found = {}
     for f in (ROOT / "results/runs").glob("*/summary.json"):
         q = json.loads(f.read_text()); e = q["input_row"]
-        if e["solver"] == "Euler" and q["status"] == "CONVERGED" and all(str(e[k]) == str(r[k]) for k in same) and not float(e.get("beta_deg") or 0) and ("above_body" in e["note"]) == ("above_body" in r["note"]) and not e["note"].startswith("repeat"): found[e["mesh"]] = q
+        if e["solver"] == "Euler" and q["status"] == "CONVERGED" and all(str(e.get(k)) == str(r.get(k)) for k in same) and not float(e.get("beta_deg") or 0) and ("above_body" in e["note"]) == ("above_body" in r["note"]) and not e["note"].startswith("repeat"): found[e["mesh"]] = q
     return next((found[m] for m in ("fine", "medium", "coarse") if m in found), None)
 
 

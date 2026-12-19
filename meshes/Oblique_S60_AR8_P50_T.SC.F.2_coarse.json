@@ -1,0 +1,41 @@
+{
+  "mesh": "Oblique_S60_AR8_P50_T.SC.F.2_coarse",
+  "aircraft_skin_m2": 221.77998,
+  "size_factor": 1.4,
+  "cells": 1261594,
+  "target_cells": 1500000,
+  "off_target_pct": -15.894,
+  "skin_triangles": 210452,
+  "skin_area_m2": 234.83572,
+  "area_error_pct": -0.069,
+  "volume_m3": 33.648033,
+  "volume_error_pct": -0.152,
+  "worst_cell_quality": 0.0061,
+  "inverted_cells": 0,
+  "poor_cells_pct": 0.0503,
+  "faces": {
+    "BODY": 382,
+    "FARFIELD": 1,
+    "DUCT": 38,
+    "BYPASS_EXHAUST": 2,
+    "FAN_FACE": 1,
+    "ENGINE_EXHAUST": 1
+  },
+  "wing": "T.SC.F.2",
+  "mount_deg": 2.0,
+  "span_m": 19.026,
+  "wing_wetted_area_m2": 92.406,
+  "wing_outline_area_m2": 45.247,
+  "wing_volume_m3": 8.304,
+  "root_chord_m": 3.488,
+  "wing_height_m": -1.516,
+  "sideways_skin_imbalance_pct": 0.0,
+  "checks": {
+    "cells within 35% of target": "PASS",
+    "skin area within 0.5%": "PASS",
+    "volume within 0.5%": "PASS",
+    "no inverted cells": "PASS",
+    "under 0.1% poor cells": "PASS",
+    "skin faces left and right equally (0.1%)": "PASS"
+  }
+}

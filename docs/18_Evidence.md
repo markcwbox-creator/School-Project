@@ -6,7 +6,7 @@
 - NASA reports are U.S. government work, so short quotes are given. Journal papers are described in our own words, with the place to look.
 - **Read** means the text was read for this table. **Check first** means the place is not confirmed: do not cite a page until you have looked.
 
-## The oblique wing
+## The oblique wing: starting shape
 
 | Choice in this study | Source | Where | What it says | Status |
 |---|---|---|---|---|
@@ -25,22 +25,33 @@
 | Usual pivot position | Kennelly et al. (1999) | p. 4, Test Procedure and Data Reduction, paragraph 2 | "the longitudinal position of the wing pivot (at 0.4croot)" | Read |
 | Pivot position, second source | Liu et al. (2026) | Section 3.5, paragraph 1; Figure 10 | Pivot at 50% of the center chord | Read online |
 
+## The oblique wing: shapes tried in Stage 3
+
+| Option | Source | Where | What it says | Status |
+|---|---|---|---|---|
+| Elliptical outline | Graham et al. (1973) | p. 4, Model Description, paragraph 1; p. 8, Table 1 | "The wing had an elliptical planform with an elliptic axis ratio of 10:1 (unswept aspect ratio of 12.7) and a straight 25-percent chord line." | Read (scan) |
+| Pivot of that wing | Graham et al. (1973) | p. 4, Model Description, paragraph 1 | "pivoted in the horizontal plane about the 0.4 root-chord point" | Read (scan) |
+| Wing mounted at 0° | Graham et al. (1973) | p. 8, Table 1, "Model Geometry" | Incidence 0° | Read (scan) |
+| Airfoil SC(2)-0714 | Kennelly et al. (1990) | p. 4, first paragraph; points on pp. 13–15, Figure 3, "Airfoil SC (2)-0714 sketch and coordinates" | "designed at NASA Langley for a lift coefficient of 0.70 at Mach 0.735" | Read. Points typed from the scan; 26 of them checked against NASA's thickness column, all match |
+| Thickness 12%, 10% and 8% | Liu et al. (2026) | Section 2, paragraph 1 | They use the 12%, 10% and 8% members of the same airfoil family, which differ only in thickness | Read online. We thin the 14% airfoil ourselves, so ours are close to NASA's 12%, 10% and 8% airfoils, not identical |
+| No twist | Kennelly et al. (1990) | p. 4, first paragraph | "There was no twist between wing root and tip." | Read |
+| Twist from −2° to +1° | Liu et al. (2026) | Section 2, paragraph 1 | From the forward tip to the rear tip | Read online |
+| Mounting angle 2° and 4° | None | – | No published value for this body. It is a test, not a citation | – |
+
 ## Is it a fair wing?
 
-**In its favor:** it is a real NASA wing, built for an oblique-wing research aircraft, tested to Mach 1.40, and used without redesign. Stage 2 checks our simulation against that same wing. It is neither a made-up wing nor one tuned to win.
+**In its favor:** every shape option except the mounting angle comes from a published oblique wing. The choice is made by one rule, in a fixed order, with few options, so the wing is shaped for this aircraft without being finely tuned. The starting shape is the same wing that Stage 2 checks against the wind tunnel.
 
-**Where our version differs from published oblique wings:**
+**Still different from published oblique wings:**
 
-| Our version | Published | Possible effect | Decision |
-|---|---|---|---|
-| Aspect ratios 6, 8, 10 | 9.5 to 13 is usual. NASA's wing: 10.47 | Two of our three are below the usual range, which may put the oblique wing at a disadvantage | D14 |
-| Pivot at 50%, 75% and 90%, measured from the back edge | 60% (F-8) and 50% (Liu), measured the same way | 75% and 90% have no source here | D15 |
-| Wing below the body | The F-8 wing is above it (Kennelly et al., 1999, p. 3, paragraph 1) | Unknown. Stage 3B tests this | You chose this |
-| Wing mounted at 0° on the C608 | 0° on the F-8 | The C608 is a different body. On the PC the outer wing carried only about 21% of the lift | D13 |
-| Vertical pivot | Tilted 7.894° forward and 5.0° right (p. 3, paragraph 3), to reduce side force | More side force, so more balance drag | D4 |
-| Wing lifts less per area than its airfoils are designed for | Airfoil design lift coefficient about 1.0 | At Mach 1.40 ours needs about 0.74 if the wing carries all the weight (our calculation). Some unused camber and thickness | Follows from equal skin area |
+| Our version | Published | Possible effect |
+|---|---|---|
+| Wing below the body | Above it (Kennelly et al., 1999, p. 3, paragraph 1; Graham et al., 1973, p. 4) | Unknown. Stage 3B tests it |
+| Vertical pivot | Tilted 7.894° forward and 5.0° right on the 1999 wing (p. 3, paragraph 3). Not tilted on the 1973 wing | More side force, so more balance drag |
+| No bending under load | Real wings bend upward | Matters most for long wings. That is why aspect ratios above 13 cannot be chosen (D14) |
+| Every wing has the same weight | Longer wings are heavier | Same |
 
-No source was found for the best mounting angle on a C608 body. That number has to come from a test, not a citation.
+**Limit of the method:** changing one part at a time can miss a better combination. It tests 7 shapes instead of 36.
 
 ## The other sources
 
@@ -58,9 +69,10 @@ No source was found for the best mounting angle on a C608 body. That number has 
 | Weights | Lockheed Martin (n.d.) | Product card, specifications list | Read |
 | Grid Convergence Index | Celik et al. (2008) | – | **Check first.** The publisher's site refused the request |
 | Handling limits, original | U.S. Department of Defense (1980) | – | **Check first.** Only read through Peahl et al. |
-| Stability margins (6 dB, 45°) | SAE International | – | **Check first.** Paid document |
+| Stability margins: 6 dB and 45°, and half of that for uncertain cases | Mansur et al. (2009) | p. 2 of the PDF, Introduction, paragraph 1 | Read. They quote the U.S. military standard MIL-F-9490D. Free, and replaces the paid SAE AS94900 |
 | ONERA M6 pressures | Schmitt & Charpin (1979) | – | **Check first.** Data came from SU2's and NASA's copies |
-| Friction formulas | White (2006) | – | **Check first.** Textbook |
+| Friction formula (Van Driest II) | Mason (n.d.) | pp. D-33 to D-35, "Turbulent flow" | Read. Free. Every step of our formula is there |
+| Why that formula | Hopkins (1972) | – | **Check first.** Mason (p. D-33) says it is NASA's source for the method |
 | Air model | U.S. Standard Atmosphere (1976) | – | **Check first** |
 | Gas properties | McBride et al. (2002) | – | **Check first** |
 | C608 shape, area, engine settings | Park & Carter (2021) | – | **Check first.** Values came from NASA's C608 case files |

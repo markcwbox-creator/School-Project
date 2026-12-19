@@ -19,7 +19,7 @@ case "$S" in
   0B) box python scripts/run_case.py 1_ONERA_M0.84_A+3.06_coarse --threads "$THREADS"; cfd P; box python scripts/verify_setup.py;;
   1) steps 1 tutorial coarse medium fine extrafine rans; box python scripts/compare_onera.py; box python scripts/friction_check.py || true;;
   2) steps 2 coarse medium fine rans; box python scripts/compare_f8.py; box python scripts/friction_check.py || true;;
-  3) cfd 3; box python scripts/pick_wing.py;;
+  3) cfd 3A0; for n in 1 2 3 4; do cfd "3A$n"; box python scripts/pick_wing.py "shape$n"; done; cfd 3; box python scripts/pick_wing.py ratio; cfd 3T; cfd 3P; box python scripts/pick_wing.py final;;
   3B) heavy 3B; cfd 3B; box python scripts/intake_check.py;;
   4) cfd 4; box python scripts/control_design.py; box python scripts/control.py || true; box python scripts/aero_tables.py; box python scripts/repeat_check.py;;
   5) heavy 5; cfd 5; box python scripts/mesh_check.py || true; box python scripts/friction_check.py || true; box python scripts/intake_check.py;;

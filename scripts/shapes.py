@@ -8,6 +8,7 @@ import json, math
 from pathlib import Path
 import gmsh
 import numpy as np
+import wing_design
 
 ROOT = Path(__file__).resolve().parent.parent
 DESIGN = json.loads((ROOT / "config/design.json").read_text(encoding="utf-8"))
@@ -85,6 +86,31 @@ def oblique_wing(span_scale, chord_scale, pivot_from_nose_of_chord):
     return loft(wires), root[1].max() * 8.193 * chord_scale, root[2].min() * 8.193 * chord_scale
 
 
+def shaped_wing(span, area, pivot_from_nose_of_chord, code):
+    """The study's oblique wing: one of the published shapes in wing_design.py, with any span and outline area. Pivot at (0, 0, 0), metres."""
+    w = wing_design.parts(code); half = 58.524 / 2; brk = 24.873 / half
+    ys = [-1, -brk, 0, brk, 1] if w["outline"] == "T" else [-.975, -.93, -.85, -.7, -.5, -.25, 0, .25, .5, .7, .85, .93, .975]      # share of the half-span; the ellipse is cut square at 97.5%
+    if w["outline"] == "T" and w["airfoil"] == "SC": ys = [-1, -brk, -.5, 0, .5, brk, 1]
+    def chord(y):
+        a = abs(y); return math.sqrt(1 - a * a) if w["outline"] == "E" else (np.interp(a, [0, brk, 1], [8.193, 3.933, 1.844]) / 8.193)
+    root = float(area / span / (sum((chord(a) + chord(b)) / 2 * (b - a) for a, b in zip(ys, ys[1:])) / 2))
+    def foil(y):
+        a = abs(y)
+        if w["airfoil"] == "OW": x, up, lo = airfoil("OW_70-10-14"); _, u2, l2 = airfoil("OW_70-10-12"); k = min(a / brk, 1.0); return x, up + k * (u2 - up), lo + k * (l2 - lo)
+        x, up, lo = airfoil("SC2-0714"); mid, t = (up + lo) / 2, (up - lo) / 2 * np.interp(a, [0, .5, 1], [.12, .10, .08]) / (up - lo).max(); return x, mid + t, mid - t
+    wires = []
+    for y in ys:
+        a, c = abs(y), chord(y) * root; x, up, lo = foil(y); Y = y * span / 2
+        nose = a * half * math.tan(math.radians(4.0)) / 8.193 * root if w["outline"] == "T" else 0.25 * (root - c)
+        twist = math.radians({"W": -2.0 * min(a / brk, 1.0), "0": 0.0, "F": -0.5 - 1.5 * y}[w["twist"]])                              # right tip (y = +1) is the forward one
+        rise = a * half * math.tan(math.radians(0.67)) / 8.193 * root
+        def place(z):
+            dx, dz = (x - 0.4) * c, z * c
+            return list(zip(nose - pivot_from_nose_of_chord * root + 0.4 * c + dx * math.cos(twist) + dz * math.sin(twist), [Y] * len(x), rise - dx * math.sin(twist) + dz * math.cos(twist)))
+        wires.append(wire(place(up), place(lo)))
+    _, up, lo = foil(0); return loft(wires), up.max() * root, lo.min() * root, root
+
+
 def swing(wing, sweep_deg, forward_deg, right_deg):
     """Turns the wing about its pivot, right tip forward. The pivot axis may lean forward and to the right."""
     ax = (-math.tan(math.radians(forward_deg)), math.tan(math.radians(right_deg)), 1.0)
@@ -150,22 +176,23 @@ def c608_baseline(**_):
     return dict(solid=one(halves), half=False, centre=(14.3, 0, 0), far=20 * 28.6, sizes=DESIGN["mesh_sizes_medium_m"]["C608"], faces=engine_faces)
 
 
-def c608_oblique(sweep, aspect_ratio, pivot_pct, position=None, **_):
-    d = DESIGN["oblique_wing"]; position = position or d["position"]
+def c608_oblique(sweep, aspect_ratio, pivot_pct, position=None, wing=wing_design.START, **_):
+    d = DESIGN["oblique_wing"]; position = position or d["position"]; code = wing; mount = math.radians(wing_design.parts(code)["mount"])
     body = occ.importShapes(str(ROOT / "geometry/c608_body_no_wing.step"))
     plan = d["wetted_area_m2"] / 2.02                                   # first guess of the outline area, then corrected with the wing's real skin
     for _ in range(4):
-        span = math.sqrt(aspect_ratio * plan); kb, kc = span / 58.524, plan / span / (326.97 / 58.524)
-        wing, top, bottom = oblique_wing(kb, kc, 1 - pivot_pct / 100)  # pivot is given from the trailing edge
+        span = math.sqrt(aspect_ratio * plan)
+        wing, top, bottom, root = shaped_wing(span, plan, 1 - pivot_pct / 100, code)  # pivot is given from the trailing edge
         occ.synchronize(); skin = sum(occ.getMass(2, t) for _, t in gmsh.model.getBoundary(wing, oriented=False))
         if abs(skin / d["wetted_area_m2"] - 1) < 1e-4: break
         occ.remove(wing, recursive=True); plan *= d["wetted_area_m2"] / skin
     else: raise AssertionError("wing skin area did not settle")
-    root = 8.193 * kc; gap = d["gap_to_body_fraction_of_root_chord"] * root; xp = d["pivot_station_m_from_nose"]
+    gap = min(d["gap_to_body_fraction_of_root_chord"] * root, d["gap_limit_m"]); xp = d["pivot_station_m_from_nose"]
     wing_volume = occ.getMass(*wing[0]); swing(wing, sweep, *d["pivot_tilt_deg"])
     # body surface height over the wing's footprint on the body
     box = occ.getBoundingBox(*wing[0]); probe = []
     reach = root * max(pivot_pct, 100 - pivot_pct) / 100 / math.cos(math.radians(sweep))
+    if mount: occ.rotate(wing, 0, 0, 0, 0, 1, 0, mount); gap += reach * math.tan(abs(mount))      # nose-up; room so the turned wing still clears the body
     occ.synchronize()
     for _, t in gmsh.model.getBoundary(body, oriented=False):
         b = gmsh.model.getParametrizationBounds(2, t)
@@ -175,6 +202,6 @@ def c608_oblique(sweep, aspect_ratio, pivot_pct, position=None, **_):
     if position == "below": z = P[:, 2].min() - gap - top; post = (z + (top + bottom) / 2, P[:, 2].min() + 0.25)
     else: z = P[:, 2].max() + gap - bottom; post = (P[np.abs(P[:, 0] - xp) < 0.6][:, 2].max() - 0.25, z + (top + bottom) / 2)
     occ.translate(wing, xp, 0, z)
-    stem = [(3, occ.addCylinder(xp, 0, post[0], 0, 0, post[1] - post[0], 0.48 * kc))]
+    stem = [(3, occ.addCylinder(xp, 0, post[0], 0, 0, post[1] - post[0], min(0.48 / 8.193 * root, d["post_radius_limit_m"])))]
     return dict(solid=one(body + stem + wing), half=False, centre=(14.3, 0, 0), far=20 * 28.6, faces=engine_faces,
-                sizes=DESIGN["mesh_sizes_medium_m"]["C608"], info=dict(span_m=round(span, 3), wing_wetted_area_m2=round(skin, 3), wing_outline_area_m2=round(plan, 3), wing_volume_m3=round(wing_volume, 3), root_chord_m=round(root, 3), wing_height_m=round(float(z), 3)))
+                sizes=DESIGN["mesh_sizes_medium_m"]["C608"], info=dict(wing=code, mount_deg=math.degrees(mount), span_m=round(span, 3), wing_wetted_area_m2=round(skin, 3), wing_outline_area_m2=round(plan, 3), wing_volume_m3=round(wing_volume, 3), root_chord_m=round(root, 3), wing_height_m=round(float(z), 3)))
