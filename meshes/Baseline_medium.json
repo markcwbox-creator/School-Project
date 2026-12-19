@@ -1,0 +1,33 @@
+{
+  "mesh": "Baseline_medium",
+  "aircraft_skin_m2": 216.48598,
+  "size_factor": 1.0,
+  "cells": 2548917,
+  "target_cells": 4099999,
+  "off_target_pct": -37.831,
+  "skin_triangles": 345232,
+  "skin_area_m2": 229.57164,
+  "area_error_pct": -0.057,
+  "volume_m3": 32.363199,
+  "volume_error_pct": -0.081,
+  "worst_cell_quality": 0.0005,
+  "inverted_cells": 0,
+  "poor_cells_pct": 0.0394,
+  "faces": {
+    "BODY": 589,
+    "FARFIELD": 1,
+    "DUCT": 39,
+    "BYPASS_EXHAUST": 2,
+    "FAN_FACE": 1,
+    "ENGINE_EXHAUST": 1
+  },
+  "sideways_skin_imbalance_pct": 0.0,
+  "checks": {
+    "cells within 35% of target": "FAIL",
+    "skin area within 0.5%": "PASS",
+    "volume within 0.5%": "PASS",
+    "no inverted cells": "PASS",
+    "under 0.1% poor cells": "PASS",
+    "skin faces left and right equally (0.1%)": "PASS"
+  }
+}

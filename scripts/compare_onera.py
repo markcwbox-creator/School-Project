@@ -55,6 +55,12 @@ def gci(values, cells):
     return dict(behaviour=kind, observed_order=p, gci_fine=1.25 * abs(e21 / f1) / (r21 ** p - 1), gci_medium=1.25 * abs(e32 / f2) / (r32 ** p - 1), exact_estimate=(r21 ** p * f1 - f2) / (r21 ** p - 1))
 
 
+def mesh_uncertainty(g, which):
+    """The GCI of one mesh, as a fraction. which = 0 for the finest of the three, 1 for the middle one.
+    Celik et al. (2008) use the same formula when results zig-zag ("oscillating"); they ask only that it be reported."""
+    return g["gci_fine"] if which == 0 else g["gci_medium"]
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True); lines, runs = [], {}; levels = ["coarse", "medium", "fine"]
     if (ROOT / "results/runs/1_ONERA_M0.84_A+3.06_extrafine/summary.json").exists(): levels.append("extrafine")
@@ -75,7 +81,7 @@ if __name__ == "__main__":
         lines.append([f"{q} " + " / ".join(three), " / ".join(f"{x:.6f}" for x in v), "information", ""])
         lines += [[f"{q} {k}", round(x, 5) if isinstance(x, float) else x, "information", ""] for k, x in g.items() if k != "gci_medium"]
         lines.append([f"{q} spread between these meshes", f"{100 * (max(v) - min(v)) / abs(v[0]):.2f}%", "information", ""])
-        lines.append([f"{q} {medium}-mesh error (GCI)", f"{100 * g['gci_medium']:.2f}%", f"{100 * lim:.0f}% or less", "PASS" if g["gci_medium"] <= lim else "FAIL"])
+        lines.append([f"{q} {medium}-mesh error (GCI)", f"{100 * mesh_uncertainty(g, 1):.2f}%", f"{100 * lim:.0f}% or less", "PASS" if g["gci_medium"] <= lim else "FAIL"])
     with open(OUT / "summary.csv", "w", newline="", encoding="utf-8") as fh: c = csv.writer(fh); c.writerow(["check", "value", "limit", "result"]); c.writerows(lines)
     for l in lines:
         if "station" not in l[0]: print(*l, sep=" | ")

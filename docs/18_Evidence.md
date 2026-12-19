@@ -53,6 +53,29 @@
 
 **Limit of the method:** changing one part at a time can miss a better combination. It tests 7 shapes instead of 36.
 
+## Audit of the F-8 validation model (19 December 2026)
+
+Checked against NASA/TM-1999-209579 (Kennelly et al., 1999). The automatic checks are in `scripts/tests/test_audit_controls.py`.
+
+| Part | Our model | NASA | Result |
+|---|---|---|---|
+| Wing airfoils | `validation/f8_owra/OW_70-10-1*.txt` | Figure 3(a) and 3(b), pp. 33 to 36 | **Exact.** All 128 rows match the printed tables (check A6) |
+| Wing outline, twist, dihedral | Span 58.524 in, chords 8.193 / 3.933 / 1.844 in, break at 85%, 4° shear, 2° washout, 0.67° dihedral | Table 1, p. 15; Figure 2, p. 32 | **Match** |
+| Wing pivot | Axis 7.894° forward and 5.0° right | p. 4: "The wing bank angle was 10° at 65° sweep"; root incidence "0.0° at both the 0° and 65° sweep angles" | **Match:** 10° bank, 0.02° incidence at 65°, 0° at 0° (check A5). At 60° the same axis gives 0.42° nose-up, in the tunnel too |
+| Tails | NACA 65A006, sizes from Table 1 and Figure 2 | Table 1, Figure 2 | Match; airfoil checked against NACA Report 903 |
+| Ventral fins | **Missing** | p. 4: the model's "fuselage, empennage, and ventral fins were based on" the F-8C. Shown in Figure 2's front view; no dimensions given | **Gap.** Cannot be built exactly from this report |
+| Fuselage | Outline read by eye from Figure 2; rounded-square cross-sections assumed | Table 1 gives only length, maximum depth and width, base diameter. No cross-sections | **Approximate.** Cannot be built exactly from this report |
+| Moment center | Pivot station 31.783 in, model centerline | p. 5: "on the model centerline at the longitudinal position of the wing pivot" | Match |
+| Base pressure | Flat base, not counted | p. 5: balance data "adjusted to ... free-stream static pressure on the base" | Match |
+| Sideslip | 0° | −0.2° (Figure 6(p) legend, p. 145) | Small difference, not yet included |
+| Tunnel points | `validation/f8_owra/wind_tunnel_points.csv` | Extracted from the PDF's line drawings; Mach 1.40 lift points match Figure 6(p) by eye | **Match** (checks A6, A7). Pivot height (low, high, high with fairing) changes lift by less than 0.01 below 4° |
+
+**Lift gap, not explained yet.** On the PC (coarse mesh) SU2 gave 0.04 to 0.05 more lift than the tunnel at both angles, a near-constant shift. Not from the pivot (verified) or the pivot height (tunnel data show it barely matters). A possible cause is that Euler has no boundary layer: on thick airfoils with a lot of camber near the trailing edge, like these, the real boundary layer lowers lift. That is a hypothesis to test with the friction (RANS) run, not a finding. If it holds, it matters for the main study, because the oblique wing's airfoils have more rear camber than the original C608's.
+
+## Mesh-error method for results that zig-zag
+
+Celik et al. (2008), p. 4, Step 3: "Negative values of ε32/ε21 < 0 are an indication of oscillatory convergence. If possible, the percentage occurrence of oscillatory convergence should also be reported." Their own example (Table 1, third column) still uses the same formula. Where results are close together, "calculations with additional grid refinement should be performed." Copy read: https://qa12.asme.org/wwwasmeorg/media/ResourceFiles/Shop/Journals/JFENumAccuracy.pdf. Stage 5 used a different rule (the spread of results) that had no source. It now uses the same function as Stage 1.
+
 ## The other sources
 
 | Used for | Source | Where | Status |

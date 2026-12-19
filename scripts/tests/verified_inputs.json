@@ -1,0 +1,18 @@
+{
+  "_readme": "Files checked by hand against their source. If one changes, check it again and update its fingerprint.",
+  "validation/f8_owra/OW_70-10-12.txt": {
+    "sha256": "7b1bc23e4dc2153f6b721bd069d4a52c8d11b4cc5dae9cba23143c89e9f4c974",
+    "checked": "2026-12-19",
+    "how": "All 64 rows found in NASA/TM-1999-209579 Figure 3(a), pp. 33-34 (PDF pp. 37-38), as printed x, upper, lower"
+  },
+  "validation/f8_owra/OW_70-10-14.txt": {
+    "sha256": "816373293ee63a4a7e744095bff2749034140e7651c50acab09e5b8e46cb92e5",
+    "checked": "2026-12-19",
+    "how": "All 64 rows found in Figure 3(b), pp. 35-36 (PDF pp. 39-40)"
+  },
+  "validation/f8_owra/wind_tunnel_points.csv": {
+    "sha256": "639c47037208b6da5fa32bd03542963529968d50f1f9bd4513c4595b037788b4",
+    "checked": "2026-12-19",
+    "how": "Extracted from the PDF's line drawings by scripts/f8_wind_tunnel_data.py; Mach 1.40 lift points compared by eye with Figure 6(p), p. 145"
+  }
+}

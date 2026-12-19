@@ -1,6 +1,6 @@
 # Procedure
 
-Highlighted values are not decided yet. The code in brackets, such as (D1), matches the decision list.
+Highlighted values are not decided yet. The code in brackets, such as (D2), matches the decision list.
 
 ## Summary of stages
 
@@ -93,9 +93,9 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 - **Gmsh**
   - **Goes in:** shape file (.step) and cell sizes
   - **Comes out:** mesh (.su2) and mesh report (.json)
-  - Three or more mesh levels. Each level uses cells 1.4 times smaller than the last:
+  - Three or more mesh levels. Each level uses cells 1.4 times smaller than the last. The counts below are targets: Gmsh decides the real count from the cell sizes, and each mesh report records it. The C608 original came out at 1.06 million (coarse) and 2.55 million (medium) on the PC, 29% and 38% under target (see the change log):
 
-| Shape | Coarse | Medium | Fine | Extra-fine |
+| Shape | Target: coarse | Medium | Fine | Extra-fine |
 |---|---|---|---|---|
 | ONERA M6 | 0.20 million cells | 0.55 million | 1.50 million | 3.75 million |
 | F-8 model | 1.0 million | 2.7 million | 7.4 million | |

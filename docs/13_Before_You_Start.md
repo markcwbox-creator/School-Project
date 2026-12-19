@@ -25,7 +25,7 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 | ONERA mesh error is 19%, limit 2% | The three meshes do not show a steady trend | Extra-fine run on AWS |
 | F-8 lift is 0.04 to 0.05 too high, limit 0.03 | Probably missing friction, not proven | Remaining 9 runs, then a friction run |
 | Friction (RANS) runs | The setup starts, but no run has been taken to the end | Stage 0B on AWS runs the ONERA one first. A C608 friction run needs about 32 GB of memory on the coarse skin and more on the medium skin |
-| Medium and fine C608 meshes | Never built. They may need more than 32 GB of memory | Build on AWS |
+| Medium and fine C608 meshes | Medium built once on the PC (19 December): Gmsh used 1.68 GB and 17.5 minutes, but the mesh had 2.55 million cells, 38% under its 4.1 million target, so it failed the cell-count check and was not saved. Fine never built | Reset the C608 cell targets, then build again |
 | Uncertainty sizes in `config/mission.json` | Placeholders | Replace with the errors measured in Stages 1 to 5 |
 
 ## Decisions you made (18 December 2026)
@@ -69,7 +69,7 @@ These are my suggestions, in files you can edit: `config/control.json` (balance 
 |---|---|---|---|
 | ONERA coarse / medium / fine | 0.20 / 0.52 / 1.38 million | 4 / 8 / 25 minutes | 0.5 / 1.2 / 2.9 GB |
 | F-8 coarse | 0.93 million | 31 to 47 minutes, sharing the processor | 2.4 GB |
-| C608 oblique coarse | 1.52 million | 25 minutes | 3.7 GB |
+| C608 oblique coarse | 1.49 million | 20 to 24 minutes (stopped early, before the 200-step rule) | 3.6 GB |
 
 ## Engine table: what was found
 **Your decision (2026-12-17):** use the NASA 55-tonne supersonic concept engine for both aircraft and say so openly, if real tables exist.

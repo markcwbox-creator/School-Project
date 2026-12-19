@@ -1,0 +1,163 @@
+"""Automatic checks for mistakes found in the 19 December 2026 audit, so they cannot happen again unnoticed.
+
+Each check is named after the mistake it guards against. Fails (exit code 1) if any check fails.
+
+  A1  Numbers quoted in the documents must match the raw result files (docs/claims.csv lists each one).
+      Guards against: reporting a summary line or a target instead of the measured number.
+  A2  Stage 1 and Stage 5 must use the same mesh-error function (Celik et al., 2008).
+      Guards against: two stages quietly using two different rules.
+  A3  The ONERA mesh-error result is recomputed from the raw run files and must match what is saved.
+      Guards against: a summary that does not follow from the raw numbers.
+  A4  The memory measurement reads the program it starts (checked with a program of known size).
+      Guards against: measuring the wrong process.
+  A5  The F-8 wing pivot reproduces NASA's stated geometry: 10 deg bank and 0 deg incidence at 65 deg sweep,
+      0 deg incidence at 0 deg sweep (NASA/TM-1999-209579, pp. 4-5).
+  A6  Verified input files (airfoils, wind-tunnel points) have not changed since they were checked by hand
+      against the NASA report. If one changes on purpose, check it again and update the fingerprint here.
+  A7  The wind-tunnel points can be re-extracted from the NASA PDF and give the same file.
+  A8  Run counts in the procedure's summary table match the run list.
+  A9  Every script the procedure names exists.
+  A10 Every reference is cited, and every "Name (year)" citation has a reference.
+  A11 The highlighted decision codes in the procedure match the open list in document 16.
+  A12 Saved mesh reports must say how far the real cell count is from the target, and the procedure's mesh
+      table must call its counts targets.
+
+Run:  python -X utf8 scripts/tests/test_audit_controls.py           (add --quick to skip A4, A5 and A7)
+"""
+import csv, hashlib, json, math, os, re, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+QUICK = "--quick" in sys.argv
+results = []
+
+
+def check(code, name, ok, detail=""):
+    results.append((code, name, bool(ok), detail))
+
+
+def text(p):
+    return (ROOT / p).read_text(encoding="utf-8")
+
+
+# ---- A1 quoted numbers against raw files
+def value_of(source, key):
+    data = json.loads(text(source))
+    for k in key.split("."): data = data[k]
+    return data
+
+
+for c in csv.DictReader(open(ROOT / "docs/claims.csv", encoding="utf-8")):
+    v = value_of(c["source"], c["key"]) * float(c.get("scale") or 1)
+    v = int(v) if c["format"] == "," else v
+    want = format(v, c["format"])
+    lines = [l for l in text(c["document"]).splitlines() if c["anchor"] in l]
+    check("A1", f"{c['document']}: '{c['anchor']}' quotes {c['key']} = {want}", lines and any(want in l for l in lines),
+          "anchor not found" if not lines else f"document line: {lines[0][:120]}")
+
+# ---- A2 / A3 mesh-error method
+src5 = text("scripts/mesh_check.py")
+check("A2", "Stage 5 uses Stage 1's mesh_uncertainty function", "from compare_onera import gci, mesh_uncertainty" in src5 and "mesh_uncertainty(g, at)" in src5)
+import compare_onera
+runs = {l: json.loads(text(f"results_pc/runs/1_ONERA_M0.84_A+3.06_{l}/summary.json")) for l in ("fine", "medium", "coarse")}
+cells = [json.loads(text(f"meshes/ONERA_{l}.json"))["cells"] for l in ("fine", "medium", "coarse")]
+saved = {r["check"]: r["value"] for r in csv.DictReader(open(ROOT / "results_pc/validation/onera_m6/summary.csv", encoding="utf-8"))}
+for q in ("CL", "CD"):
+    g = compare_onera.gci([runs[l][q] for l in ("fine", "medium", "coarse")], cells)
+    got = f"{100 * compare_onera.mesh_uncertainty(g, 1):.2f}%"
+    check("A3", f"ONERA {q} medium-mesh error recomputed from raw runs = {got}, behaviour {g['behaviour']}",
+          saved.get(f"{q} medium-mesh error (GCI)") == got and saved.get(f"{q} behaviour") == g["behaviour"], f"saved: {saved.get(f'{q} medium-mesh error (GCI)')}")
+
+# ---- A4 memory measurement
+if not QUICK:
+    import run_case
+    child = [sys.executable, "-c", "import time; b = bytearray(400_000_000); b[::4096] = b'x' * len(b[::4096]); time.sleep(0.5)"]
+    p = subprocess.Popen(child)
+    if os.name == "nt": p.wait()
+    else: _, state, p.usage = os.wait4(p.pid, 0)
+    gb = run_case.peak_memory_gb(p)
+    check("A4", f"memory reading of a 0.40 GB test program = {gb:.2f} GB", 0.38 <= gb <= 0.60)
+
+# ---- A5 F-8 pivot geometry
+if not QUICK:
+    import gmsh, shapes
+    gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0); occ = gmsh.model.occ
+
+    def after(sweep):
+        pts = [(0, occ.addPoint(*xyz)) for xyz in ((0, 0, 0), (1, 0, 0), (0, 1, 0))]
+        shapes.swing(pts, sweep, 7.894, 5.0); occ.synchronize()
+        o, c, s = (gmsh.model.getValue(0, t, []) for _, t in pts)
+        c = [a - b for a, b in zip(c, o)]; s = [a - b for a, b in zip(s, o)]
+        n = [c[1] * s[2] - c[2] * s[1], c[2] * s[0] - c[0] * s[2], c[0] * s[1] - c[1] * s[0]]
+        d = [n[2], 0.0, -n[0]]; d = d if d[0] > 0 else [-x for x in d]          # wing plane, cut along the flow
+        return math.degrees(math.atan2(-d[2], d[0])), math.degrees(math.atan2(-s[2], s[1]))   # incidence, bank (right tip down +)
+    i0, _ = after(0); i65, b65 = after(65); gmsh.finalize()
+    check("A5", f"F-8 pivot: incidence {i0:+.3f} deg at 0 sweep, {i65:+.3f} deg and bank {b65:.2f} deg at 65 sweep (NASA: 0, 0, 10)",
+          abs(i0) < 0.05 and abs(i65) < 0.05 and abs(b65 - 10) < 0.1)
+
+# ---- A6 verified inputs unchanged
+VERIFIED = {k: v["sha256"] for k, v in json.loads(text("scripts/tests/verified_inputs.json")).items() if not k.startswith("_")}
+for f, want in VERIFIED.items():
+    got = hashlib.sha256((ROOT / f).read_bytes()).hexdigest()
+    check("A6", f"{f} unchanged since it was checked by hand", got == want, f"now {got[:12]}, checked {str(want)[:12]}")
+
+# ---- A7 tunnel points reproducible
+if not QUICK:
+    before = (ROOT / "validation/f8_owra/wind_tunnel_points.csv").read_bytes()
+    r = subprocess.run([sys.executable, "scripts/f8_wind_tunnel_data.py"], cwd=ROOT, capture_output=True, text=True)
+    after_ = (ROOT / "validation/f8_owra/wind_tunnel_points.csv").read_bytes()
+    if after_ != before: (ROOT / "validation/f8_owra/wind_tunnel_points.csv").write_bytes(before)   # leave the checked file in place
+    check("A7", "wind-tunnel points re-extracted from the NASA PDF give the same file", r.returncode == 0 and after_.replace(b"\r", b"") == before.replace(b"\r", b""), r.stderr[-200:])
+
+# ---- A8 run counts
+proc = text("docs/12_Full_Procedure.md")
+plan = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")))
+def group(stage): return "3" if re.fullmatch(r"3(A\d|T|P)?", stage) else stage
+counts = {}
+for r in plan: counts[group(r["stage"])] = counts.get(group(r["stage"]), 0) + 1
+table = dict(re.findall(r"^\| (\w+) \| [^\n]*\| (\d+)(?: [a-z ]+)? \|$", proc.split("## Order of work")[0], re.M))
+for st, n in counts.items():
+    check("A8", f"Stage {st}: procedure says {table.get(st)}, run list has {n}", table.get(st) == str(n))
+total = re.search(r"\*\*(\d+)\*\* \((\d+) Euler, (\d+) RANS\)", proc)
+eu = sum(r["solver"] == "Euler" for r in plan)
+check("A8", f"total {total and total.group(1)} = {len(plan)} runs, Euler {total and total.group(2)} = {eu}", total and int(total.group(1)) == len(plan) and int(total.group(2)) == eu and int(total.group(3)) == len(plan) - eu)
+
+# ---- A9 scripts exist
+tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+for s in sorted(set(re.findall(r"`([a-z_0-9]+\.(?:py|sh))`", proc))):
+    check("A9", f"script {s} exists", any(t.endswith("/" + s) or t == s for t in tracked))
+
+# ---- A10 citations
+body, refs = proc.split("# Sources (APA 7)")
+entries = [e.strip() for e in refs.split("\n\n") if re.match(r"\s*[A-Z]", e.strip())]
+def year(e): m = re.search(r"\((n\.d\.|\d{4})", e); return m and m.group(1)
+for e in entries:
+    author = e.split(" (")[0]; y = year(e); key = author.split(",")[0].rstrip(".")
+    cited = re.search(re.escape(key) + r"[^()\n]{0,40}\(" + re.escape(y), body) or re.search(re.escape(key) + r"[^()\n]{0,40}\(\d{4}, " + re.escape(y), body)
+    check("A10", f"reference '{key} ({y})' is cited in the text", cited)
+for name, ys in re.findall(r"([A-Z][\w\-]+)(?: et al\.| & [A-Z][\w\-]+)? \(((?:n\.d\.(?:-[ab])?|\d{4})(?:, \d{4})?)\)", body):
+    for y in ys.split(", "):
+        y = "n.d." if y.startswith("n.d") else y
+        ok = any((e.startswith(name) or name in e.split(" (")[0]) and year(e) == y for e in entries)
+        if name in {"Stage", "Mach", "Table", "Figure", "Section", "Step"}: continue
+        check("A10", f"citation '{name} ({y})' has a reference", ok)
+
+# ---- A11 decision codes
+d16 = text("docs/16_Your_Decisions.md").split("## Already decided by you")[0]
+open16 = set(re.findall(r"^\| (D\d+) \|", d16, re.M)); in12 = set(re.findall(r"\((D\d+)\)", body))
+check("A11", f"codes highlighted in the procedure {sorted(in12, key=lambda x: int(x[1:]))} are open in document 16", in12 <= open16, f"missing in 16: {sorted(in12 - open16)}")
+check("A11", "every open code in document 16 is used in the procedure", open16 <= in12, f"not used: {sorted(open16 - in12)}")
+
+# ---- A12 mesh counts
+for f in sorted((ROOT / "meshes").glob("*.json")):
+    m = json.loads(f.read_text())
+    if m.get("target_cells"): check("A12", f"{f.name}: report gives the real count ({m['cells']:,}) and its gap from the target ({m.get('off_target_pct')}%)", "off_target_pct" in m)
+check("A12", "the procedure's mesh table says its counts are targets", "| Shape | Target: coarse |" in proc)
+
+# ---- report
+bad = [r for r in results if not r[2]]
+for code, name, ok, detail in results:
+    print(f"{'PASS' if ok else 'FAIL'}  {code:4s} {name}" + ("" if ok or not detail else f"   [{detail}]"))
+print(f"\nAUDIT CONTROLS: {'PASS' if not bad else 'FAIL'} ({len(results) - len(bad)} of {len(results)} checks passed)")
+sys.exit(1 if bad else 0)

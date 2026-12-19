@@ -1,8 +1,9 @@
-"""Stage 5: mesh error for both aircraft, with the same method as Stage 1 (Celik et al., 2008). Writes results/stage5/mesh_error.csv."""
+"""Stage 5: mesh error for both aircraft, with the same method and the same function as Stage 1 (Celik et al., 2008, Steps 1-5).
+Zig-zagging results are reported as "oscillating" but use the same formula, as Celik et al. do in their own example (p. 4 and Table 1). Writes results/stage5/mesh_error.csv."""
 import csv, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from compare_onera import gci
+from compare_onera import gci, mesh_uncertainty
 from make_mesh import mesh_name, with_winner
 
 ROOT = Path(__file__).resolve().parent.parent; plan = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")))
@@ -20,7 +21,7 @@ for r in plan:
     three = [found.get(key(dict(r, mesh=m))) for m in ("fine", "medium", "coarse")]; name = f"{r['aircraft']} Mach {r['mach']}"
     if None in three: missing.append(name); continue
     for q, lim in (("CL", 0.02), ("CD", 0.05)):
-        v = [t[0][q] for t in three]; g = gci(v, [t[1] for t in three]); error = abs(v[at] - g["exact_estimate"]) / abs(g["exact_estimate"]) * 1.25 if g["behaviour"] == "steady" else (max(v) - min(v)) / abs(v[0])
+        v = [t[0][q] for t in three]; g = gci(v, [t[1] for t in three]); error = mesh_uncertainty(g, at)
         out.append([name, q, *v, g["behaviour"], round(g["observed_order"], 3), f"{100 * error:.2f}%", f"{100 * lim:g}%", "PASS" if error <= lim else "FAIL"])
 (ROOT / "results/stage5").mkdir(parents=True, exist_ok=True)
 with open(ROOT / "results/stage5/mesh_error.csv", "w", newline="", encoding="utf-8") as f: csv.writer(f).writerows([["case", "quantity", "fine", "medium", "coarse", "behaviour", "observed_order", f"{MAIN}_mesh_error", "limit", "result"]] + out)
