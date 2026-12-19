@@ -60,6 +60,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 00:20:52 | [42cbb20](https://github.com/markcwbox-creator/School-Project/commit/42cbb20282480825fe2caa84d4aa92c363b0a0b30a78b632ba17c2c30db2266d) | Corrected C608 test runs, AWS rehearsal record, like-for-like speed rule | 30 files, 2533 insertions, 7 deletions |
 | 2026-12-18 23:36:05 | [a6fe796](https://github.com/markcwbox-creator/School-Project/commit/a6fe79699a7deb3ee23024d615f8bd788787e05a2fae89c25f1bc4629acd6ae2) | Correct estimated times in the change log | 3 files, 27 insertions, 22 deletions |
 | 2026-12-18 23:35:29 | [7df165e](https://github.com/markcwbox-creator/School-Project/commit/7df165e46a207c8dfc0f7aa6933c3159e93e4a6bb35de74c9700eefc2ed866cf) | Procedure in full detail; seven fixes from testing the AWS scripts in Linux | 20 files, 408 insertions, 82 deletions |
 | 2026-12-18 22:44:18 | [35d52c2](https://github.com/markcwbox-creator/School-Project/commit/35d52c294a85d0eef960499e638330f3dcf79b72d0f588d424993fcf814b2223) | Separate PC tests from real results so AWS can never reuse them; run SU2 and RCAIDE examples in Stage 0 | 89 files, 113 insertions, 93 deletions |

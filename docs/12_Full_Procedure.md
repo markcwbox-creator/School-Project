@@ -35,6 +35,8 @@ These were written for this study with help from Claude, an AI assistant. All ar
 | `find_engine_panels.py` | Lists which surfaces of NASA's file are inside the engine |
 | `make_friction_mesh.py` | Adds thin layers of cells on the skin for friction (RANS) runs |
 | `run_case.py` | Fills in SU2's settings, starts it, and decides whether a run counts |
+| `get_files.py` | Downloads the data files and checks their fingerprints |
+| `su2_example.py` | Runs SU2's own example |
 | `verify_setup.py` | Writes the Stage 0B pass or fail list |
 | `compare_onera.py`, `compare_f8.py` | Compare simulations with wind-tunnel data |
 | `pick_wing.py` | Chooses the wing design |
@@ -44,6 +46,8 @@ These were written for this study with help from Claude, an AI assistant. All ar
 | `mesh_check.py`, `friction_check.py` | Error from the mesh, and error from the friction formula |
 | `engine_table.py` | Engine thrust and fuel flow table |
 | `mission/fly.py`, `check_mission.py` | Fly the mission, then check it without RCAIDE |
+| `repeat_check.py` | Compares the repeated runs |
+| `measured_errors.py` | Turns the measured errors into the uncertainty numbers |
 | `uncertainty.py` | Final conclusion with its uncertainty |
 
 ## Data
