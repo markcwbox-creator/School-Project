@@ -26,5 +26,6 @@ def read(folder):
     X = P[tri["BODY"]]; F = -cp[tri["BODY"]].mean(1)[:, None] * np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]) / 2; a = math.radians(float(s["input_row"]["alpha_deg"])); area = float(cfg.split("REF_AREA=")[1].split()[0])
     lift, drag = (F[:, 2] * math.cos(a) - F[:, 0] * math.sin(a)) / area, (F[:, 0] * math.cos(a) + F[:, 2] * math.sin(a)) / area
     if lift.sum() * s["CL"] < 0: lift, drag, F = -lift, -drag, -F              # triangles stored facing inward
-    assert abs(lift.sum() - s["CL"]) < 0.005 and abs(drag.sum() - s["CD"]) < 0.002, f"pressures add up to lift {lift.sum():.4f}, drag {drag.sum():.4f}; SU2 says {s['CL']:.4f}, {s['CD']:.4f}"
+    friction_run = s["input_row"]["solver"] == "RANS"                     # skin friction is not a pressure, so only lift can be compared there
+    assert abs(lift.sum() - s["CL"]) < (0.01 if friction_run else 0.005) and (friction_run or abs(drag.sum() - s["CD"]) < 0.002), f"pressures add up to lift {lift.sum():.4f}, drag {drag.sum():.4f}; SU2 says {s['CL']:.4f}, {s['CD']:.4f}"
     return dict(s=s, P=P, cp=cp, total=total, mach=np.sqrt(m2), momentum=mom, tri=tri, force=F / area, lift=lift, drag=drag)

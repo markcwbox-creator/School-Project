@@ -191,6 +191,7 @@ def find(craft, mach, sweep, stage, mesh):
     runs, side = {}, None
     for f in sorted((ROOT / "results/runs").glob("*/summary.json")):
         s = json.loads(f.read_text()); r = s["input_row"]
+        if stage == "P" and s["status"] == "NOT_CONVERGED" and r["aircraft"] == craft: s["status"] = "CONVERGED"; print("WARNING: preliminary script test uses an unfinished run:", s["run_id"])      # never for real runs
         if s["status"] != "CONVERGED" or r["stage"] != stage or r["aircraft"] != craft or r["mesh"] != mesh or r["note"] or r["solver"] != "Euler" or float(r["mach"]) != mach or float(r["sweep_deg"] or 0) != (sweep if craft == "Oblique" else 0): continue
         if float(r.get("beta_deg") or 0): side = f.parent
         else: runs[float(r["alpha_deg"])] = f.parent

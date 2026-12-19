@@ -1,8 +1,10 @@
 {
   "_readme": "Reference area, length and moment point for each aircraft, and the air used. x and z are metres from the nose.",
   "ONERA": {"area_m2": 0.758602, "chord_m": 0.64607, "x": 0.0, "z": 0.0, "half": true, "air": {"p_Pa": 101325.0, "T_K": 288.15},
+            "friction_air": {"reynolds_per_m": 18141000, "total_temperature_K": 300, "source": "Reynolds number 11.72 million on 0.64607 m (Schmitt and Charpin). Total temperature PROPOSED"},
             "source": "Area: the value SU2's own example computes, so results compare directly. Chord: NASA Glenn."},
   "F8": {"area_m2": 0.210948, "chord_m": 0.14191, "x": 0.807288, "z": 0.0, "half": false, "walls": "BODY, BASE", "air": {"p_Pa": 101325.0, "T_K": 288.15},
+         "friction_air": {"reynolds_per_m": 10827000, "total_temperature_K": 311, "source": "3.3 million per foot at Mach 1.40 (NASA/TM-1999-209579). Total temperature PROPOSED"},
          "source": "NASA/TM-1999-209579 Table 1 at model scale: 326.97 sq in, 5.587 in, pivot station 31.783 in. Friction-free results do not depend on air pressure."},
   "Baseline": {"area_m2": 74.32, "chord_m": 27.432, "x": 0.0, "z": 0.0, "half": false, "walls": "BODY, DUCT", "air": "standard", "cfl": 10.0, "cfl_max": 50.0, "stop_on": "LIFT, DRAG", "density_orders_below_peak": 3.0, "engine": "C608",
                "source": "NASA C608 README: area doubled for both halves, body length 1080 in, moments about the nose"},

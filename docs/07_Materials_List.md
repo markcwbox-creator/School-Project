@@ -1,3 +1,5 @@
+> **Superseded 2026-12-18 by the Materials section of [12_Full_Procedure.md](12_Full_Procedure.md).** Kept for its history.
+
 # Materials list: all software and data used
 
 This is the standing materials list for the report. Every tool is used **unmodified**, as officially released (project rule: no patching of downloaded software). Versions are the exact ones installed on the study PC, checked with `python setup/check_install.py` on 2026-12-16.

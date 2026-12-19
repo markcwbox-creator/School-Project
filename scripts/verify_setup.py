@@ -1,0 +1,50 @@
+"""Stage 0B: does the setup make sense on THIS computer? Run on AWS before any real run:   sh aws/run_stage.sh 0B
+
+Reads the 7 verification runs (runs/planned/pilot_runs.csv) and the small tests. Writes results/verification/<machine>.csv.
+Each rule is something that must be true if the setup is right, whichever aircraft turns out better."""
+import csv, json, math, platform, subprocess, sys
+from pathlib import Path
+import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import su2_output
+
+ROOT = su2_output.ROOT; RUNS = ROOT / "results/runs"; out = []
+add = lambda group, what, value, rule, ok: out.append([group, what, value, rule, "NOT DONE" if ok is None else "PASS" if ok else "FAIL"])
+load = lambda f: json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+
+
+def script(name, *args):
+    p = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / name), *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"); return p.returncode == 0, (p.stdout.strip().splitlines() or [p.stderr.strip()[-100:]])[-1][:110]
+
+
+for what, name in (("security rules", "tests/test_security_rules.py"), ("friction formula matches standard charts", "friction.py"), ("control method reproduces NASA's published aircraft", "control_design.py")):
+    ok, text = script(name); add("small tests", what, text, "passes", ok)
+s = load(RUNS / "1_ONERA_M0.84_A+3.06_coarse/summary.json"); known = (0.2843, 0.01069)
+if s: add("same answer as the PC", "ONERA coarse lift and drag", f"{s['CL']:.4f}, {s['CD']:.5f}", "0.2843 and 0.01069 within 0.5%", abs(s["CL"] / known[0] - 1) < 0.005 and abs(s["CD"] / known[1] - 1) < 0.005)
+else: add("same answer as the PC", "ONERA coarse run", "", "finished", None)
+ids = [r["run_id"] for r in csv.DictReader(open(ROOT / "runs/planned/pilot_runs.csv", encoding="utf-8"))]; done = {i: load(RUNS / i / "summary.json") for i in ids}
+for i, s in done.items():
+    add("run finished", i, s["status"] if s else "", "CONVERGED", s and s["status"] == "CONVERGED" if s else None)
+    if not s: continue
+    m = load(ROOT / "meshes" / s["mesh"].replace(".su2", ".json")); bad = [k for k, v in m["checks"].items() if v != "PASS"]; add("mesh", i, ", ".join(bad) or "all checks pass", "all pass", not bad)
+    r = s["input_row"]
+    if "fan_face" in s: add("engine", f"{i}: Mach at the fan face", s["fan_face"]["fan_face_mach"], "0.40 within 0.05", abs(s["fan_face"]["fan_face_mach"] - 0.40) <= 0.05)
+    if r["aircraft"] in ("Baseline", "ONERA") and not float(r["beta_deg"] or 0): add("symmetry", f"{i}: side force on a symmetric shape, as a share of lift", f"{100 * abs(s['CY'] / s['CL']):.2f}%", "1% or less", abs(s["CY"] / s["CL"]) <= 0.01)
+    try: su2_output.read(RUNS / i); add("sums", f"{i}: pressures add up to SU2's own lift and drag", "yes", "yes", True)
+    except FileNotFoundError: add("sums", f"{i}: pressures add up", "surface file missing", "yes", None)
+    except AssertionError as e: add("sums", f"{i}: pressures add up", str(e)[:90], "yes", False)
+g = lambda i, k: done.get(i) and done[i][k]
+for craft, tag in (("original C608", "P_Baseline_M1.40"), ("oblique C608", "P_Oblique_AR8_P50_S60_M1.40")):
+    a, b, c = (f"{tag}_A+0_coarse", f"{tag}_A+2_coarse", f"{tag}_A+2_B+2_coarse")
+    if done.get(a) and done.get(b): k = (g(b, "CL") - g(a, "CL")) / math.radians(2); add("sense", f"{craft}: lift rises with angle of attack (per radian, body area)", round(k, 2), "between 0.5 and 4", 0.5 < k < 4); add("sense", f"{craft}: drag rises with lift", f"{g(a, 'CD'):.4f} to {g(b, 'CD'):.4f}", "rises", g(b, "CD") > g(a, "CD"))
+    if done.get(b) and done.get(c): d = g(c, "CY") - g(b, "CY"); add("sense", f"{craft}: air from the left pushes it to the right", round(d, 4), "above 0", d > 0)
+ok, text = script("friction_check.py"); f = ROOT / "results/friction_runs/checks.csv"
+if f.exists():
+    for r in csv.DictReader(open(f, encoding="utf-8")):
+        if r["run"].startswith("P_"): add("friction run", r["check"], r["value"], r["limit"], r["result"] == "PASS")
+t = [(i, s) for i, s in done.items() if s]
+if t: i, s = max(t, key=lambda x: x[1]["peak_memory_GB"]); add("size", f"largest memory: {i}", f"{s['peak_memory_GB']} GB, {s['minutes']} min on {s['threads']} threads", "recorded", True)
+(ROOT / "results/verification").mkdir(parents=True, exist_ok=True); name = "pc_preliminary" if platform.system() == "Windows" else "aws"
+with open(ROOT / f"results/verification/{name}.csv", "w", newline="", encoding="utf-8") as fh: csv.writer(fh).writerows([["group", "check", "value", "rule", "result"]] + out)
+for o in out: print(*o, sep=" | ")
+n = {k: sum(o[4] == k for o in out) for k in ("PASS", "FAIL", "NOT DONE")}; print(n, "PRELIMINARY: this is not an AWS machine, so it verifies nothing" if name != "aws" else "Do not start Stage 1 until everything passes" if n["FAIL"] + n["NOT DONE"] else "SETUP VERIFIED"); sys.exit(0 if not n["FAIL"] + n["NOT DONE"] else 1)

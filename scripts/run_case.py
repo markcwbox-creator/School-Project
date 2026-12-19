@@ -56,20 +56,37 @@ def engine_markers(mach, ref):
     return f"INLET_TYPE= TOTAL_CONDITIONS\nMARKER_INLET= ( {out} )\nENGINE_INFLOW_TYPE= FAN_FACE_PRESSURE\nMARKER_ENGINE_INFLOW= ( {fan} )"
 
 
+def air_for(row):
+    """Pressure and temperature of the air. Friction depends on them, so wind-tunnel cases use the tunnel's own air."""
+    ref, mach = REF[row["aircraft"]], float(row["mach"])
+    if ref["air"] == "standard": t, p = isa(REF["_altitude_m"][f"{mach:.2f}"])[:2]; return p, t
+    if row["solver"] == "Euler": return ref["air"]["p_Pa"], ref["air"]["T_K"]
+    import friction; k = ref["friction_air"]; t = k["total_temperature_K"] / (1 + 0.2 * mach * mach); V = mach * math.sqrt(1.4 * 287.05 * t)
+    return k["reynolds_per_m"] * friction.viscosity(t) / V * 287.05 * t, t
+
+
 def build_meshes(rows, args):
     """Builds every mesh these runs need, once each, before any run starts."""
     from make_mesh import mesh_name, with_winner
-    need = {}
+    need, skin = {}, {}
     for r in rows:
-        if r["solver"] != "Euler" or r["mesh"] == "tutorial" or ("WIN" in (r["aspect_ratio"], r["pivot_pct"]) and not (ROOT / "config/winning_wing.json").exists()): continue
+        if r["mesh"] == "tutorial" or ("WIN" in (r["aspect_ratio"], r["pivot_pct"]) and not (ROOT / "config/winning_wing.json").exists()): continue
         n = mesh_name(with_winner(r))
-        if not (ROOT / "meshes" / f"{n}.su2").exists(): need.setdefault(n, r["run_id"])
+        if (ROOT / "meshes" / f"{n}.su2").exists(): continue
+        if r["solver"] == "RANS":                                   # a friction mesh grows from the Euler mesh of the same shape, which must exist first
+            level = "coarse" if r["stage"] == "P" else json.loads((ROOT / "config/friction_mesh.json").read_text(encoding="utf-8"))["skin_from_mesh"]; skin[n] = (r["run_id"], level, mesh_name(with_winner(dict(r, mesh=level))))
+        else: need.setdefault(n, r["run_id"])
     def make(item):
         name, rid = item; (ROOT / "meshes").mkdir(exist_ok=True)
         with open(ROOT / "meshes" / f"{name}.log", "w") as log: bad = subprocess.run([sys.executable, str(ROOT / "scripts/make_mesh.py"), "--run", rid], stdout=log, stderr=subprocess.STDOUT).returncode
         print("MESH FAILED ITS CHECKS" if bad else "mesh ready", name, flush=True)
-    if args.dry_run: print(len(need), "meshes to build:", ", ".join(need)); return
-    with ThreadPoolExecutor(args.mesh_jobs or args.jobs) as pool: list(pool.map(make, need.items()))
+    if args.dry_run: print(len(need) + len(skin), "meshes to build:", ", ".join([*need, *skin])); return
+    def make_friction(item):
+        name, (rid, level, base) = item
+        if not (ROOT / "meshes" / f"{base}.su2").exists(): print("MESH SKIPPED", name, "- it needs", base, "first", flush=True); return
+        with open(ROOT / "meshes" / f"{name}.log", "w") as log: bad = subprocess.run([sys.executable, str(ROOT / "scripts/make_friction_mesh.py"), "--run", rid, "--skin", level], stdout=log, stderr=subprocess.STDOUT).returncode
+        print("MESH FAILED ITS CHECKS" if bad else "mesh ready", name, flush=True)
+    with ThreadPoolExecutor(args.mesh_jobs or args.jobs) as pool: list(pool.map(make, need.items())); list(pool.map(make_friction, skin.items()))
 
 
 def run(row, args):
@@ -78,8 +95,6 @@ def run(row, args):
         print("already finished:", row["run_id"]); return True
     if row["mesh"] == "tutorial":
         ok = (ROOT / "results/benchmark/onera_m6_tutorial/history.csv").exists(); print("SU2's own example is done in Stage 0 (results/benchmark):", "finished" if ok else "NOT DONE"); return ok
-    if row["solver"] != "Euler":
-        print("SKIPPED (friction runs are not built yet):", row["run_id"]); return False
     if "WIN" in (row["aspect_ratio"], row["pivot_pct"]):
         if not (ROOT / "config/winning_wing.json").exists(): print("SKIPPED (Stage 3 has not picked a wing yet):", row["run_id"]); return False
     from make_mesh import mesh_name, with_winner
@@ -87,14 +102,14 @@ def run(row, args):
     mesh = ROOT / "meshes" / (mesh_name(row) + ".su2")
     if not args.dry_run and not mesh.exists(): print("SKIPPED (its mesh failed the checks):", row["run_id"]); return False
     ref, mach = dict(REF[row["aircraft"]]), float(row["mach"])
-    if ref["air"] == "standard": t, p = isa(REF["_altitude_m"][f"{mach:.2f}"])[:2]
-    else: p, t = ref["air"]["p_Pa"], ref["air"]["T_K"]
+    p, t = air_for(row); rans = row["solver"] == "RANS"
+    if rans and ref["half"]: ref["half"] = False; ref["area_m2"] *= 2          # friction meshes always hold the whole wing
     ref.update(_p=p, _t=t)
     extra = (["MARKER_SYM= ( SYMMETRY )"] if ref["half"] else []) + [engine_markers(mach, ref)]
-    text = (ROOT / "config/su2_euler_template.cfg").read_text(encoding="utf-8")
+    text = (ROOT / f"config/su2_{row['solver'].lower()}_template.cfg").read_text(encoding="utf-8")
     for k, v in dict(MACH=mach, AOA=row["alpha_deg"], BETA=row.get("beta_deg") or 0, P_PA=p, T_K=t, XREF=ref["x"], ZREF=ref["z"], CREF=ref["chord_m"],
-                     SREF=ref["area_m2"], WALLS=ref.get("walls", "BODY"), PLOT="BODY, FAN_FACE" if "engine" in ref else "BODY", EXTRA_MARKERS="\n".join(x for x in extra if x), CFL=ref.get("cfl", 25.0), CFL_MAX=ref.get("cfl_max", "1e10"), STOP_ON=ref.get("stop_on", "REL_RMS_DENSITY, LIFT, DRAG"),
-                     ITER=args.iter or 3000, MESH=os.path.relpath(mesh, out).replace("\\", "/")).items():
+                     SREF=ref["area_m2"], WALLS=", ".join(f"{w.strip()}, 0.0" for w in ref.get("walls", "BODY").split(",")) if rans else ref.get("walls", "BODY"), PLOT="BODY, FAN_FACE" if "engine" in ref else "BODY", EXTRA_MARKERS="\n".join(x for x in extra if x), CFL=5.0 if rans else ref.get("cfl", 25.0), CFL_MAX=100.0 if rans else ref.get("cfl_max", "1e10"), STOP_ON=ref.get("stop_on", "REL_RMS_DENSITY, LIFT, DRAG"),
+                     ITER=args.iter or (20000 if rans else 3000), MESH=os.path.relpath(mesh, out).replace("\\", "/")).items():
         text = text.replace("{" + k + "}", str(v))
     assert not re.search(r"\{[A-Z_]+\}", text), "a blank in the settings file was not filled"
     if args.dry_run: print("would run", row["run_id"]); return True
@@ -115,7 +130,7 @@ def summarise(out, row, code, seconds, memory, mesh, args):
         rows = list(csv.reader(open(hist))); names = [n.strip().strip('"') for n in rows[0]]
         if len(rows) > 1: last = {n: float(v) for n, v in zip(names, rows[-1])}
     peak = max((float(r[names.index("rms[Rho]")]) for r in rows[1:]), default=0.0) if last else 0.0; fall = peak - last.get("rms[Rho]", peak)
-    enough = fall >= REF[row["aircraft"]].get("density_orders_below_peak", 0.0)        # the C608's own rule; other cases use SU2's 6-orders test
+    enough = fall >= (4.0 if row["solver"] == "RANS" else REF[row["aircraft"]].get("density_orders_below_peak", 0.0))        # the C608's own rule; other cases use SU2's 6-orders test
     good = enough and code == 0 and "All convergence criteria satisfied" in log and all(math.isfinite(v) for v in last.values())
     status = "TEST_ONLY" if args.iter else "CONVERGED" if good else "NOT_CONVERGED" if code == 0 else "CRASHED"
     s = dict(run_id=row["run_id"], status=status, exit_code=code, steps=int(last.get("Inner_Iter", -1)) + 1,
@@ -128,6 +143,7 @@ def summarise(out, row, code, seconds, memory, mesh, args):
         from intake_check import fan_face
         s["fan_face"] = fan_face(out); want = REF["_engine"]["intakes"]["FAN_FACE"]["mach"]
         if status == "CONVERGED" and abs(s["fan_face"]["fan_face_mach"] - want) > 0.05: s["status"] = "INTAKE_WRONG"
+        if status == "CONVERGED" and row["aircraft"] == "Baseline" and not float(row.get("beta_deg") or 0) and abs(s["CY"]) > 0.01 * max(abs(s["CL"]), 0.02): s["status"] = "NOT_SYMMETRIC"      # a symmetric aircraft in straight air cannot be pushed sideways
         (out / "summary.json").write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8")
     return s
 

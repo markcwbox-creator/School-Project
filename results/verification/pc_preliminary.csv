@@ -1,0 +1,12 @@
+group,check,value,rule,result
+small tests,security rules,SECURITY RULES: PASS (39 project .py files scanned; downloads log verified),passes,PASS
+small tests,friction formula matches standard charts,Mach 2 / Mach 0 ratio: 0.745 (published charts: about 0.75),passes,PASS
+small tests,control method reproduces NASA's published aircraft,phase margin: 49.3 deg  PASS,passes,PASS
+same answer as the PC,ONERA coarse lift and drag,"0.2843, 0.01069",0.2843 and 0.01069 within 0.5%,PASS
+run finished,P_Baseline_M1.40_A+0_coarse,,CONVERGED,NOT DONE
+run finished,P_Oblique_AR8_P50_S60_M1.40_A+0_coarse,,CONVERGED,NOT DONE
+run finished,P_Baseline_M1.40_A+2_coarse,,CONVERGED,NOT DONE
+run finished,P_Oblique_AR8_P50_S60_M1.40_A+2_coarse,,CONVERGED,NOT DONE
+run finished,P_Baseline_M1.40_A+2_B+2_coarse,,CONVERGED,NOT DONE
+run finished,P_Oblique_AR8_P50_S60_M1.40_A+2_B+2_coarse,,CONVERGED,NOT DONE
+run finished,P_ONERA_M0.84_A+3.06_rans,,CONVERGED,NOT DONE

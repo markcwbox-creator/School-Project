@@ -12,7 +12,9 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 | Wing choice and mesh error | `pick_wing.py`, `mesh_check.py` | Both refuse to answer while runs are missing. Not yet run on full data |
 | Friction, lift and drag tables | `friction.py`, `aero_tables.py` | Friction matches standard charts. Tables tested with fake data |
 | Control method | `control_design.py` | Reproduces NASA's published oblique-wing F-8 response within 1%, and passes every rule on that aircraft |
-| Balance and control of our aircraft | `control.py` | Pilot runs in progress |
+| Balance and control of our aircraft | `control.py` | Preliminary tests only, see `15_Preliminary_Tests.md` |
+| Friction (RANS) runs | `make_friction_mesh.py`, `friction_check.py` | Meshes of the ONERA wing, F-8 and original C608 pass every cell check. Preliminary: no friction run has finished yet |
+| Setup verification on AWS | `verify_setup.py` | Written. It has never been run on AWS |
 | Engine table | `engine_table.py` | Fuel use within 1% of NASA and MIT at low speed |
 | 800-mile flight and uncertainty | `mission/fly.py`, `check_mission.py`, `uncertainty.py` | Tested with fake data. Independent checks within 1.2% |
 | AWS package | `aws/` | **Written but not tested.** It needs downloads that you have not approved yet |
@@ -22,7 +24,7 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 |---|---|---|
 | ONERA mesh error is 19%, limit 2% | The three meshes do not show a steady trend | Extra-fine run on AWS |
 | F-8 lift is 0.04 to 0.05 too high, limit 0.03 | Probably missing friction, not proven | Remaining 9 runs, then a friction run |
-| Friction (RANS) runs | The 7 runs are on the list, but the runner skips them | Use SU2's official ONERA friction mesh first. A C608 friction mesh is hard and may not work |
+| Friction (RANS) runs | The setup starts, but no run has been taken to the end | Stage 0B on AWS runs the ONERA one first. A C608 friction run needs about 32 GB of memory on the coarse skin and more on the medium skin |
 | Medium and fine C608 meshes | Never built. They may need more than 32 GB of memory | Build on AWS |
 | Uncertainty sizes in `config/mission.json` | Placeholders | Replace with the errors measured in Stages 1 to 5 |
 
@@ -42,11 +44,13 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 ## Decisions still open
 | # | Decision | My suggestion |
 |---|---|---|
-| 1 | The size of the fuel goal | 5%. With the placeholder errors, the 95% interval is roughly ±6%, so a goal below that cannot be proven unless Stages 1 to 5 show smaller errors |
+| 1 | The fuel goal | A saving large enough to measure, with no fixed percentage. With today's placeholder errors that means about 6%. Written this way in the procedure |
 | 2 | Balance point | Where the original C608 balances by itself at Mach 1.4 cruise |
 | 3 | Control surface sizes and limits | 25% ailerons, 30% rudder, ±20°, 60° per second |
 | 4 | Wing shape | The F-8 Ames wing and airfoils |
 | 5 | Cruise height | 53,200 ft, NASA's C608 condition |
+| 6 | When a C608 flow run counts | Density error at least 3 orders below its highest value (1,000 times smaller). The PC test runs land just either side of this line |
+| 7 | C608 cell count limit | 35%, because both aircraft must use the same cell sizes |
 
 **Check by hand before you submit:** open Lockheed Martin's X-59 product card and confirm "Max Design Gross Weight 25,000 lbs". Their site blocks automatic reading, so I only saw it through a search engine. The 8,700 lb fuel figure comes from a news article.
 

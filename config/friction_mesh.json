@@ -1,0 +1,8 @@
+{
+  "_readme": "How friction (RANS) meshes are made. The skin triangles come from the Euler mesh of the same shape. Thin prism layers are grown from them, and the rest of the air is filled with tetrahedra. PROPOSED.",
+  "skin_from_mesh": "medium", "y_plus_target": 1.0, "layer_growth_max": 1.25, "most_layers": 45,
+  "last_layer_to_skin_size": 0.5, "share_of_gap": 0.30, "least_view": 0.04,
+  "limits": {"y_plus_mean": 1.0, "y_plus_95pct": 2.0, "bad_prisms": 0},
+  "tetra_growth": {"ONERA": 0.18, "F8": 0.128, "Baseline": 0.095, "Oblique": 0.095},
+  "length_m": {"ONERA": 0.646, "F8": 1.414, "Baseline": 28.6, "Oblique": 28.6}
+}

@@ -1,0 +1,22 @@
+{
+  "mesh": "ONERA_rans",
+  "skin_from": "ONERA_coarse.su2",
+  "layers": 41,
+  "first_layer_m": 1.2633968070504334e-06,
+  "thinnest_first_layer_m": 1.2633968070504334e-06,
+  "squeezed_points_pct": 0.0,
+  "worst_growth": 1.25,
+  "prisms": 2008180,
+  "tetrahedra": 366312,
+  "cells": 2374492,
+  "points": 1078527,
+  "worst_tetra_quality": 0.15304,
+  "poor_tetra_pct": 0.0,
+  "worst_view_angle_deg": 82.9,
+  "checks": {
+    "no folded prisms": "PASS",
+    "no inverted tetrahedra": "PASS",
+    "under 0.1% poor tetrahedra": "PASS",
+    "layers grow by 1.25 or less": "PASS"
+  }
+}

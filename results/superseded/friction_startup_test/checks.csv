@@ -1,0 +1,6 @@
+run,check,value,limit,result
+P_ONERA_M0.84_A+3.06_rans,run finished normally,TEST_ONLY,CONVERGED,FAIL
+P_ONERA_M0.84_A+3.06_rans,average y+,4.18,1.0,FAIL
+P_ONERA_M0.84_A+3.06_rans,y+ that 95% of the skin stays under,4.42,2.0,FAIL
+P_ONERA_M0.84_A+3.06_rans,drag: ONERA_fine Euler 0.01073 + friction 0.00565 against RANS 0.29601,-94.5%,10%,FAIL
+P_ONERA_M0.84_A+3.06_rans,lift: Euler 0.2852 against RANS 0.2717,+0.0135,0.03,PASS

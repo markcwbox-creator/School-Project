@@ -22,7 +22,7 @@ def add(stage, body, model, solver, mesh, mach, sweep, alpha, ar="", pivot="", n
 MAIN = E["main_mesh"]; o = E["onera_m6"]
 for mesh in ("tutorial", "coarse", "medium", "fine", "extrafine"):
     add("1", "ONERA", "ONERA_M6", "Euler", mesh, o["mach"], "", o["alpha_deg"])
-add("1", "ONERA", "ONERA_M6", "RANS", "official_rans", o["mach"], "", o["alpha_deg"])
+add("1", "ONERA", "ONERA_M6", "RANS", "rans", o["mach"], "", o["alpha_deg"])
 
 for c in E["f8_cases"]:             # angles the wind tunnel actually measured
     for a in c["alpha_deg"]:
@@ -84,6 +84,7 @@ with open(out, "w", encoding="utf-8", newline="") as fh:
 main_rows, rows = rows, []
 for a, beta in ((0, 0), (2, 0), (2, 2)):
     add("P", "Baseline", "C608", "Euler", "coarse", 1.40, "", a, beta=beta); add("P", "Oblique", "C608", "Euler", "coarse", 1.40, 60, a, 8, 50, beta=beta)
+add("P", "ONERA", "ONERA_M6", "RANS", "rans", o["mach"], "", o["alpha_deg"])
 with open(ROOT / "runs/planned/pilot_runs.csv", "w", encoding="utf-8", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 rows = main_rows

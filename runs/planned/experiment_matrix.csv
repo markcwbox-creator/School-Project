@@ -4,7 +4,7 @@ run_id,stage,aircraft,solver,mesh,cells_millions,mach,sweep_deg,alpha_deg,beta_d
 1_ONERA_M0.84_A+3.06_medium,1,ONERA,Euler,medium,0.55,0.8395,,3.06,0,,,
 1_ONERA_M0.84_A+3.06_fine,1,ONERA,Euler,fine,1.5,0.8395,,3.06,0,,,
 1_ONERA_M0.84_A+3.06_extrafine,1,ONERA,Euler,extrafine,3.75,0.8395,,3.06,0,,,
-1_ONERA_M0.84_A+3.06_official_rans,1,ONERA,RANS,official_rans,,0.8395,,3.06,0,,,
+1_ONERA_M0.84_A+3.06_rans,1,ONERA,RANS,rans,,0.8395,,3.06,0,,,
 2_F8_S60_M1.40_A+0.06_medium,2,F8,Euler,medium,2.7,1.4,60,0.06,0,,,
 2_F8_S60_M1.40_A+1.99_medium,2,F8,Euler,medium,2.7,1.4,60,1.99,0,,,
 2_F8_S60_M1.40_A+4.06_medium,2,F8,Euler,medium,2.7,1.4,60,4.06,0,,,

@@ -58,13 +58,14 @@ def gci(values, cells):
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True); lines, runs = [], {}; levels = ["coarse", "medium", "fine"]
     if (ROOT / "results/runs/1_ONERA_M0.84_A+3.06_extrafine/summary.json").exists(): levels.append("extrafine")
-    for level in levels:
-        s, rows = compare(f"1_ONERA_M0.84_A+3.06_{level}"); runs[level] = s
+    friction = ["rans"] if (ROOT / "results/runs/1_ONERA_M0.84_A+3.06_rans/summary.json").exists() else []      # the friction run is checked against the tunnel, but is not part of the mesh-error sum
+    for level in levels + friction:
+        limit = 0.07 if level == "rans" else 0.10; s, rows = compare(f"1_ONERA_M0.84_A+3.06_{level}"); runs[level] = s
         if s["status"] != "CONVERGED": sys.exit(f"{level} run is {s['status']}")
         with open(OUT / f"pressure_{level}.csv", "w", newline="", encoding="utf-8") as fh:
             c = csv.writer(fh); c.writerow(["station", "y_over_b", "x_over_c", "side", "Cp_tunnel", "Cp_simulation", "difference", "use"]); c.writerows(rows)
         far = [abs(r[6]) for r in rows if r[7] == "counted"]; mean, all_ = float(np.mean(far)), float(np.mean([abs(r[6]) for r in rows]))
-        lines.append([f"{level}: mean Cp error away from shock", round(mean, 4), "0.10 or less", "PASS" if mean <= 0.10 else "FAIL"])
+        lines.append([f"{level}: mean Cp error away from shock", round(mean, 4), f"{limit:.2f} or less", "PASS" if mean <= limit else "FAIL"])
         lines.append([f"{level}: mean Cp error, every point", round(all_, 4), "information", ""])
         lines += [[f"{level}: station {k} mean Cp error away from shock", round(float(np.mean([abs(r[6]) for r in rows if r[0] == k and r[7] == "counted"])), 4), "information", ""] for k in range(1, 8)]
     three = levels[::-1][:3]; medium = three[1]                        # the finest three meshes

@@ -129,26 +129,20 @@ def f8(sweep=0.0, **_):
 
 # ---------------------------------------------------------------- C608
 def engine_faces(tags):
-    """Names the C608's fan face, exhausts and inside duct walls. They are not counted as aircraft drag."""
-    names = {}
+    """Names the C608's fan face, exhausts and inside walls (DUCT). Inside walls are not counted as aircraft drag.
+    The list of inside panels is in config/engine_panels.json, made by scripts/find_engine_panels.py."""
+    names, listed = {}, json.loads((ROOT / "config/engine_panels.json").read_text(encoding="utf-8"))["inside"]
+    known = [(np.array(p["centre_m"]), p["area_m2"]) for p in listed] + [(np.array(p["centre_m"]) * [1, 0, 1], 2 * p["area_m2"]) for p in listed if p["centre_m"][1] > 1e-3]      # a left and right panel may be merged into one
     for t in tags:
-        c = np.array(occ.getCenterOfMass(2, t)); a = occ.getMass(2, t); b = gmsh.model.getBoundingBox(2, t)
+        c = np.array(occ.getCenterOfMass(2, t)); a = occ.getMass(2, t)
         if gmsh.model.getType(2, t) == "Plane" and abs(a - 0.487) < 0.01:
             if abs(c[0] - 23.90) < 0.05: names[t] = "FAN_FACE"; continue
             if abs(c[0] - 26.42) < 0.05: names[t] = "ENGINE_EXHAUST"; continue
-        if gmsh.model.getType(2, t) == "Plane" and abs(c[0] - 27.013) < 0.02 and abs(c[2] + 0.55) < 0.05:
-            names[t] = "BYPASS_EXHAUST"; continue
-        for x0, z0, x1, z1 in ((21.30, 0.39, 23.90, -0.148), (26.42, -0.261, 27.80, -0.300)):
-            if b[0] > x0 - 0.15 and b[3] < x1 + 0.15 and abs(c[1]) < 0.5:
-                lo, hi = gmsh.model.getParametrizationBounds(2, t)
-                p = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]
-                q, n = np.array(gmsh.model.getValue(2, t, p)), np.array(gmsh.model.getNormal(t, p))
-                axis = z0 + (q[0] - x0) / (x1 - x0) * (z1 - z0); out = np.array([0, q[1], q[2] - axis])
-                if np.linalg.norm(out) < 0.46 and n @ out * SIGN.get(t, 1) < 0: names[t] = "DUCT"
+        if gmsh.model.getType(2, t) == "Plane" and abs(c[0] - 27.013) < 0.02 and abs(c[2] + 0.55) < 0.05: names[t] = "BYPASS_EXHAUST"; continue
+        if any(np.abs(c - q).max() < 0.004 and abs(a - k) < 0.002 for q, k in known): names[t] = "DUCT"
+    total = lambda n: sum(occ.getMass(2, t) for t, k in names.items() if k == n); want = sum(p["area_m2"] for p in listed)
+    assert abs(total("DUCT") / want - 1) < 0.002 and abs(total("BYPASS_EXHAUST") - 0.0179) < 0.001 and total("FAN_FACE") and total("ENGINE_EXHAUST"), f"engine panels not all found: inside area {total('DUCT'):.4f}, expected {want:.4f}"
     return names
-
-
-SIGN = {}                                                              # +1 if a face's CAD normal points into the air
 
 
 def c608_baseline(**_):

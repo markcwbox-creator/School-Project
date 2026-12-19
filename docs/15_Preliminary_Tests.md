@@ -1,0 +1,36 @@
+# Preliminary tests on the personal computer
+
+**Everything here is preliminary. It is not part of the procedure and it verifies nothing.** The real verification is Stage 0B, on AWS.
+
+These runs were done on 17 and 18 December 2026 on an 8-core laptop, mostly on coarse meshes, to find mistakes in the scripts. **They are not results of the experiment**, and no conclusion about either aircraft may be drawn from them. They are listed so that every problem found is on record.
+
+### ONERA M6 wing (Stage 1 method)
+
+| Mesh | Cells | Lift | Drag | Average pressure error away from the shock |
+|---|---|---|---|---|
+| Coarse | 203,781 | 0.2843 | 0.01069 | 0.080, PASS |
+| Medium | 522,671 | 0.2784 | 0.01049 | 0.066, PASS |
+| Fine | 1,379,700 | 0.2852 | 0.01073 | 0.061, PASS |
+
+*Correction:* the first version of these pressure errors (0.095, 0.080, 0.075) was wrong, because the comparison script misread how SU2 scales pressure. The script was fixed the same day and now checks that the pressures add up to SU2's own lift and drag.
+
+**The mesh-error rule FAILED:** 19% for lift (limit 2%) and 13% for drag (limit 5%). Lift goes down and then up as the mesh gets finer, so the method cannot estimate the error properly. The actual spread between the three meshes is 2.4% for lift and 2.3% for drag. The cause is the shock wave: it becomes sharper and moves backward on each finer mesh, from about 53% to 55.5% of the chord at mid-span. The three meshes are therefore still too coarse for this test. The extra-fine mesh was added to the experiment because of this.
+
+### F-8 oblique-wing aircraft (Stage 2 method)
+
+Two coarse-mesh runs at Mach 1.40 and 60° sweep:
+
+| Angle | Lift: simulation / tunnel | Difference (limit 0.03) | Drag at the same lift (limit 10%) |
+|---|---|---|---|
+| 0.06° | 0.072 / 0.033 | +0.039, **FAIL** | 8.8% low, PASS |
+| 1.99° | 0.183 / 0.136 | +0.047, **FAIL** | 10.5% low, **FAIL** |
+
+The wing's mounting angle is not the cause: at 65° sweep the model gives 0.02° of incidence and 9.97° of bank, and NASA's report says 0.0° and 10°. The extra lift is on the rear half of the wing. The likely cause is missing friction, because slow air collects on that half of a real oblique wing. This is not proven. The other possible causes are the coarse mesh and the approximate body. The medium and fine runs will test the mesh, and a friction run on AWS would test the main explanation.
+
+### Engine table (Stage 6 method)
+
+RCAIDE's own model was tried first. It has two separate, narrowing nozzles, while NASA's engine mixes its exhaust in one nozzle, and its fuel use was 24% too high. Fuel use within 1% at all of these checks, PASS. Sea-level thrust 9% low when standing still, PASS, and 11% low at Mach 0.25, **FAIL**. That point is a takeoff speed, which this study does not fly. Three versions were needed after RCAIDE's model failed. Every attempt is saved in `results/engine/`.
+
+### C608 (Stages 3 to 4B methods)
+
+All C608 runs made before 18 December 2026, 21:20 are **void**. Some walls inside the engine were counted as outside skin, on one side only. The balance test found it: the symmetric original needed 44° of rudder to fly straight. The old numbers are kept in `results/superseded/engine_walls_error/`. The runs are being repeated with the correction.

@@ -10,6 +10,14 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-18 21:35 | change | Procedure and Materials rewritten so they can be pasted. Test notes moved to 15_Preliminary_Tests.md | User | none |
+| 2026-12-18 21:35 | rule change | Goal changed from 5% to a saving large enough to measure | User asked for a goal that is measurable and realistic | Conclusion wording only. The test itself, a 95% interval, is the same |
+| 2026-12-18 21:28 | rule change | New rejection rule: the symmetric C608 may not be pushed sideways by more than 1% of its lift | Catches the engine wall error and errors like it | All later C608 runs |
+| 2026-12-18 21:28 | change | Stage 0B added: 8 check runs on AWS with a pass or fail list (scripts/verify_setup.py) | User: verify that the setup makes sense on real AWS runs | New stage. Never run yet |
+| 2026-12-18 21:27 | error | First version of the engine fix stopped the oblique mesh build | On the oblique aircraft the shape cutter joins two mirrored nozzle panels into one. The check now compares the total inside area | No results. The mesh was rebuilt |
+| 2026-12-18 21:20 | error | Some engine inside walls were counted as outside skin, on one side only | Claude's labelling used the panel directions stored in the CAD file, which differ between left and right. Found because the symmetric C608 needed 44 degrees of rudder | ALL C608 forces before this time are wrong (lift, drag and side force, both aircraft). They were pilot runs only. ONERA and F-8 have no engine and are not affected. Fixed with a listed set of panels and a permanent left-right check on every mesh |
+| 2026-12-18 20:35 | user decision | Nothing from the PC counts as a verification. Preliminary only. Verification is done on AWS as its own stage | User | none |
+| 2026-12-18 19:46 | change | Friction (RANS) mesh maker and runner added. Meshes pass every cell check on ONERA, F-8 and C608 | User asked for friction runs | none |
 | 2026-12-18 18:54 | failed check | Pilot run of the original C608 at 0 deg missed the stopping rule: 2.95 orders, limit 3 | Lift and drag were steady. The rule was not changed | Pilot only |
 | 2026-12-18 17:50 | setting | Control strength set to 3 after trying 10, 7, 5, 4, 3, 2 and 1.5 on NASA's F-8 only. Then frozen | First value gave 28 deg phase margin (limit 45). Value 3 gives 49 | Before any C608 control result |
 | 2026-12-18 17:45 | check | Control method reproduces NASA's uncontrolled oblique-wing F-8: 52.25 deg of bank against 52 | Test of Claude's script on published data | none |
@@ -35,6 +43,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-18 19:42:45 | [b37b5d7](https://github.com/markcwbox-creator/School-Project/commit/b37b5d7ff7b779de4fa1b49afcec400fd3b3f730ecdea1fc9602c55cec6bf7bb) | Balance and automatic control for every aircraft; equal wetted wing area; 264-run plan; change log | 45 files, 2024 insertions, 739 deletions |
 | 2026-12-18 04:18:49 | [5b57abc](https://github.com/markcwbox-creator/School-Project/commit/5b57abc8edd26182d99aa60412a9a1d36719c747ad600bdeed79c2d4402023b9) | First finished C608 runs for both aircraft; fixed fan-face pressure; C608 stopping rule | 21 files, 888 insertions, 38 deletions |
 | 2026-12-18 02:40:05 | [382beb7](https://github.com/markcwbox-creator/School-Project/commit/382beb73c0d065d076f1a2f5cb915f366b931afa58d68cefef7b0d18c723857e) | Build the stack: shapes, meshes, runner, wind-tunnel checks, engine, mission, uncertainty, AWS package | 81 files, 7278 insertions, 76 deletions |
 | 2026-12-17 23:25:14 | [f92a68c](https://github.com/markcwbox-creator/School-Project/commit/f92a68c21c27cbf810bbda03f2498274af4c58d8d9c2a967111dd10bec95a061) | Wing goes below the body; add Stage 3B above-body test of that choice (241 runs) | 7 files, 69 insertions, 11 deletions |

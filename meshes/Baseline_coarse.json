@@ -1,6 +1,6 @@
 {
   "mesh": "Baseline_coarse",
-  "aircraft_skin_m2": 225.09912,
+  "aircraft_skin_m2": 216.48598,
   "size_factor": 1.4,
   "cells": 1061414,
   "target_cells": 1500000,
@@ -14,18 +14,20 @@
   "inverted_cells": 0,
   "poor_cells_pct": 0.0938,
   "faces": {
-    "BODY": 609,
+    "BODY": 589,
     "FARFIELD": 1,
-    "DUCT": 19,
+    "DUCT": 39,
     "BYPASS_EXHAUST": 2,
     "FAN_FACE": 1,
     "ENGINE_EXHAUST": 1
   },
+  "sideways_skin_imbalance_pct": 0.0,
   "checks": {
     "cells within 35% of target": "PASS",
     "skin area within 0.5%": "PASS",
     "volume within 0.5%": "PASS",
     "no inverted cells": "PASS",
-    "under 0.1% poor cells": "PASS"
+    "under 0.1% poor cells": "PASS",
+    "skin faces left and right equally (0.1%)": "PASS"
   }
 }
