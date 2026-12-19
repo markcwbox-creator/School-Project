@@ -10,14 +10,14 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 | 0B | Verify the setup on AWS | Nothing (pass or fail) | Gmsh, SU2 | 8 checks |
 | 1 | Validate on the ONERA M6 wing | Accuracy | Gmsh, SU2 | 6 |
 | 2 | Validate on the F-8 oblique-wing aircraft | Accuracy | Gmsh, SU2 | 12 |
-| 3 | Shape and choose the oblique wing | Lowest drag at cruise lift | Gmsh, SU2, Python | 152 |
+| 3 | Shape and choose the oblique wing | Lowest drag at cruise lift | Gmsh, SU2, Python | 220 |
 | 3B | Test the wing above the body | Nothing (one comparison) | Gmsh, SU2, Python | 3 |
 | 4 | Main test of both aircraft | Nothing (equal treatment) | Gmsh, SU2 | 158 |
 | 4B | Balance and control | Smallest control movement | Python | 0 |
 | 5 | High-resolution spot checks | Smallest known error | Gmsh, SU2 | 9 |
 | 6 | Turn drag into fuel burned | Lowest drag sweep at each speed | RCAIDE, Python | 0 |
 | 7 | Uncertainty | Confidence in the fuel difference | RCAIDE, Python | 0 |
-| **Total** | | | | **340** (333 Euler, 7 RANS) |
+| **Total** | | | | **408** (401 Euler, 7 RANS) |
 
 ## Order of work and stop points
 
@@ -25,7 +25,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 2. **Stop point.** Before each stage, `gate.py` reads the saved checks. If one needed check failed or is missing, the next stage does not start.
 3. **Part B, the experiment (Stages 3 to 7).** Starts only when every Part A check has passed.
 4. Inside Stages 1 and 2, runs go from the cheapest mesh to the most expensive. The stage stops at the first level with a run that cannot be used.
-5. After Stage 3, read the results before starting Stage 4, which is about two thirds of the Euler work.
+5. After Stage 3, read the results before starting Stage 4, which is about 60% of the Euler work and tests every speed up to Mach 1.40.
 6. Going past a failed check needs a written reason: `OVERRIDE="reason" sh aws/run_stage.sh 3`. The reason is saved in `results/gate_overrides.csv` and reported.
 7. If a check fails, find the cause before paying for more runs:
 
@@ -63,7 +63,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
    - **Engine script:** makes a table of thrust and fuel flow. **Pass:** fuel use is within 5% of NASA's two sea-level values and of the MIT table on average.
 6. **Saved:** `results/benchmark`, `results/first_test`, `results/engine`.
 
-- **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); McKinney (2010); Hunter (2007); Clark et al. (n.d.); Python Software Foundation (n.d.); Docker, Inc. (n.d.); Anthropic (2026); NASA Glenn Research Center (n.d.-b); Koenig & Fishbach (1972); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
+- **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); McKinney (2010); Hunter (2007); Clark et al. (n.d.); Python Software Foundation (n.d.); Docker, Inc. (n.d.); Anthropic (2026); NASA Glenn Research Center (n.d.-b); Koenig & Fishbach (1972); Pantalone et al. (2016); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
 
 ## Stage 0B: Verify the setup on AWS
 
@@ -172,7 +172,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 - **Optimizing for:** lowest drag at the lift needed for level flight
 - **Software:** Gmsh, SU2, Python (`wing_design.py`, `shapes.py`, `friction.py`, `control.py`, `pick_wing.py`)
 - **Goes in:** NASA's C608 shape file; published oblique-wing shapes; 22 aspect ratios; 3 pivots
-- **Runs:** 152, all Euler on the coarse mesh
+- **Runs:** 220, all Euler on the coarse mesh
 
 1. Gmsh removes the original wing from NASA's C608 file, 0.52 m from the centerline on each side.
 2. Gmsh builds each oblique wing:
@@ -198,7 +198,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 6. **Aspect ratio.** SU2 runs the shaped wing at Mach 1.40 with aspect ratios 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18 and 20. Number 10 is already done (21 × 4 = 84 runs).
 7. ==Aspect ratios above 13 are run and reported but cannot be chosen (D14).== A longer wing is heavier and bends more, and this study gives every wing the same weight.
    - `pick_wing.py` also reports how fast each wing's pressure drag grows with lift. This is K in CD = CDmin + K × (CL − CL0)², fitted to the four angles. Longer wings should have a smaller K (NASA Glenn Research Center, n.d.-a). At Mach 1.40, K includes wave drag from lift, so it is not induced drag alone.
-8. `pick_wing.py` keeps the 5 aspect ratios with the least drag. SU2 runs them at Mach 0.90 and 30° sweep (20 runs).
+8. SU2 runs all 22 aspect ratios again at Mach 0.90 and 30° sweep, where induced drag is a larger part of the total (22 × 4 = 88 runs).
 9. **Pivot.** SU2 runs the best aspect ratio with the pivot at 50% and 75% of the center chord, at both speeds (16 runs). 60% is already done. The percentage is measured from the back edge toward the cockpit.
 10. In every step, `friction.py` adds friction drag, and `control.py` adds the drag of the control surfaces that stop rolling and pitching.
 11. `pick_wing.py` finds each wing's drag at the lift needed for level flight:
@@ -208,7 +208,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
     - It can be balanced with ==20° (D7)== of control movement or less.
     - It has the lowest drag at Mach 1.40. ==In the final choice, if wings are within 2%, the one with the least drag at Mach 0.90 wins (D12).==
 13. A wing that cannot fly or gives no usable result is reported, not hidden.
-14. **Comes out:** one wing, with its airfoil, outline, twist, mounting angle, aspect ratio and pivot. The same wing is used in every later stage.
+14. **Comes out:** one wing, with its airfoil, outline, twist, mounting angle, aspect ratio and pivot. Stage 4 tests this wing and the original C608 at all nine speeds, from Mach 0.40 to 1.40.
 15. **Saved:** `results/stage3/` (a table for every step), `config/wing_shape.json`, `config/shortlist.json`, `config/winning_wing.json`.
 
 - **Sources:** Graham et al. (1973); Kennelly et al. (1990, 1999); Liu et al. (2026); Park & Carter (2021); NASA Glenn Research Center (n.d.-a); Hopkins (1972); Mason (n.d.)
@@ -413,7 +413,7 @@ Every row is one condition. Runs = wings × angles × repeats. The number in bra
 | 3 (5d) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Mounted at 2° | 10 | 60 | 4 |
 | 3 (5d) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Mounted at 4° | 10 | 60 | 4 |
 | 3 (6) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped | 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20 | 60 | 84 |
-| 3 (8) | Oblique C608 | Euler | Coarse | 0.90 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Shaped | Best 5 | 60 | 20 |
+| 3 (8) | Oblique C608 | Euler | Coarse | 0.90 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Shaped | 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20 | 60 | 88 |
 | 3 (9) | Oblique C608 | Euler | Coarse | 0.90 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Shaped | Best | 50, 75 | 8 |
 | 3 (9) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped | Best | 50, 75 | 8 |
 | 3B | Oblique C608, wing above | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | Winner | 1 |
@@ -477,7 +477,7 @@ Every row is one condition. Runs = wings × angles × repeats. The number in bra
 | 5 | Oblique C608 | Euler | Fine | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | Winner | 1 |
 | 5 | Original C608 | RANS | Friction layers | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | – | 1 |
 | 5 | Oblique C608 | RANS | Friction layers | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | Winner | 1 |
-| **Total** | | | | | | | | | | | | **340** |
+| **Total** | | | | | | | | | | | | **408** |
 
 # Sources (APA 7)
 
@@ -538,6 +538,8 @@ NASA Glenn Research Center. (n.d.-a). *Induced drag coefficient*. https://www.gr
 NASA Glenn Research Center. (n.d.-b). *Inlet performance*. https://www.grc.nasa.gov/www/K-12/airplane/inleth.html
 
 National Oceanic and Atmospheric Administration, National Aeronautics and Space Administration, & United States Air Force. (1976). *U.S. standard atmosphere, 1976* (NOAA-S/T 76-1562; NASA-TM-X-74335). U.S. Government Printing Office.
+
+Pantalone, G., de la Rosa Blanco, E., & Willcox, K. (2016). *TASOPT engine model development* (Report No. PARTNER-COE-2016-004). Partnership for AiR Transportation Noise and Emissions Reduction. https://ascent.aero/documents/2020/02/tasopt-engine-model-development.pdf/
 
 Park, M. A., & Carter, M. B. (2021). *Nearfield summary and analysis of the third AIAA sonic boom prediction workshop C608 low boom demonstrator* (AIAA 2021-0345). AIAA Scitech 2021 Forum. https://doi.org/10.2514/6.2021-0345
 

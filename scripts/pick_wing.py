@@ -1,6 +1,6 @@
 """Stage 3: shapes and chooses the oblique wing, one question at a time.
   python scripts/pick_wing.py shape1 | shape2 | shape3 | shape4     airfoil, outline, twist, mounting angle   -> config/wing_shape.json
-  python scripts/pick_wing.py ratio                                 the aspect ratios worth a second look       -> config/shortlist.json
+  python scripts/pick_wing.py ratio                                 the best aspect ratio, for the pivot runs      -> config/shortlist.json
   python scripts/pick_wing.py final                                 aspect ratio and pivot                      -> config/winning_wing.json
 Rule: least total drag (pressure + friction + balance) at the lift needed for level flight at Mach 1.40. In the final choice, designs within 2% are separated by drag at Mach 0.90.
 Every design and its numbers are saved in results/stage3/, including the ones that could not fly."""
@@ -73,6 +73,6 @@ if __name__ == "__main__":
         ok = [t for t in ok if t["wing"] == best and low <= t["aspect_ratio"] <= high]; n = RULE["shortlist"]; assert len(ok) >= n, f"only {len(ok)} aspect ratios can fly"
         write("shortlist.json", aspect_ratios=[f"{t['aspect_ratio']:g}" for t in ok[:n]], _from="results/stage3/aspect_ratios.csv")
     else:
-        found, trouble = designs(SHAPE_STAGES + ("3", "3T", "3P")); found = {w: d for w, d in found.items() if 0.9 in d}
-        ok = save("final_choice", judge(found, trouble, [1.4, 0.9], cg)); least = ok[0]["CD_M1.40"]; close = [t for t in ok if t["CD_M1.40"] <= 1.02 * least]; win = min(close, key=lambda t: t["CD_M0.90"])
+        found, trouble = designs(SHAPE_STAGES + ("3", "3T", "3P")); found = {w: d for w, d in found.items() if 0.9 in d}; low, high = RULE["aspect_ratio_range_that_may_win"]
+        ok = [t for t in save("final_choice", judge(found, trouble, [1.4, 0.9], cg)) if low <= t["aspect_ratio"] <= high]; assert ok, "no wing inside the allowed aspect ratios can fly"; least = ok[0]["CD_M1.40"]; close = [t for t in ok if t["CD_M1.40"] <= 1.02 * least]; win = min(close, key=lambda t: t["CD_M0.90"])
         write("winning_wing.json", aspect_ratio=f"{win['aspect_ratio']:g}", pivot_pct=f"{win['pivot_pct']:g}", wing=win["wing"], _from="results/stage3/final_choice.csv", _designs_within_2_percent=len(close))

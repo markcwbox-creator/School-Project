@@ -78,8 +78,17 @@
 | Longer wings have less induced drag | NASA Glenn Research Center (n.d.-a) | Paragraph starting "The aspect ratio is" | Read. "Long, slender, high aspect ratio wings have lower induced drag than short, thick, low aspect ratio wings." |
 | Engine inlet pressure loss | NASA Glenn Research Center (n.d.-b) | Line "Mil. Spec., M > 1" | Read. The same formula as ours |
 | Engine calculation method | Koenig & Fishbach (1972) | – | **Check first.** A free NASA report on matching engine parts. Our script is simpler: part efficiencies stay constant. It was written from general engine theory, not copied from this report |
-| Engine part efficiencies (seven numbers) | **No source** | `config/engine.json`, "assumed_PROPOSED" | Normal values chosen by Claude, because NASA does not publish this engine's. Checked against NASA's and MIT's results |
-| F-8 tail airfoil NACA 65A006 | Loftin (1948) | Table for NACA 65A006 | **Check first. The 15 points in `scripts/shapes.py` were typed from memory by Claude.** Compare them before Stage 2 |
+| Which real engine NASA's is based on | Berton et al. (2020) | p. 2, paragraph starting "For an early market entrant" | Read. The CFM56-7B27 |
+| Turbine efficiency 0.90 (polytropic) | Pantalone et al. (2016) | p. 64, Table 24, "737-800 Engine Parameters for TASOPT input file" | Read. Both CFM56-7B27 turbines are 0.90 in MIT's model. The maker's own figures are secret, so this is a model value, not a measurement |
+| Compressor efficiency 0.876, worked out from NASA's table | Pantalone et al. (2016) | p. 64, Table 24 | Read. Theirs are 0.91 (fan), 0.90 and 0.89, so ours is 1 to 3 points lower |
+| Mach number 0.45 in the bypass opening | Berton et al. (2020) | p. 3, paragraph about mixing the streams | Read. NASA only says below 0.5 |
+| Burner efficiency 0.995, burner pressure 0.95, shaft efficiency 0.99, nozzle 0.985, fuel energy 43.1 MJ/kg | **No source yet** | `config/engine.json` | Likely source: NASA CR-168219 (General Electric's Energy Efficient Engine), https://ntrs.nasa.gov/citations/19900019242. A person has to open it |
+
+**How much do these engine numbers matter?** Each was changed by a likely error (about 1 point). Fuel per thrust at Mach 1.40 does not change, because it is fixed to NASA's value. At Mach 1.20 it changes by 0.5% or less, at Mach 0.90 by 1.5% or less, and at Mach 0.50 by 2.1% or less. The nozzle number matters most. Both aircraft use the same engine, so most of this cancels in the comparison.
+
+| More sources | Source | Where | Status |
+|---|---|---|---|
+| F-8 tail airfoil NACA 65A006 | Loftin (1948) | p. 6, Figure 2(d), table "NACA 65A006 basic thickness form" | Read (copy sent by the user). Every point in `scripts/shapes.py` matches. Only the tail end differs: 0 instead of 0.013, so the shape closes |
 | Flap effect below Mach 1 | Glauert (1927) | – | **Check first** |
 | Flap effect above Mach 1 (flap length ÷ chord) | **No source** | `scripts/control.py`, `flap` | Simple supersonic theory. Needs a source or a decision |
 | How SU2 calculates the flow between cells (JST) | Jameson et al. (1981) | – | **Check first.** Cited as the source of the method |

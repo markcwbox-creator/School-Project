@@ -10,6 +10,9 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 13:03 | finding | The turbine efficiency (0.90) matches a published model of the CFM56-7B27, the engine NASA started from. Five engine numbers still have no source | The user asked for real values from a comparable engine | None. Effect on fuel per thrust: 0 at Mach 1.40, up to 2.1% at Mach 0.50 |
+| 2026-12-19 13:03 | change | All 22 aspect ratios are now also tested at Mach 0.90, not only the best 5 | The user wants the wings tested at more speeds, up to Mach 1.40 | No results. 340 runs become 408 |
+| 2026-12-19 13:03 | check | The F-8 tail points match NACA Report 903, p. 6 | The user sent the report | None. The shape was already right |
 | 2026-12-19 12:32 | change | Sources added for every program and method used. Stage 3 now also reports drag from lift for every wing | The user asked for citations, and said aspect ratio and induced drag are part of the point of the study | No results. The choosing rule is the same |
 | 2026-12-19 12:32 | finding | Numbers without a source found: F-8 tail airfoil points typed from memory, seven engine efficiencies, and the supersonic flap rule. Listed in document 18 | The user asked for everything used to be cited | The tail points must be checked before Stage 2 |
 | 2026-12-19 12:32 | check | The friction formula has the same equations as NASA TN D-6945 and matches its Figure 4(h) within 2% at Mach 0, 1 and 2 | The user sent the report | None |
@@ -76,6 +79,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 12:38:25 | [7b53140](https://github.com/markcwbox-creator/School-Project/commit/7b53140ddaf083b243c1c65997aacf949da75027278380d4a96d24a7c1a45c9e) | Cite every program and method used, check friction against NASA TN D-6945, report drag growth with lift | 16 files, 95 insertions, 32 deletions |
 | 2026-12-19 02:31:02 | [6dd049f](https://github.com/markcwbox-creator/School-Project/commit/6dd049f9aef1bb031960c97b71945ab8f9cf9c608879615064a3840cffb902f1) | Add preliminary shaped-wing comparison and correct outdated text | 11 files, 611 insertions, 2 deletions |
 | 2026-12-19 02:00:08 | [d29f205](https://github.com/markcwbox-creator/School-Project/commit/d29f20518d1d39d56ff36f3d5f7ff06262971aeff2eb88ef1b12a6a68d195d14) | Shape the wing from published designs, restore all 22 aspect ratios, replace paid sources with free ones | 32 files, 943 insertions, 521 deletions |
 | 2026-12-19 01:25:46 | [6f8dce5](https://github.com/markcwbox-creator/School-Project/commit/6f8dce5ea07d0d8446a4f31a4c1eefb9f6fce9154de7ac719bbf33b39e353dda) | Materials in paragraph form with official download addresses; setup records real versions | 14 files, 78 insertions, 67 deletions |

@@ -28,3 +28,6 @@ results*/runs/**/forces_breakdown.dat
 results_pc/test_fake/
 tools/downloads/rcaide_tutorial_tree/
 *.part
+
+# report without a stated license: read here, not republished
+docs/papers/engine/PARTNER*

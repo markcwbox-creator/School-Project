@@ -46,7 +46,7 @@ for t in ("0", "F"): design("3A3", ref_ar, ref_p, f"BEST:twist={t}", f"twist{t}"
 for i in W["mount_angles_deg"]: design("3A4", ref_ar, ref_p, f"BEST:mount={i}", f"mount{i}", fast)       # step 4: mounting angle
 for ar in s["aspect_ratios"]:                                                                             # step 5: every aspect ratio. The shaping one is already done.
     if ar != ref_ar: design("3", ar, ref_p, "BEST", "", fast)
-for k in range(W["shortlist"]): design("3T", f"TOP{k + 1}", ref_p, "BEST", "", slow)                     # step 6: the best few at the slower speed
+for ar in s["aspect_ratios"]: design("3T", ar, ref_p, "BEST", "", slow)                                   # step 6: every aspect ratio at the slower speed, where induced drag matters more
 for p in s["pivots_pct_chord_from_trailing_edge"]:                                                        # step 7: the other pivots, for the best aspect ratio
     if p != ref_p: design("3P", "TOP1", p, "BEST", "", slow + fast)
 

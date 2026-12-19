@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DESIGN = json.loads((ROOT / "config/design.json").read_text(encoding="utf-8"))
 occ = gmsh.model.occ
 INCH = 0.0254
-# NACA 65A006 half-thickness (% chord): standard published ordinates, typed from memory. CHECK before citing.
+# NACA 65A006 half-thickness (% chord). Checked 2026-12-19 against NACA Report 903 (Loftin, 1948), p. 6, Figure 2(d): every point matches. The tail end is closed (0 instead of 0.013).
 TAIL = np.array([[0, 0], [.5, .464], [1.25, .718], [2.5, .981], [5, 1.313], [10, 1.824], [20, 2.474], [30, 2.842], [40, 2.996],
                  [50, 2.925], [60, 2.602], [70, 2.087], [80, 1.437], [90, .727], [100, 0]]) / 100
 
