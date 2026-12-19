@@ -148,7 +148,7 @@ The C608 has its own rule because air bending around a very thin engine nozzle e
 1. Open an AWS account approved by a parent or teacher. Set a spending alert under *Billing*, then *Budgets*.
 2. Start one machine: family `c7i` or `c7a` (Intel or AMD), 64 virtual processors, 128 GB of memory, a 200 GB disk, and Amazon Linux 2023.
 3. Connect to the machine and install Docker and Git:
-   `sudo dnf install -y docker git && sudo systemctl start docker && sudo usermod -aG docker $USER`
+   `sudo dnf install -y docker git tmux && sudo systemctl start docker && sudo usermod -aG docker $USER`
 4. Log out and back in. Start `tmux`, so that work continues if the connection drops.
 5. Copy the project and write down its version number:
    `git clone https://github.com/markcwbox-creator/School-Project.git && cd School-Project && git rev-parse HEAD`

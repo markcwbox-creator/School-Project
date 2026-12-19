@@ -43,18 +43,18 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 ## Stage 0: Install and test the software
 
 - **Optimizing for:** nothing. Pass or fail
-- **Software:** Docker 29, SU2 8.6.0, RCAIDE-LEADS 2.5.1, Gmsh 4.15.2, Python 3.13, NumPy, SciPy, pandas, Git
+- **Software:** Docker, SU2 8.6.0, RCAIDE-LEADS 2.5.1, Gmsh 4.15.2, Python 3.13, NumPy, SciPy, pandas, Git
 
 1. Rent one AWS machine: type `c7i` or `c7a`, 64 virtual processors, 128 GB of memory, 200 GB disk, Amazon Linux 2023.
 2. Install Docker and Git:
-   - `sudo dnf install -y docker git && sudo systemctl start docker && sudo usermod -aG docker $USER`
-   - Log out and back in.
+   - `sudo dnf install -y docker git tmux && sudo systemctl start docker && sudo usermod -aG docker $USER`
+   - Log out and back in. Type `tmux`, so that work continues if the connection drops.
 3. Download the project:
    - `git clone https://github.com/markcwbox-creator/School-Project.git && cd School-Project`
    - Record the version with `git rev-parse HEAD`.
 4. Run `sh aws/setup.sh`.
    - **Goes in:** the list of official downloads and their SHA-256 fingerprints.
-   - **Comes out:** one sealed Docker box for SU2 and Gmsh, one for RCAIDE, and the C608 body with its wing removed.
+   - **Comes out:** a record of the exact versions (`results/versions.txt`), one sealed Docker box for SU2 and Gmsh, one for RCAIDE, and the C608 body with its wing removed.
    - **Pass:** every fingerprint matches, and the last line is `READY`.
 5. Run `sh aws/run_stage.sh 0`.
    - **SU2:** runs its own ONERA M6 example, unchanged. **Pass:** the density error falls by 6 orders of magnitude or more.

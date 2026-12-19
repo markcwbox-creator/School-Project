@@ -29,7 +29,7 @@ With 8 threads per run, a machine with 64 virtual processors does 8 runs at the 
 1. Start the machine and connect to it.
 2. Install the tools. On Amazon Linux:
    ```
-   sudo dnf install -y docker git && sudo systemctl start docker && sudo usermod -aG docker $USER
+   sudo dnf install -y docker git tmux && sudo systemctl start docker && sudo usermod -aG docker $USER
    ```
    Log out and back in.
 3. Get the project and set it up. The setup checks every download against its fingerprint and stops if one does not match.

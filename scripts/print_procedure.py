@@ -1,7 +1,8 @@
-"""Turns docs/12_Full_Procedure.md into a web page (for copying into Word or Google Docs) and a PDF.   Usage: python scripts/print_procedure.py"""
-import html, re, subprocess, tempfile, time
+"""Turns docs/12_Full_Procedure.md into a web page (for copying into Word or Google Docs) and a PDF.   Usage: python scripts/print_procedure.py            (procedure)
+       python scripts/print_procedure.py materials  (materials)"""
+import html, re, subprocess, sys, tempfile, time
 from pathlib import Path
-ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "docs/print/Full_Procedure"; EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+ROOT = Path(__file__).resolve().parent.parent; SRC, NAME = ("07_Materials_List", "Materials") if "materials" in sys.argv else ("12_Full_Procedure", "Full_Procedure"); OUT = ROOT / "docs/print" / NAME; EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 STYLE = """@page{size:Letter;margin:.8in}body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.45;color:#111;max-width:7in;margin:0 auto}
 h1{font-size:20pt;break-after:avoid}h2{font-size:14pt;margin:18pt 0 6pt;break-after:avoid}table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:9.5pt}
 th,td{border:1px solid #888;padding:4pt 5pt;text-align:left;vertical-align:top}th{background:#eee}tr{break-inside:avoid}li{margin:2pt 0}code{font-size:9pt;overflow-wrap:anywhere}p{overflow-wrap:anywhere}.break{break-before:page}"""
@@ -25,7 +26,7 @@ def nested(block):
     return f"<{tag}{start}>" + "".join(f"<li>{inline(t)}{nested(trim(sub)) if sub else ''}</li>" for t, sub in items) + f"</{tag}>"
 
 
-L = (ROOT / "docs/12_Full_Procedure.md").read_text(encoding="utf-8").split("\n"); out, i, first = [], 0, True
+L = (ROOT / f"docs/{SRC}.md").read_text(encoding="utf-8").split("\n"); out, i, first = [], 0, True
 while i < len(L):
     s = L[i]
     if not s.strip(): i += 1
@@ -41,7 +42,7 @@ while i < len(L):
         while i < len(L) and (re.match(r"\d+\. |- |\s+- ", L[i])): block.append(L[i]); i += 1
         out.append(nested(block))
     else: out.append(f"<p>{inline(s)}</p>"); i += 1
-OUT.with_suffix(".html").write_text(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Procedure</title><style>{STYLE}</style></head><body>' + "\n".join(out) + "</body></html>\n", encoding="utf-8")
+OUT.with_suffix(".html").write_text(f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{NAME.replace('_', ' ')}</title><style>{STYLE}</style></head><body>' + "\n".join(out) + "</body></html>\n", encoding="utf-8")
 pdf = OUT.with_suffix(".pdf"); pdf.unlink(missing_ok=True)      # so an old PDF can never be mistaken for a new one
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as own:
     subprocess.run([EDGE, "--headless", "--disable-gpu", f"--user-data-dir={own}", "--no-first-run", "--no-pdf-header-footer", f"--print-to-pdf={pdf}", OUT.with_suffix(".html").as_uri()], capture_output=True, timeout=120)

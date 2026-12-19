@@ -10,6 +10,8 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 01:25 | correction | The procedure said Docker 29, which is the PC's version. Amazon sets the version on AWS, so setup.sh now records every version in results/versions.txt and stops early if Docker cannot check fingerprints. tmux is now installed before it is used | Found when checking the materials against what AWS really installs | No results. Not yet run on AWS |
+| 2026-12-19 01:25 | change | Materials rewritten as paragraphs with exact versions and official download addresses. The script table moved to scripts/README.md | The user asked for paragraph form with explicit download sites | No results |
 | 2026-12-19 00:43 | finding | Aspect ratios 6 and 8, and pivots 75% and 90%, are outside what the published oblique wings use | Found when reading Kennelly et al. (1999) and Liu et al. (2026) for fairness | None yet. Open decisions D14 and D15 |
 | 2026-12-19 00:43 | change | New document 18: page, paragraph and quote for each source, and which ones are still unchecked | The user needs to show exactly where each number came from | No results |
 | 2026-12-19 00:37 | finding | PRELIMINARY: the oblique wing is copied from the F-8 and not optimized for the C608. Its outer part carried about 21% of the lift at +2 degrees, against 59% for the original wing. The mounting angle (0 degrees) was never chosen | Seen when drawing the two aircraft with draw_aircraft.py | No AWS results. Open decision D13 |
@@ -66,6 +68,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 00:43:08 | [f1e9ff3](https://github.com/markcwbox-creator/School-Project/commit/f1e9ff3364b208f640b94428c2c8e30c4881a9cb8d12344b14a1b07ff90422ae) | Evidence for each source, and wing fairness check | 8 files, 96 insertions, 6 deletions |
 | 2026-12-19 00:38:09 | [e6495bc](https://github.com/markcwbox-creator/School-Project/commit/e6495bc843e88298afb6f6629ac13d225557160ef90a1ffe1c3fb06b6298fe1c) | Update change log | 1 file, 1 insertion |
 | 2026-12-19 00:38:07 | [37fff48](https://github.com/markcwbox-creator/School-Project/commit/37fff48f7323b746d012cdb3eded9b969ec4a6b7bc55630151fce0062228211a) | Procedure-only step list, open decisions, and a hard stop after failed validation | 15 files, 1341 insertions, 871 deletions |
 | 2026-12-19 00:21:45 | [f46ca35](https://github.com/markcwbox-creator/School-Project/commit/f46ca3500867dd31e3e715331ccffb547f818ef8b318d67deaf83e178f5ed349) | List every script in Materials | 4 files, 6 insertions, 1 deletion |

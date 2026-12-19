@@ -2,65 +2,26 @@
 
 ## Computers
 
-| Item | Used for |
-|---|---|
-| Amazon Web Services (AWS) rented computer, Intel or AMD processor, 64-bit Linux | Every result in this study |
-| Personal computer (8-core Intel i9-10885H, 32 GB of memory, Windows 11) | Writing and first testing of the scripts. No result comes from it |
+All results will come from one rented Amazon Web Services (AWS) computer, type c7i.16xlarge or c7a.16xlarge, with 64 virtual processors, 128 GB of memory and a 200 GB disk (https://aws.amazon.com/ec2/instance-types/c7i/). It will run Amazon Linux 2023 (https://aws.amazon.com/linux/amazon-linux-2023/). A personal computer with an 8-core Intel i9-10885H processor, 32 GB of memory and Windows 11 was used only to write and test the scripts. No reported result will come from it.
 
 ## Software
 
-All downloaded software is used exactly as released. Nothing in it is edited.
+All outside software is free, open source, and used exactly as released. Docker keeps every program version the same on every computer (https://docs.docker.com/engine/install/). On AWS, Docker, Git and tmux are installed from Amazon's own package repository, so their versions are set by Amazon. The setup script records them in `results/versions.txt`. Git stores every version of the project with its date (https://git-scm.com/downloads), and tmux keeps long runs going if the connection drops.
 
-| Software | Version | What it does here | What goes in | What comes out | License and source |
-|---|---|---|---|---|---|
-| Gmsh | 4.15.2 | Builds the aircraft shapes and divides the air around them into small cells (a mesh) | Shape file (.step), airfoil points, cell sizes | Mesh (.su2) and mesh report (.json) | GPL-2.0+, gmsh.info |
-| SU2 | 8.6.0, OpenMP | Calculates how air flows through the mesh | Mesh (.su2), settings (.cfg) | Lift, drag, side force and turning effects (.csv), pressure on the skin (.csv), friction on the skin (.vtk) | LGPL-2.1, github.com/su2code/SU2 |
-| RCAIDE-LEADS | 2.5.1 | Flies the 800-mile mission and adds up the fuel | Lift and drag tables, engine table, weight, flight path | Flight record (.csv), fuel burned | AGPL-3.0, pypi.org/project/RCAIDE-LEADS |
-| Python | 3.13 | Runs the project scripts | Scripts | Files listed below | PSF, python.org |
-| NumPy and SciPy | 2.5.1 and 1.18.0 (flow steps); 2.5.5 and 1.18.1 (mission steps) | Calculations inside the project scripts | Numbers | Numbers | BSD-3, pypi.org |
-| pandas | 3.1.2 | Reads tables in the mission step | Tables | Tables | BSD-3, pypi.org |
-| Docker | 29 | Keeps every program version the same on every computer | Recipe files (Dockerfile) | Two sealed program boxes, one for SU2 and one for RCAIDE | Apache-2.0 (engine), docker.com |
-| Git and GitHub | 2.54 | Stores every version of the project with its date and time | All project files | Full change history | GPL-2.0, git-scm.com |
+Gmsh 4.15.2 builds the aircraft shapes and divides the air around them into small cells, called a mesh (Geuzaine & Remacle, 2009). It is downloaded from https://pypi.org/project/gmsh/4.15.2/ under the GPL-2.0-or-later license. SU2 8.6.0, OpenMP version for Linux, calculates how air flows through the mesh (Economon et al., 2016). It is downloaded from https://github.com/su2code/SU2/releases/tag/v8.6.0 as the file `SU2_v8.6.0_linux64-omp.zip`, under the LGPL-2.1 license. RCAIDE-LEADS 2.5.1 flies the 800-mile mission and adds up the fuel (Clarke et al., 2026). It is downloaded from https://pypi.org/project/RCAIDE-LEADS/2.5.1/ under the AGPL-3.0 license.
 
-## Project scripts
+Python 3.13.18 runs the project's scripts. It comes from the official Python image at https://hub.docker.com/_/python, fixed to one exact copy by its digital fingerprint. The flow simulations use NumPy 2.5.1 (https://pypi.org/project/numpy/2.5.1/), SciPy 1.18.0 (https://pypi.org/project/scipy/1.18.0/) and Pillow 12.2.0 (https://pypi.org/project/pillow/12.2.0/). The mission calculations use NumPy 2.5.5 (https://pypi.org/project/numpy/2.5.5/), SciPy 1.18.1 (https://pypi.org/project/scipy/1.18.1/) and pandas 3.1.2 (https://pypi.org/project/pandas/3.1.2/). Graphs are drawn with Matplotlib 3.11.2 (https://pypi.org/project/matplotlib/3.11.2/). RCAIDE also needs smaller supporting packages from the same site. All of them are listed with exact versions and fingerprints in `setup/rcaide_linux.requirements.txt`.
 
-These were written for this study with help from Claude, an AI assistant. All are plain text at github.com/markcwbox-creator/School-Project.
-
-| Script | What it does |
-|---|---|
-| `experiment_matrix.py` | Writes the list of every run |
-| `make_mesh.py`, `shapes.py` | Build the shapes and the Euler meshes |
-| `find_engine_panels.py` | Lists which surfaces of NASA's file are inside the engine |
-| `make_friction_mesh.py` | Adds thin layers of cells on the skin for friction (RANS) runs |
-| `run_case.py` | Fills in SU2's settings, starts it, and decides whether a run counts |
-| `get_files.py` | Downloads the data files and checks their fingerprints |
-| `su2_example.py` | Runs SU2's own example |
-| `gate.py` | Stops a stage until the validation before it has passed |
-| `verify_setup.py` | Writes the Stage 0B pass or fail list |
-| `compare_onera.py`, `compare_f8.py` | Compare simulations with wind-tunnel data |
-| `pick_wing.py` | Chooses the wing design |
-| `intake_check.py` | Measures the air entering the engine |
-| `control_design.py`, `control.py` | Automatic control method, balance and control tests |
-| `friction.py`, `aero_tables.py` | Friction drag, and the final lift and drag tables |
-| `mesh_check.py`, `friction_check.py` | Error from the mesh, and error from the friction formula |
-| `engine_table.py` | Engine thrust and fuel flow table |
-| `mission/fly.py`, `check_mission.py` | Fly the mission, then check it without RCAIDE |
-| `repeat_check.py` | Compares the repeated runs |
-| `measured_errors.py` | Turns the measured errors into the uncertainty numbers |
-| `uncertainty.py` | Final conclusion with its uncertainty |
+The project's own scripts connect these programs. They were written for this study with the help of Claude, an AI assistant, and are plain text that anyone can read at https://github.com/markcwbox-creator/School-Project. The file `scripts/README.md` there says what each one does.
 
 ## Data
 
-| Data | Used for | Source |
-|---|---|---|
-| C608 shape file | The original aircraft, and the body of the oblique one | NASA, Third AIAA Sonic Boom Prediction Workshop |
-| ONERA M6 wing shape and pressures | Stage 1 | Schmitt and Charpin (1979), copy from NASA Glenn |
-| F-8 oblique-wing model shape and forces | Stage 2, and the oblique wing's shape and airfoils | Kennelly et al. (1999), NASA/TM-1999-209579 |
-| F-8 oblique-wing motion equations and response graphs | Test of the control method | Alag et al. (1986), NASA TM-88269 |
-| Engine data for a 55-tonne concept aircraft | Engine table | Berton et al. (2020), NASA |
-| Supersonic engine table | Check of the engine table | MIT pyNA project |
-| Gas properties | Engine table | McBride et al. (2002), NASA |
-| Handling and control limits | Stage 4B | MIL-F-8785C; SAE AS94900 |
-| Maximum design gross weight, 25,000 lb | Starting weight | Lockheed Martin X-59 product card |
+The original aircraft is NASA's C608 shape file, `c608_boomworkshop_v5_whole.stp`, from the Third AIAA Sonic Boom Prediction Workshop (Park & Carter, 2021). It is downloaded from https://lbpw-ftp.larc.nasa.gov/sbpw3/c608/geometry/c608_boomworkshop_v5_whole.stp. The same file, with its wing removed, is the body of the oblique-wing version.
 
-Every download is listed with its web address, date and digital fingerprint (SHA-256) in `docs/downloads_log.csv`.
+Two sets of wind-tunnel data are used to test the simulation. The first is the ONERA M6 wing (Schmitt & Charpin, 1979). Its shape and measured pressures come from NASA Glenn Research Center (https://www.grc.nasa.gov/www/wind/valid/m6wing/foilmod.txt and https://www.grc.nasa.gov/www/wind/valid/m6wing/ONERAb114.tec). Its ready-made mesh and settings come from SU2's official tutorials (https://github.com/su2code/Tutorials/tree/d14f19f417fe9dd410c9f5322e440ca984adc1a0/compressible_flow/Inviscid_ONERAM6). The second is NASA's F-8 oblique-wing model (Kennelly et al., 1999), from https://ntrs.nasa.gov/citations/20050243387. This report also gives the outline, airfoils and twist of the oblique wing used in this study.
+
+The engine table is built from NASA's published data for a 55-tonne supersonic concept aircraft (Berton et al., 2020), from https://ntrs.nasa.gov/citations/20200000513, and NASA gas properties (McBride et al., 2002). It is checked against an engine table from the Massachusetts Institute of Technology, under the MIT license (https://github.com/MIT-LAE/pyna/tree/7afcfd44eae98e26300ba32daa52bc779dc319be). The starting weight comes from Lockheed Martin's X-59 product card (https://www.lockheedmartin.com/content/dam/lockheed-martin/aero/documents/quietSuperSonic/P22-01661%20Product%20Card%20X-59.pdf). The automatic control script is tested with NASA's equations for the F-8 oblique-wing aircraft (Alag et al., 1986), from https://ntrs.nasa.gov/citations/19860020395. The control limits come from a published survey of handling standards (Peahl et al., 1986), from https://ntrs.nasa.gov/citations/19860021266, and from SAE standard AS94900.
+
+## Download safety
+
+Software and shape files come only from the official addresses above. The file `docs/downloads_log.csv` lists the address, date and digital fingerprint (SHA-256) of the downloaded data files. The setup script compares each simulation program, Python package and large data file with its recorded fingerprint, and stops if one does not match.
