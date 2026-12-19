@@ -10,6 +10,8 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-18 22:05 | failed check | The corrected original C608 at 0 deg stops at 2.77 orders below the peak, limit 3 | Density error levels off while lift and drag are steady. Cause not confirmed. The rule was not changed | Pilot only, but the same would probably happen on AWS. Needs the user's decision |
+| 2026-12-18 22:05 | check | Engine wall fix tested: the original C608 at 0 deg is now pushed sideways by 0.2% of its lift, instead of 59% | Preliminary run on the PC, coarse mesh | Lift 0.0784 to 0.0881 and drag 0.0149 to 0.0085. The earlier numbers are void |
 | 2026-12-18 21:35 | change | Procedure and Materials rewritten so they can be pasted. Test notes moved to 15_Preliminary_Tests.md | User | none |
 | 2026-12-18 21:35 | rule change | Goal changed from 5% to a saving large enough to measure | User asked for a goal that is measurable and realistic | Conclusion wording only. The test itself, a 95% interval, is the same |
 | 2026-12-18 21:28 | rule change | New rejection rule: the symmetric C608 may not be pushed sideways by more than 1% of its lift | Catches the engine wall error and errors like it | All later C608 runs |
@@ -43,6 +45,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-18 21:33:35 | [2384a82](https://github.com/markcwbox-creator/School-Project/commit/2384a82b256c374a50e0e90a500c33d4636963b6b3124d310340efdf8f678f98) | Friction runs, AWS verification stage, paste-ready Materials and Procedure; fix engine wall error | 50 files, 1885 insertions, 2056 deletions |
 | 2026-12-18 19:42:45 | [b37b5d7](https://github.com/markcwbox-creator/School-Project/commit/b37b5d7ff7b779de4fa1b49afcec400fd3b3f730ecdea1fc9602c55cec6bf7bb) | Balance and automatic control for every aircraft; equal wetted wing area; 264-run plan; change log | 45 files, 2024 insertions, 739 deletions |
 | 2026-12-18 04:18:49 | [5b57abc](https://github.com/markcwbox-creator/School-Project/commit/5b57abc8edd26182d99aa60412a9a1d36719c747ad600bdeed79c2d4402023b9) | First finished C608 runs for both aircraft; fixed fan-face pressure; C608 stopping rule | 21 files, 888 insertions, 38 deletions |
 | 2026-12-18 02:40:05 | [382beb7](https://github.com/markcwbox-creator/School-Project/commit/382beb73c0d065d076f1a2f5cb915f366b931afa58d68cefef7b0d18c723857e) | Build the stack: shapes, meshes, runner, wind-tunnel checks, engine, mission, uncertainty, AWS package | 81 files, 7278 insertions, 76 deletions |

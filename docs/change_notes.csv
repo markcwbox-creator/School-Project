@@ -27,3 +27,5 @@ time,kind,what,why,results affected
 2026-12-18 21:28,rule change,"New rejection rule: the symmetric C608 may not be pushed sideways by more than 1% of its lift","Catches the engine wall error and errors like it","All later C608 runs"
 2026-12-18 21:35,rule change,"Goal changed from 5% to a saving large enough to measure","User asked for a goal that is measurable and realistic","Conclusion wording only. The test itself, a 95% interval, is the same"
 2026-12-18 21:35,change,"Procedure and Materials rewritten so they can be pasted. Test notes moved to 15_Preliminary_Tests.md","User",none
+2026-12-18 22:05,check,"Engine wall fix tested: the original C608 at 0 deg is now pushed sideways by 0.2% of its lift, instead of 59%","Preliminary run on the PC, coarse mesh","Lift 0.0784 to 0.0881 and drag 0.0149 to 0.0085. The earlier numbers are void"
+2026-12-18 22:05,failed check,"The corrected original C608 at 0 deg stops at 2.77 orders below the peak, limit 3","Density error levels off while lift and drag are steady. Cause not confirmed. The rule was not changed","Pilot only, but the same would probably happen on AWS. Needs the user's decision"
