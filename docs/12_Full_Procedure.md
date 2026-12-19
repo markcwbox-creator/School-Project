@@ -63,7 +63,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
    - **Engine script:** makes a table of thrust and fuel flow. **Pass:** fuel use is within 5% of NASA's two sea-level values and of the MIT table on average.
 6. **Saved:** `results/benchmark`, `results/first_test`, `results/engine`.
 
-- **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); McKinney (2010); Hunter (2007); Clark et al. (n.d.); Python Software Foundation (n.d.); Docker, Inc. (n.d.); Anthropic (2026); NASA Glenn Research Center (n.d.-b); Koenig & Fishbach (1972); Pantalone et al. (2016); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
+- **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); McKinney (2010); Hunter (2007); Clark et al. (n.d.); Python Software Foundation (n.d.); Docker, Inc. (n.d.); Anthropic (2026); NASA Glenn Research Center (n.d.-b); Koenig & Fishbach (1972); Pantalone et al. (2016); General Electric Company (1983); Gallagher et al. (2025); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
 
 ## Stage 0B: Verify the setup on AWS
 
@@ -496,6 +496,10 @@ Clarke, M. A., Guidotti, M., Sankalp Shekar, S., Molloy, A., Boggan, C., & Guerr
 Docker, Inc. (n.d.). *Docker Engine* [Computer software]. https://docs.docker.com/engine/
 
 Economon, T. D., Palacios, F., Copeland, S. R., Lukaczyk, T. W., & Alonso, J. J. (2016). SU2: An open-source suite for multiphysics simulation and design. *AIAA Journal, 54*(3), 828–846. https://doi.org/10.2514/1.J053813
+
+Gallagher, C., Stuart, C., & Spence, S. (2025). Liquid hydrogen and synthetic sustainable aviation fuel: A European airline case study. *Journal of the Global Power and Propulsion Society, 9*, 192–212. https://doi.org/10.33737/jgpps/204054
+
+General Electric Company. (1983). *Energy Efficient Engine: Flight propulsion system final design and analysis* (NASA CR-168219). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19900019242
 
 Geuzaine, C., & Remacle, J.-F. (2009). Gmsh: A 3-D finite element mesh generator with built-in pre- and post-processing facilities. *International Journal for Numerical Methods in Engineering, 79*(11), 1309–1331. https://doi.org/10.1002/nme.2579
 

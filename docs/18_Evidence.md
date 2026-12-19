@@ -82,7 +82,13 @@
 | Turbine efficiency 0.90 (polytropic) | Pantalone et al. (2016) | p. 64, Table 24, "737-800 Engine Parameters for TASOPT input file" | Read. Both CFM56-7B27 turbines are 0.90 in MIT's model. The maker's own figures are secret, so this is a model value, not a measurement |
 | Compressor efficiency 0.876, worked out from NASA's table | Pantalone et al. (2016) | p. 64, Table 24 | Read. Theirs are 0.91 (fan), 0.90 and 0.89, so ours is 1 to 3 points lower |
 | Mach number 0.45 in the bypass opening | Berton et al. (2020) | p. 3, paragraph about mixing the streams | Read. NASA only says below 0.5 |
-| Burner efficiency 0.995, burner pressure 0.95, shaft efficiency 0.99, nozzle 0.985, fuel energy 43.1 MJ/kg | **No source yet** | `config/engine.json` | Likely source: NASA CR-168219 (General Electric's Energy Efficient Engine), https://ntrs.nasa.gov/citations/19900019242. A person has to open it |
+| Burner efficiency 0.999 and 5% pressure drop | NASA CR-168219 (General Electric, 1983) | p. 5, Table II, "Component Performance at Maximum Cruise Thrust", column "Final FPS Requirements" | Read. The test result was 0.9995 and 4.8%. This is NASA's Energy Efficient Engine, a high-bypass engine of the same maker and era, not the CFM56 itself |
+| Nozzle coefficient 0.996 | NASA CR-168219 | p. 34, Table XI, "FPS Component Performance - Maximum Cruise Conditions" | Read |
+| Fuel energy 42.8 MJ/kg (Jet A) | Gallagher et al. (2025) | Section on the hydrogen engine model | Read online. They raise it "from 42.8 MJ/kg for Jet-A" |
+| Shaft efficiency 0.99 | **No source yet** | `config/engine.json` | Not in either engine report |
+| Mixing of the two exhaust streams | NASA CR-168219 | p. 34, Table XI | Their mixer is 83.8% effective. Ours mixes fully, which gives slightly more thrust. Not changed |
+
+**After changing to the published values (19 December):** every engine check passes. Sea-level thrust at Mach 0.25 is 9.9% low (limit 10%; it was 10.9% and failed before). The match with MIT's engine table moved from 0.9% to 1.8% (limit 5%).
 
 **How much do these engine numbers matter?** Each was changed by a likely error (about 1 point). Fuel per thrust at Mach 1.40 does not change, because it is fixed to NASA's value. At Mach 1.20 it changes by 0.5% or less, at Mach 0.90 by 1.5% or less, and at Mach 0.50 by 2.1% or less. The nozzle number matters most. Both aircraft use the same engine, so most of this cancels in the comparison.
 

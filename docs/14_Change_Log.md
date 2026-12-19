@@ -10,6 +10,8 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 14:57 | change | Engine: burner efficiency 0.995 to 0.999, nozzle 0.985 to 0.996 (NASA CR-168219), fuel energy 43.1 to 42.8 MJ/kg (Gallagher et al., 2025) | The user asked for real values from a comparable engine | Engine checks rerun on the PC: all pass. Sea-level thrust now 9.9% low (limit 10%) |
+| 2026-12-19 14:57 | check | All 58 cited links tested. Every NASA report page exists and shows the cited title; every package version and DOI exists. Earlier 403 errors were the sites refusing automatic requests | The user asked whether the pages were made up | None |
 | 2026-12-19 13:03 | finding | The turbine efficiency (0.90) matches a published model of the CFM56-7B27, the engine NASA started from. Five engine numbers still have no source | The user asked for real values from a comparable engine | None. Effect on fuel per thrust: 0 at Mach 1.40, up to 2.1% at Mach 0.50 |
 | 2026-12-19 13:03 | change | All 22 aspect ratios are now also tested at Mach 0.90, not only the best 5 | The user wants the wings tested at more speeds, up to Mach 1.40 | No results. 340 runs become 408 |
 | 2026-12-19 13:03 | check | The F-8 tail points match NACA Report 903, p. 6 | The user sent the report | None. The shape was already right |
@@ -79,6 +81,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 13:06:28 | [46a663d](https://github.com/markcwbox-creator/School-Project/commit/46a663def8d591f31fe77a3bd66fa92482d887c371bd1889bb72f3f55efa9073) | Test all 22 aspect ratios at Mach 0.90 too, confirm tail airfoil and turbine efficiency against sources | 16 files, 137 insertions, 44 deletions |
 | 2026-12-19 12:38:25 | [7b53140](https://github.com/markcwbox-creator/School-Project/commit/7b53140ddaf083b243c1c65997aacf949da75027278380d4a96d24a7c1a45c9e) | Cite every program and method used, check friction against NASA TN D-6945, report drag growth with lift | 16 files, 95 insertions, 32 deletions |
 | 2026-12-19 02:31:02 | [6dd049f](https://github.com/markcwbox-creator/School-Project/commit/6dd049f9aef1bb031960c97b71945ab8f9cf9c608879615064a3840cffb902f1) | Add preliminary shaped-wing comparison and correct outdated text | 11 files, 611 insertions, 2 deletions |
 | 2026-12-19 02:00:08 | [d29f205](https://github.com/markcwbox-creator/School-Project/commit/d29f20518d1d39d56ff36f3d5f7ff06262971aeff2eb88ef1b12a6a68d195d14) | Shape the wing from published designs, restore all 22 aspect ratios, replace paid sources with free ones | 32 files, 943 insertions, 521 deletions |
