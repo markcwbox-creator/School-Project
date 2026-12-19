@@ -10,6 +10,8 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 17:30 | correction | The ONERA 19% mesh error is not a 19% difference: lift on the three meshes differs by 2.4% and drag by 2.3%, but the results zig-zag, so the Grid Convergence Index formula gives an unreliable number. F-8 pitch and roll checks were never run on the PC (the script only printed lift and drag); raw numbers show pitch slope about 25% off and roll in the opposite direction | Found when the user asked; earlier messages reported the summary lines without reading the raw data | Every reported number to be re-checked against raw data |
+| 2026-12-19 17:30 | finding | Measured Gmsh on the PC: building the C608 medium mesh took 1.68 GB peak and 17.5 min. The mesh came out at 2.55 million cells instead of the 4.1 million target (-38%) and failed the cell-count check, so it was not saved. The C608 coarse mesh is 1.06 million cells, not 1.5 million (-29%). SU2 uses about 2.5 GB per million cells on the C608 | The user asked to measure Gmsh instead of assuming | Cell targets for the C608 need resetting before any C608 mesh study |
 | 2026-12-19 16:16 | decision | D1 decided by the user: a C608 Euler run counts if its density error falls at least 500 times from its highest value and lift and drag stay steady for 200 steps (was 1,000 times and 100 steps) | The user chose option A | The 8 PC test runs stopped after 168 to 241 steps under the old 100-step test, so they cannot show 200 steady steps. They stay NOT_CONVERGED |
 | 2026-12-19 16:08 | correction | The previous commit added two NASA PDFs before their download log entries; this commit adds the entries | A script stopped partway | None |
 | 2026-12-19 16:08 | clarification | Stage 4 now says the Mach 0.40 runs are reported but not used for fuel | The user asked why | None |
@@ -86,6 +88,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 16:18:50 | [775ff8c](https://github.com/markcwbox-creator/School-Project/commit/775ff8c7adddd1881c485a161d356e3df155bae166e3e1f11e668163aad98241) | D1 decided: C608 runs count at 500 times error drop with lift and drag steady for 200 steps | 9 files, 91 insertions, 19 deletions |
 | 2026-12-19 16:09:04 | [4b7fcd9](https://github.com/markcwbox-creator/School-Project/commit/4b7fcd9afc6234ec9a816de9c06fab7008142000a7c2eb028aa09a0f2a42b139) | Sources for the convergence rule, supersonic flap rule and shaft efficiency; explain Mach 0.40; add missing download log entries | 8 files, 30 insertions, 11 deletions |
 | 2026-12-19 16:07:24 | [0acb5b0](https://github.com/markcwbox-creator/School-Project/commit/0acb5b04a14d2cad5fbd94a672b24b2a90ec5042ff6e99b30f5a242167264552) | Sources for the convergence rule, supersonic flap rule and shaft efficiency; explain the Mach 0.40 runs | 4 files, 1 insertion |
 | 2026-12-19 15:02:37 | [5579bfa](https://github.com/markcwbox-creator/School-Project/commit/5579bfab5559d121a37b853c3ffc580f7b399f9281b0d22a60dc575ceb233a5b) | Audit fixes: outdated counts, citation format, Stage 0 thrust limit | 7 files, 11 insertions, 8 deletions |
