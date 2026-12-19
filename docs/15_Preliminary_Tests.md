@@ -54,7 +54,21 @@ All C608 runs made before 18 December 2026, 21:20 are **void**. Some walls insid
 | Bank caused by a pitch command (limit 10%) | 0.3%, PASS | **69%, FAIL** |
 | Every other control rule | PASS | PASS, except the 2° pitch command, which reached 2.25°, **FAIL** |
 
-**What this may mean.** With the engine sized so the original uses 85% of its thrust, an aircraft with 35% more drag could not hold Mach 1.40. If AWS shows the same, the oblique wing would be marked SPEED LIMITED and the goal would not be met. Eight other designs, finer meshes and friction runs are still untested, so this is a warning and not a result. With its pivot weight, the oblique aircraft needs slightly more than +2°, which was not tested here. AWS tests +4°.
+**What this may mean.** With the engine sized so the original uses 85% of its thrust, an aircraft with 35% more drag could not hold Mach 1.40. If AWS shows the same, the oblique wing would be marked SPEED LIMITED and the goal would not be met. Most of the planned wings, finer meshes and friction runs are still untested, so this is a warning and not a result. With its pivot weight, the oblique aircraft needs slightly more than +2°, which was not tested here. AWS tests +4°.
+
+### Plain wing against shaped wing (19 December 2026)
+
+Preliminary: coarse mesh, aspect ratio 8, pivot 50%, Mach 1.40, two angles, and neither run met the finishing rule (NOT_CONVERGED). The shaped wing has the SC(2)-0714 airfoil and a twist from −2° to +1°, with no mounting angle. The numbers are at level flight, without the 250 kg pivot, and come from `results_pc/compare_shaped_wing.py`.
+
+| Drag coefficient | Original | Oblique, plain | Oblique, shaped |
+|---|---|---|---|
+| Angle of attack | 0.65° | 1.95° | 0.25° |
+| Pressure drag | 0.01075 | 0.01576 | 0.01461 |
+| Friction drag | 0.00563 | 0.00582 | 0.00582 |
+| Drag from balancing | 0.00000 | 0.00052 | 0.00141 |
+| **Total** | **0.0164** | **0.0221** | **0.0218** |
+
+**What this may mean.** Shaping lowered pressure drag by 7%, but the shaped wing needed more control movement to stay balanced. The total fell by only about 1%, too little to trust on this mesh. It is still about 33% above the original. This one combination was picked for a test run, not by the Stage 3 process.
 
 ### AWS scripts (18 and 19 December 2026)
 

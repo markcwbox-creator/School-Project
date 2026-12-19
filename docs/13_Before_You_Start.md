@@ -44,7 +44,7 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 ## Early warnings from the PC
 | Warning | Why it matters |
 |---|---|
-| The one oblique design tested has about 35% more drag than the original at Mach 1.40 | It may not hold Mach 1.40 without an afterburner, so the goal may not be met. Not a result: coarse mesh, 1 of 9 designs |
+| Both oblique wings tested, plain and shaped, have about a third more drag than the original at Mach 1.40 | The oblique aircraft may not hold Mach 1.40 without an afterburner, so the goal may not be met. Not a result: coarse mesh, unfinished runs, only aspect ratio 8 |
 | Pitching makes the oblique aircraft bank by 69% of the command, limit 10% | The control settings may need to change, for both aircraft |
 
 ## Decisions still open

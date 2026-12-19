@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 02:29 | finding | PRELIMINARY: a shaped oblique wing (SC airfoil, -2 to +1 degree twist, aspect ratio 8) has 7% less pressure drag than the plain one, but more balance drag. Total drag is only about 1% lower, and still about 33% above the original | Two PC runs, coarse mesh, NOT_CONVERGED | No settings changed. Document 15 |
 | 2026-12-19 01:59 | change | The paid standard SAE AS94900 is replaced by a free paper that quotes MIL-F-9490D | No budget for paid standards | None. The limits are the same |
 | 2026-12-19 01:59 | change | Friction drag now uses the Van Driest II method instead of Prandtl-Schlichting with Eckert's reference temperature | The old source was a paid textbook. The new method is recommended by NASA and free to read | Friction drag changes by less than 3%. Earlier PC totals used the old formula |
 | 2026-12-19 01:59 | change | Stage 3 now shapes the wing first (airfoil, outline, twist, mounting angle), using published options, then tries all 22 aspect ratios, then the pivots | The user asked for a properly shaped, fair wing | No results. The choosing process was rehearsed with made-up runs |
@@ -72,6 +73,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 02:00:08 | [d29f205](https://github.com/markcwbox-creator/School-Project/commit/d29f20518d1d39d56ff36f3d5f7ff06262971aeff2eb88ef1b12a6a68d195d14) | Shape the wing from published designs, restore all 22 aspect ratios, replace paid sources with free ones | 32 files, 943 insertions, 521 deletions |
 | 2026-12-19 01:25:46 | [6f8dce5](https://github.com/markcwbox-creator/School-Project/commit/6f8dce5ea07d0d8446a4f31a4c1eefb9f6fce9154de7ac719bbf33b39e353dda) | Materials in paragraph form with official download addresses; setup records real versions | 14 files, 78 insertions, 67 deletions |
 | 2026-12-19 00:43:08 | [f1e9ff3](https://github.com/markcwbox-creator/School-Project/commit/f1e9ff3364b208f640b94428c2c8e30c4881a9cb8d12344b14a1b07ff90422ae) | Evidence for each source, and wing fairness check | 8 files, 96 insertions, 6 deletions |
 | 2026-12-19 00:38:09 | [e6495bc](https://github.com/markcwbox-creator/School-Project/commit/e6495bc843e88298afb6f6629ac13d225557160ef90a1ffe1c3fb06b6298fe1c) | Update change log | 1 file, 1 insertion |
