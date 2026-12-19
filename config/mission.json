@@ -1,8 +1,8 @@
 {
   "_readme": "The flight and the uncertainty study. Change numbers here to fine-tune. PROPOSED = Claude's suggestion, not yet approved.",
-  "start_mass_kg": {"value": 11340, "status": "25,000 lb = 'Max Design Gross Weight' on Lockheed Martin's X-59 Product Card (read through a search engine; the site blocks automatic reading, so OPEN IT AND CHECK). NASA publishes no weight. Includes the 200 kg cargo."},
+  "start_mass_kg": {"value": 11340, "status": "25,000 lb = 'Max Design Gross Weight' on Lockheed Martin's X-59 Product Card (P22-01661, copy checked 2026-12-18). NASA publishes no weight. Includes the 200 kg cargo."},
   "extra_pivot_mass_kg": {"value": 250, "study": [0, 125, 375, 500], "status": "CONFIRMED by user 2026-12-18: 250 kg in the main result"},
-  "fuel_capacity_kg": {"value": 3946, "status": "8,700 lb, from a news article that repeats Lockheed's numbers. A flight that burns more is marked OVER_FUEL_CAPACITY. CHECK before citing."},
+  "fuel_capacity_kg": {"value": 3946, "status": "8,700 lb, Lockheed Martin X-59 Product Card (P22-01661, copy checked 2026-12-18). A flight that burns more is marked OVER_FUEL_CAPACITY."},
   "distance_statute_miles": {"value": 800, "status": "CONFIRMED by user 2026-12-18"},
   "engine_scale": {"value": "auto", "cruise_thrust_fraction": 0.85, "status": "PROPOSED. Scaled once so the ORIGINAL C608 cruises at Mach 1.4 with 85% of full thrust at the start weight. The same engine then goes on both aircraft. A number here replaces the automatic choice."},
   "climb": [{"mach": 0.50, "altitude_m": 3000}, {"mach": 0.80, "altitude_m": 6000, "climb_rate_m_s": 12}, {"mach": 0.90, "altitude_m": 11000, "climb_rate_m_s": 8},
@@ -14,7 +14,7 @@
   "uncertainty": {
     "samples": 2000, "random_seed": 20261218,
     "_kinds": "shared = same random value for both aircraft. own = drawn separately for each. Numbers are one standard deviation, as a fraction.",
-    "lift_shared": 0.01, "drag_shared": 0.03, "lift_own": 0.01, "drag_own": 0.02, "friction_shared": 0.10, "fuel_flow_shared": 0.03, "mass_shared": 0.02,
-    "status": "PLACEHOLDERS. Replace with the errors measured in Stages 1, 2, 4 and 5 before the real run."
+    "lift_shared": 0.01, "drag_shared": 0.03, "lift_own": 0.01, "drag_own": 0.02, "fuel_flow_shared": 0.03, "mass_shared": 0.02,
+    "status": "PLACEHOLDERS for the four lift and drag numbers. scripts/measured_errors.py replaces them in Stage 7 (config/measured_errors.json). fuel_flow_shared and mass_shared are PROPOSED assumptions."
   }
 }

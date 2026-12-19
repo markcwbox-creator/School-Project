@@ -164,4 +164,5 @@ def first_layer(row):
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("--run", required=True); a.add_argument("--skin"); args = a.parse_args()
     rows = {r["run_id"]: r for f in ("experiment_matrix", "pilot_runs") for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8"))}; row = with_winner(rows[args.run]); level = args.skin or ("coarse" if row["stage"] == "P" else C["skin_from_mesh"])
-    sys.exit(0 if build(row, first_layer(row), level, mesh_name(row)) else 1)
+    thinnest = min(first_layer(q) for q in map(with_winner, (r for r in rows.values() if r["solver"] == "RANS" and r["stage"] == row["stage"] and r["aircraft"] == row["aircraft"])) if mesh_name(q) == mesh_name(row))      # runs at different speeds can share a mesh: use the strictest
+    sys.exit(0 if build(row, thinnest, level, mesh_name(row)) else 1)

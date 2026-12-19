@@ -70,6 +70,11 @@ def drag_at(c, lift):
     x = float(np.interp(lift, L, fine)); return x, float(CD(x)) + cf
 
 
+def share_at(rows, alpha):
+    """Largest control surface movement needed for balance at this angle, as a share of its limit. 0 for made-up test rows without pressures."""
+    r = sorted(rows, key=lambda q: q["alpha_deg"]); return float(np.interp(alpha, [q["alpha_deg"] for q in r], [q.get("largest_surface_share", 0) for q in r]))
+
+
 def save(path, rows, names=None):
     with open(path, "w", newline="", encoding="utf-8") as f: w = csv.DictWriter(f, names or list(rows[0])); w.writeheader(); w.writerows(rows)
 
@@ -86,10 +91,10 @@ if __name__ == "__main__":
         for m in sorted({r["mach"] for r in mine}):
             T, p = isa(REF["_altitude_m"][f"{m:.2f}"])[:2]; need = mass_of(craft) * 9.80665 / (0.7 * p * m * m * AREA); best = None
             for sw in sorted({r["sweep_deg"] for r in mine if r["mach"] == m}):
-                c = curve([r for r in mine if r["mach"] == m and r["sweep_deg"] == sw]); d = drag_at(c, need)
-                row = dict(aircraft=craft, mach=m, sweep_deg=sw, CL_needed=round(need, 5), alpha_deg=d and round(d[0], 3), CD=d and round(d[1], 6), L_over_D=d and round(need / d[1], 3), result="" if d else "NO TRIM", chosen="")
+                here = [r for r in mine if r["mach"] == m and r["sweep_deg"] == sw]; c = curve(here); d = drag_at(c, need); share = share_at(here, d[0]) if d else None
+                row = dict(aircraft=craft, mach=m, sweep_deg=sw, CL_needed=round(need, 5), alpha_deg=d and round(d[0], 3), CD=d and round(d[1], 6), L_over_D=d and round(need / d[1], 3), largest_surface_share=share if share is None else round(share, 3), result="NO TRIM" if not d else "CANNOT BALANCE" if share > 1 else "", chosen="")
                 choice.append(row)
-                if d and (best is None or d[1] < best[0]): best = (d[1], c, row)
+                if d and share <= 1 and (best is None or d[1] < best[0]): best = (d[1], c, row)
             if best is None: continue
             best[2]["chosen"] = "yes"; a, CL, CD, cf = best[1]
             for x in np.linspace(a[0], a[-1], 25): table.append(dict(mach=m, alpha_deg=round(float(x), 4), CL=float(CL(x)), CD=float(CD(x)) + cf))

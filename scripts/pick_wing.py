@@ -20,9 +20,10 @@ cg = control.centre_of_gravity(control.Condition([ROOT / "results/runs" / f"3_Ba
 for (ar, piv), d in designs.items():
     row = dict(aspect_ratio=ar, pivot_pct=piv)
     for m in (1.40, 0.90):
-        d[m] = control.balanced_rows(d[m], cg=cg)[0]; row[f"largest_surface_share_M{m:.2f}"] = max(r["largest_surface_share"] for r in d[m]); need = A.mass_of("Oblique") * 9.80665 / (0.7 * isa(A.REF["_altitude_m"][f"{m:.2f}"])[1] * m * m * A.AREA); x = A.drag_at(A.curve(d[m]), need); row[f"CD_M{m:.2f}"] = round(x[1], 6) if x else "NO TRIM"
+        d[m] = control.balanced_rows(d[m], cg=cg)[0]; need = A.mass_of("Oblique") * 9.80665 / (0.7 * isa(A.REF["_altitude_m"][f"{m:.2f}"])[1] * m * m * A.AREA); x = A.drag_at(A.curve(d[m]), need); row[f"CD_M{m:.2f}"] = round(x[1], 6) if x else "NO TRIM"
+        row[f"largest_surface_share_M{m:.2f}"] = round(A.share_at(d[m], x[0]), 3) if x else ""          # share of the control limit used at the cruise angle
     table.append(row)
-ok = [r for r in table if "NO TRIM" not in r.values() and max(r["largest_surface_share_M1.40"], r["largest_surface_share_M0.90"]) <= 1]; assert ok, "no design can hold level, balanced flight inside the tested angles"
-least = min(r["CD_M1.40"] for r in ok); close = [r for r in ok if r["CD_M1.40"] <= 1.02 * least]; win = min(close, key=lambda r: r["CD_M0.90"])
 (ROOT / "results/stage3").mkdir(parents=True, exist_ok=True); A.save(ROOT / "results/stage3/screening.csv", sorted(table, key=lambda r: str(r["CD_M1.40"])))
+ok = [r for r in table if "NO TRIM" not in r.values() and max(r["largest_surface_share_M1.40"], r["largest_surface_share_M0.90"]) <= 1]; assert ok, "no design can hold level, balanced flight inside the tested angles and control limits. Read results/stage3/screening.csv"
+least = min(r["CD_M1.40"] for r in ok); close = [r for r in ok if r["CD_M1.40"] <= 1.02 * least]; win = min(close, key=lambda r: r["CD_M0.90"])
 (ROOT / "config/winning_wing.json").write_text(json.dumps(dict(aspect_ratio=win["aspect_ratio"], pivot_pct=win["pivot_pct"], _from="results/stage3/screening.csv", _designs_within_2_percent=len(close)), indent=2) + "\n", encoding="utf-8"); print("chosen:", win, "|", len(close), "design(s) within 2%")

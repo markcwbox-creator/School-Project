@@ -1,0 +1,21 @@
+"""Every planned run must get a mesh, and every friction mesh must have the Euler mesh it grows from. Lists them for a made-up wing choice, without building anything."""
+import csv, json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import make_mesh, run_case
+ROOT = run_case.ROOT; make_mesh.with_winner = lambda r: dict(r, aspect_ratio="8", pivot_pct="75") if "WIN" in (r["aspect_ratio"], r["pivot_pct"]) else r
+asked = []; run_case.subprocess.run = lambda cmd, **k: asked.append(cmd) or type("done", (), {"returncode": 0}); real = Path.exists; built = set()
+Path.exists = lambda f: f.name[:-4] in built if f.suffix == ".su2" and f.parent.name == "meshes" else True if f.name == "winning_wing.json" else real(f)
+class A: dry_run, mesh_jobs, jobs = False, 1, 1
+real_open = open; run_case.open = lambda f, *a, **k: real_open("nul" if run_case.WIN else "/dev/null", "w") if str(f).endswith(".log") else real_open(f, *a, **k); bad = 0
+for stage in "1 2 3 3B 4 5".split():                # in the order of the procedure
+    rows = [r for r in csv.DictReader(real_open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")) if r["stage"] == stage]
+    for level in ("fine", "rans", None):
+        pick = [r for r in rows if level is None or r["mesh"] == level]; asked.clear(); run_case.build_meshes(pick, A)
+        for cmd in asked:
+            row = make_mesh.with_winner(next(r for r in rows if r["run_id"] == cmd[cmd.index("--run") + 1])); friction = "make_friction" in cmd[1]; name = make_mesh.mesh_name(row if friction else dict(row, mesh=cmd[cmd.index("--mesh") + 1]))
+            if friction: base = make_mesh.mesh_name(dict(row, mesh=cmd[cmd.index("--skin") + 1])); bad += base not in built; print(stage, name, "grows from", base, "" if base in built else "MISSING")
+            built.add(name)
+    for r in rows:
+        n = make_mesh.mesh_name(make_mesh.with_winner(r))
+        if r["mesh"] != "tutorial" and n not in built: print("NO MESH FOR", r["run_id"]); bad += 1
+print(len(built), "different meshes.", "PASS" if not bad else "FAIL"); sys.exit(bool(bad))

@@ -22,8 +22,10 @@ rows, checks = [], []
 for f in sorted((ROOT / "results/runs").glob("2_F8*/summary.json")):
     s = json.loads(f.read_text()); r = s["input_row"]; m, sw, a = float(r["mach"]), float(r["sweep_deg"]), float(r["alpha_deg"])
     if s["status"] != "CONVERGED": rows.append(dict(run_id=s["run_id"], status=s["status"])); continue
-    mesh = json.loads((ROOT / "meshes" / s["mesh"].replace(".su2", ".json")).read_text()); T, re = air(m); parts = [dict(p) for p in FR]; parts[1]["skin_m2"] = mesh["aircraft_skin_m2"] - parts[0]["skin_m2"]
-    cf = friction.drag_coefficient(parts, m, T, re, REF["area_m2"], sw); t = sorted((x for x in tunnel if x["mach"] == m and x["sweep_deg"] == sw), key=lambda x: x["alpha_deg"]); near = min(t, key=lambda x: abs(x["alpha_deg"] - a))
+    T, re = air(m); cf = 0.0                                     # a friction (RANS) run already contains friction
+    if r["solver"] == "Euler":
+        mesh = json.loads((ROOT / "meshes" / s["mesh"].replace(".su2", ".json")).read_text()); parts = [dict(p) for p in FR]; parts[1]["skin_m2"] = mesh["aircraft_skin_m2"] - parts[0]["skin_m2"]; cf = friction.drag_coefficient(parts, m, T, re, REF["area_m2"], sw)
+    t = sorted((x for x in tunnel if x["mach"] == m and x["sweep_deg"] == sw), key=lambda x: x["alpha_deg"]); near = min(t, key=lambda x: abs(x["alpha_deg"] - a))
     upto = t[:1 + max(i for i in range(len(t)) if t[i]["alpha_deg"] <= 6.1)]; CD = s["CD"] + cf
     # SU2's x axis points backwards, so roll changes sign; SU2 divides by chord, the report by span
     rows.append(dict(run_id=s["run_id"], status=s["status"], mach=m, sweep_deg=sw, mesh=r["mesh"], alpha_deg=a, CL=s["CL"], CL_tunnel=near["CL"], CL_difference=round(s["CL"] - near["CL"], 4), CD_euler=s["CD"], CD_friction=round(cf, 5), CD_total=round(CD, 5),
@@ -41,4 +43,4 @@ if rows:
     with open(OUT / "comparison.csv", "w", newline="", encoding="utf-8") as f: w = csv.DictWriter(f, keys); w.writeheader(); w.writerows(rows)
     with open(OUT / "checks.csv", "w", newline="", encoding="utf-8") as f: csv.writer(f).writerows([["case", "check", "value", "result"]] + [[*c[:3], "PASS" if c[3] else "FAIL"] for c in checks])
 for c in checks: print(*c[:3], "PASS" if c[3] else "FAIL", sep=" | ")
-print(sum(r["status"] == "CONVERGED" for r in rows), "of 11 planned F-8 runs compared")
+print(sum(r["status"] == "CONVERGED" for r in rows), "of 12 planned F-8 runs compared")

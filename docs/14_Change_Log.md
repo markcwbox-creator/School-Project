@@ -10,6 +10,13 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 00:10 | error | Friction mesh layers were sized for one speed although two speeds share the mesh | Mach 0.90 needs layers 30% thinner than Mach 1.40. The strictest run now sets the size | No results |
+| 2026-12-19 00:05 | change | Fine runs go a few at a time and friction runs one at a time | They would have needed more memory than the machine has | none |
+| 2026-12-19 00:05 | error | The Stage 3B friction run would have been skipped: no stage built the mesh it grows from | Found while limiting memory use. A new test checks that every planned run gets a mesh | No results |
+| 2026-12-18 23:50 | change | Added: repeat-run check, automatic Stage 3B decision that includes the friction runs, and fixed rules that turn measured errors into the uncertainty (measured_errors.py). An unused friction error setting was removed | Gaps found by comparing the procedure with the scripts | No results |
+| 2026-12-18 23:50 | error | The F-8 comparison added formula friction to the friction run, which already has it | Found by the rehearsal | No results |
+| 2026-12-18 23:40 | error | The wing choice rejected every design, because balance was judged at angles the aircraft does not fly | Found by a rehearsal with made-up runs. Now judged at the cruise angle. The sweep choice has the same check | No results |
+| 2026-12-18 23:20 | check | AWS scripts run in Linux for the first time, inside Docker on the PC: setup, SU2's official example (6.81 orders, pass) and the RCAIDE test (11 of 11 pass) | User asked for the AWS scripts to be tested | none |
 | 2026-12-18 22:40 | error | Stage 0 did not run SU2's official example or the RCAIDE test, although the procedure said so | The scripts for them existed only for the PC | No results. Both added to aws/run_stage.sh |
 | 2026-12-18 22:40 | error | AWS would have skipped several runs, because finished runs from the PC were on GitHub and looked complete | Found by testing the AWS scripts from a fresh copy. Claude had not separated the two computers | No results affected. Every run now records its computer, and PC tests moved to results_pc/ |
 | 2026-12-18 22:25 | source | Lockheed Martin's product card checked directly (copy supplied by the user): maximum design gross weight 25,000 lb, empty 14,990 lb, fuel 8,700 lb, payload 600 lb | User sent the PDF | none |
@@ -48,6 +55,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-18 22:44:18 | [35d52c2](https://github.com/markcwbox-creator/School-Project/commit/35d52c294a85d0eef960499e638330f3dcf79b72d0f588d424993fcf814b2223) | Separate PC tests from real results so AWS can never reuse them; run SU2 and RCAIDE examples in Stage 0 | 89 files, 113 insertions, 93 deletions |
 | 2026-12-18 21:54:09 | [b17fc44](https://github.com/markcwbox-creator/School-Project/commit/b17fc44c10139b61a589717b1082730f8cfb8ef34aa893ba60cb94634b4b778a) | Engine wall fix checked; C608 stopping rule needs a decision | 3 files, 6 insertions, 1 deletion |
 | 2026-12-18 21:33:35 | [2384a82](https://github.com/markcwbox-creator/School-Project/commit/2384a82b256c374a50e0e90a500c33d4636963b6b3124d310340efdf8f678f98) | Friction runs, AWS verification stage, paste-ready Materials and Procedure; fix engine wall error | 50 files, 1885 insertions, 2056 deletions |
 | 2026-12-18 19:42:45 | [b37b5d7](https://github.com/markcwbox-creator/School-Project/commit/b37b5d7ff7b779de4fa1b49afcec400fd3b3f730ecdea1fc9602c55cec6bf7bb) | Balance and automatic control for every aircraft; equal wetted wing area; 264-run plan; change log | 45 files, 2024 insertions, 739 deletions |

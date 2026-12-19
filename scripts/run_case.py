@@ -74,11 +74,12 @@ def build_meshes(rows, args):
         n = mesh_name(with_winner(r))
         if (ROOT / "meshes" / f"{n}.su2").exists(): continue
         if r["solver"] == "RANS":                                   # a friction mesh grows from the Euler mesh of the same shape, which must exist first
-            level = "coarse" if r["stage"] == "P" else json.loads((ROOT / "config/friction_mesh.json").read_text(encoding="utf-8"))["skin_from_mesh"]; skin[n] = (r["run_id"], level, mesh_name(with_winner(dict(r, mesh=level))))
-        else: need.setdefault(n, r["run_id"])
+            level = "coarse" if r["stage"] == "P" else json.loads((ROOT / "config/friction_mesh.json").read_text(encoding="utf-8"))["skin_from_mesh"]; base = mesh_name(with_winner(dict(r, mesh=level))); skin[n] = (r["run_id"], level, base)
+            if not (ROOT / "meshes" / f"{base}.su2").exists(): need.setdefault(base, (r["run_id"], level))
+        else: need.setdefault(n, (r["run_id"], r["mesh"]))
     def make(item):
-        name, rid = item; (ROOT / "meshes").mkdir(exist_ok=True)
-        with open(ROOT / "meshes" / f"{name}.log", "w") as log: bad = subprocess.run([sys.executable, str(ROOT / "scripts/make_mesh.py"), "--run", rid], stdout=log, stderr=subprocess.STDOUT).returncode
+        name, (rid, level) = item; (ROOT / "meshes").mkdir(exist_ok=True)
+        with open(ROOT / "meshes" / f"{name}.log", "w") as log: bad = subprocess.run([sys.executable, str(ROOT / "scripts/make_mesh.py"), "--run", rid, "--mesh", level], stdout=log, stderr=subprocess.STDOUT).returncode
         print("MESH FAILED ITS CHECKS" if bad else "mesh ready", name, flush=True)
     if args.dry_run: print(len(need) + len(skin), "meshes to build:", ", ".join([*need, *skin])); return
     def make_friction(item):

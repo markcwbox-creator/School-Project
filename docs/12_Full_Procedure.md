@@ -137,7 +137,53 @@ Reported results use the **medium** mesh. The coarse mesh is used only to compar
 
 *Every friction mesh* starts from the skin of the Euler mesh. Up to 45 thin layers are grown on it, and each is at most 25% thicker than the one below. It must pass: no folded layers, no inverted cells, and layers missing on no more than 1% of the skin (they shrink to nothing at knife-sharp edges). After the run, the first layer must be thin enough: a y+ value of 1 or less on average, and 2 or less on 95% of the skin. (y+ measures how thin the first layer is compared with the slow air next to the skin.)
 
-**Solver.** SU2 uses the numerical settings of its official ONERA M6 example. Friction runs add the Spalart-Allmaras turbulence model. Only the mesh, speed, angle, air and reference values change between aircraft.
+**Cell sizes on the skin (medium mesh).** Coarse sizes are 1.4 times larger, and fine sizes are 1.4 times smaller.
+
+| Shape | On the skin | Smallest allowed | Cells around a full circle where the skin bends | Growth away from the skin | Distance to the outer edge of the air |
+|---|---|---|---|---|---|
+| F-8 model | 6.4 mm | 0.75 mm | 21 | 12.8% of the distance | 20 body lengths |
+| C608, both versions | 80 mm | 8 mm | 25 | 9.5% of the distance | 20 body lengths (572 m) |
+
+The C608 also has 14 mm cells at its narrow bypass slot and 25 mm cells at its nozzle edge.
+
+**Solver settings.** SU2 uses the numerical settings of its official ONERA M6 example. Only the mesh, speed, angle, air, reference values and step size change between aircraft.
+
+| Setting | Euler runs | RANS runs |
+|---|---|---|
+| Equations | Air without friction | Air with friction, Spalart-Allmaras turbulence model, Sutherland viscosity |
+| Aircraft skin | Air slides along it | Air sticks to it. No heat passes through |
+| Flow method | JST, sensor values 0.5 and 0.02 | The same |
+| Gradients | Weighted least squares | The same |
+| Time steps | Implicit. CFL starts at 25 (C608: 10, limited to 50) and adjusts itself | Implicit. CFL starts at 5, limited to 100, and adjusts itself |
+| Linear solver | FGMRES with ILU, 10 steps, error 0.000001 | The same |
+| Multigrid | 3 levels, W cycle | Off |
+| Most steps allowed | 3,000 | 20,000 |
+| Side of the half wing (ONERA only) | Mirror surface | None. The whole wing is used |
+
+**Reference values.** Coefficients of both C608 versions use NASA's reference area (74.32 m²) and body length (27.432 m). These are only scaling numbers, and they are not the size of the wing. Turning effects are measured about the nose, then moved to the balance point.
+
+**Air and engine values for every C608 condition.** The air comes from the 1976 U.S. Standard Atmosphere. The engine values come from NASA's C608 notes at Mach 1.40. At other speeds, the same ratios to the oncoming air are used.
+
+| Mach | Height | Air temperature | Air pressure | Speed | Pressure at the fan | Main exhaust: total pressure, total temperature | Bypass exhaust: total pressure, total temperature |
+|---|---|---|---|---|---|---|---|
+| 0.40 | 3,000 m | 268.66 K | 70,121 Pa | 131.4 m/s | 70,121 Pa | 246,031 Pa, 1,394.2 K | 59,048 Pa, 398.4 K |
+| 0.50 | 3,000 m | 268.66 K | 70,121 Pa | 164.3 m/s | 74,496 Pa | 261,381 Pa, 1,418.6 K | 62,731 Pa, 405.3 K |
+| 0.80 | 6,000 m | 249.19 K | 47,218 Pa | 253.2 m/s | 64,462 Pa | 226,177 Pa, 1,413.5 K | 54,283 Pa, 403.9 K |
+| 0.90 | 11,000 m | 216.77 K | 22,700 Pa | 265.6 m/s | 34,385 Pa | 120,645 Pa, 1,266.7 K | 28,955 Pa, 361.9 K |
+| 0.95 | 11,000 m | 216.77 K | 22,700 Pa | 280.4 m/s | 36,339 Pa | 127,502 Pa, 1,286.9 K | 30,601 Pa, 367.7 K |
+| 1.05 | 11,000 m | 216.77 K | 22,700 Pa | 309.9 m/s | 40,829 Pa | 143,275 Pa, 1,330.5 K | 34,386 Pa, 380.1 K |
+| 1.10 | 11,000 m | 216.77 K | 22,700 Pa | 324.7 m/s | 43,362 Pa | 152,305 Pa, 1,353.9 K | 36,553 Pa, 386.8 K |
+| 1.20 | 13,700 m | 216.65 K | 14,854 Pa | 354.1 m/s | 32,028 Pa | 113,189 Pa, 1,403.2 K | 27,165 Pa, 400.9 K |
+| 1.40 | 16,215 m | 216.65 K | 10,009 Pa | 413.1 m/s | 27,335 Pa | 100,094 Pa, 1,516.6 K | 24,023 Pa, 433.3 K |
+
+**How each run is done.** The scripts repeat these steps for every row of the run list:
+
+1. Read the aircraft, speed, sweep and angles from the run list.
+2. Build the shape in Gmsh, make the mesh, and check it. If a check fails, the run is not started.
+3. Fill in the SU2 settings file from the tables above.
+4. Run SU2 until lift and drag are steady.
+5. Check whether the run counts.
+6. Save the settings, the history of every step, and a summary with the file fingerprints.
 
 **When a run counts.**
 
@@ -149,7 +195,7 @@ Reported results use the **medium** mesh. The coarse mesh is used only to compar
 
 The C608 has its own rule because air bending around a very thin engine nozzle edge keeps a small error alive at a few points. A C608 run is also rejected if the air at the engine's fan is not within 0.05 of Mach 0.40, or if the original (symmetric) aircraft is pushed sideways by more than 1% of its lift. Rejected runs are reported, not deleted.
 
-**Angles of attack.** Each C608 condition uses −2°, 0°, +2° and +4°, measured from NASA's cruise position. No value is estimated outside the tested angles. If an aircraft needs a larger angle, one run is added 2° further. If that is not enough, the condition is marked NO TRIM.
+**Angles of attack.** Each C608 condition uses −2°, 0°, +2° and +4°, measured from NASA's cruise position. No value is estimated outside the tested angles. If an aircraft needs a larger angle, one run is added by hand 2° further (add the angle to `config/experiment.json` and run `python scripts/experiment_matrix.py`). If that is not enough, the condition is marked NO TRIM. A condition that needs more than the full control movement is marked CANNOT BALANCE.
 
 ## Stage 0: Install the software and test each part
 
@@ -161,12 +207,22 @@ The C608 has its own rule because air bending around a very thin engine nozzle e
 | **Outputs** | Two sealed program boxes; engine table |
 | **Saved in** | `results/benchmark`, `results/first_test`, `results/engine` |
 
-1. Rent the AWS computer and copy the project onto it from GitHub.
-2. Run `sh aws/setup.sh`. It downloads each program and stops if any fingerprint does not match.
-3. Run `sh aws/run_stage.sh 0`. It compares the friction formula with standard charts and makes the engine table.
-4. Run SU2's official ONERA example and the RCAIDE test without changing them.
+1. Open an AWS account approved by a parent or teacher. Set a spending alert under *Billing*, then *Budgets*.
+2. Start one machine: family `c7i` or `c7a` (Intel or AMD), 64 virtual processors, 128 GB of memory, a 200 GB disk, and Amazon Linux 2023.
+3. Connect to the machine and install Docker and Git:
+   `sudo dnf install -y docker git && sudo systemctl start docker && sudo usermod -aG docker $USER`
+4. Log out and back in. Start `tmux`, so that work continues if the connection drops.
+5. Copy the project and write down its version number:
+   `git clone https://github.com/markcwbox-creator/School-Project.git && cd School-Project && git rev-parse HEAD`
+6. Run `sh aws/setup.sh`. It downloads every program and data file, stops if any fingerprint does not match, builds the two program boxes, and removes the wing from NASA's shape file. Continue only if it prints `READY`.
+7. Run `sh aws/run_stage.sh 0`. It does four things:
+   a) compares the friction formula with standard charts;
+   b) calculates the engine table, with 1,820 combinations of height, speed and power;
+   c) runs SU2's official ONERA example with its own mesh and settings;
+   d) runs RCAIDE's official Concorde example and 11 checks of the mission method.
+8. Open `results/engine/engine_checks.csv` and `results/first_test/summary.csv` and record each result.
 
-**Pass rule:** every fingerprint matches; SU2's density error falls by at least 6 orders of magnitude; all 11 RCAIDE checks pass; engine fuel use is within 5% of NASA's two sea-level values and of MIT's table on average.
+**Pass rule:** every fingerprint matches; SU2's density error falls by at least 6 orders of magnitude; all 11 RCAIDE checks pass; engine fuel use is within 5% of NASA's two sea-level values and of MIT's table on average. Engine thrust is compared with a limit of 10%. A thrust failure at takeoff speeds is reported but does not stop the study, because takeoff is not flown.
 
 ## Stage 0B: Verify the whole setup on AWS
 
@@ -180,8 +236,8 @@ The C608 has its own rule because air bending around a very thin engine nozzle e
 
 Earlier tests on the personal computer were preliminary and do not count. This stage checks on the real machine that the results make physical sense, **before any real run is done**.
 
-1. Run `sh aws/run_stage.sh 0B`. It makes 8 runs: the ONERA wing, each C608 version at 0° and +2°, each C608 version at +2° with air coming 2° from the side, and one ONERA friction run.
-2. Read the pass or fail list.
+1. Run `sh aws/run_stage.sh 0B`. Runs left over from another computer are never reused. It makes 8 runs: the ONERA wing, each C608 version at 0° and +2°, each C608 version at +2° with air coming 2° from the side, and one ONERA friction run.
+2. Read the pass or fail list. The last line must be `SETUP VERIFIED`.
 
 | Check | Why it must be true | Pass rule |
 |---|---|---|
@@ -212,8 +268,10 @@ Earlier tests on the personal computer were preliminary and do not count. This s
 1. Set Mach 0.8395 and an angle of attack of 3.06°.
 2. Run the Euler case on five meshes: SU2's own official mesh, then this study's coarse, medium, fine and extra-fine meshes.
 3. Run one friction (RANS) case.
-4. Compare the pressure along the wing with the wind tunnel at all 7 positions.
+   `sh aws/run_stage.sh 1` does steps 2 to 6.
+4. Cut the simulated wing at the 7 measured positions. At every measured point, subtract the wind-tunnel pressure from the simulated pressure. Points within 8% of the chord of the shock wave are listed separately, because a tiny shift of the shock makes a large difference there.
 5. Use this study's three finest meshes to calculate the mesh error with the Grid Convergence Index (Celik et al., 2008). It estimates how far the result is from that of an endlessly fine mesh.
+6. Compare the friction run with Euler plus the friction formula, and check its y+.
 
 **Pass rule:** average pressure error away from the shock wave of 0.10 or less (Euler) and 0.07 or less (RANS). Mesh error of 2% or less for lift and 5% or less for drag.
 
@@ -241,8 +299,8 @@ The test aircraft is NASA's F-8 oblique-wing wind-tunnel model, with a wingspan 
 | 0.80 | 30° | −1.92°, 0.11°, 2.33° | 3 |
 
 3. Repeat Mach 1.40 at 1.99° on the coarse and fine meshes (2 runs) and with RANS (1 run).
-4. Add friction drag to the Euler runs.
-5. Compare with the wind tunnel.
+4. Add friction drag to the Euler runs. Do not add it to the RANS run, which already contains friction.
+5. Compare lift at the same angle, drag at the same lift, and the slopes of lift and pitching, with the wind tunnel. `sh aws/run_stage.sh 2` does steps 1 to 5.
 
 **Pass rule:** lift coefficient within 0.03; lift slope within 5%; drag within 10% at the same lift; pitching slope within 15%; rolling in the correct direction.
 
@@ -259,13 +317,18 @@ The test aircraft is NASA's F-8 oblique-wing wind-tunnel model, with a wingspan 
 | **Saved in** | `results/stage3/screening.csv`, `config/winning_wing.json` |
 
 1. Cut the original wing off NASA's C608 file at the sides of the body, 0.52 m from the centerline.
-2. Attach the oblique wing below the body. Resize it until its wetted area is 92.4 m².
+   The small cabin-air intake is treated as closed on both aircraft.
+2. Take the wing outline and airfoils of NASA's F-8 oblique wing. Attach the wing below the body with a vertical pivot 20.68 m from the nose, which is the center of the original wing's area. Leave a gap of 5% of the center chord. The right half points forward when the wing is swept. Resize the wing until its wetted area is 92.4 m².
 3. Build 9 designs: aspect ratios 6, 8 and 10, each with the pivot at 50%, 75% and 90% of the center chord, measured from the back edge.
 4. Run each design on the coarse mesh at Mach 0.90 with 30° sweep and Mach 1.40 with 60° sweep, at all four angles (72 runs).
 5. Run the original C608 at Mach 1.40 on the same mesh, at all four angles (4 runs). This gives the balance point.
 6. For each design, add friction drag and the drag of the control surfaces that stop it rolling and pitching (method in Stage 4B).
-7. Find the drag at the lift needed for level flight.
-8. Choose the design with the lowest drag at Mach 1.40 that can be balanced. If two designs are within 2%, choose the one with less drag at Mach 0.90.
+7. Calculate the lift coefficient needed for level flight:
+   lift coefficient = weight ÷ (0.7 × air pressure × Mach² × 74.32 m²).
+   For the original at Mach 1.40 and 11,340 kg, this is 0.109. The oblique wing is 250 kg heavier, so it needs 0.111.
+8. Draw a smooth curve through the four angles and read the drag at that lift.
+9. Remove every design that needs an untested angle, or more than the full control movement (20°) to balance at that lift. `sh aws/run_stage.sh 3` does steps 4 to 10.
+10. Choose the remaining design with the lowest drag at Mach 1.40. If two designs are within 2%, choose the one with less drag at Mach 0.90.
 
 **Engine in every C608 run.** Air flows through the engine. The fan takes air in at Mach 0.40, and the two exhausts use NASA's pressures and temperatures. Forces on the inside walls of the intake and nozzle are not counted as aircraft drag.
 
@@ -287,7 +350,8 @@ The engine's intake is on top of the body. The wing is placed below to keep dist
 2. Run it at +2° at Mach 1.40 (60° sweep) and Mach 0.90 (30° sweep) on the coarse mesh.
 3. Run Mach 1.40 once more with RANS, because Euler does not show the slow air behind a wing.
 4. At the fan, measure the average total pressure (the energy left in the air) and its unevenness (highest minus lowest, divided by the average).
-5. Compare with the matching below-body runs from Stages 3 and 5.
+5. Compare with the matching below-body runs from Stages 3, 4 and 5. Use the difference between the coarse and medium below-body runs as the mesh error.
+6. Run `sh aws/run_stage.sh 3B` now. The decision is printed after Stage 5, when the last below-body run exists, and saved in `results/stage3b/decision.txt`.
 
 **Decision rule:** reject the null hypothesis if, at Mach 1.40, the above-body wing gives a total pressure at least 1% lower or an unevenness at least 0.02 higher, in both Euler and RANS, and the difference is larger than the mesh error. Otherwise, the report says that no airflow advantage was shown.
 
@@ -319,7 +383,12 @@ The engine's intake is on top of the body. The wing is placed below to keep dist
 2. Repeat the original C608 at Mach 1.40 and 0° twice, to check that the same inputs give the same answer (2 runs).
 3. Run 12 cases at +2° with air coming 2° from the side: the original at all 9 speeds, and the oblique wing at Mach 0.50 (30° sweep), 0.90 (30°) and 1.40 (60°).
 
+4. Run `sh aws/run_stage.sh 4`. It does the flow runs, then all of Stage 4B.
+5. Read the list of runs that did not count. Report each one. If a condition has lost one of its four angles, find the cause before using it.
+
 **Runs:** 36 + 108 + 2 + 12 = **158**.
+
+**Pass rule:** the two repeat runs give lift and drag within 0.1% of the first (`results/stage4/repeat_check.csv`).
 
 ## Stage 4B: Balance and control both aircraft
 
@@ -341,15 +410,16 @@ Both aircraft use the same balance point, control surfaces, method, settings and
 2. Set the balance point where the original C608 needs no control movement at Mach 1.40 cruise. NASA does not publish this point.
 3. Find the smallest movement of five surfaces (two tail halves, two ailerons and the rudder) that stops all turning.
 4. Add friction drag and the drag of these movements to the Euler drag. Friction drag comes from the skin area, speed and height, using a flat-plate formula (Prandtl-Schlichting with Eckert's correction).
-5. Draw a smooth curve through the four tested angles for lift and for drag, and save the tables.
+5. Draw a smooth curve (cubic spline) through the four tested angles for lift and for drag. Save 25 points of each curve, without going past the tested angles.
+6. At each speed, choose the oblique wing's sweep: the tested angle with the least total drag at the lift needed for level flight, as long as the aircraft can be balanced there.
 
 **Automatic control:**
 
-6. Write the aircraft's motion as equations in eight quantities: speed, angle of attack, sideslip, bank, pitch, and three turning rates.
-7. Design the controller with a **linear-quadratic regulator (LQR) with integral action**. It reads all eight quantities and moves all five surfaces together, to hold the chosen bank and pitch and keep sideslip at zero. NASA used the same family of methods for the oblique-wing F-8, because an oblique wing mixes pitching and rolling.
-8. Use control settings that were chosen on NASA's published F-8 numbers and then frozen.
-9. Design one controller at each of three conditions: Mach 0.50 (30° sweep), 0.90 (30°) and 1.40 (60°).
-10. Test each one with the full equations of motion, with surfaces limited to 20° and 60° per second.
+7. Write the aircraft's motion as equations in eight quantities: speed, angle of attack, sideslip, bank, pitch, and three turning rates.
+8. Design the controller with a **linear-quadratic regulator (LQR) with integral action**. It reads all eight quantities and moves all five surfaces together, to hold the chosen bank and pitch and keep sideslip at zero. NASA used the same family of methods for the oblique-wing F-8, because an oblique wing mixes pitching and rolling.
+9. Use control settings that were chosen on NASA's published F-8 numbers and then frozen.
+10. Design one controller at each of three conditions: Mach 0.50 (30° sweep), 0.90 (30°) and 1.40 (60°).
+11. Test each one against the table below. Then solve the full equations of motion for 15 seconds, with surfaces limited to 20° of movement and 60° per second, and a computer delay of 0.02 seconds. Command a 20° bank, then a 2° pitch change.
 
 **What is measured, and why:**
 
@@ -365,6 +435,7 @@ Both aircraft use the same balance point, control surfaces, method, settings and
 | Phase margin | How much delay the system can take before it becomes unstable | 45° or more | SAE AS94900 |
 | The same margins with every estimate wrong by up to 20% (100 random cases) | The aircraft model is not exact | Half the margins: 3 dB and 22.5° | SAE AS94900 |
 | Cross-coupling | The special problem of an oblique wing: pitching makes it bank | 10% of the command or less | This study (proposed) |
+| Full motion: 20° bank command and 2° pitch command | Shows that the controller still works when surfaces have limits | Reached within 10% after 15 s, without any surface reaching its limit | This study (proposed) |
 
 "Level 1" is the best rating, which means the aircraft is clearly good enough for its task. MIL-F-8785C is the United States military standard for how aircraft should handle, and AS94900 is the industry standard for flight control systems. These are the usual standards for piloted aircraft. Passing them here does not mean either aircraft is certified or safe to fly.
 
@@ -384,11 +455,15 @@ Both aircraft use the same balance point, control surfaces, method, settings and
 
 1. Run both aircraft at +2° on the fine mesh at Mach 0.90 and 1.40 (4 runs). The oblique wing uses 30° and 60° sweep.
 2. Run the original C608 at Mach 0.90 on the coarse mesh (1 run). The other coarse and medium runs already exist.
-3. Calculate the error of the medium mesh with the Grid Convergence Index.
+3. Calculate the error of the medium mesh with the Grid Convergence Index. If lift or drag goes up and then down as the mesh gets finer, use the largest difference between the three meshes instead, and report that this happened.
 4. Run the same four conditions with RANS.
 5. Compare Euler plus friction formula with RANS.
 
-**Do one condition first.** Before paying for Stages 3 and 4, run the original C608 at Mach 1.40 on all three meshes and with RANS. If it fails, the mesh can be changed before most of the money is spent.
+**Do one condition first.** Before paying for Stages 3 and 4, run the original C608 at Mach 1.40 on all three meshes and with RANS. If it fails, the mesh can be changed before most of the money is spent. The command is:
+
+`sh aws/box.sh python scripts/run_case.py "3_Baseline_M1.40_A+2_coarse" "4_Baseline_M1.40_A+2_medium" "5_Baseline_M1.40_A+2_fine" "5_Baseline_M1.40_A+2_rans"`
+
+These four runs are part of the 264 and are not repeated later. Run `sh aws/run_stage.sh 5` after Stage 4 for the rest.
 
 **Pass rule:** medium-mesh error of 2% or less for lift and 5% or less for drag; Euler plus friction within 10% of RANS drag; both methods agree on which aircraft has less drag; and the error is smaller than the difference between the aircraft.
 
@@ -406,14 +481,30 @@ Both aircraft use the same balance point, control surfaces, method, settings and
 
 1. Use one engine for both aircraft: NASA's concept engine for a 55-tonne supersonic aircraft (Berton et al., 2020), designed for Mach 1.4 without an afterburner.
 2. Scale the engine once, so that the original C608 cruises at Mach 1.40 with 85% of full thrust.
-3. For the oblique wing, use the tested sweep angle with the lowest fuel flow at each speed.
-4. Fly both aircraft 800 statute miles (1,287 km) along the same path: climb from 3,000 m at Mach 0.50, cruise at Mach 1.40 and 16,215 m, then descend to 3,000 m at Mach 0.50.
-5. Record the fuel burned and the flight time.
-6. Check each flight without RCAIDE.
+3. For the oblique wing, use the sweep chosen at each speed in Stage 4B. Both choices use the same engine at the same speed and height, so the least drag also gives the lowest fuel flow.
+4. Fly both aircraft 800 statute miles (1,287 km) along the same path:
+
+| Leg | Start | End | Climb or descent rate |
+|---|---|---|---|
+| Climb 1 | 3,000 m, Mach 0.50 | 6,000 m, Mach 0.80 | 12 m/s |
+| Climb 2 | 6,000 m, Mach 0.80 | 11,000 m, Mach 0.90 | 8 m/s |
+| Climb 3 | 11,000 m, Mach 0.90 | 13,700 m, Mach 1.20 | 8 m/s |
+| Climb 4 | 13,700 m, Mach 1.20 | 16,215 m, Mach 1.40 | 8 m/s |
+| Cruise | 16,215 m, Mach 1.40 | Same | Level. Its length is adjusted until the whole flight is 800 miles |
+| Descent 1 | 16,215 m, Mach 1.40 | 13,700 m, Mach 1.20 | 8 m/s |
+| Descent 2 | 13,700 m, Mach 1.20 | 11,000 m, Mach 0.90 | 8 m/s |
+| Descent 3 | 11,000 m, Mach 0.90 | 6,000 m, Mach 0.80 | 8 m/s |
+| Descent 4 | 6,000 m, Mach 0.80 | 3,000 m, Mach 0.50 | 8 m/s |
+
+5. At every point of the flight, RCAIDE finds the angle of attack and engine power that balance lift with weight and thrust with drag. It adds up the fuel and makes the aircraft lighter as fuel burns.
+6. If the engine is not strong enough, repeat the flight with cruise at Mach 1.35, then 1.30, and so on down to 0.90. Keep the first one that works.
+7. Repeat the oblique flight with pivot weights of 0, 125, 375 and 500 kg, to show how much the 250 kg assumption matters.
+8. Record the fuel burned and the flight time. `sh aws/run_stage.sh 6` does steps 1 to 9.
+9. Check each flight without RCAIDE: add up the fuel flow separately, and calculate the engine's thrust and fuel flow directly.
 
 **Pass rule for the check:** thrust and fuel flow within 2% of the engine script; fuel within 0.5% of the weight lost.
 
-**Limits:** an aircraft that cannot reach a speed without an afterburner flies at its fastest possible speed and is marked **SPEED LIMITED**. A flight that needs more than 3,946 kg (8,700 lb) of fuel is marked **OVER FUEL CAPACITY**.
+**Limits:** an aircraft that cannot reach a speed without an afterburner flies at its fastest possible speed and is marked **SPEED LIMITED**. A flight that needs more than 3,946 kg (8,700 lb) of fuel is marked **OVER FUEL CAPACITY**. A flight is rejected if RCAIDE cannot solve it, if it needs an untested angle, if it needs less power than the engine table covers, or if thrust, drag and height do not add up within 2%.
 
 ## Stage 7: Calculate the uncertainty and the conclusion
 
@@ -425,16 +516,54 @@ Both aircraft use the same balance point, control surfaces, method, settings and
 | **Outputs** | Average saving, 95% interval, conclusion |
 | **Saved in** | `results/mission/conclusion.json` |
 
-1. Write the errors measured in the earlier stages into `config/mission.json`.
-2. Fly 2,000 pairs of missions. In each pair, change the inputs randomly within their errors. Engine and weight errors are the same for both aircraft, because they share them.
-3. Calculate the average difference in fuel and its 95% interval.
-4. Repeat the oblique mission with pivot weights of 0, 125, 375 and 500 kg, to show how much the 250 kg assumption matters.
+1. Turn the errors measured in earlier stages into one number each, with rules fixed in advance (`measured_errors.py`). Each number is one standard deviation:
+
+| Error | Same for both aircraft? | How it is found |
+|---|---|---|
+| Drag, separate | No | Largest Stage 5 mesh error in drag ÷ 2, combined with half of the difference between the two aircraft's friction errors |
+| Lift, separate | No | Largest Stage 5 mesh error in lift ÷ 2 |
+| Drag, shared | Yes | Typical F-8 drag difference from the wind tunnel, combined with the average friction error |
+| Lift, shared | Yes | Typical F-8 lift slope error |
+| Fuel flow | Yes | 3% (assumed) |
+| Weight | Yes | 2% (assumed) |
+
+   "Typical" means root-mean-square. "Combined" means the square root of the sum of the squares. Mesh errors are divided by 2 because the Grid Convergence Index is treated as a 95% range, which is two standard deviations.
+2. Fly 2,000 pairs of missions. In each pair, draw each error at random from a normal distribution. Shared errors get the same value for both aircraft. The starting number of the random generator is fixed (20261218), so the same flights can be repeated exactly.
+3. For each pair, calculate: difference = (oblique fuel − original fuel) ÷ original fuel × 100%. A negative number is a saving.
+4. Calculate the average difference. The 95% interval runs from the 2.5th to the 97.5th percentile.
+5. If more than 5% of the pairs did not fly normally, give no conclusion and find the cause. `sh aws/run_stage.sh 7` does steps 1 to 5.
 
 | 95% interval | Conclusion |
 |---|---|
 | All of it shows a saving | **Measurable saving.** Its size is reported. The goal is met if the aircraft also held Mach 1.40 and passed Stage 4B |
 | It includes zero | No clear difference |
 | All of it shows more fuel burned | The oblique wing burns more fuel |
+
+## Finishing
+
+1. Copy the whole project folder from AWS to the personal computer.
+2. Terminate the AWS machine, and check in the console that nothing is still running.
+3. Add a line to `docs/change_notes.csv` with the date and the project version used, then upload the results to GitHub.
+
+**Tables and graphs to report:**
+
+| What | From |
+|---|---|
+| Pass or fail list of the setup check | Stage 0B |
+| Pressure along the ONERA wing, simulation and wind tunnel; mesh error | Stage 1 |
+| F-8 lift and drag, simulation and wind tunnel | Stage 2 |
+| Drag of the 9 wing designs, and the chosen one | Stage 3 |
+| Air entering the engine with the wing above and below | Stage 3B |
+| Lift against drag for both aircraft at each speed | Stage 4 |
+| Control surface positions and control test results for both aircraft | Stage 4B |
+| Mesh error and friction error | Stage 5 |
+| Fuel burned and flight time of both aircraft; fuel against pivot weight | Stage 6 |
+| Spread of the 2,000 differences, with the 95% interval | Stage 7 |
+| Every run that failed or was rejected, with the reason | All |
+
+## Time and money
+
+The 257 Euler runs need about 190 to 450 hours of work for 8 processor threads, measured on the personal computer. With 8 runs at a time on a 64-processor machine, that is about 1 to 2.5 days. Fine-mesh runs go 3 or 4 at a time and RANS runs one at a time, because they need much more memory (about 28 GB and possibly up to 100 GB each). The 7 RANS runs have never been timed to the end. Stage 0B measures both on AWS before the main cost begins. The hourly price must be read from AWS on the day.
 
 ## What is saved for every run
 

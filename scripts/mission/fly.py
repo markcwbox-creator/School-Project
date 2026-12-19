@@ -163,10 +163,10 @@ if __name__ == "__main__":
             r = best_flight(tables[craft], m0 + extra, deck, save=f"{craft}_extra{extra:g}kg"); rows.append(dict(aircraft=craft, extra_mass_kg=extra, engine_scale=round(scale, 4), **r)); print(rows[-1], flush=True)
         write("missions.csv", rows)
     else:
-        u = M["uncertainty"]; i, k = map(int, arg.part.split("/")); rows, rng = [], np.random.default_rng(u["random_seed"])
+        u = dict(M["uncertainty"]); measured = STUDY / "config/measured_errors.json"; u.update(json.loads(measured.read_text(encoding="utf-8")) if measured.exists() else {}); kind = "measured" if measured.exists() else "PLACEHOLDER"; i, k = map(int, arg.part.split("/")); rows, rng = [], np.random.default_rng(u["random_seed"])
         Z = rng.standard_normal((arg.monte_carlo, 8))                                     # all draws are made first, so splitting the work changes nothing
         for n in range(i - 1, arg.monte_carlo, k):
-            z = Z[n]; deck = engine_deck(scale, 1 + u["fuel_flow_shared"] * z[0]); mass = m0 * (1 + u["mass_shared"] * z[1]); row = dict(sample=n)
+            z = Z[n]; deck = engine_deck(scale, 1 + u["fuel_flow_shared"] * z[0]); mass = m0 * (1 + u["mass_shared"] * z[1]); row = dict(sample=n, errors_used=kind)
             for craft, a in (("Baseline", 4), ("Oblique", 6)):
                 lift = 1 + u["lift_shared"] * z[2] + u["lift_own"] * z[a]; drag = 1 + u["drag_shared"] * z[3] + u["drag_own"] * z[a + 1]
                 r = best_flight(tables[craft], mass + (pivot["value"] if craft == "Oblique" else 0), deck, lift, drag)
