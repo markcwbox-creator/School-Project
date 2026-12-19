@@ -10,6 +10,10 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 00:18 | change | The conclusion now says when the two aircraft cruised at different speeds | A slower aircraft burns less fuel, so the comparison would be unfair | No results |
+| 2026-12-19 00:18 | check | Stages 1 to 7 rehearsed in the AWS Linux box with made-up runs | Shows that the scripts fit together | No results |
+| 2026-12-19 00:18 | failed check | Oblique C608, preliminary: a pitch command makes it bank by 69% of the command (limit 10%). Its drag is about 35% higher than the original's at Mach 1.40 | One design, coarse mesh, unfinished runs. Settings not changed | Warning only |
+| 2026-12-19 00:18 | check | Corrected pilot runs finished. The original now needs 0.03 deg of rudder instead of 44, and passes every control rule | Preliminary, coarse mesh | Confirms the engine wall fix |
 | 2026-12-18 23:36 | error | Eleven times in this log were estimates, up to 40 minutes late. Corrected from file and commit times | Claude typed times without checking the clock. The log script now refuses times in the future | The old times are in commit 7df165e |
 | 2026-12-18 23:30 | error | Friction mesh layers were sized for one speed although two speeds share the mesh | Mach 0.90 needs layers 30% thinner than Mach 1.40. The strictest run now sets the size | No results |
 | 2026-12-18 23:29 | change | Fine runs go a few at a time and friction runs one at a time | They would have needed more memory than the machine has | none |
@@ -56,6 +60,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-18 23:36:05 | [a6fe796](https://github.com/markcwbox-creator/School-Project/commit/a6fe79699a7deb3ee23024d615f8bd788787e05a2fae89c25f1bc4629acd6ae2) | Correct estimated times in the change log | 3 files, 27 insertions, 22 deletions |
 | 2026-12-18 23:35:29 | [7df165e](https://github.com/markcwbox-creator/School-Project/commit/7df165e46a207c8dfc0f7aa6933c3159e93e4a6bb35de74c9700eefc2ed866cf) | Procedure in full detail; seven fixes from testing the AWS scripts in Linux | 20 files, 408 insertions, 82 deletions |
 | 2026-12-18 22:44:18 | [35d52c2](https://github.com/markcwbox-creator/School-Project/commit/35d52c294a85d0eef960499e638330f3dcf79b72d0f588d424993fcf814b2223) | Separate PC tests from real results so AWS can never reuse them; run SU2 and RCAIDE examples in Stage 0 | 89 files, 113 insertions, 93 deletions |
 | 2026-12-18 21:54:09 | [b17fc44](https://github.com/markcwbox-creator/School-Project/commit/b17fc44c10139b61a589717b1082730f8cfb8ef34aa893ba60cb94634b4b778a) | Engine wall fix checked; C608 stopping rule needs a decision | 3 files, 6 insertions, 1 deletion |

@@ -383,6 +383,7 @@ The engine's intake is on top of the body. The wing is placed below to keep dist
 2. Repeat the original C608 at Mach 1.40 and 0° twice, to check that the same inputs give the same answer (2 runs).
 3. Run 12 cases at +2° with air coming 2° from the side: the original at all 9 speeds, and the oblique wing at Mach 0.50 (30° sweep), 0.90 (30°) and 1.40 (60°).
 
+   The Mach 0.40 runs describe the approach to landing. They are reported, but the fuel calculation does not use them, because the flight starts and ends at Mach 0.50.
 4. Run `sh aws/run_stage.sh 4`. It does the flow runs, then all of Stage 4B.
 5. Read the list of runs that did not count. Report each one. If a condition has lost one of its four angles, find the cause before using it.
 
@@ -538,6 +539,7 @@ These four runs are part of the 264 and are not repeated later. Run `sh aws/run_
 | All of it shows a saving | **Measurable saving.** Its size is reported. The goal is met if the aircraft also held Mach 1.40 and passed Stage 4B |
 | It includes zero | No clear difference |
 | All of it shows more fuel burned | The oblique wing burns more fuel |
+| Any of these, but the aircraft cruised at different speeds in more than 5% of the pairs | The result is reported as **not a like-for-like comparison**, with both speeds and both flight times. The goal is not met |
 
 ## Finishing
 

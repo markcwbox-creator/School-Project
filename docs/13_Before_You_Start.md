@@ -17,7 +17,7 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 | Setup verification on AWS | `verify_setup.py` | Written. It has never been run on AWS |
 | Engine table | `engine_table.py` | Fuel use within 1% of NASA and MIT at low speed |
 | 800-mile flight and uncertainty | `mission/fly.py`, `check_mission.py`, `uncertainty.py` | Tested with fake data. Independent checks within 1.2% |
-| AWS package | `aws/` | **Written but not tested.** It needs downloads that you have not approved yet |
+| AWS package | `aws/` | Setup and Stage 0 pass in the AWS Linux box on this PC. Stages 1 to 7 rehearsed with made-up runs. Never run on a real AWS machine |
 
 ## What does not work yet
 | Problem | What it means | Next step |
@@ -41,6 +41,12 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 | Control | The same automatic control method for every aircraft, with balance measured |
 | Where it runs | AWS. Runs on the PC are pilot tests only |
 
+## Early warnings from the PC
+| Warning | Why it matters |
+|---|---|
+| The one oblique design tested has about 35% more drag than the original at Mach 1.40 | It may not hold Mach 1.40 without an afterburner, so the goal may not be met. Not a result: coarse mesh, 1 of 9 designs |
+| Pitching makes the oblique aircraft bank by 69% of the command, limit 10% | The control settings may need to change, for both aircraft |
+
 ## Decisions still open
 | # | Decision | My suggestion |
 |---|---|---|
@@ -51,8 +57,9 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 | 5 | Cruise height | 53,200 ft, NASA's C608 condition |
 | 6 | When a C608 flow run counts | Density error at least 3 orders below its highest value (1,000 times smaller). **Decide this before paying for AWS.** On the PC, the corrected original C608 levels off at 2.77 orders (590 times smaller), with lift and drag steady. It fails the rule, so Stage 0B would probably fail too. Suggestion: 2.7 orders (500 times smaller), plus steady lift and drag, for both aircraft |
 | 7 | C608 cell count limit | 35%, because both aircraft must use the same cell sizes |
+| 8 | Engine size if the original cannot climb to Mach 1.40 | The engine is sized for cruise (85% of full thrust). Climbing needs more. If the original itself is SPEED LIMITED, use a larger engine on both aircraft and log it |
 
-**Check by hand before you submit:** open Lockheed Martin's X-59 product card and confirm "Max Design Gross Weight 25,000 lbs". Their site blocks automatic reading, so I only saw it through a search engine. The 8,700 lb fuel figure comes from a news article.
+**Weight check against Lockheed Martin's X-59 product card:** **done on 18 December 2026** with the copy you supplied: 25,000 lb maximum, 14,990 lb empty, 8,700 lb fuel, 600 lb payload.
 
 ## Choices marked PROPOSED
 These are my suggestions, in files you can edit: `config/control.json` (balance and control), `config/design.json` (pivot 20.68 m from the nose, gap, vertical pivot, closed cabin-air intake), `config/mission.json` (climb rates, engine size) and `config/engine.json` (part efficiencies).

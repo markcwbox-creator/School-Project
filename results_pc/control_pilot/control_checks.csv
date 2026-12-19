@@ -1,0 +1,30 @@
+case,metric,value,rule,result
+Original Mach 1.40,"rolling effect before balancing (coefficient, body length)",-0.0,reported,
+Original Mach 1.40,"pitching effect before balancing (coefficient, body length)",0.0,reported,
+Original Mach 1.40,"yawing effect before balancing (coefficient, body length)",0.0,reported,
+Original Mach 1.40,angle of attack for level flight (deg),0.64,reported,
+Original Mach 1.40,"surface positions: tail_left, tail_right, aileron_left, aileron_right, rudder (deg)",+0.00 -0.00 -0.00 +0.01 +0.03,reported,
+Original Mach 1.40,bank needed to cancel side force (deg),0.07,reported,
+Original Mach 1.40,"largest balance deflection, share of limit",0%,50% or less,PASS
+Original Mach 1.40,drag added by balancing (coefficient),0.0,reported,
+Original Mach 1.40,"static margin (% of body length, + is stable)",0.77,reported,
+Original Mach 1.40,weathercock stability (+ is stable),0.0245,reported,
+Original Mach 1.40,natural roll against sideslip (- is stable),-0.0367,reported,
+Original Mach 1.40,without control: fastest growing motion doubles in (s),stable,reported,
+Original Mach 1.40,with control: stable,True,yes,PASS
+Original Mach 1.40,pitch motion damping,0.53,0.3 to 2.0,PASS
+Original Mach 1.40,"side motion: damping, damping x frequency, frequency","0.57, 1.02, 1.79","at least 0.08, 0.15, 0.4",PASS
+Original Mach 1.40,time to reach 63% of a new bank angle (s),0.52,1.4 or less,PASS
+Original Mach 1.40,gain margin (dB),26.3,6 or more,PASS
+Original Mach 1.40,phase margin (deg),73.3,45 or more,PASS
+Original Mach 1.40,estimates wrong by up to 20%: stable cases,100 of 100,all,PASS
+Original Mach 1.40,"the same: smallest gain margin (dB), phase margin (deg)","24.5, 70.3","3, 22.5 or more",PASS
+Original Mach 1.40,bank change caused by a pitch command,0.3%,10% or less,PASS
+Original Mach 1.40,pitch change caused by a bank command,0.0%,10% or less,PASS
+Original Mach 1.40,sideslip caused by a pitch command,0.1%,reported,
+Original Mach 1.40,sideslip caused by a bank command,2.2%,reported,
+Original Mach 1.40,"full motion with surface limits: 20 deg bank command, reached after 15 s (deg)",20.0,20 within 10%,PASS
+Original Mach 1.40,the same: largest surface position (deg),5.6,under 20,PASS
+Original Mach 1.40,"full motion with surface limits: 2 deg pitch command, reached after 15 s (deg)",2.01,2 within 10%,PASS
+Original Mach 1.40,the same: largest surface position (deg),2.0,under 20,PASS
+Oblique Mach 1.40 sweep 60,level flight,needs lift 0.111; balanced range 0.053 to 0.110,inside the tested angles,FAIL

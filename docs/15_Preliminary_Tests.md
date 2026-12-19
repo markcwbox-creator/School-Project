@@ -33,4 +33,40 @@ RCAIDE's own model was tried first. It has two separate, narrowing nozzles, whil
 
 ### C608 (Stages 3 to 4B methods)
 
-All C608 runs made before 18 December 2026, 21:20 are **void**. Some walls inside the engine were counted as outside skin, on one side only. The balance test found it: the symmetric original needed 44° of rudder to fly straight. The old numbers are kept in `results_pc/superseded/engine_walls_error/`. The runs are being repeated with the correction.
+All C608 runs made before 18 December 2026, 21:20 are **void**. Some walls inside the engine were counted as outside skin, on one side only. The balance test found it: the symmetric original needed 44° of rudder to fly straight. The old numbers are kept in `results_pc/superseded/engine_walls_error/`. The runs were then repeated with the correction.
+
+**Corrected runs, Mach 1.40, coarse mesh, one oblique design (aspect ratio 8, pivot 50%, 60° sweep).** All six count as NOT_CONVERGED, because the density error stopped 2.77 to 2.85 orders below its highest value and the limit is 3. Lift and drag were steady.
+
+| Aircraft | Angle | Lift | Drag without friction |
+|---|---|---|---|
+| Original | 0° | 0.0881 | 0.00853 |
+| Original | +2° | 0.1526 | 0.01537 |
+| Oblique | 0° | 0.0585 | 0.01213 |
+| Oblique | +2° | 0.1188 | 0.01585 |
+
+| Measurement at level flight | Original | Oblique (without its 250 kg pivot) |
+|---|---|---|
+| Angle of attack | 0.64° | 1.96° |
+| Estimated total drag, with friction and balance | 0.0163 | 0.0220, **35% higher** |
+| Largest control movement, share of limit | 0% | 33%, PASS |
+| Static margin (+ is stable) | +0.8% | −0.3%. It needs the controller to stay steady |
+| Gain and phase margin | 26 dB and 73°, PASS | 18 dB and 72°, PASS |
+| Bank caused by a pitch command (limit 10%) | 0.3%, PASS | **69%, FAIL** |
+| Every other control rule | PASS | PASS, except the 2° pitch command, which reached 2.25°, **FAIL** |
+
+**What this may mean.** With the engine sized so the original uses 85% of its thrust, an aircraft with 35% more drag could not hold Mach 1.40. If AWS shows the same, the oblique wing would be marked SPEED LIMITED and the goal would not be met. Eight other designs, finer meshes and friction runs are still untested, so this is a warning and not a result. With its pivot weight, the oblique aircraft needs slightly more than +2°, which was not tested here. AWS tests +4°.
+
+### AWS scripts (18 and 19 December 2026)
+
+The scripts were run in the same Linux box that AWS will use, from a fresh copy of this project, but on the laptop. **They have not been run on an AWS machine.**
+
+| Part | How it was tested | Result |
+|---|---|---|
+| Setup: downloads, fingerprints, both program boxes | Run for real | PASS |
+| Stage 0: SU2's official example, RCAIDE test | Run for real | PASS: 6.81 orders (limit 6), and 11 of 11 |
+| Mesh making for the oblique C608 at 30° sweep | Run for real | PASS. Control surfaces found, with equal area left and right |
+| Stage 1 comparison | Real runs from the PC | Same numbers as on the PC |
+| Stages 2 to 7, everything after the flow runs | Rehearsal with **made-up** runs | Runs from start to end, after the fixes in the change log |
+| Stage 0B and the 264 flow runs | Not run | Only AWS has the time and memory |
+
+The rehearsal shows that the scripts fit together. Its numbers mean nothing.

@@ -40,3 +40,7 @@ time,kind,what,why,results affected
 2026-12-18 23:29,change,"Fine runs go a few at a time and friction runs one at a time","They would have needed more memory than the machine has",none
 2026-12-18 23:30,error,"Friction mesh layers were sized for one speed although two speeds share the mesh","Mach 0.90 needs layers 30% thinner than Mach 1.40. The strictest run now sets the size","No results"
 2026-12-18 23:36,error,"Eleven times in this log were estimates, up to 40 minutes late. Corrected from file and commit times","Claude typed times without checking the clock. The log script now refuses times in the future","The old times are in commit 7df165e"
+2026-12-19 00:18,check,"Corrected pilot runs finished. The original now needs 0.03 deg of rudder instead of 44, and passes every control rule","Preliminary, coarse mesh","Confirms the engine wall fix"
+2026-12-19 00:18,failed check,"Oblique C608, preliminary: a pitch command makes it bank by 69% of the command (limit 10%). Its drag is about 35% higher than the original's at Mach 1.40","One design, coarse mesh, unfinished runs. Settings not changed","Warning only"
+2026-12-19 00:18,check,"Stages 1 to 7 rehearsed in the AWS Linux box with made-up runs","Shows that the scripts fit together","No results"
+2026-12-19 00:18,change,"The conclusion now says when the two aircraft cruised at different speeds","A slower aircraft burns less fuel, so the comparison would be unfair","No results"

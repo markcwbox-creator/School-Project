@@ -1,0 +1,42 @@
+{
+  "run_id": "P_Oblique_AR8_P50_S60_M1.40_A+2_B+2_coarse",
+  "computer": "Windows",
+  "status": "NOT_CONVERGED",
+  "exit_code": 0,
+  "steps": 173,
+  "density_error_drop": -2.813841154,
+  "density_error_below_peak": 2.814,
+  "CL": 0.1240049586,
+  "CD": 0.01753853641,
+  "CY": 0.02188143987,
+  "C_roll": -0.001224345436,
+  "Cm": -0.09827031424,
+  "C_yaw": 0.01629810805,
+  "minutes": 24.37,
+  "threads": 8,
+  "peak_memory_GB": 3.63,
+  "mesh": "Oblique_S60_AR8_P50_coarse.su2",
+  "mesh_sha256": "9c850ceb010c749846c2fd20c411c587fc911efca01e80b54dc450ce3ea1dec2",
+  "config_sha256": "1966220db5f28ef8bf0aad2c7a3b19155c3ad9014e22a85aeceda2f5fd61b16e",
+  "input_row": {
+    "run_id": "P_Oblique_AR8_P50_S60_M1.40_A+2_B+2_coarse",
+    "stage": "P",
+    "aircraft": "Oblique",
+    "solver": "Euler",
+    "mesh": "coarse",
+    "cells_millions": "1.5",
+    "mach": "1.4",
+    "sweep_deg": "60",
+    "alpha_deg": "2",
+    "beta_deg": "2",
+    "aspect_ratio": "8",
+    "pivot_pct": "50",
+    "note": ""
+  },
+  "fan_face": {
+    "mean_total_pressure": 0.94909,
+    "unevenness": 0.07556,
+    "fan_face_mach": 0.3797,
+    "flow_through_face": 0.30578
+  }
+}

@@ -24,9 +24,10 @@ for craft in ("Baseline", "Oblique"):
 
 
 def link(name, source):
-    for end in (".su2", ".json"):
-        t = dst / "meshes" / (name + end); f = source.with_suffix(end)
-        if f.exists() and not (t.exists() and os.path.samefile(t, f)): t.unlink(missing_ok=True); os.link(f, t)
+    """The same mesh file stands in for every size, but its report gets a believable cell count."""
+    t, f = dst / "meshes" / (name + ".su2"), source.with_suffix(".su2")
+    if not (t.exists() and os.path.samefile(t, f)): t.unlink(missing_ok=True); os.link(f, t)
+    j = json.loads(source.with_suffix(".json").read_text()); j["cells"] = int(j["cells"] * {"medium": 1.4 ** 3, "fine": 1.4 ** 6}.get(name.rsplit("_", 1)[1], 1)); t = t.with_suffix(".json"); t.unlink(missing_ok=True); t.write_text(json.dumps(j))
 
 
 def vtk(folder, v, tri):

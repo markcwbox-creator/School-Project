@@ -1,0 +1,41 @@
+{
+  "run_id": "P_Baseline_M1.40_A+0_coarse",
+  "status": "NOT_CONVERGED",
+  "exit_code": 0,
+  "steps": 241,
+  "density_error_drop": -2.765306061,
+  "density_error_below_peak": 2.765,
+  "CL": 0.08809983511,
+  "CD": 0.008529315164,
+  "CY": -0.0001803815037,
+  "C_roll": 2.495938036e-08,
+  "Cm": -0.06611747102,
+  "C_yaw": -0.0001412305042,
+  "minutes": 20.43,
+  "threads": 8,
+  "peak_memory_GB": 2.62,
+  "mesh": "Baseline_coarse.su2",
+  "mesh_sha256": "bb4a6a5181dc7d5e298955e0955eb8b41922d152e33e8e72faeb04c15d778064",
+  "config_sha256": "2c1d30cf5eb61df32501cbd324600c6bb0aeafd3152e93b76c4006fa10cdddf4",
+  "input_row": {
+    "run_id": "P_Baseline_M1.40_A+0_coarse",
+    "stage": "P",
+    "aircraft": "Baseline",
+    "solver": "Euler",
+    "mesh": "coarse",
+    "cells_millions": "1.5",
+    "mach": "1.4",
+    "sweep_deg": "",
+    "alpha_deg": "0",
+    "beta_deg": "0",
+    "aspect_ratio": "",
+    "pivot_pct": "",
+    "note": ""
+  },
+  "fan_face": {
+    "mean_total_pressure": 0.96037,
+    "unevenness": 0.11161,
+    "fan_face_mach": 0.3981,
+    "flow_through_face": 0.32219
+  }
+}
