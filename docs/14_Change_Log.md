@@ -82,6 +82,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 15:02:37 | [5579bfa](https://github.com/markcwbox-creator/School-Project/commit/5579bfab5559d121a37b853c3ffc580f7b399f9281b0d22a60dc575ceb233a5b) | Audit fixes: outdated counts, citation format, Stage 0 thrust limit | 7 files, 11 insertions, 8 deletions |
 | 2026-12-19 14:58:51 | [5914ba4](https://github.com/markcwbox-creator/School-Project/commit/5914ba477d03f36e080294dbe734cdf08a5fc75b921745db5658cd517d69f1dc) | Use published engine values (NASA CR-168219, CFM56-7B27 model), record link check | 15 files, 1655 insertions, 1637 deletions |
 | 2026-12-19 13:06:28 | [46a663d](https://github.com/markcwbox-creator/School-Project/commit/46a663def8d591f31fe77a3bd66fa92482d887c371bd1889bb72f3f55efa9073) | Test all 22 aspect ratios at Mach 0.90 too, confirm tail airfoil and turbine efficiency against sources | 16 files, 137 insertions, 44 deletions |
 | 2026-12-19 12:38:25 | [7b53140](https://github.com/markcwbox-creator/School-Project/commit/7b53140ddaf083b243c1c65997aacf949da75027278380d4a96d24a7c1a45c9e) | Cite every program and method used, check friction against NASA TN D-6945, report drag growth with lift | 16 files, 95 insertions, 32 deletions |
