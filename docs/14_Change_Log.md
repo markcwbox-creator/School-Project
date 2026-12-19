@@ -64,6 +64,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 00:38:07 | [37fff48](https://github.com/markcwbox-creator/School-Project/commit/37fff48f7323b746d012cdb3eded9b969ec4a6b7bc55630151fce0062228211a) | Procedure-only step list, open decisions, and a hard stop after failed validation | 15 files, 1341 insertions, 871 deletions |
 | 2026-12-19 00:21:45 | [f46ca35](https://github.com/markcwbox-creator/School-Project/commit/f46ca3500867dd31e3e715331ccffb547f818ef8b318d67deaf83e178f5ed349) | List every script in Materials | 4 files, 6 insertions, 1 deletion |
 | 2026-12-19 00:20:52 | [42cbb20](https://github.com/markcwbox-creator/School-Project/commit/42cbb20282480825fe2caa84d4aa92c363b0a0b30a78b632ba17c2c30db2266d) | Corrected C608 test runs, AWS rehearsal record, like-for-like speed rule | 30 files, 2533 insertions, 7 deletions |
 | 2026-12-18 23:36:05 | [a6fe796](https://github.com/markcwbox-creator/School-Project/commit/a6fe79699a7deb3ee23024d615f8bd788787e05a2fae89c25f1bc4629acd6ae2) | Correct estimated times in the change log | 3 files, 27 insertions, 22 deletions |
