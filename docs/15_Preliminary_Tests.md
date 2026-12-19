@@ -29,8 +29,8 @@ The wing's mounting angle is not the cause: at 65° sweep the model gives 0.02°
 
 ### Engine table (Stage 6 method)
 
-RCAIDE's own model was tried first. It has two separate, narrowing nozzles, while NASA's engine mixes its exhaust in one nozzle, and its fuel use was 24% too high. Fuel use within 1% at all of these checks, PASS. Sea-level thrust 9% low when standing still, PASS, and 11% low at Mach 0.25, **FAIL**. That point is a takeoff speed, which this study does not fly. Three versions were needed after RCAIDE's model failed. Every attempt is saved in `results/engine/`.
+RCAIDE's own model was tried first. It has two separate, narrowing nozzles, while NASA's engine mixes its exhaust in one nozzle, and its fuel use was 24% too high. Fuel use within 1% at all of these checks, PASS. Sea-level thrust 9% low when standing still, PASS, and 11% low at Mach 0.25, **FAIL**. That point is a takeoff speed, which this study does not fly. Three versions were needed after RCAIDE's model failed. Every attempt is saved in `results_pc/engine/`.
 
 ### C608 (Stages 3 to 4B methods)
 
-All C608 runs made before 18 December 2026, 21:20 are **void**. Some walls inside the engine were counted as outside skin, on one side only. The balance test found it: the symmetric original needed 44° of rudder to fly straight. The old numbers are kept in `results/superseded/engine_walls_error/`. The runs are being repeated with the correction.
+All C608 runs made before 18 December 2026, 21:20 are **void**. Some walls inside the engine were counted as outside skin, on one side only. The balance test found it: the symmetric original needed 44° of rudder to fly straight. The old numbers are kept in `results_pc/superseded/engine_walls_error/`. The runs are being repeated with the correction.

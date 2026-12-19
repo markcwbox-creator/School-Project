@@ -8,7 +8,7 @@ CPU=$(nproc); THREADS="${THREADS:-8}"; JOBS="${JOBS:-$((CPU / THREADS))}"; [ "$J
 box() { sh aws/box.sh "$@"; }
 cfd() { box python scripts/run_case.py --stage "$1" --threads "$THREADS" --jobs "$JOBS" --mesh-jobs "$MESH_JOBS" || echo "!! Some runs did not finish normally. They are listed above."; }
 case "$S" in
-  0) box python scripts/friction.py; box python scripts/engine_table.py;;
+  0) box python scripts/friction.py; box python scripts/engine_table.py; box python scripts/su2_example.py "$THREADS"; sh scripts/mission/first_test.sh;;
   0B) box python scripts/run_case.py 1_ONERA_M0.84_A+3.06_coarse --threads "$THREADS"; cfd P; box python scripts/verify_setup.py;;
   1) cfd 1; box python scripts/compare_onera.py; box python scripts/friction_check.py || true;;
   2) cfd 2; box python scripts/compare_f8.py; box python scripts/friction_check.py || true;;

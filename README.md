@@ -23,7 +23,8 @@ config/      every setting that can be changed, in plain text
 docs/        documents
 geometry/    NASA's C608 shape file
 meshes/      size and quality report of each mesh
-results/     results; results/superseded/ holds void ones, with the reason
+results/     real results from AWS (empty until then)
+results_pc/  tests from the personal computer, not results; superseded/ holds wrong ones, with the reason
 runs/        run lists
 scripts/     the project's own programs
 validation/  published data used for checks

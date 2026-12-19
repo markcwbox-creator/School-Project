@@ -7,7 +7,7 @@
 Each run gets results/runs/<RUN_ID>/ holding the exact config, history.csv, SU2's log and summary.json.
 A run is CONVERGED only if the stopping rule in docs/12 was met. Anything else is reported, never hidden.
 """
-import argparse, csv, hashlib, json, math, os, re, subprocess, sys, time
+import argparse, csv, hashlib, json, math, os, platform, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -91,7 +91,7 @@ def build_meshes(rows, args):
 
 def run(row, args):
     out = ROOT / "results/runs" / row["run_id"]; done = out / "summary.json"
-    if done.exists() and not args.iter and json.loads(done.read_text())["status"] == "CONVERGED":
+    if done.exists() and not args.iter and (old := json.loads(done.read_text()))["status"] == "CONVERGED" and old.get("computer", "Windows") == platform.system():      # a run from the PC is never reused on AWS
         print("already finished:", row["run_id"]); return True
     if row["mesh"] == "tutorial":
         ok = (ROOT / "results/benchmark/onera_m6_tutorial/history.csv").exists(); print("SU2's own example is done in Stage 0 (results/benchmark):", "finished" if ok else "NOT DONE"); return ok
@@ -133,7 +133,7 @@ def summarise(out, row, code, seconds, memory, mesh, args):
     enough = fall >= (4.0 if row["solver"] == "RANS" else REF[row["aircraft"]].get("density_orders_below_peak", 0.0))        # the C608's own rule; other cases use SU2's 6-orders test
     good = enough and code == 0 and "All convergence criteria satisfied" in log and all(math.isfinite(v) for v in last.values())
     status = "TEST_ONLY" if args.iter else "CONVERGED" if good else "NOT_CONVERGED" if code == 0 else "CRASHED"
-    s = dict(run_id=row["run_id"], status=status, exit_code=code, steps=int(last.get("Inner_Iter", -1)) + 1,
+    s = dict(run_id=row["run_id"], computer=platform.system(), status=status, exit_code=code, steps=int(last.get("Inner_Iter", -1)) + 1,
              density_error_drop=last.get("relrms[Rho]"), density_error_below_peak=round(fall, 3), CL=last.get("CL"), CD=last.get("CD"), CY=last.get("CSF"),
              C_roll=last.get("CMx"), Cm=last.get("CMy"), C_yaw=last.get("CMz"), minutes=round(seconds / 60, 2),
              threads=args.threads, peak_memory_GB=round(memory, 2), mesh=mesh.name, mesh_sha256=sha(mesh),

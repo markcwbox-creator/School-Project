@@ -17,12 +17,14 @@ __pycache__/
 runs/planned/T1_vspaero.csv
 *.log
 validation/**/template_test.cfg
-results/env_check.txt
+results_pc/env_check.txt
 
 # large CAD files: download link and fingerprint are in docs/downloads_log.csv
 geometry/*.st*p
 
 # large per-run output, remade by running the case again (settings, history and summary are kept)
-results/runs/**/surface_flow.csv
-results/runs/**/forces_breakdown.dat
-results/test_fake/
+results*/runs/**/surface_flow.csv
+results*/runs/**/forces_breakdown.dat
+results_pc/test_fake/
+tools/downloads/rcaide_tutorial_tree/
+*.part
