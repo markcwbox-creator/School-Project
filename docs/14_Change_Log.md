@@ -10,6 +10,8 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 00:43 | finding | Aspect ratios 6 and 8, and pivots 75% and 90%, are outside what the published oblique wings use | Found when reading Kennelly et al. (1999) and Liu et al. (2026) for fairness | None yet. Open decisions D14 and D15 |
+| 2026-12-19 00:43 | change | New document 18: page, paragraph and quote for each source, and which ones are still unchecked | The user needs to show exactly where each number came from | No results |
 | 2026-12-19 00:37 | finding | PRELIMINARY: the oblique wing is copied from the F-8 and not optimized for the C608. Its outer part carried about 21% of the lift at +2 degrees, against 59% for the original wing. The mounting angle (0 degrees) was never chosen | Seen when drawing the two aircraft with draw_aircraft.py | No AWS results. Open decision D13 |
 | 2026-12-19 00:37 | change | New gate.py stops every stage until the validation before it has passed. Stages 1 and 2 now run the cheapest mesh first and stop at the first unusable run | Before this, only the text said to stop, and the most expensive runs went first. Saves AWS money | No results. Tested with made-up check files |
 | 2026-12-19 00:37 | correction | Document 16 lists every value I chose without the user's approval, and where the sweep angles, cruise height and control method differ from the user's draft of 15 December | The user makes the decisions. I had not shown these differences clearly | None yet. Choosing the draft's sweep angles adds up to 32 runs |
@@ -64,6 +66,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 00:38:09 | [e6495bc](https://github.com/markcwbox-creator/School-Project/commit/e6495bc843e88298afb6f6629ac13d225557160ef90a1ffe1c3fb06b6298fe1c) | Update change log | 1 file, 1 insertion |
 | 2026-12-19 00:38:07 | [37fff48](https://github.com/markcwbox-creator/School-Project/commit/37fff48f7323b746d012cdb3eded9b969ec4a6b7bc55630151fce0062228211a) | Procedure-only step list, open decisions, and a hard stop after failed validation | 15 files, 1341 insertions, 871 deletions |
 | 2026-12-19 00:21:45 | [f46ca35](https://github.com/markcwbox-creator/School-Project/commit/f46ca3500867dd31e3e715331ccffb547f818ef8b318d67deaf83e178f5ed349) | List every script in Materials | 4 files, 6 insertions, 1 deletion |
 | 2026-12-19 00:20:52 | [42cbb20](https://github.com/markcwbox-creator/School-Project/commit/42cbb20282480825fe2caa84d4aa92c363b0a0b30a78b632ba17c2c30db2266d) | Corrected C608 test runs, AWS rehearsal record, like-for-like speed rule | 30 files, 2533 insertions, 7 deletions |

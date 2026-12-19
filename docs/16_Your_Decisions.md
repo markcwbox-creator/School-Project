@@ -41,6 +41,10 @@ Adding every missing angle is 32 more runs (264 to 296). Dropping the five sweep
 | D11 | Climb rates, and the two errors nothing measures? | 12 and 8 m/s. Fuel flow 3%, weight 2% |
 | D12 | Small limits I made up | C608 cell count 35%; designs within 2% count as tied; intake limits 1% and 0.02; balance 50% of the limit; pitch-to-bank 10% |
 | D13 | At what angle is the oblique wing fixed to the body? | 0°, copied from the F-8 model. The PC picture suggests this is too low: the wing carried only about a fifth of the lift. I suggest testing 0°, +2° and +4° on one design before Stage 3 (8 extra coarse runs) |
+| D14 | Keep aspect ratios 6, 8 and 10? | You chose these. I have since read that most published oblique wings are 9.5 to 13 (Liu et al., 2026), and NASA's is 10.47. I suggest 8, 10 and 12: same number of runs, and fairer to the oblique wing |
+| D15 | Keep pivots at 50%, 75% and 90%? | You chose these. Published pivots are at 50% and 60%, measured your way. I suggest 50%, 60% and 75% |
+
+The page, paragraph and quote behind each wing choice are in [18_Evidence.md](18_Evidence.md).
 
 ## Already decided by you
 

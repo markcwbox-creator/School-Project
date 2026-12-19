@@ -176,14 +176,14 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 
 1. Gmsh removes the original wing from NASA's C608 file, 0.52 m from the centerline on each side.
 2. Gmsh builds the oblique wing:
-   - Outline and airfoils: ==NASA's F-8 oblique wing (D4)==
+   - Outline, airfoils and twist: ==NASA's F-8 oblique wing, not redesigned (D4)== (Kennelly et al., 1999, p. 3)
    - Size: the skin touching air is 92.4 m², the same as the original wing
    - Pivot: ==20.68 m from the nose, below the body, with a gap of 5% of the center chord (D4)==
    - Angle of the wing on the body: ==0° at the center, falling to −2° at the 85% point (D13)==
    - Sweep: 0° is straight. The right side moves forward as the sweep increases
 3. Build 9 designs:
-   - Aspect ratios: 6, 8 and 10
-   - Pivot: 50%, 75% and 90% of the center chord, measured from the back edge toward the cockpit
+   - Aspect ratios: ==6, 8 and 10 (D14)==
+   - Pivot: ==50%, 75% and 90% (D15)== of the center chord, measured from the back edge toward the cockpit
 4. Run `sh aws/run_stage.sh 3`.
 5. SU2 runs each design at ==−2°, 0°, +2° and +4° (D5)==:
    - Mach 0.90, 30° sweep: 9 designs × 4 angles = 36 runs
@@ -199,7 +199,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 10. **Comes out:** one winning aspect ratio and pivot position.
 11. **Saved:** `results/stage3/screening.csv`, `config/winning_wing.json`.
 
-- **Sources:** Park & Carter (2021); Kennelly et al. (1999)
+- **Sources:** Park & Carter (2021); Kennelly et al. (1990, 1999); Liu et al. (2026)
 
 ## Stage 3B: Test the wing above the body
 
@@ -474,7 +474,11 @@ Geuzaine, C., & Remacle, J.-F. (2009). Gmsh: A 3-D finite element mesh generator
 
 Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., Virtanen, P., Cournapeau, D., Wieser, E., Taylor, J., Berg, S., Smith, N. J., Kern, R., Picus, M., Hoyer, S., van Kerkwijk, M. H., Brett, M., Haldane, A., del Río, J. F., Wiebe, M., Peterson, P., . . . Oliphant, T. E. (2020). Array programming with NumPy. *Nature, 585*(7825), 357–362. https://doi.org/10.1038/s41586-020-2649-2
 
+Kennelly, R. A., Jr., Kroo, I. M., Strong, J. M., & Carmichael, R. L. (1990). *Transonic wind tunnel test of a 14 percent thick oblique wing* (NASA TM-102230). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19920022969
+
 Kennelly, R. A., Jr., Carmichael, R. L., Smith, S. C., Strong, J. M., & Kroo, I. M. (1999). *Experimental aerodynamic characteristics of an oblique wing for the F-8 OWRA* (NASA/TM-1999-209579). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/20050243387
+
+Liu, Z., Sun, H., Zhang, H., Li, J., & Fu, W. (2026). Aerodynamic effects of the oblique angle and the asymmetric leading-edge sweep on an oblique-wing aircraft. *Aerospace, 13*(1), Article 91. https://doi.org/10.3390/aerospace13010091
 
 Lockheed Martin. (n.d.). *X-59 quiet supersonic technology X-plane* [Product card]. https://www.lockheedmartin.com/content/dam/lockheed-martin/aero/documents/quietSuperSonic/P22-01661%20Product%20Card%20X-59.pdf
 
