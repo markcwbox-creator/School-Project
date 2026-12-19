@@ -53,7 +53,7 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 | 1 | The fuel goal | A saving large enough to measure, with no fixed percentage. With today's placeholder errors that means about 6%. Written this way in the procedure |
 | 2 | Balance point | Where the original C608 balances by itself at Mach 1.4 cruise |
 | 3 | Control surface sizes and limits | 25% ailerons, 30% rudder, ±20°, 60° per second |
-| 4 | Wing shape | The F-8 Ames wing and airfoils |
+| 4 | Wing shape | Decided 19 December: Stage 3 shapes it from published options |
 | 5 | Cruise height | 53,200 ft, NASA's C608 condition |
 | 6 | When a C608 flow run counts | Density error at least 3 orders below its highest value (1,000 times smaller). **Decide this before paying for AWS.** On the PC, the corrected original C608 levels off at 2.77 orders (590 times smaller), with lift and drag steady. It fails the rule, so Stage 0B would probably fail too. Suggestion: 2.7 orders (500 times smaller), plus steady lift and drag, for both aircraft |
 | 7 | C608 cell count limit | 35%, because both aircraft must use the same cell sizes |

@@ -60,7 +60,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
    - **SU2:** runs its own ONERA M6 example, unchanged. **Pass:** the density error falls by 6 orders of magnitude or more.
    - **RCAIDE:** runs its own Concorde example and 11 checks. **Pass:** all 11 pass.
    - **Friction script:** NASA's recommended method (Van Driest II) compared with a second formula. **Pass:** within 3% from Mach 0 to 1.40.
-   - **Engine script:** makes a table of thrust and fuel flow. **Pass:** fuel use is within 5% of NASA's two sea-level values and of the MIT table on average.
+   - **Engine script:** makes a table of thrust and fuel flow. **Pass:** fuel use is within 5% of NASA's two sea-level values and of the MIT table on average, and thrust within 10% of NASA's sea-level values.
 6. **Saved:** `results/benchmark`, `results/first_test`, `results/engine`.
 
 - **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); McKinney (2010); Hunter (2007); Clark et al. (n.d.); Python Software Foundation (n.d.); Docker, Inc. (n.d.); Anthropic (2026); NASA Glenn Research Center (n.d.-b); Koenig & Fishbach (1972); Pantalone et al. (2016); General Electric Company (1983); Gallagher et al. (2025); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
@@ -117,7 +117,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
   - ==For C608 Euler runs, the density error has fallen 1,000 times from its highest value (D1).==
 - **If a run does not count:** mark it, report it, and do not use it. Never delete it.
 - **Saved for every run:** `run.cfg` (settings), `history.csv` (every step), `summary.json` (results, cell count, time, memory, fingerprints), `surface_flow.csv` (skin pressures), mesh report
-- **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Jameson et al. (1981); Spalart & Allmaras (1992); U.S. Standard Atmosphere (1976); Park & Carter (2021)
+- **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Jameson et al. (1981); Spalart & Allmaras (1992); National Oceanic and Atmospheric Administration et al. (1976); Park & Carter (2021)
 
 ## Stage 1: Validate on the ONERA M6 wing
 
@@ -266,7 +266,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D1), matc
 6. **Comes out:** lift, drag, side force and turning effects for every condition.
 7. **Saved:** `results/runs/<run ID>`, `results/stage4/repeat_check.csv`.
 
-- **Sources:** Park & Carter (2021); U.S. Standard Atmosphere (1976)
+- **Sources:** Park & Carter (2021); National Oceanic and Atmospheric Administration et al. (1976)
 
 ## Stage 4B: Balance and control
 

@@ -24,7 +24,7 @@ This page is for you. It is not part of the procedure. The codes match the highl
 | 1.20 | 0, 30, 45, 60 | 30, 45, 60 | 4 |
 | 1.40 | 0, 30, 45, 60 | 30, 45, 60 | 4 |
 
-Adding every missing angle is 32 more runs (264 to 296). Dropping the five sweeps that are not in your draft saves 20.
+Adding every missing angle is 32 more runs (408 to 440). Dropping the five sweeps that are not in your draft saves 20.
 
 ## Values you have never answered
 
