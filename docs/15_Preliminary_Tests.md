@@ -29,7 +29,7 @@ The wing's mounting angle is not the cause: at 65° sweep the model gives 0.02°
 
 ### Engine table (Stage 6 method)
 
-RCAIDE's own model was tried first. It has two separate, narrowing nozzles, while NASA's engine mixes its exhaust in one nozzle, and its fuel use was 24% too high. Fuel use within 1% at all of these checks, PASS. Sea-level thrust 9% low when standing still, PASS, and 11% low at Mach 0.25, **FAIL**. That point is a takeoff speed, which this study does not fly. Three versions were needed after RCAIDE's model failed. Every attempt is saved in `results_pc/engine/`.
+RCAIDE's own model was tried first. It has two separate, narrowing nozzles, while NASA's engine mixes its exhaust in one nozzle, and its fuel use was 24% too high. Fuel use within 1% at all of these checks, PASS. After the engine values were replaced with published ones (19 December): sea-level thrust 8.4% low when standing still and 9.9% low at Mach 0.25, both inside the 10% limit, which has no published source yet (see document 19). Three versions were needed after RCAIDE's model failed. Every attempt is saved in `results_pc/engine/`.
 
 ### C608 (Stages 3 to 4B methods)
 

@@ -63,7 +63,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D2), matc
    - **Engine script:** makes a table of thrust and fuel flow. **Pass:** fuel use is within 5% of NASA's two sea-level values and of the MIT table on average, and thrust within 10% of NASA's sea-level values.
 6. **Saved:** `results/benchmark`, `results/first_test`, `results/engine`.
 
-- **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); McKinney (2010); Hunter (2007); Clark et al. (n.d.); Python Software Foundation (n.d.); Docker, Inc. (n.d.); Anthropic (2026); NASA Glenn Research Center (n.d.-b); Koenig & Fishbach (1972); Pantalone et al. (2016); General Electric Company (1983); Gallagher et al. (2025); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
+- **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); McKinney (2010); Hunter (2007); Clark et al. (n.d.); Python Software Foundation (n.d.); Docker, Inc. (n.d.); Anthropic (2026); NASA Glenn Research Center (n.d.-b); Koenig & Fishbach (1972); Liew et al. (2005); Pantalone et al. (2016); General Electric Company (1983); Gallagher et al. (2025); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
 
 ## Stage 0B: Verify the setup on AWS
 
@@ -112,7 +112,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D2), matc
 - **Reference area:** 74.32 m². **Reference length:** 27.432 m (both from NASA)
 - **Engine in every C608 run:** air flows through it. The fan face is set to Mach 0.40. Exhaust pressures and temperatures are NASA's Mach 1.40 ratios, used at every speed
 - **A run counts if:**
-  - Lift and drag change by less than 0.00001 over 100 steps (C608 Euler runs: 200 steps; RANS: 500 steps).
+  - SU2's own test: over the last 100 steps (C608 Euler runs: 200; RANS: 500), the average change per step in lift and in drag, divided by the value itself or by 0.1 if the value is smaller, is below 0.00001 (SU2 source code, `COutput.cpp`, version 8.6.0; Economon et al., 2016).
   - The density error has fallen by 6 orders of magnitude (ONERA and F-8) or 4 orders (RANS).
   - For C608 Euler runs, the density error has fallen at least 500 times (2.7 orders) from its highest value. This is below the usual 3 to 4 orders in NASA's guide, so lift and drag must also stay steady for 200 steps, which the same guide accepts (NPARC Alliance, 2021).
 - **If a run does not count:** mark it, report it, and do not use it. Never delete it.
@@ -520,7 +520,10 @@ Kennelly, R. A., Jr., Carmichael, R. L., Smith, S. C., Strong, J. M., & Kroo, I.
 
 Kennelly, R. A., Jr., Kroo, I. M., Strong, J. M., & Carmichael, R. L. (1990). *Transonic wind tunnel test of a 14 percent thick oblique wing* (NASA TM-102230). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19920022969
 
+
 Koenig, R. W., & Fishbach, L. H. (1972). *GENENG: A program for calculating design and off-design performance for turbojet and turbofan engines* (NASA TN D-6552). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19720011133
+
+Liew, K. H., Urip, E., & Yang, S. L. (2005). *Performance (off-design) cycle analysis for a turbofan engine with interstage turbine burner* (NASA/TM-2005-213659). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/20050207438
 
 Liu, Z., Sun, H., Zhang, H., Li, J., & Fu, W. (2026). Aerodynamic effects of the oblique angle and the asymmetric leading-edge sweep on an oblique-wing aircraft. *Aerospace, 13*(1), Article 91. https://doi.org/10.3390/aerospace13010091
 
