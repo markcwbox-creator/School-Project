@@ -13,10 +13,10 @@ This page is for you, not part of the procedure. It lists every method, formula 
 | Item | What the code does | Source | Status |
 |---|---|---|---|
 | Euler settings | JST scheme (0.5, 0.02), weighted least-squares gradients, 3 multigrid levels, W cycle | SU2's own ONERA M6 tutorial file, `validation/onera_m6/su2_tutorial_euler/inv_ONERAM6.cfg` | **Verified**: identical, except the starting step size (CFL 10 to 50 instead of 25), which changes speed, not the answer |
-| When a run counts | SU2's Cauchy test: average change per step, divided by the value (or 0.1), below 0.00001 over 100 or 200 steps | SU2 source, `COutput.cpp` v8.6.0, lines 1000 to 1011 | **Verified** what SU2 computes. The procedure used to say "change by less than 0.00001 over 100 steps", which was wrong; fixed. A slow steady drift of up to about 2 drag counts over 200 steps still passes |
-| How tight the test is | 0.00001 | SU2's RANS ONERA tutorial uses 0.000001; its Euler tutorial runs the density error down 12 orders | **No source** for our looser value |
+| When a run counts | SU2's Cauchy test: average change per step, divided by the value (or 0.1), below the limit in the next row, over 100 or 200 steps | SU2 source, `COutput.cpp` v8.6.0, lines 1000 to 1011 | **Verified** what SU2 computes. The procedure used to say "change by less than 0.00001 over 100 steps", which was wrong; fixed. At the new limit, the most a steady drift can hide is about 0.2 drag counts over 200 steps |
+| How tight the test is | 0.000001 | SU2's official turbulent ONERA M6 tutorial, `CONV_CAUCHY_EPS= 1E-6` (it watches drag only, over 100 steps) | **Verified.** Was 10 times looser until 19 December. The tutorial is a friction run; using its limit for Euler runs too is our choice. No finished C608 run has met it yet |
 | Density error 500 times (D1) | Your choice, 19 December | NPARC Alliance (2021) gives the usual 3 to 4 orders; ours is 2.7 | Decided by you, below the usual range (stated in the procedure) |
-| RANS settings | JST scheme, SA model, no multigrid | SU2's RANS ONERA tutorial uses the Roe scheme with second-order reconstruction, CFL 4 | **No source** for using JST in RANS. Never run to the end yet |
+| RANS settings | JST scheme, SA model, first-order turbulence, no multigrid | SU2's official turbulent ONERA M6 tutorial uses the same four | **Verified.** Correction: this row used to say the tutorial used the Roe scheme. That came from a different file in SU2's test-case folder. Still different from the tutorial: gradient method and step-size (CFL) control |
 
 ## 2. Meshes
 
@@ -100,7 +100,7 @@ This page is for you, not part of the procedure. It lists every method, formula 
 
 | Item | Finding |
 |---|---|
-| Unused scripts | `aoa_model.py`, `reachability.py`, `run_matrix.py` and `draw_aircraft.py` (and one test) belong to an older plan and are not used by the procedure. They should be moved out or marked, so nobody mistakes them for part of the method |
+| Unused scripts | Seven old files (an earlier plan's run list, angle-of-attack, reachability and drawing scripts, and the SUAVE test and setup) were **removed** on 19 December. Git history still has them. Documents 01, 02, 06, 10 and 11 describe that earlier plan |
 | Same answer on the PC and on AWS | The 0.5% match rule in Stage 0B has **no source** |
 | Model flexibility | Tunnel and simulation are both rigid, so they match. NASA warns that a real flexible oblique wing behaves differently (Kennelly et al., 1999, p. 5) |
 | Engine air spill at slow speeds | Not modelled, because the fan-face Mach number is fixed |

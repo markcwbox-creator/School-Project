@@ -85,5 +85,5 @@
       }
     }
   },
-  "_finishing_rule_C608": "CONFIRMED by the user 2026-12-19 (D1, option A): density error at least 500 times (2.699 orders) below its highest value, and lift and drag steady (SU2 Cauchy test, 1e-5) over 200 steps. Source for the approach: NPARC Alliance (2021), NASA Glenn."
+  "_finishing_rule_C608": "CONFIRMED by the user 2026-12-19 (D1, option A): density error at least 500 times (2.699 orders) below its highest value, and lift and drag steady (SU2 Cauchy test, 1e-6 since 2026-12-19) over 200 steps. Source for the approach: NPARC Alliance (2021), NASA Glenn."
 }

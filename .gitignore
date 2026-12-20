@@ -13,7 +13,7 @@ smoke.log
 __pycache__/
 *.pyc
 .venv/
-# big generated run lists (regenerate with scripts/run_matrix.py)
+# big generated run lists (from the earlier plan)
 runs/planned/T1_vspaero.csv
 *.log
 validation/**/template_test.cfg

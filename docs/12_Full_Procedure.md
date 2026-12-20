@@ -112,12 +112,12 @@ Highlighted values are not decided yet. The code in brackets, such as (D2), matc
 - **Reference area:** 74.32 m². **Reference length:** 27.432 m (both from NASA)
 - **Engine in every C608 run:** air flows through it. The fan face is set to Mach 0.40. Exhaust pressures and temperatures are NASA's Mach 1.40 ratios, used at every speed
 - **A run counts if:**
-  - SU2's own test: over the last 100 steps (C608 Euler runs: 200; RANS: 500), the average change per step in lift and in drag, divided by the value itself or by 0.1 if the value is smaller, is below 0.00001 (SU2 source code, `COutput.cpp`, version 8.6.0; Economon et al., 2016).
+  - SU2's own test: over the last 100 steps (C608 Euler runs: 200; RANS: 500), the average change per step in lift and in drag, divided by the value itself or by 0.1 if the value is smaller, is below 0.000001. This is the value in SU2's own turbulent ONERA M6 tutorial (SU2 Foundation, n.d.). The definition is in SU2's source code (`COutput.cpp`, version 8.6.0).
   - The density error has fallen by 6 orders of magnitude (ONERA and F-8) or 4 orders (RANS).
   - For C608 Euler runs, the density error has fallen at least 500 times (2.7 orders) from its highest value. This is below the usual 3 to 4 orders in NASA's guide, so lift and drag must also stay steady for 200 steps, which the same guide accepts (NPARC Alliance, 2021).
 - **If a run does not count:** mark it, report it, and do not use it. Never delete it.
 - **Saved for every run:** `run.cfg` (settings), `history.csv` (every step), `summary.json` (results, cell count, time, memory, fingerprints), `surface_flow.csv` (skin pressures), mesh report
-- **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Jameson et al. (1981); NPARC Alliance (2021); Spalart & Allmaras (1992); National Oceanic and Atmospheric Administration et al. (1976); Park & Carter (2021)
+- **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Jameson et al. (1981); NPARC Alliance (2021); SU2 Foundation (n.d.); Spalart & Allmaras (1992); National Oceanic and Atmospheric Administration et al. (1976); Park & Carter (2021)
 
 ## Stage 1: Validate on the ONERA M6 wing
 
@@ -562,6 +562,8 @@ Schmitt, V., & Charpin, F. (1979). Pressure distributions on the ONERA-M6-wing a
 Spalart, P., & Allmaras, S. (1992). *A one-equation turbulence model for aerodynamic flows* (AIAA 92-0439). 30th Aerospace Sciences Meeting and Exhibit. https://doi.org/10.2514/6.1992-439
 
 U.S. Department of Defense. (1980). *Flying qualities of piloted airplanes* (MIL-F-8785C).
+
+SU2 Foundation. (n.d.). *Turbulent ONERA M6* [Tutorial]. https://su2code.github.io/tutorials/Turbulent_ONERAM6/
 
 Tucker, W. A. (1948). *Notes on geared tabs at supersonic speeds* (NACA RM L7L04). National Advisory Committee for Aeronautics. https://ntrs.nasa.gov/citations/19930085835
 

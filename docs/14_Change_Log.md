@@ -10,6 +10,9 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 20:18 | cleanup | Removed seven unused files from an earlier plan (aoa_model, reachability, run_matrix, draw_aircraft, their test, and the SUAVE test and setup). They remain in git history | The user asked why they were there | None: nothing in the procedure uses them |
+| 2026-12-19 20:18 | correction | The method audit said SU2's RANS tutorial uses the Roe scheme. That was a file from SU2's test-case folder. The official tutorial uses JST, as ours does | Checked before citing it | The RANS settings were not the problem the audit claimed |
+| 2026-12-19 20:18 | decision | Lift-and-drag steadiness limit tightened from 1e-5 to 1e-6, the value in SU2's official turbulent ONERA M6 tutorial | The user chose SU2's own tutorial value | Runs take longer. Earlier PC runs of ONERA and the C608 do not meet it and must be rerun |
 | 2026-12-19 18:48 | fix | Document 15 engine paragraph updated to the current check results (thrust -8.4% and -9.9%) | It still described the older engine values | None |
 | 2026-12-19 18:48 | source | Engine off-design method now cited to NASA/TM-2005-213659 (Liew et al., 2005) p. 14, which uses the same assumptions; PDF saved and logged | Audit: method needed a source that states the same assumptions | None |
 | 2026-12-19 18:48 | finding | Friction method leaves out form factors with a wrong reason (Euler does not include boundary-layer pressure drag). Mason (n.d.) p. D-36 gives form factors; estimated F-8 drag gap moves from about -8.5%/-10.3% to -2.5%/-4.8% | Found in the audit | Not changed yet: user decision |
@@ -98,6 +101,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 18:48:58 | [7905ab1](https://github.com/markcwbox-creator/School-Project/commit/7905ab19928322a7da804779eed62f6f2264a9cde844c5d8161a2a8e79361d4f) | Method audit of the whole stack (document 19), corrected convergence wording, engine method source, form-factor finding | 9 files, 147 insertions, 5 deletions |
 | 2026-12-19 18:07:15 | [0ec869b](https://github.com/markcwbox-creator/School-Project/commit/0ec869bbf27705046283704e32603c520358e8a3b8fcc4a1d1c5504abcd196d2) | Full audit: same mesh-error method in Stages 1 and 5, F-8 model checked against NASA, document fixes, 180 automatic audit checks | 15 files, 343 insertions, 58 deletions |
 | 2026-12-19 17:30:15 | [8b20777](https://github.com/markcwbox-creator/School-Project/commit/8b207775a3659e850cf0bf6202784b3e6047f8794860f993dae18c392bbc641e) | Log Gmsh memory measurement, C608 cell-count shortfall, and corrections to earlier reported results | 2 files, 5 insertions |
 | 2026-12-19 16:18:50 | [775ff8c](https://github.com/markcwbox-creator/School-Project/commit/775ff8c7adddd1881c485a161d356e3df155bae166e3e1f11e668163aad98241) | D1 decided: C608 runs count at 500 times error drop with lift and drag steady for 200 steps | 9 files, 91 insertions, 19 deletions |
