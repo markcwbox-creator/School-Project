@@ -115,6 +115,17 @@ This page is for you, not part of the procedure. It lists every method, formula 
 | 3. F-8 friction (RANS) run, Mach 1.40, 1.99° (mesh already built: 3.5 million points) | If lift drops by about 0.04, it is the missing boundary layer | Probably over 25 GB: too tight on 32 GB; likely AWS |
 | 4. Tunnel's −0.2° sideslip | Small, for completeness | One coarse run |
 
+## First evidence: SU2's own boundary-layer model works on the PC
+
+SU2's official turbulent ONERA M6 tutorial, unchanged, finished on the PC on 19 December: 450 steps, 1.8 minutes, 0.30 GB, 46,417 points. Files: `results_pc/benchmark/onera_m6_rans_tutorial`.
+
+| SU2 tutorial (Mach 0.8395, 3.06°) | Lift coefficient | Drag coefficient |
+|---|---|---|
+| Without a boundary layer (Euler) | 0.2849 (0.2874 on the same reference area) | 0.0120 |
+| With a boundary layer (RANS, Spalart-Allmaras) | 0.2525 | 0.0157 |
+
+The boundary layer lowers lift by about 12%. That supports the suspected cause of the F-8 lift gap but does not prove it: this is another wing at another speed, the two meshes differ, and SU2 calls this friction mesh coarse. The F-8 friction run is the real test.
+
 ## Boundary-layer error model: options
 
 Euler leaves out the boundary layer. The procedure adds friction from a formula, and nothing for lift. Options, each from published practice:

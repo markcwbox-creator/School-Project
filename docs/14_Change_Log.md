@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-19 21:42 | test | Ran SU2's official turbulent ONERA M6 tutorial unchanged on the PC: finished, lift 0.2525, drag 0.0157. SU2's Euler tutorial gave 0.2849 and 0.0120 | To see whether SU2's boundary-layer model works here | First finished friction run. Lift about 12% lower with a boundary layer |
 | 2026-12-19 20:18 | cleanup | Removed seven unused files from an earlier plan (aoa_model, reachability, run_matrix, draw_aircraft, their test, and the SUAVE test and setup). They remain in git history | The user asked why they were there | None: nothing in the procedure uses them |
 | 2026-12-19 20:18 | correction | The method audit said SU2's RANS tutorial uses the Roe scheme. That was a file from SU2's test-case folder. The official tutorial uses JST, as ours does | Checked before citing it | The RANS settings were not the problem the audit claimed |
 | 2026-12-19 20:18 | decision | Lift-and-drag steadiness limit tightened from 1e-5 to 1e-6, the value in SU2's official turbulent ONERA M6 tutorial | The user chose SU2's own tutorial value | Runs take longer. Earlier PC runs of ONERA and the C608 do not meet it and must be rerun |
@@ -101,6 +102,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-19 20:23:35 | [0aebea4](https://github.com/markcwbox-creator/School-Project/commit/0aebea44d5344dc0fb407a77003aea46122029a14bd675ad17b1bb6f64e94e77) | Tighter lift-and-drag limit from SU2's official tutorial, audit correction, unused scripts removed | 17 files, 23 insertions, 663 deletions |
 | 2026-12-19 18:48:58 | [7905ab1](https://github.com/markcwbox-creator/School-Project/commit/7905ab19928322a7da804779eed62f6f2264a9cde844c5d8161a2a8e79361d4f) | Method audit of the whole stack (document 19), corrected convergence wording, engine method source, form-factor finding | 9 files, 147 insertions, 5 deletions |
 | 2026-12-19 18:07:15 | [0ec869b](https://github.com/markcwbox-creator/School-Project/commit/0ec869bbf27705046283704e32603c520358e8a3b8fcc4a1d1c5504abcd196d2) | Full audit: same mesh-error method in Stages 1 and 5, F-8 model checked against NASA, document fixes, 180 automatic audit checks | 15 files, 343 insertions, 58 deletions |
 | 2026-12-19 17:30:15 | [8b20777](https://github.com/markcwbox-creator/School-Project/commit/8b207775a3659e850cf0bf6202784b3e6047f8794860f993dae18c392bbc641e) | Log Gmsh memory measurement, C608 cell-count shortfall, and corrections to earlier reported results | 2 files, 5 insertions |
