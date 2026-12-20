@@ -1,28 +1,305 @@
 {
   "_readme": "Exact plan for every CFD run. scripts/experiment_matrix.py turns this into runs/planned/experiment_matrix.csv. Status PROPOSED until the user approves docs/13_Before_You_Start.md.",
   "status": "PROPOSED",
-  "measured_speed": {"seconds_per_iteration_per_million_cells": 4.0, "source": "C608 oblique coarse on this PC, 8 threads, 2026-12-18: 1,520,602 cells, 6.0 s per iteration, 244 iterations", "iterations_low": 200, "iterations_high": 480},
-  "cell_targets_millions": {
-    "ONERA_M6": {"tutorial": 0.583, "coarse": 0.20, "medium": 0.55, "fine": 1.50, "extrafine": 3.75},
-    "F8_OWRA": {"coarse": 1.0, "medium": 2.7, "fine": 7.4},
-    "C608": {"coarse": 1.5, "medium": 4.1, "fine": 11.2}
+  "measured_speed": {
+    "seconds_per_step_per_million_cells": [
+      4.0,
+      4.75
+    ],
+    "steps": [
+      390,
+      540
+    ],
+    "source": "This PC, 8 threads. Seconds: oblique coarse 1,520,602 cells at 6.0 s per step (18 December) and original coarse 1,061,414 cells at 5.04 s (19 December, PC in use). Steps: C608 original 395 and F-8 392 and 533, the only runs that met the final finishing rule"
   },
-  "onera_m6": {"mach": 0.8395, "alpha_deg": 3.06},
-  "main_mesh": "medium", "_main_mesh_why": "AWS runs use the medium mesh for every result that is reported (Stages 2 and 4). Coarse is only for comparing wing designs with each other (Stage 3) and for the mesh-error check.",
+  "cell_targets_millions": {
+    "ONERA_M6": {
+      "tutorial": 0.583,
+      "coarse": 0.2,
+      "medium": 0.55,
+      "fine": 1.5,
+      "extrafine": 3.75
+    },
+    "F8_OWRA": {
+      "coarse": 1.0,
+      "medium": 2.7,
+      "fine": 7.4
+    },
+    "C608": {
+      "coarse": 1.3,
+      "medium": 3.0,
+      "fine": 7.2
+    }
+  },
+  "onera_m6": {
+    "mach": 0.8395,
+    "alpha_deg": 3.06
+  },
+  "main_mesh": "medium",
+  "_main_mesh_why": "The LOW resolution of the study: friction-free flow (Euler) on the medium mesh plus a friction formula, on the PC. Every result in Stages 3 and 4 uses it. HIGH resolution = flow with a boundary layer (RANS) on AWS.",
   "f8_cases": [
-    {"mach": 1.40, "sweep_deg": 60, "alpha_deg": [0.06, 1.99, 4.06]},
-    {"mach": 1.20, "sweep_deg": 45, "alpha_deg": [-0.04, 2.00, 3.85]},
-    {"mach": 0.80, "sweep_deg": 30, "alpha_deg": [-1.92, 0.11, 2.33]}
+    {
+      "mach": 1.4,
+      "sweep_deg": 60,
+      "alpha_deg": [
+        0.06,
+        1.99,
+        4.06
+      ]
+    },
+    {
+      "mach": 1.2,
+      "sweep_deg": 45,
+      "alpha_deg": [
+        -0.04,
+        2.0,
+        3.85
+      ]
+    },
+    {
+      "mach": 0.8,
+      "sweep_deg": 30,
+      "alpha_deg": [
+        -1.92,
+        0.11,
+        2.33
+      ]
+    }
   ],
-  "f8_mesh_check": {"mach": 1.40, "sweep_deg": 60, "alpha_deg": 1.99},
-  "c608_alpha_deg": [-2, 0, 2, 4],
-  "wing_choice": {"_why": "Stage 3 shapes the wing from published options first (scripts/wing_design.py), then tries every aspect ratio, then the pivots.", "shaping_aspect_ratio": 10, "shaping_pivot_pct": 60, "mount_angles_deg": [2, 4], "shortlist": 1, "aspect_ratio_range_that_may_win": [0.5, 13], "_range_why": "Longer wings are heavier and bend more. This study gives every wing the same weight, so above 13 (the top of the published range, Liu et al. 2026, Section 2) the numbers would flatter them. They are flown and reported, but cannot be chosen. PROPOSED."},
-  "screening": {"aspect_ratios": [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20], "_aspect_ratios_why": "The user's own list, research document 2026-12-15, p. 6", "pivots_pct_chord_from_trailing_edge": [50, 60, 75], "points_mach_sweep": [[0.90, 30], [1.40, 60]]},
-  "above_body_test": {"_why": "User decision 2026-12-17: wing goes below the body; a few above-body runs test whether that choice is justified. Below-body partners are already in Stages 3 and 5.", "euler_points_mach_sweep": [[1.40, 60], [0.90, 30]], "rans_points_mach_sweep": [[1.40, 60]], "alpha_deg": 2},
-  "main_sweeps_by_mach": {"0.40": [0, 15, 30], "0.50": [0, 15, 30], "0.80": [15, 30, 45], "0.90": [30, 45, 60], "0.95": [30, 45, 60], "1.05": [30, 45, 60], "1.10": [30, 45, 60], "1.20": [30, 45, 60], "1.40": [30, 45, 60]},
-  "mesh_check": {"points_mach_sweep": [[0.90, 30], [1.40, 60]], "alpha_deg": 2},
+  "f8_mesh_check": {
+    "mach": 1.4,
+    "sweep_deg": 60,
+    "alpha_deg": 1.99
+  },
+  "c608_alpha_deg": [
+    -2,
+    0,
+    2,
+    4
+  ],
+  "wing_choice": {
+    "_why": "Stage 3 shapes the wing from published options, picks one mounting point, then tries every aspect ratio.",
+    "shaping_aspect_ratio": 10,
+    "shaping_pivot_pct": 60,
+    "mount_angles_deg": [
+      2,
+      4
+    ],
+    "aspect_ratio_range_that_may_win": [
+      0.5,
+      13
+    ],
+    "_range_why": "Longer wings are heavier and bend more. This study gives every wing the same weight, so above 13 (the top of the published range, Liu et al. 2026, Section 2) the numbers would flatter them. They are flown and reported, but cannot be chosen. PROPOSED."
+  },
+  "screening": {
+    "aspect_ratios": [
+      0.5,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      8.5,
+      9,
+      9.5,
+      10,
+      10.5,
+      11,
+      11.5,
+      12,
+      13,
+      14,
+      16,
+      18,
+      20
+    ],
+    "pivots_pct_chord_from_trailing_edge": [
+      50,
+      60,
+      75
+    ],
+    "points_mach_sweep": [
+      [
+        0.9,
+        30
+      ],
+      [
+        1.4,
+        60
+      ]
+    ],
+    "_aspect_ratios_why": "The user's own list, research document 2026-12-15, p. 6"
+  },
+  "main_sweeps_by_mach": {
+    "0.40": [
+      0,
+      15,
+      30
+    ],
+    "0.50": [
+      0,
+      15,
+      30
+    ],
+    "0.80": [
+      15,
+      30,
+      45
+    ],
+    "0.90": [
+      30,
+      45,
+      60
+    ],
+    "0.95": [
+      30,
+      45,
+      60
+    ],
+    "1.05": [
+      30,
+      45,
+      60
+    ],
+    "1.10": [
+      30,
+      45,
+      60
+    ],
+    "1.20": [
+      30,
+      45,
+      60
+    ],
+    "1.40": [
+      30,
+      45,
+      60
+    ]
+  },
+  "mesh_check": {
+    "points_mach_sweep": [
+      [
+        0.9,
+        30
+      ],
+      [
+        1.4,
+        60
+      ]
+    ],
+    "alpha_deg": 2
+  },
   "repeat_runs": 2,
-  "sideslip": {"_why": "Needed for balance and control: how each aircraft reacts when air arrives from the side. The original C608 is done at every speed because it also measures the fin, which both aircraft share.", "beta_deg": 2, "alpha_deg": 2, "oblique_points_mach_sweep": [[0.50, 30], [0.90, 30], [1.40, 60]]},
-  "f8_rans": {"_why": "Tests whether missing friction explains the F-8 lift difference", "mach": 1.40, "sweep_deg": 60, "alpha_deg": 1.99},
-  "monte_carlo_samples_per_aircraft": 2000
+  "sideslip": {
+    "_why": "Needed for balance and control: how each aircraft reacts when air arrives from the side. The original C608 is done at every speed because it also measures the fin, which both aircraft share.",
+    "beta_deg": 2,
+    "alpha_deg": 2,
+    "oblique_points_mach_sweep": [
+      [
+        0.5,
+        30
+      ],
+      [
+        0.9,
+        30
+      ],
+      [
+        1.4,
+        60
+      ]
+    ]
+  },
+  "f8_rans": {
+    "_why": "High resolution against the wind tunnel, once at each speed",
+    "cases_mach_sweep_alpha": [
+      [
+        1.4,
+        60,
+        1.99
+      ],
+      [
+        1.2,
+        45,
+        2.0
+      ],
+      [
+        0.8,
+        30,
+        2.33
+      ]
+    ]
+  },
+  "monte_carlo_samples_per_aircraft": 2000,
+  "_c608_targets_why": "Set from real meshes on 19 December: the original came out at 1.06 (coarse) and 2.55 (medium), the oblique at 1.49 (coarse). One target serves both aircraft, so each is off by up to about 20%. Fine is medium x 2.4, the measured step from coarse to medium. The first targets (1.5, 4.1, 11.2) were never reached.",
+  "qualification": {
+    "_why": "Stage 2B: is the low resolution good enough on the C608 itself? Both resolutions fly the same conditions, before the main experiment.",
+    "hard": {
+      "_why": "Where friction-free flow is most likely to be wrong: near the speed of sound, at the largest angle, and at both ends of the aspect ratio range",
+      "transonic_mach_sweep": [
+        1.05,
+        45
+      ],
+      "high_angle_mach_sweep_alpha": [
+        1.4,
+        60,
+        4
+      ],
+      "aspect_ratios_mach_sweep": [
+        [
+          1,
+          20
+        ],
+        1.4,
+        60
+      ]
+    },
+    "regular_mach_sweep": [
+      [
+        1.4,
+        60
+      ],
+      [
+        1.2,
+        45
+      ],
+      [
+        0.9,
+        30
+      ],
+      [
+        0.8,
+        30
+      ],
+      [
+        0.5,
+        0
+      ]
+    ],
+    "alpha_deg": 2,
+    "low_alpha_deg": [
+      0,
+      2,
+      4
+    ],
+    "mesh_points_mach_sweep": [
+      [
+        0.9,
+        30
+      ],
+      [
+        1.4,
+        60
+      ]
+    ],
+    "limits": {
+      "_status": "PROPOSED (D9): no published source, the user decides",
+      "drag_same_lift": 0.1,
+      "lift_same_angle": 0.03,
+      "aircraft_gap": 0.05
+    }
+  }
 }

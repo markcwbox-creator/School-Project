@@ -24,7 +24,7 @@ This page is for you. It is not part of the procedure. The codes match the highl
 | 1.20 | 0, 30, 45, 60 | 30, 45, 60 | 4 |
 | 1.40 | 0, 30, 45, 60 | 30, 45, 60 | 4 |
 
-Adding every missing angle is 32 more runs (408 to 440). Dropping the five sweeps that are not in your draft saves 20.
+Adding every missing angle is 32 more PC runs, about 2 to 3 days. Dropping the five sweeps that are not in your draft saves 20.
 
 ## Values you have never answered
 
@@ -35,10 +35,10 @@ Adding every missing angle is 32 more runs (408 to 440). Dropping the five sweep
 | D6 | Where is the balance point? NASA does not publish it | Where the original balances by itself at Mach 1.40 |
 | D7 | Control surface sizes and limits? | Ailerons 25% and rudder 30% of the chord, 20° of movement, 60° per second |
 | D8 | Engine size? | The original cruises at 85% of full thrust. If it then cannot climb to Mach 1.40, should the engine get larger for both aircraft? |
-| D9 | Pass limits for the validation stages? | Pressure 0.10 and 0.07; lift 0.03; slopes 5% and 15%; drag 10%; mesh error 2% and 5% |
+| D9 | Pass limits for Stages 1, 2, 2B and 5? None has a published source yet | Pressure 0.10 and 0.07; lift 0.03; slopes 5% and 15%; drag 10%; mesh error 2% and 5%. **New:** the gap between the two aircraft, 5% |
 | D10 | How many replicates? | 3 runs of one condition (SU2 is not random), and 2,000 random pairs of flights |
 | D11 | Climb rates, and the two errors nothing measures? | 12 and 8 m/s. Fuel flow 3%, weight 2% |
-| D12 | Small limits I made up | C608 cell count 35%; designs within 2% count as tied; intake limits 1% and 0.02; balance 50% of the limit; pitch-to-bank 10% |
+| D12 | Small limits I made up | C608 cell count 35%; designs within 2% count as tied; balance 50% of the limit; pitch-to-bank 10% |
 | D14 | May a wing with an aspect ratio above 13 win? | No. All 22 are tested and reported, but the study doesn't add weight for longer wings, so their fuel results would look too good. 13 is the top of the published range |
 
 The page, paragraph and quote behind each wing choice are in [18_Evidence.md](18_Evidence.md).
@@ -51,5 +51,7 @@ The page, paragraph and quote behind each wing choice are in [18_Evidence.md](18
 - Nothing above Mach 1.40 (your draft went to 2.0)
 - F-8 for validation (your draft had the 1973 Graham report)
 - RCAIDE for the flight (your draft had JSBSim), and coarse SU2 for screening (your draft had VSPAERO)
-- Equal wetted wing area; 250 kg pivot; 800 statute miles; 200 kg of cargo; no afterburner; wing below the body, with one above-body test
-- NASA's 55-tonne concept engine on both aircraft; everything runs on AWS
+- Equal wetted wing area; 250 kg pivot; 800 statute miles; 200 kg of cargo; no afterburner; wing below the body
+- NASA's 55-tonne concept engine on both aircraft
+- The structure (19 December): validate both resolutions on real wind-tunnel tests, then check low against high resolution on the C608, then run the full matrix at low resolution on the PC. AWS only does the high resolution
+- One mounting point: tested once (50%, 60% and 75%), then kept for every wing. This replaces the pivot runs at two speeds. **The above-body test (3 runs) is also gone.** Tell me if you want it back

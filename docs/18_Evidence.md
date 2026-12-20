@@ -46,7 +46,7 @@
 
 | Our version | Published | Possible effect |
 |---|---|---|
-| Wing below the body | Above it (Kennelly et al., 1999, p. 3, paragraph 1; Graham et al., 1973, p. 4) | Unknown. Stage 3B tests it |
+| Wing below the body | Above it (Kennelly et al., 1999, p. 3, paragraph 1; Graham et al., 1973, p. 4) | Unknown, and no longer tested (19 December: one mounting point) |
 | Vertical pivot | Tilted 7.894° forward and 5.0° right on the 1999 wing (p. 3, paragraph 3). Not tilted on the 1973 wing | More side force, so more balance drag |
 | No bending under load | Real wings bend upward | Matters most for long wings. That is why aspect ratios above 13 cannot be chosen (D14) |
 | Every wing has the same weight | Longer wings are heavier | Same |

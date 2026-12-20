@@ -2,12 +2,12 @@
 
   python scripts/run_case.py RUN_ID [RUN_ID ...]     run these
   python scripts/run_case.py --stage 4               run a whole stage, skipping finished runs
-  options: --threads N (per run)   --jobs J (runs at the same time)   --dry-run   --iter N (short tests only; marks the result TEST_ONLY)
+  options: --computer PC or AWS (only that computer's rows)   --threads N (per run)   --jobs J (runs at the same time)   --dry-run   --iter N (short tests only; marks the result TEST_ONLY)
 
 Each run gets results/runs/<RUN_ID>/ holding the exact config, history.csv, SU2's log and summary.json.
 A run is CONVERGED only if the stopping rule in docs/12 was met. Anything else is reported, never hidden.
 """
-import argparse, csv, hashlib, json, math, os, platform, re, subprocess, sys, time
+import argparse, csv, hashlib, json, math, os, platform, re, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -90,13 +90,21 @@ def build_meshes(rows, args):
     with ThreadPoolExecutor(args.mesh_jobs or args.jobs) as pool: list(pool.map(make, need.items())); list(pool.map(make_friction, skin.items()))
 
 
+def same_run(row, text):
+    """A finished run with exactly the same settings and mesh. SU2 has no random part, so its result is copied instead of repeated. Repeats are always flown."""
+    if row["note"].startswith("repeat"): return None
+    want = hashlib.sha256(text.encode()).hexdigest()
+    for f in sorted((ROOT / "results/runs").glob("*/summary.json")):
+        s = json.loads(f.read_text(encoding="utf-8")); cfg = f.parent / "run.cfg"
+        if s["status"] == "CONVERGED" and s["run_id"] != row["run_id"] and not s["input_row"]["note"].startswith("repeat") and cfg.exists() and hashlib.sha256(cfg.read_text(encoding="utf-8").encode()).hexdigest() == want: return f.parent
+    return None
+
+
 def run(row, args):
     out = ROOT / "results/runs" / row["run_id"]; done = out / "summary.json"
     import wing_design; from make_mesh import mesh_name, with_winner
     if not wing_design.ready(row): print("SKIPPED (Stage 3 has not picked this wing yet):", row["run_id"]); return False
     row = with_winner(row)
-    if done.exists() and not args.iter and (old := json.loads(done.read_text()))["status"] == "CONVERGED" and old.get("computer", "Windows") == platform.system() and (row["mesh"] == "tutorial" or old["mesh"] == mesh_name(row) + ".su2"):      # a run from the PC, or with an older wing choice, is never reused
-        print("already finished:", row["run_id"]); return True
     if row["mesh"] == "tutorial":
         ok = (ROOT / "results/benchmark/onera_m6_tutorial/history.csv").exists(); print("SU2's own example is done in Stage 0 (results/benchmark):", "finished" if ok else "NOT DONE"); return ok
     mesh = ROOT / "meshes" / (mesh_name(row) + ".su2")
@@ -112,11 +120,17 @@ def run(row, args):
                      ITER=args.iter or (20000 if rans else 3000), MESH=os.path.relpath(mesh, out).replace("\\", "/")).items():
         text = text.replace("{" + k + "}", str(v))
     assert not re.search(r"\{[A-Z_]+\}", text), "a blank in the settings file was not filled"
+    if done.exists() and not args.iter and json.loads(done.read_text(encoding="utf-8"))["status"] == "CONVERGED" and (out / "run.cfg").exists() and (out / "run.cfg").read_text(encoding="utf-8") == text:      # finished with exactly these settings. An older wing choice or older limits are never reused
+        print("already finished:", row["run_id"]); return True
     if args.dry_run: print("would run", row["run_id"]); return True
+    if not args.iter and (twin := same_run(row, text)):
+        if out.exists(): shutil.rmtree(out)
+        shutil.copytree(twin, out); s = json.loads((out / "summary.json").read_text(encoding="utf-8")); s.update(run_id=row["run_id"], input_row=row, copied_from=twin.name)
+        (out / "summary.json").write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8"); print("copied", row["run_id"], "from", twin.name, flush=True); return True
     out.mkdir(parents=True, exist_ok=True); (out / "run.cfg").write_text(text, encoding="utf-8")
     start = time.time()
     with open(out / "run.log", "w") as log:
-        proc = subprocess.Popen([str(SU2), "-t", str(args.threads), "run.cfg"], cwd=out, stdout=log, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen([str(SU2), "-t", str(args.threads), "run.cfg"], cwd=out, stdout=log, stderr=subprocess.STDOUT, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS if WIN else 0)      # other programs go first, so the PC stays usable
         if WIN: code = proc.wait()
         else: _, state, proc.usage = os.wait4(proc.pid, 0); code = proc.returncode = os.waitstatus_to_exitcode(state)   # also gives this run's own peak memory
     s = summarise(out, row, code, time.time() - start, peak_memory_gb(proc), mesh, args)
@@ -151,11 +165,12 @@ def summarise(out, row, code, seconds, memory, mesh, args):
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("ids", nargs="*"); a.add_argument("--stage"); a.add_argument("--threads", type=int, default=8)
     a.add_argument("--jobs", type=int, default=1); a.add_argument("--mesh-jobs", type=int); a.add_argument("--mesh-level", help="only rows with this mesh, e.g. coarse")
-    a.add_argument("--dry-run", action="store_true"); a.add_argument("--iter", type=int); args = a.parse_args()
+    a.add_argument("--computer", choices=("PC", "AWS")); a.add_argument("--dry-run", action="store_true"); a.add_argument("--iter", type=int); args = a.parse_args()
     table = [r for f in ("experiment_matrix", "pilot_runs") for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8"))]
-    pick = [r for r in table if r["run_id"] in args.ids or (args.stage and r["stage"] == args.stage)]
+    pick = [r for r in table if r["run_id"] in args.ids or (args.stage and (r["first_needed"] == args.stage or r["stage"] == args.stage))]
     missing = set(args.ids) - {r["run_id"] for r in pick}
     if missing: sys.exit(f"not in the run list: {sorted(missing)}")
+    if args.computer: pick = [r for r in pick if r["computer"] == args.computer]
     if args.mesh_level: pick = [r for r in pick if r["mesh"] == args.mesh_level]
     build_meshes(pick, args)
     with ThreadPoolExecutor(args.jobs) as pool: ok = list(pool.map(lambda r: run(r, args), pick))

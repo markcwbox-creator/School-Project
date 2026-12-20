@@ -3,5 +3,6 @@
 aws/Dockerfile text eol=lf
 aws/requirements.txt text eol=lf
 docker/Dockerfile text eol=lf
+pc/requirements.txt text eol=lf
 # Downloaded files must stay byte-for-byte the same, or their fingerprints will not match
 validation/** -text

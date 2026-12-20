@@ -13,6 +13,8 @@ These were written for this study with help from Claude, an AI assistant. All ar
 | `su2_example.py` | Runs SU2's own example |
 | `gate.py` | Stops a stage until the validation before it has passed |
 | `verify_setup.py` | Writes the Stage 0B pass or fail list |
+| `qualify.py` | Compares low with high resolution on the C608 (Stages 2B and 5) |
+| `matrix_tables.py` | Writes the run matrices into the procedure from the run list |
 | `compare_onera.py`, `compare_f8.py` | Compare simulations with wind-tunnel data |
 | `pick_wing.py` | Chooses the wing design |
 | `intake_check.py` | Measures the air entering the engine |

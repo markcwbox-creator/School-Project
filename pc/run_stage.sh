@@ -1,0 +1,33 @@
+#!/bin/sh
+# Runs one stage of docs/12_Full_Procedure.md on the PC, in Git Bash:   sh pc/run_stage.sh 1
+# Finished runs are skipped, so it is safe to stop (Ctrl+C) and start the same stage again. A run that was stopped halfway starts over.
+# "check 1", "check 2B" and so on compare results without flying anything. Do them after copying the AWS results to this PC.
+# Settings (optional):  THREADS = processor threads per run
+set -eu
+cd "$(dirname "$0")/.."; S="${1:?give a stage: 0 0B 1 2 2B 3 4 5 6 7, or: check 1, check 2, check 2B, check 5}"; T="${THREADS:-8}"; mkdir -p results
+cfd() { python scripts/run_case.py --stage "$1" --computer PC --threads "$T" --jobs 1 --mesh-jobs "${MESH_JOBS:-2}" || echo "!! Some runs did not finish normally. They are listed above."; }
+# The validation stages go from the cheapest mesh to the most expensive, and stop at the first level with a run that cannot be used.
+steps() { st="$1"; shift; for l in "$@"; do python scripts/run_case.py --stage "$st" --computer PC --mesh-level "$l" --threads "$T" --jobs 1 --mesh-jobs 1 || { echo "STOPPED at the $l mesh. Read results/runs/*/summary.json, fix the cause, log it, and run this stage again."; exit 1; }; done; }
+if [ "$S" = check ]; then
+  bad=0; case "${2:?check which stage: 1 2 2B 5}" in
+    1) python scripts/compare_onera.py || bad=1; python scripts/friction_check.py || bad=1;;
+    2) python scripts/compare_f8.py || bad=1; python scripts/friction_check.py || bad=1;;
+    2B) python scripts/mesh_check.py 2B || bad=1; python scripts/friction_check.py || bad=1; python scripts/qualify.py 2B || bad=1; python scripts/gate.py 3 || bad=1;;
+    5) python scripts/mesh_check.py 5 || bad=1; python scripts/friction_check.py || bad=1; python scripts/qualify.py 5 || bad=1;;
+    *) echo "no check for $2"; exit 1;;
+  esac; exit $bad
+fi
+python scripts/gate.py "$S"                          # no stage starts until everything before it has passed
+case "$S" in
+  0) python scripts/friction.py; python scripts/engine_table.py; python scripts/su2_example.py "$T"; sh scripts/mission/first_test.sh;;
+  0B) python scripts/run_case.py 1_ONERA_M0.84_A+3.06_coarse --threads "$T"; python scripts/run_case.py --stage P --threads "$T"; python scripts/verify_setup.py --pc;;
+  1) steps 1 tutorial coarse medium fine extrafine;;
+  2) steps 2 coarse medium;;
+  2B) cfd 2B;;
+  3) for n in 1 2 3 4; do cfd "3A$n"; python scripts/pick_wing.py "shape$n"; done; cfd 3P; python scripts/pick_wing.py mount; cfd 3; cfd 3T; python scripts/pick_wing.py final;;
+  4) cfd 4; python scripts/control_design.py; python scripts/control.py || true; python scripts/aero_tables.py; python scripts/repeat_check.py;;
+  5) cfd 5;;
+  6) python scripts/engine_table.py; sh scripts/mission/box.sh fly.py results/mission; python scripts/check_mission.py results/mission;;
+  7) python scripts/measured_errors.py; N="${SAMPLES:-2000}"; i=1; while [ "$i" -le "$T" ]; do sh scripts/mission/box.sh fly.py results/mission --monte-carlo "$N" --part "$i/$T" > "results/monte_carlo_$i.log" 2>&1 & i=$((i + 1)); done; wait; python scripts/uncertainty.py results/mission;;
+  *) echo "unknown stage $S"; exit 1;;
+esac

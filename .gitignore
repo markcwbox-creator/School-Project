@@ -1,4 +1,4 @@
-# big downloaded programs - rebuilt by setup/setup_windows.ps1
+# big downloaded programs - rebuilt by pc/setup.sh
 tools/
 *.zip
 # meshes and solver output are regenerated from committed inputs
@@ -31,3 +31,5 @@ tools/downloads/rcaide_tutorial_tree/
 
 # report without a stated license: read here, not republished
 docs/papers/engine/PARTNER*
+
+*.tgz

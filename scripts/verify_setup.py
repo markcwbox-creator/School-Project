@@ -1,6 +1,6 @@
-"""Stage 0B: does the setup make sense on THIS computer? Run on AWS before any real run:   sh aws/run_stage.sh 0B
+"""Stage 0B: does the setup make sense on THIS computer? Run it on the PC and on AWS before any real run there.
 
-Reads the 7 verification runs (runs/planned/pilot_runs.csv) and the small tests. Writes results/verification/<machine>.csv.
+Reads the 7 verification runs (runs/planned/pilot_runs.csv) and the small tests. Writes results/verification/pc.csv or aws.csv.
 Each rule is something that must be true if the setup is right, whichever aircraft turns out better."""
 import csv, json, math, platform, subprocess, sys
 from pathlib import Path
@@ -8,7 +8,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import su2_output
 
-OUTDIR = "results_pc/verification" if platform.system() == "Windows" else "results/verification"; ROOT = su2_output.ROOT; RUNS = ROOT / "results/runs"; out = []
+NAME = "pc" if "--pc" in sys.argv else "aws"; ROOT = su2_output.ROOT; RUNS = ROOT / "results/runs"; out = []
 add = lambda group, what, value, rule, ok: out.append([group, what, value, rule, "NOT DONE" if ok is None else "PASS" if ok else "FAIL"])
 load = lambda f: json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 
@@ -45,7 +45,7 @@ if f.exists():
         if r["run"].startswith("P_"): add("friction run", r["check"], r["value"], r["limit"], r["result"] == "PASS")
 t = [(i, s) for i, s in done.items() if s]
 if t: i, s = max(t, key=lambda x: x[1]["peak_memory_GB"]); add("size", f"largest memory: {i}", f"{s['peak_memory_GB']} GB, {s['minutes']} min on {s['threads']} threads", "recorded", True)
-(ROOT / OUTDIR).mkdir(parents=True, exist_ok=True); name = "pc_preliminary" if platform.system() == "Windows" else "aws"
-with open(ROOT / f"{OUTDIR}/{name}.csv", "w", newline="", encoding="utf-8") as fh: csv.writer(fh).writerows([["group", "check", "value", "rule", "result"]] + out)
+(ROOT / "results/verification").mkdir(parents=True, exist_ok=True)
+with open(ROOT / f"results/verification/{NAME}.csv", "w", newline="", encoding="utf-8") as fh: csv.writer(fh).writerows([["group", "check", "value", "rule", "result"]] + out)
 for o in out: print(*o, sep=" | ")
-n = {k: sum(o[4] == k for o in out) for k in ("PASS", "FAIL", "NOT DONE")}; print(n, "PRELIMINARY: this is not an AWS machine, so it verifies nothing" if name != "aws" else "Do not start Stage 1 until everything passes" if n["FAIL"] + n["NOT DONE"] else "SETUP VERIFIED"); sys.exit(0 if not n["FAIL"] + n["NOT DONE"] else 1)
+n = {k: sum(o[4] == k for o in out) for k in ("PASS", "FAIL", "NOT DONE")}; print(n, "Do not start Stage 1 until everything passes" if n["FAIL"] + n["NOT DONE"] else "SETUP VERIFIED"); sys.exit(0 if not n["FAIL"] + n["NOT DONE"] else 1)

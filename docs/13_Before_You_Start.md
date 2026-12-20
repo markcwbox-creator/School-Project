@@ -1,6 +1,6 @@
 # Before you start: what is ready, what is missing, what needs your decision
 
-Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report.
+Written 2026-12-17, updated 2026-12-19. This page is for you, not for the report.
 
 ## What works (updated 2026-12-18)
 | Step | Script | Tested how |
@@ -9,23 +9,25 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 | Flow runs | `run_case.py` | Real runs finished on this PC |
 | Wind-tunnel checks | `compare_onera.py`, `compare_f8.py` | Real results. **Some checks failed, see below** |
 | Engine intake check | `intake_check.py` | Real C608 run |
-| Wing choice and mesh error | `pick_wing.py`, `mesh_check.py` | Both refuse to answer while runs are missing. Not yet run on full data |
+| Wing choice, mesh error, low against high resolution | `pick_wing.py`, `mesh_check.py`, `qualify.py` | Rehearsed from Stage 2 to Stage 5 with made-up runs on 19 December. No real data yet |
 | Friction, lift and drag tables | `friction.py`, `aero_tables.py` | Friction matches standard charts. Tables tested with fake data |
 | Control method | `control_design.py` | Reproduces NASA's published oblique-wing F-8 response within 1%, and passes every rule on that aircraft |
 | Balance and control of our aircraft | `control.py` | Preliminary tests only, see `15_Preliminary_Tests.md` |
 | Friction (RANS) runs | `make_friction_mesh.py`, `friction_check.py` | Meshes of the ONERA wing, F-8 and original C608 pass every cell check. Preliminary: no friction run has finished yet |
-| Setup verification on AWS | `verify_setup.py` | Written. It has never been run on AWS |
+| Setup verification | `verify_setup.py` | Written. Never run in full on the PC with the final limits, and never on AWS |
 | Engine table | `engine_table.py` | Fuel use within 1% of NASA and MIT at low speed |
 | 800-mile flight and uncertainty | `mission/fly.py`, `check_mission.py`, `uncertainty.py` | Tested with fake data. Independent checks within 1.2% |
-| AWS package | `aws/` | Setup and Stage 0 pass in the AWS Linux box on this PC. Stages 1 to 7 rehearsed with made-up runs. Never run on a real AWS machine |
+| PC package | `pc/` | New on 19 December. `setup.sh` has not been run from start to end on a clean PC |
+| AWS package | `aws/` | Now does the high resolution only. Never run on a real AWS machine |
 
 ## What does not work yet
 | Problem | What it means | Next step |
 |---|---|---|
-| ONERA mesh error is 19%, limit 2% | The three meshes do not show a steady trend | Extra-fine run on AWS |
+| ONERA mesh error is 19%, limit 2% | The three meshes do not show a steady trend | Extra-fine run on the PC (Stage 1) |
 | F-8 lift is 0.04 to 0.05 too high, limit 0.03 | Probably missing friction, not proven | Remaining 9 runs, then a friction run |
 | Friction (RANS) runs | The setup starts, but no run has been taken to the end | Stage 0B on AWS runs the ONERA one first. A C608 friction run needs about 32 GB of memory on the coarse skin and more on the medium skin |
-| Medium and fine C608 meshes | Medium built once on the PC (19 December): Gmsh used 1.68 GB and 17.5 minutes, but the mesh had 2.55 million cells, 38% under its 4.1 million target, so it failed the cell-count check and was not saved. Fine never built | Reset the C608 cell targets, then build again |
+| Replacing a failed speed with high-resolution runs | Stage 2B may ask for this. The scripts for the lift and drag tables only read low-resolution runs | Write it only if Stage 2B fails there |
+| Fine C608 mesh, and friction meshes on the medium skin | Never built. Their real size, memory and time are not known | Stage 2B on AWS |
 | Uncertainty sizes in `config/mission.json` | Placeholders | Replace with the errors measured in Stages 1 to 5 |
 
 ## Decisions you made (18 December 2026)
@@ -33,13 +35,13 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 |---|---|
 | Starting weight | 11,340 kg (25,000 lb), Lockheed Martin's maximum design gross weight. NASA publishes none |
 | Pivot weight | 250 kg in the main result. 0, 125, 375 and 500 kg as a side study |
-| Wing designs | 9: aspect ratios 6, 8 and 10, with the pivot at 50%, 75% and 90% |
+| Wing designs | 22 aspect ratios. One mounting point, tested at 50%, 60% and 75% and then kept (19 December) |
 | Wing area | Equal **wetted** area, 92.4 m² |
 | Highest speed | Mach 1.40, because the F-8 wind-tunnel data stops there |
 | Wing position | Below the body |
 | Distance | 800 statute miles |
 | Control | The same automatic control method for every aircraft, with balance measured |
-| Where it runs | AWS. Runs on the PC are pilot tests only |
+| Where it runs | Low resolution on the PC, high resolution on AWS (19 December) |
 
 ## Early warnings from the PC
 | Warning | Why it matters |
@@ -55,7 +57,7 @@ Written 2026-12-17, updated 2026-12-18. This page is for you, not for the report
 | 3 | Control surface sizes and limits | 25% ailerons, 30% rudder, ±20°, 60° per second |
 | 4 | Wing shape | Decided 19 December: Stage 3 shapes it from published options |
 | 5 | Cruise height | 53,200 ft, NASA's C608 condition |
-| 6 | When a C608 flow run counts | Density error at least 3 orders below its highest value (1,000 times smaller). **Decide this before paying for AWS.** On the PC, the corrected original C608 levels off at 2.77 orders (590 times smaller), with lift and drag steady. It fails the rule, so Stage 0B would probably fail too. Suggestion: 2.7 orders (500 times smaller), plus steady lift and drag, for both aircraft |
+| 6 | When a C608 flow run counts | Decided 19 December (D1). The original C608 meets it on the PC |
 | 7 | C608 cell count limit | 35%, because both aircraft must use the same cell sizes |
 | 8 | Engine size if the original cannot climb to Mach 1.40 | The engine is sized for cruise (85% of full thrust). Climbing needs more. If the original itself is SPEED LIMITED, use a larger engine on both aircraft and log it |
 
@@ -70,6 +72,7 @@ These are my suggestions, in files you can edit: `config/control.json` (balance 
 | ONERA coarse / medium / fine | 0.20 / 0.52 / 1.38 million | 4 / 8 / 25 minutes | 0.5 / 1.2 / 2.9 GB |
 | F-8 coarse | 0.93 million | 31 to 47 minutes, sharing the processor | 2.4 GB |
 | C608 oblique coarse | 1.49 million | 20 to 24 minutes (stopped early, before the 200-step rule) | 3.6 GB |
+| C608 original coarse, final limits (19 December) | 1.06 million | 33 minutes, 395 steps. **Passed the finishing rule:** density error down 712 times, lift 0.15264, drag 0.01537 | 2.6 GB |
 
 ## Engine table: what was found
 **Your decision (2026-12-17):** use the NASA 55-tonne supersonic concept engine for both aircraft and say so openly, if real tables exist.

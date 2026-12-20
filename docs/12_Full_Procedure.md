@@ -2,82 +2,115 @@
 
 Highlighted values are not decided yet. The code in brackets, such as (D2), matches the decision list.
 
+## The question and the plan
+
+Does an oblique wing make NASA's C608 (the X-59 design) burn less fuel over 800 statute miles with 200 kg of cargo, not counting takeoff and landing?
+
+- **Original C608:** NASA's shape, unchanged.
+- **Oblique C608:** the same body and tail, with one straight wing that turns on a pivot. One side points forward and the other points back.
+- **Low resolution:** SU2 without friction (Euler) on the medium mesh, plus friction from a formula. Runs on a personal computer (PC).
+- **High resolution:** SU2 with a full boundary layer (RANS, Spalart-Allmaras). Runs on a rented computer (AWS).
+
+| Part | Question | If the answer is no |
+|---|---|---|
+| A. Validate (Stages 0 to 2) | Do both resolutions match real wind-tunnel tests? | Fix the setup. Nothing else starts |
+| B. Qualify (Stage 2B) | On the C608, does the low resolution agree with the high one? | Low resolution is not used where it failed |
+| C. Experiment (Stages 3 to 4B) | Which oblique wing is best, and how do both aircraft perform over the whole flight? | Report it |
+| D. Confirm and answer (Stages 5 to 7) | Does the chosen wing hold up at high resolution? How much fuel does each aircraft burn? | Report it |
+
+The procedure assumes that Part B passes. Stage 2B says exactly what counts as a failure and what to do then.
+
 ## Summary of stages
 
-| Stage | What it does | Optimizing for | Software | Flow runs |
-|---|---|---|---|---|
-| 0 | Install and test the software | Nothing (pass or fail) | Docker, SU2, RCAIDE, Python | 1 example |
-| 0B | Verify the setup on AWS | Nothing (pass or fail) | Gmsh, SU2 | 8 checks |
-| 1 | Validate on the ONERA M6 wing | Accuracy | Gmsh, SU2 | 6 |
-| 2 | Validate on the F-8 oblique-wing aircraft | Accuracy | Gmsh, SU2 | 12 |
-| 3 | Shape and choose the oblique wing | Lowest drag at cruise lift | Gmsh, SU2, Python | 220 |
-| 3B | Test the wing above the body | Nothing (one comparison) | Gmsh, SU2, Python | 3 |
-| 4 | Main test of both aircraft | Nothing (equal treatment) | Gmsh, SU2 | 158 |
-| 4B | Balance and control | Smallest control movement | Python | 0 |
-| 5 | High-resolution spot checks | Smallest known error | Gmsh, SU2 | 9 |
-| 6 | Turn drag into fuel burned | Lowest drag sweep at each speed | RCAIDE, Python | 0 |
-| 7 | Uncertainty | Confidence in the fuel difference | RCAIDE, Python | 0 |
-| **Total** | | | | **408** (401 Euler, 7 RANS) |
+| Stage | What it does | Optimizing for | Software | PC runs | AWS runs | Flow runs |
+|---|---|---|---|---|---|---|
+| 0 | Install and test the software | Nothing (pass or fail) | Docker, SU2, RCAIDE, Python | 1 example | 1 example | – |
+| 0B | Verify the setup | Nothing (pass or fail) | Gmsh, SU2 | 8 checks | 8 checks | – |
+| 1 | Validate on the ONERA M6 wing | Accuracy | Gmsh, SU2 | 5 | 1 | 6 |
+| 2 | Validate on the F-8 oblique-wing aircraft | Accuracy | Gmsh, SU2 | 10 | 4 | 14 |
+| 2B | Qualify the low resolution on the C608 | Finding where it fails | Gmsh, SU2, Python | 53 | 20 | 73 |
+| 3 | Shape and choose the oblique wing | Lowest drag at cruise lift | Gmsh, SU2, Python | 204 | 0 | 204 |
+| 4 | Main test of both aircraft | Nothing (equal treatment) | Gmsh, SU2 | 134 | 0 | 134 |
+| 4B | Balance and control | Smallest control movement | Python | 0 | 0 | 0 |
+| 5 | Check the chosen wing at high resolution | Smallest known error | Gmsh, SU2 | 2 | 4 | 6 |
+| 6 | Turn drag into fuel burned | Lowest drag sweep at each speed | RCAIDE, Python | 0 | 0 | 0 |
+| 7 | Uncertainty | Confidence in the fuel difference | RCAIDE, Python | 0 | 0 | 0 |
+| **Total** | | | | **408** | **29** | **437** (415 Euler, 22 RANS) |
 
-## Order of work and stop points
+- 8 of the PC runs are copies of earlier ones, so 400 fly. Estimated PC time is 21 to 35 days without stopping. It comes from measured speeds: 4.0 to 4.75 seconds per step for every million cells, and 390 to 540 steps per run.
+- AWS time is not measured yet. Stage 0B measures it before anything expensive starts.
 
-1. **Part A, prove the setup predicts real measurements (Stages 0, 0B, 1 and 2).** 27 runs: 18 from the run matrix and 9 setup checks. About 5% of the Euler work. No experiment run starts yet.
-2. **Stop point.** Before each stage, `gate.py` reads the saved checks. If one needed check failed or is missing, the next stage does not start.
-3. **Part B, the experiment (Stages 3 to 7).** Starts only when every Part A check has passed.
-4. Inside Stages 1 and 2, runs go from the cheapest mesh to the most expensive. The stage stops at the first level with a run that cannot be used.
-5. After Stage 3, read the results before starting Stage 4, which is about 60% of the Euler work and tests every speed up to Mach 1.40.
-6. Going past a failed check needs a written reason: `OVERRIDE="reason" sh aws/run_stage.sh 3`. The reason is saved in `results/gate_overrides.csv` and reported.
-7. If a check fails, find the cause before paying for more runs:
+## Words used
 
-| What failed | Look at first | Fix |
-|---|---|---|
-| SU2's own example | Installation | Repeat Stage 0 |
-| A run does not count | `history.csv`: did lift and drag settle? | Check the mesh report, then the solver settings |
-| Pressures on the ONERA wing | Do finer meshes get closer to the tunnel? | If yes, use a finer mesh. If no, check the settings |
-| F-8 lift | Angle of attack, reference area, mesh | Correct the setup |
-| F-8 drag only | RANS run, against Euler plus friction | Correct the friction estimate |
-| Balance or side force | Left-right symmetry of the mesh | Rebuild the mesh |
+| Word | Meaning |
+|---|---|
+| Mach | Speed divided by the speed of sound |
+| Angle of attack | Angle between the body and the oncoming air, nose-up positive |
+| Sideslip | Angle of air arriving from the side |
+| Sweep | How far the oblique wing is turned. 0° is straight across. The right side moves forward |
+| Aspect ratio | Wingspan² ÷ wing area, with the wing at 0° sweep |
+| Chord | Front-to-back length of the wing |
+| Pivot (%) | Position of the pivot on the center chord, measured from the back edge |
+| Lift or drag coefficient | Force ÷ (air density × speed² ÷ 2 × reference area) |
+| Mesh | The small cells that fill the air around the aircraft |
+| Boundary layer | The thin layer of slow air next to the skin, caused by friction |
+| y+ | Height of the first cell above the skin, in boundary-layer units. RANS needs about 1 |
+| Orders | Factors of ten. 2.7 orders is 500 times |
 
-# Part A: Setup and Setup Validation
+# Part A: Validate the software
 
 ## Stage 0: Install and test the software
 
 - **Optimizing for:** nothing. Pass or fail
-- **Software:** Docker, SU2 8.6.0, RCAIDE-LEADS 2.5.1, Gmsh 4.15.2, Python 3.13, NumPy, SciPy, pandas, Matplotlib, Pillow, Git
+- **Software:** SU2 8.6.0, Gmsh 4.15.2, RCAIDE-LEADS 2.5.1, Python 3.13, NumPy, SciPy, pandas, Matplotlib, Pillow, Docker, Git
 
-1. Rent one AWS machine: type `c7i` or `c7a`, 64 virtual processors, 128 GB of memory, 200 GB disk, Amazon Linux 2023.
-2. Install Docker and Git:
-   - `sudo dnf install -y docker git tmux && sudo systemctl start docker && sudo usermod -aG docker $USER`
-   - Log out and back in. Type `tmux`, so that work continues if the connection drops.
-3. Download the project:
+**On the PC** (Windows 11, 8 processor cores, 32 GB of memory, 200 GB of free disk):
+
+1. Install Python 3.13 (python.org), Git for Windows (git-scm.com) and Docker Desktop (docker.com). Start Docker Desktop.
+2. Open Git Bash and type:
    - `git clone https://github.com/markcwbox-creator/School-Project.git && cd School-Project`
-   - Record the version with `git rev-parse HEAD`.
-4. Run `sh aws/setup.sh`.
-   - **Goes in:** the list of official downloads and their SHA-256 fingerprints.
-   - **Comes out:** a record of the exact versions (`results/versions.txt`), one sealed Docker box for SU2 and Gmsh, one for RCAIDE, and the C608 body with its wing removed.
-   - **Pass:** every fingerprint matches, and the last line is `READY`.
-5. Run `sh aws/run_stage.sh 0`.
-   - **SU2:** runs its own ONERA M6 example, unchanged. **Pass:** the density error falls by 6 orders of magnitude or more.
-   - **RCAIDE:** runs its own Concorde example and 11 checks. **Pass:** all 11 pass.
-   - **Friction script:** NASA's recommended method (Van Driest II) compared with a second formula. **Pass:** within 3% from Mach 0 to 1.40.
-   - **Engine script:** makes a table of thrust and fuel flow. **Pass:** fuel use is within 5% of NASA's two sea-level values and of the MIT table on average, and thrust within 10% of NASA's sea-level values.
+   - `sh pc/setup.sh`
+   - **Comes out:** SU2, the Python packages, NASA's C608 file, the C608 body without its wing, the run list, and the exact versions (`results/versions_pc.txt`).
+   - **Pass:** SU2, the RCAIDE packages and the data files match their recorded SHA-256 fingerprints, and the last line is `READY`.
+3. Type `sh pc/run_stage.sh 0`.
+   - **SU2** runs its own ONERA M6 example, unchanged. **Pass:** the density error falls by 6 orders or more.
+   - **RCAIDE** runs its own Concorde example and 11 checks. **Pass:** all 11 pass.
+   - **Friction formula** (Van Driest II) is compared with a second formula. **Pass:** within 3% from Mach 0 to 1.40.
+   - **Engine table** is made. **Pass:** fuel use is within 5% of NASA's two sea-level values and of the MIT table on average, and thrust within 10% of NASA's sea-level values.
+
+**On AWS** (type `c7i.16xlarge` or `c7a.16xlarge`: 64 virtual processors, 128 GB of memory, 200 GB disk, Amazon Linux 2023):
+
+4. Type these lines:
+   - `sudo dnf install -y docker git tmux && sudo systemctl start docker && sudo usermod -aG docker $USER`
+   - Log out and back in, and type `tmux`, so that work continues if the connection drops.
+   - `git clone https://github.com/markcwbox-creator/School-Project.git && cd School-Project`
+   - `sh aws/setup.sh`, then `sh aws/run_stage.sh 0`. This repeats the SU2 and friction tests.
+5. On both computers, write down the project version: `git rev-parse HEAD`. It must be the same.
 6. **Saved:** `results/benchmark`, `results/first_test`, `results/engine`.
 
 - **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); McKinney (2010); Hunter (2007); Clark et al. (n.d.); Python Software Foundation (n.d.); Docker, Inc. (n.d.); Anthropic (2026); NASA Glenn Research Center (n.d.-b); Koenig & Fishbach (1972); Liew et al. (2005); Pantalone et al. (2016); General Electric Company (1983); Gallagher et al. (2025); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
 
-## Stage 0B: Verify the setup on AWS
+## How to work with the two computers
+
+1. The PC runs `sh pc/run_stage.sh STAGE` in Git Bash. AWS runs `sh aws/run_stage.sh STAGE`. Each computer picks only its own runs.
+2. Finished runs are skipped, so any stage can be stopped with Ctrl+C and started again. A run stopped halfway starts over.
+3. After each AWS stage, pack the results (`tar -czf from_aws.tgz results meshes/*.json`), copy the file into the project folder on the PC, unpack it (`tar -xzf from_aws.tgz`), and stop the AWS machine.
+4. Then type `sh pc/run_stage.sh check STAGE` on the PC. It compares the results and prints PASS or FAIL for every rule.
+5. `gate.py` runs before every PC stage. A stage does not start until every check before it has passed. Going past a failed check needs a written reason: `OVERRIDE="reason" sh pc/run_stage.sh 3`. The reason is saved in `results/gate_overrides.csv` and reported.
+6. Start an AWS stage only after the checks of the stage before it have passed on the PC.
+7. Keep the PC plugged in, set it never to sleep, and pause automatic restarts. SU2 runs at lower priority, so other programs go first, but using the PC makes the runs slower.
+
+## Stage 0B: Verify the setup
 
 - **Optimizing for:** nothing. Pass or fail
 - **Software:** Gmsh, SU2, Python (`verify_setup.py`)
 
-1. Run `sh aws/run_stage.sh 0B`. It makes 8 coarse runs:
-   - ONERA M6 wing, Euler: 1 run
-   - ONERA M6 wing, RANS: 1 run
-   - Each C608 version at Mach 1.40 and 0°: 2 runs
-   - Each C608 version at Mach 1.40 and +2°: 2 runs
-   - Each C608 version at Mach 1.40, +2°, with 2° of sideslip: 2 runs
+1. Run `sh pc/run_stage.sh 0B` on the PC and `sh aws/run_stage.sh 0B` on AWS. Each makes 8 runs:
+   - ONERA M6 wing on the coarse mesh: 1 Euler run
+   - ONERA M6 wing on the boundary-layer mesh: 1 RANS run
+   - Each C608 version at Mach 1.40 on the coarse mesh, at 0°, at +2°, and at +2° with 2° of sideslip: 6 Euler runs. The oblique wing has aspect ratio 8, pivot 50% and sweep 60°
 2. Check every pass rule:
-   - ONERA lift is 0.2843 and drag is 0.01069, each within 0.5% (the values from the personal computer).
+   - ONERA lift is 0.2843 and drag is 0.01069, each within 0.5%, on both computers.
    - Skin pressures added up separately match SU2's lift (within 0.005) and drag (within 0.002).
    - Side force on a symmetric shape is 1% of lift or less.
    - Lift rises with angle of attack, and drag rises with lift.
@@ -86,101 +119,177 @@ Highlighted values are not decided yet. The code in brackets, such as (D2), matc
    - Average y+ of the RANS run is 1 or less, and 95% of the skin is at 2 or less.
    - RANS drag is within 10% of Euler plus friction.
 3. Continue only if the last line is `SETUP VERIFIED`. If not, fix the cause, log it, and repeat Stage 0B.
-4. **Saved:** `results/verification/aws.csv`, including the memory and time of each run.
+4. **Saved:** `results/verification/pc.csv` and `results/verification/aws.csv`, including the memory and time of each run.
 
-## Settings used for every flow run
+## Exact settings for every flow run
 
-- **Gmsh**
-  - **Goes in:** shape file (.step) and cell sizes
-  - **Comes out:** mesh (.su2) and mesh report (.json)
-  - Three or more mesh levels. Each level uses cells 1.4 times smaller than the last. The counts below are targets: Gmsh decides the real count from the cell sizes, and each mesh report records it. The C608 original came out at 1.06 million (coarse) and 2.55 million (medium) on the PC, 29% and 38% under target (see the change log):
+**Resolution.** Every cell size below is multiplied by 1.4 for the coarse mesh, 1 for medium, 1 ÷ 1.4 for fine and 1 ÷ 1.96 for extra-fine. Both C608 versions use the same numbers.
 
-| Shape | Target: coarse | Medium | Fine | Extra-fine |
+| Setting (medium mesh) | ONERA M6 | F-8 model | C608, both versions |
+|---|---|---|---|
+| Largest cell on the skin | 11.8 mm | 6.4 mm | 80 mm |
+| Smallest cell | 3.3 mm (at the edges) | 0.75 mm | 8 mm |
+| Cells around a full circle, where the skin curves | Not used | 21 | 25 |
+| Growth: extra cell size for each meter away from the skin | 0.18 m | 0.128 m | 0.095 m |
+| Distance to the outer edge of the air | 20 root chords (16.1 m) | 20 body lengths (28.3 m) | 20 body lengths (572 m) |
+| Model | Half wing, 1.196 m | Whole, body 1.414 m | Whole, body 28.6 m |
+
+| Mesh | ONERA M6 | F-8 model | C608, both versions | Used for |
 |---|---|---|---|---|
-| ONERA M6 | 0.20 million cells | 0.55 million | 1.50 million | 3.75 million |
-| F-8 model | 1.0 million | 2.7 million | 7.4 million | |
-| C608, both versions | 1.5 million | 4.1 million | 11.2 million | |
+| Target: coarse | 0.20 million cells (measured 0.204) | 1.0 million (0.931) | 1.3 million (original 1.06, oblique 1.26 to 1.49) | Mesh error, setup checks |
+| **Target: medium** | 0.55 million (0.523) | 2.7 million | **3.0 million (original 2.55, oblique not built yet)** | **Low resolution** |
+| Target: fine | 1.50 million (1.380) | 7.4 million | 7.2 million | Mesh error |
+| Target: extra-fine | 3.75 million | – | – | Mesh error |
+| Boundary layer | 2.37 million cells, 1.08 million points | Medium skin, not built yet. On the coarse skin: 8.08 million cells, 3.53 million points | Medium skin, not built yet. On the coarse skin: 4.3 million points | **High resolution** |
 
-  - RANS meshes: the medium skin, plus up to 45 thin layers of cells. Each layer is at most 25% thicker than the last.
-  - **A mesh passes if:** the cell count is within 10% of the target ==(35% for the C608, D12)==; skin area and volume are within 0.5% of the shape; no cell is inverted; fewer than 0.1% of cells are poor; the skin faces left and right equally within 0.1%.
-- **SU2**
-  - **Goes in:** mesh, Mach number, angle of attack, sideslip, air pressure, air temperature, engine pressures and temperatures
-  - **Comes out:** lift, drag, side force, turning effects, and pressure at every point of the skin
-  - **Euler** (medium resolution): no friction. JST scheme, sensor values 0.5 and 0.02, weighted least-squares gradients, 3 multigrid levels, 3,000 steps at most
-  - **RANS** (high resolution): Spalart-Allmaras turbulence model, Sutherland viscosity, no multigrid, 20,000 steps at most
-- **Air:** 1976 U.S. Standard Atmosphere
-- **Reference area:** 74.32 m². **Reference length:** 27.432 m (both from NASA)
-- **Engine in every C608 run:** air flows through it. The fan face is set to Mach 0.40. Exhaust pressures and temperatures are NASA's Mach 1.40 ratios, used at every speed
+- Memory: about 2.5 GB for each million cells without friction, and 7.4 GB for each million points with friction.
+- Gmsh decides the real cell count. Each mesh report records it.
+- Two thin places on the C608's nozzle get smaller cells: 14 mm at the bypass slot and 25 mm at the nozzle lip.
+- **Boundary-layer meshes:** the triangles of the medium skin, plus up to 45 thin layers. The first layer is thin enough for y+ = 1. Each layer is at most 1.25 times as thick as the last. The rest of the air is filled with ordinary cells.
+- **A mesh passes if:** the cell count is within 10% of the target ==(35% for the C608, D12)==; skin area and volume are within 0.5% of the shape; no cell is inverted; fewer than 0.1% of cells are poor (Gmsh quality below 0.1); the skin faces left and right equally within 0.1%.
+
+**SU2 settings.** The complete files are `config/su2_euler_template.cfg` and `config/su2_rans_template.cfg`. Most values come from SU2's official ONERA M6 examples.
+
+| Setting | Low resolution (Euler) | High resolution (RANS) |
+|---|---|---|
+| Friction | Added afterward with the Van Driest II formula | Full boundary layer |
+| Turbulence model | None | Spalart-Allmaras, scalar upwind, first order |
+| Viscosity | None | Sutherland |
+| Flow scheme | JST, sensor values 0.5 and 0.02 | The same |
+| Gradients | Weighted least squares | The same |
+| Time stepping | Implicit Euler | The same |
+| Step size (CFL number) | Starts at 25 (C608: 10, at most 50) | Starts at 5, at most 100 |
+| Linear solver | FGMRES with ILU, error 0.000001, at most 10 steps | The same |
+| Multigrid | 3 levels, W cycle | None |
+| Most steps | 3,000 | 20,000 |
+
+- **Air:** 1976 U.S. Standard Atmosphere at the altitude in the run matrix. Wind-tunnel cases use the tunnel's Mach number and Reynolds number.
+- **Reference area:** 74.32 m². **Reference length:** 27.432 m (both from NASA).
+- **Engine in every C608 run:** air flows through it. The fan face is at Mach 0.40. At Mach 1.40, the main exhaust has 10 times the pressure and 7 times the temperature of the outside air, and the bypass exhaust has 2.4 and 2.0 times (total values, from NASA). At other speeds, they keep the same ratio to the oncoming air's total pressure and temperature.
 - **A run counts if:**
   - SU2's own test: over the last 100 steps (C608 Euler runs: 200; RANS: 500), the average change per step in lift and in drag, divided by the value itself or by 0.1 if the value is smaller, is below 0.000001. This is the value in SU2's own turbulent ONERA M6 tutorial (SU2 Foundation, n.d.). The definition is in SU2's source code (`COutput.cpp`, version 8.6.0).
-  - The density error has fallen by 6 orders of magnitude (ONERA and F-8) or 4 orders (RANS).
+  - The density error has fallen by 6 orders (ONERA and F-8 Euler runs) or 4 orders (RANS).
   - For C608 Euler runs, the density error has fallen at least 500 times (2.7 orders) from its highest value. This is below the usual 3 to 4 orders in NASA's guide, so lift and drag must also stay steady for 200 steps, which the same guide accepts (NPARC Alliance, 2021).
 - **If a run does not count:** mark it, report it, and do not use it. Never delete it.
-- **Saved for every run:** `run.cfg` (settings), `history.csv` (every step), `summary.json` (results, cell count, time, memory, fingerprints), `surface_flow.csv` (skin pressures), mesh report
-- **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Jameson et al. (1981); NPARC Alliance (2021); SU2 Foundation (n.d.); Spalart & Allmaras (1992); National Oceanic and Atmospheric Administration et al. (1976); Park & Carter (2021)
+- **Saved for every run** in `results/runs/<run ID>`: `run.cfg` (settings), `history.csv` (every step), `summary.json` (results, time, memory, fingerprints) and `surface_flow.csv` (skin pressures). The mesh report is in `meshes`.
+- **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Jameson et al. (1981); NPARC Alliance (2021); SU2 Foundation (n.d.); Spalart & Allmaras (1992); National Oceanic and Atmospheric Administration et al. (1976); Park & Carter (2021); Hopkins (1972)
 
 ## Stage 1: Validate on the ONERA M6 wing
 
 - **Optimizing for:** accuracy against wind-tunnel pressures
 - **Software:** Gmsh, SU2, Python (`compare_onera.py`, `friction_check.py`)
 - **Goes in:** ONERA M6 shape; measured pressures at 7 positions along the wing
-- **Runs:** 6
+- **Runs:** 6 (5 PC, 1 AWS)
 
-1. Run `sh aws/run_stage.sh 1`.
-2. SU2 runs Mach 0.8395 and 3.06°, cheapest mesh first, on five Euler meshes: SU2's own mesh, coarse, medium, fine and extra-fine.
-3. SU2 runs the same condition once with RANS.
-4. `compare_onera.py` subtracts the measured pressure from the simulated pressure at every measured point.
-5. `compare_onera.py` calculates the mesh error from the three finest meshes with the Grid Convergence Index.
-6. `friction_check.py` compares RANS drag with Euler drag plus friction.
-7. **Pass if:**
-   - ==Average pressure error away from the shock is 0.10 or less (Euler) and 0.07 or less (RANS) (D9).==
-   - ==Mesh error is 2% or less for lift and 5% or less for drag (D9).==
-8. **If it fails:** add a finer mesh and repeat before Stage 2.
-9. **Saved:** `results/validation/onera_m6`, `results/friction_runs`.
+1. **Low resolution:** run `sh pc/run_stage.sh 1`. SU2 flies Mach 0.8395 and 3.06° without friction on five meshes, cheapest first: SU2's own, coarse, medium, fine and extra-fine.
+2. **High resolution:** run `sh aws/run_stage.sh 1`. SU2 flies the same condition once with a boundary layer.
+3. Copy the AWS results to the PC and run `sh pc/run_stage.sh check 1`:
+   - `compare_onera.py` subtracts the measured pressure from the simulated pressure at every measured point.
+   - `compare_onera.py` calculates the mesh error from the three finest meshes with the Grid Convergence Index.
+   - `friction_check.py` compares the high-resolution drag with low-resolution drag plus friction.
+4. **Pass if** ==(D9)==:
+   - ==Average pressure error away from the shock is 0.10 or less (low) and 0.07 or less (high).==
+   - ==Mesh error is 2% or less for lift and 5% or less for drag.==
+   - ==Low-resolution drag plus friction is within 10% of the high-resolution drag, and lift is within 0.03.==
+5. **If it fails:** if finer meshes get closer to the tunnel, use a finer mesh. If not, check the settings. Repeat before Stage 2.
+6. **Saved:** `results/validation/onera_m6`, `results/friction_runs`.
 
 - **Sources:** Schmitt & Charpin (1979); Celik et al. (2008)
 
 ## Stage 2: Validate on the F-8 oblique-wing aircraft
 
-- **Optimizing for:** accuracy against wind-tunnel forces
-- **Software:** Gmsh, SU2, Python (`compare_f8.py`, `friction.py`)
+- **Optimizing for:** accuracy against wind-tunnel forces, on a real oblique wing
+- **Software:** Gmsh, SU2, Python (`compare_f8.py`, `friction.py`, `friction_check.py`)
 - **Goes in:** dimensions and airfoils of NASA's F-8 model (wingspan 1.49 m); NASA's measured lift, drag, pitching and rolling
-- **Runs:** 12
+- **Runs:** 14 (10 PC, 4 AWS)
 
-1. Run `sh aws/run_stage.sh 2`.
-2. First, SU2 runs Mach 1.40 at 1.99° on the coarse mesh (1 run).
-3. SU2 runs 9 Euler cases on the medium mesh, at angles the tunnel measured:
+1. **Low resolution:** run `sh pc/run_stage.sh 2`. SU2 first flies Mach 1.40 at 1.99° on the coarse mesh. Then it flies 9 cases on the medium mesh, at angles the tunnel measured:
    - Mach 1.40, 60° sweep: 0.06°, 1.99°, 4.06°
    - Mach 1.20, 45° sweep: −0.04°, 2.00°, 3.85°
    - Mach 0.80, 30° sweep: −1.92°, 0.11°, 2.33°
-4. SU2 repeats Mach 1.40 at 1.99° on the fine mesh and then with RANS (2 runs).
-5. `friction.py` adds friction drag to each Euler run.
-6. `compare_f8.py` compares each run with the wind tunnel.
-7. **Pass if** ==(D9)==:
-   - ==Lift coefficient is within 0.03, and lift slope within 5%.==
-   - ==Drag is within 10% at the same lift.==
-   - ==Pitching slope is within 15%, and rolling is in the correct direction.==
-8. **If it fails:** use the coarse, fine and RANS runs to find the cause. If it is the mesh, use the fine mesh in Stage 4. If it is friction, add the measured error in Stage 7.
-9. **Saved:** `results/validation/f8_owra`.
+2. **High resolution:** run `sh aws/run_stage.sh 2`. SU2 flies one case at each speed with a boundary layer: 1.99° at Mach 1.40, 2.00° at Mach 1.20 and 2.33° at Mach 0.80. It also flies Mach 1.40 at 1.99° on the fine mesh without friction.
+3. Copy the AWS results to the PC and run `sh pc/run_stage.sh check 2`. `friction.py` adds friction drag to each low-resolution run, and `compare_f8.py` compares every run with the wind tunnel.
+4. **Pass if** ==(D9)==:
+   - ==Both resolutions: lift coefficient is within 0.03, and drag is within 10% at the same lift.==
+   - ==Low resolution: lift slope is within 5%, and pitching slope within 15%.==
+   - ==Both resolutions: rolling is in the correct direction.==
+5. **If it fails:**
+
+| What failed | What it means | Do this |
+|---|---|---|
+| Low fails, high passes | The missing boundary layer or the mesh is the cause | Compare the coarse, medium and fine runs. If finer is better, use a finer mesh. If not, the boundary layer is the cause, and Stage 2B decides where low resolution can still be used |
+| Both fail | The shape, angle or reference values are wrong | Correct the setup and repeat |
+| High fails, low passes | The low resolution may be right by luck | Check the boundary-layer mesh and settings. Do not continue |
+
+6. **Saved:** `results/validation/f8_owra`, `results/friction_runs`.
 
 - **Sources:** Kennelly et al. (1999); Loftin (1948); Hopkins (1972); Mason (n.d.)
 
-# Part B: Designing Modeled Planes
+# Part B: Qualify the low resolution on the C608
+
+## Stage 2B: Low against high resolution
+
+- **Optimizing for:** finding where the low resolution is wrong, before a month of runs depends on it
+- **Software:** Gmsh, SU2, Python (`mesh_check.py`, `qualify.py`, `friction_check.py`)
+- **Goes in:** the original C608, and the oblique C608 with the starting wing of Stage 3 (aspect ratio 10, pivot 60%), because no wing has been chosen yet
+- **Runs:** 73 (53 PC, 20 AWS)
+
+1. **Low resolution:** run `sh pc/run_stage.sh 2B`.
+   - The original flies −2°, 0°, +2° and +4° at Mach 0.50, 0.80, 0.90, 1.05, 1.20 and 1.40. Stage 4 uses these runs again.
+   - The oblique aircraft flies 0°, +2° and +4° at the same speeds, and also −2° at Mach 1.40.
+   - Wings with aspect ratios 1 and 20 fly 0°, +2° and +4° at Mach 1.40.
+   - Both aircraft fly +2° at Mach 0.90 and 1.40 on the coarse mesh.
+2. **High resolution:** run `sh aws/run_stage.sh 2B`. Both aircraft fly +2° at Mach 0.90 and 1.40 on the fine mesh without friction (4 runs). Then the boundary-layer runs follow, hardest first:
+
+| Group | Case | Why | Runs |
+|---|---|---|---|
+| Hard | Mach 1.05, +2°, both aircraft | Shock waves are hard to predict near the speed of sound | 2 |
+| Hard | Mach 1.40, +4°, both aircraft | At larger angles, the boundary layer may leave the skin | 2 |
+| Hard | Mach 1.40, +2°, aspect ratios 1 and 20 | Near both ends of the range that Stage 3 tests | 2 |
+| Regular flight | Mach 0.50, 0.80, 0.90, 1.20 and 1.40, +2°, both aircraft | The speeds of the 800-mile flight | 10 |
+
+3. Copy the AWS results to the PC and run `sh pc/run_stage.sh check 2B`.
+   - `mesh_check.py` calculates the mesh error of the medium mesh from coarse, medium and fine.
+   - `qualify.py` draws a smooth curve through the low-resolution angles and adds friction. It reads the drag at the same lift as each high-resolution run.
+4. **The low resolution qualifies if every line passes** ==(D9)==:
+
+| Check | Limit | If it fails |
+|---|---|---|
+| Mesh error | ==Lift 2%, drag 5% (D9)== | The medium mesh is too coarse. Use the fine mesh as the low resolution. It takes about 2.4 times as long, so fly fewer aspect ratios or use AWS |
+| Gap: the oblique aircraft's drag error minus the original's | ==5% (D9)== | See the next table. This is the most important check, because the study compares the two aircraft |
+| Drag at the same lift, low against high | ==10% (D9)== | See the next table |
+| Lift at the same angle, low minus high | ==0.03 (D9)== | If drag at the same lift passes, fuel is hardly affected. Report it, and continue with a written reason |
+| y+ of every boundary-layer run | Average 1 or less, and 2 or less on 95% of the skin | That run does not count. Make the first layer thinner and repeat |
+
+| Where drag or the gap fails | What it means | Do this |
+|---|---|---|
+| Regular flight at Mach 0.90 or 1.40 | **The low resolution has failed.** Every wing is chosen at these speeds | Stop. Do not start Stage 3. Find the cause, or fly Stages 3 and 4 at high resolution |
+| Regular flight at Mach 0.50, 0.80 or 1.20 | It fails at that speed only | Fly that speed in Stage 4 at high resolution |
+| Mach 1.05 | It fails near the speed of sound | Fly Mach 0.95, 1.05 and 1.10 in Stage 4 at high resolution |
+| +4° | It fails at large angles | Do not use +4° results. A wing that needs more than +2° for level flight gets no result |
+| Aspect ratio 1 or 20 | It fails for very short or very long wings | Fly aspect ratio 5 or 13 at high resolution. Choose only wings between aspect ratios that passed |
+
+5. **Time check.** Multiply the average time of the 53 PC runs by the number of runs in Matrix C. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs, used by no fuel result), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs).
+6. **Saved:** `results/qualification`, `results/friction_runs`.
+
+- **Sources:** Celik et al. (2008); Spalart & Allmaras (1992); Park & Carter (2021)
+
+# Part C: The experiment
 
 ## Stage 3: Shape and choose the oblique wing
 
 - **Optimizing for:** lowest drag at the lift needed for level flight
 - **Software:** Gmsh, SU2, Python (`wing_design.py`, `shapes.py`, `friction.py`, `control.py`, `pick_wing.py`)
 - **Goes in:** NASA's C608 shape file; published oblique-wing shapes; 22 aspect ratios; 3 pivots
-- **Runs:** 220, all Euler on the coarse mesh
+- **Runs:** 204 on the PC, all at low resolution. The starting wing's 4 runs already exist from Stage 2B
 
 1. Gmsh removes the original wing from NASA's C608 file, 0.52 m from the centerline on each side.
 2. Gmsh builds each oblique wing:
    - Size: the skin touching air is always 92.4 m², the same as the original wing
-   - Place: ==20.68 m from the nose, below the body. The gap is 5% of the center chord, up to 0.20 m (D4)==
+   - Place: ==the pivot is 20.68 m from the nose, below the body. The gap is 5% of the center chord, up to 0.20 m (D4)==
    - Sweep: 0° is straight. The right side moves forward as the sweep increases
-3. Run `sh aws/run_stage.sh 3`. It does steps 4 to 12 in order. Every run uses ==−2°, 0°, +2° and +4° (D5)==.
-4. SU2 runs the original C608 at Mach 1.40 (4 runs). This gives the balance point.
+3. Run `sh pc/run_stage.sh 3`. It does steps 4 to 11 in order. Every wing flies ==−2°, 0°, +2° and +4° (D5)==.
+4. The original C608 at Mach 1.40, already flown in Stage 2B, gives the balance point.
 5. **Shape the wing.** Start from NASA's F-8 oblique wing, at aspect ratio 10 with the pivot at 60%. Change one part at a time, at Mach 1.40 and 60° sweep. After each step, `pick_wing.py` keeps the option with the least drag:
 
 | Step | Part | Options | Source of the options | Runs |
@@ -195,52 +304,32 @@ Highlighted values are not decided yet. The code in brackets, such as (D2), matc
 | 5d | Angle of the wing on the body | 0° (already run) | Graham et al. (1973), p. 8; Kennelly et al. (1999), p. 4 | 0 |
 | | | 2° and 4° nose-up | No source. Tested because the C608 has a different body | 8 |
 
-6. **Aspect ratio.** SU2 runs the shaped wing at Mach 1.40 with aspect ratios 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18 and 20. Number 10 is already done (21 × 4 = 84 runs).
-7. ==Aspect ratios above 13 are run and reported but cannot be chosen (D14).== A longer wing is heavier and bends more, and this study gives every wing the same weight.
-   - `pick_wing.py` also reports how fast each wing's pressure drag grows with lift. This is K in CD = CDmin + K × (CL − CL0)², fitted to the four angles. Longer wings should have a smaller K (NASA Glenn Research Center, n.d.-a). At Mach 1.40, K includes wave drag from lift, so it is not induced drag alone.
-8. SU2 runs all 22 aspect ratios again at Mach 0.90 and 30° sweep, where induced drag is a larger part of the total (22 × 4 = 88 runs).
-9. **Pivot.** SU2 runs the best aspect ratio with the pivot at 50% and 75% of the center chord, at both speeds (16 runs). 60% is already done. The percentage is measured from the back edge toward the cockpit.
-10. In every step, `friction.py` adds friction drag, and `control.py` adds the drag of the control surfaces that stop rolling and pitching.
-11. `pick_wing.py` finds each wing's drag at the lift needed for level flight:
+6. **Choose one mounting point and keep it.** SU2 flies the shaped wing with its pivot at 50% and 75% of the center chord, at Mach 1.40 and 60° sweep (8 runs). 60% is already done. It is the same as 40% from the front, the pivot of both the 1973 and 1999 NASA F-8 oblique wings (Graham et al., 1973; Kennelly et al., 1999). The point with the least drag is used for every later run.
+7. **Aspect ratio, supersonic.** SU2 flies the shaped wing at Mach 1.40 and 60° sweep with aspect ratios 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18 and 20. Number 10 is already done (21 × 4 = 84 runs).
+8. **Aspect ratio, subsonic.** SU2 flies all 22 again at Mach 0.90 and 30° sweep, where induced drag is a larger part of the total (22 × 4 = 88 runs).
+   - `pick_wing.py` reports how fast each wing's pressure drag grows with lift. This is K in CD = CDmin + K × (CL − CL0)², fitted to the four angles. Longer wings should have a smaller K (NASA Glenn Research Center, n.d.-a). At Mach 1.40, K includes wave drag from lift, so it is not induced drag alone.
+9. In every step, `friction.py` adds friction drag, and `control.py` adds the drag of the control surfaces that stop rolling and pitching.
+10. `pick_wing.py` finds each wing's drag at the lift needed for level flight:
     - Lift coefficient = weight ÷ (0.7 × air pressure × Mach² × 74.32 m²)
-12. **A wing can be chosen only if:**
+11. **A wing can be chosen only if:**
     - It can fly level inside the tested angles.
     - It can be balanced with ==20° (D7)== of control movement or less.
-    - It has the lowest drag at Mach 1.40. ==In the final choice, if wings are within 2%, the one with the least drag at Mach 0.90 wins (D12).==
-13. A wing that cannot fly or gives no usable result is reported, not hidden.
-14. **Comes out:** one wing, with its airfoil, outline, twist, mounting angle, aspect ratio and pivot. Stage 4 tests this wing and the original C608 at all nine speeds, from Mach 0.40 to 1.40.
-15. **Saved:** `results/stage3/` (a table for every step), `config/wing_shape.json`, `config/shortlist.json`, `config/winning_wing.json`.
+    - ==Its aspect ratio is 13 or less (D14).== A longer wing is heavier and bends more, and this study gives every wing the same weight. All 22 still fly and are reported.
+    - It has the lowest drag at Mach 1.40. ==If wings are within 2%, the one with the least drag at Mach 0.90 wins (D12).==
+12. A wing that cannot fly or gives no usable result is reported, not hidden.
+13. **Comes out:** one wing, with its airfoil, outline, twist, mounting angle, mounting point and aspect ratio.
+14. **Saved:** `results/stage3/` (a table for every step), `config/wing_shape.json`, `config/mounting_point.json`, `config/winning_wing.json`.
 
 - **Sources:** Graham et al. (1973); Kennelly et al. (1990, 1999); Liu et al. (2026); Park & Carter (2021); NASA Glenn Research Center (n.d.-a); Hopkins (1972); Mason (n.d.)
-
-## Stage 3B: Test the wing above the body
-
-- **Optimizing for:** nothing. Compares two wing positions
-- **Software:** Gmsh, SU2, Python (`intake_check.py`)
-- **Goes in:** the winning wing, attached above the body at the same distance from the nose
-- **Runs:** 3
-
-1. Run `sh aws/run_stage.sh 3B`.
-2. SU2 runs the above-body wing at +2°:
-   - Mach 1.40, 60° sweep, Euler, coarse mesh
-   - Mach 0.90, 30° sweep, Euler, coarse mesh
-   - Mach 1.40, 60° sweep, RANS
-3. `intake_check.py` measures the air at the engine fan: average total pressure, and unevenness (highest minus lowest, divided by the average).
-4. Compare with the below-body runs from Stages 3, 4 and 5.
-5. **Null hypothesis:** the wing's position does not change the air entering the engine.
-6. **Reject it if,** in both Euler and RANS at Mach 1.40, the above-body wing is worse by more than the mesh error and by at least ==1% of total pressure or 0.02 of unevenness (D12)==.
-7. **Saved:** `results/stage3b/intake.csv`, `results/stage3b/decision.txt` (after Stage 5).
-
-# Part B, continued: The Main Test
 
 ## Stage 4: Test both aircraft
 
 - **Optimizing for:** nothing. Both aircraft are treated the same
 - **Software:** Gmsh, SU2
-- **Goes in:** original C608; winning oblique design; conditions below
-- **Runs:** 158, all Euler on the medium mesh
+- **Goes in:** original C608; oblique C608 with the chosen wing; conditions below
+- **Runs:** 134 on the PC, all at low resolution. 8 of them are copied from Stage 3, so 126 fly. Another 24 already exist from Stage 2B
 
-1. Run `sh aws/run_stage.sh 4`.
+1. Run `sh pc/run_stage.sh 4`. Mach 0.40 flies last, because no fuel result uses it.
 2. SU2 runs both aircraft at ==−2°, 0°, +2° and +4° (D5)== at every condition:
 
 | Phase | Mach | Altitude (m) | Oblique sweep (°) | Original runs | Oblique runs |
@@ -298,25 +387,21 @@ Highlighted values are not decided yet. The code in brackets, such as (D2), matc
 
 - **Sources:** Alag et al. (1986); Glauert (1927); Tucker (1948); U.S. Department of Defense (1980); Peahl et al. (1986); Mansur et al. (2009)
 
-## Stage 5: High-resolution spot checks
+# Part D: Confirm, and answer the question
+
+## Stage 5: Check the chosen wing at high resolution
 
 - **Optimizing for:** smallest known error in Stage 4
-- **Software:** Gmsh, SU2, Python (`mesh_check.py`, `friction_check.py`)
-- **Goes in:** both aircraft at +2°, Mach 0.90 (30° sweep) and Mach 1.40 (60° sweep)
-- **Runs:** 9
+- **Software:** Gmsh, SU2, Python (`mesh_check.py`, `qualify.py`, `friction_check.py`)
+- **Goes in:** the oblique C608 with the chosen wing, at +2°, Mach 0.90 (30° sweep) and Mach 1.40 (60° sweep). The original's runs already exist from Stage 2B
+- **Runs:** 6 (2 PC, 4 AWS)
 
-1. Run `sh aws/run_stage.sh 5`.
-2. SU2 runs both aircraft at both speeds on the fine mesh (4 Euler runs).
-3. SU2 runs the original at Mach 0.90 on the coarse mesh (1 Euler run). The other coarse and medium runs already exist.
-4. SU2 runs both aircraft at both speeds with RANS (4 runs).
-5. `mesh_check.py` calculates the mesh error from coarse, medium and fine.
-6. `friction_check.py` compares RANS drag with Euler drag plus friction.
-7. **Pass if** ==(D9)==:
-   - ==Mesh error is 2% or less for lift and 5% or less for drag.==
-   - ==Euler plus friction is within 10% of RANS drag.==
-   - Euler and RANS agree on which aircraft has less drag.
-8. **If it fails:** repeat Stage 4 on the fine mesh, or correct the friction drag with the RANS results.
-9. **Saved:** `results/stage5`, `results/friction_runs`.
+1. Run `sh pc/run_stage.sh 5` (2 runs on the coarse mesh).
+2. Copy `config/wing_shape.json`, `config/mounting_point.json` and `config/winning_wing.json` to AWS. Run `sh aws/run_stage.sh 5` (2 runs on the fine mesh, then 2 with a boundary layer).
+3. Copy the AWS results to the PC and run `sh pc/run_stage.sh check 5`.
+4. **Pass if** ==the mesh error, drag, gap and lift checks of Stage 2B also pass for the chosen wing (D9)==.
+5. **If it fails:** the choice was made with results that are not accurate enough for this wing. Report it. Then check the second-best wing of Stage 3 in the same way, or fly Stage 4 again at high resolution.
+6. **Saved:** `results/stage5`, `results/qualification`.
 
 - **Sources:** Celik et al. (2008); Spalart & Allmaras (1992)
 
@@ -348,7 +433,7 @@ Highlighted values are not decided yet. The code in brackets, such as (D2), matc
 | Descent 3 | 0.90 to 0.80 | 11,000 to 6,000 | ==8 (D11)== |
 | Descent 4 | 0.80 to 0.50 | 6,000 to 3,000 | ==8 (D11)== |
 
-4. Run `sh aws/run_stage.sh 6`.
+4. Run `sh pc/run_stage.sh 6`.
 5. At every point of the flight, RCAIDE:
    - finds the angle of attack where lift balances weight;
    - reads the drag from the table;
@@ -367,13 +452,13 @@ Highlighted values are not decided yet. The code in brackets, such as (D2), matc
 
 - **Optimizing for:** confidence in the fuel difference
 - **Software:** RCAIDE, Python (`measured_errors.py`, `fly.py`, `uncertainty.py`)
-- **Goes in:** errors measured in Stages 2 and 5; everything from Stage 6
+- **Goes in:** errors measured in Stages 2, 2B and 5; everything from Stage 6
 - **Runs:** ==2,000 pairs of flights (D10)==
 
-1. Run `sh aws/run_stage.sh 7`.
+1. Run `sh pc/run_stage.sh 7`.
 2. `measured_errors.py` turns the measured errors into one standard deviation each:
-   - Separate for each aircraft: mesh error in lift and drag, and the difference in friction error
-   - Shared by both aircraft: F-8 lift and drag error, and average friction error
+   - Separate for each aircraft: mesh error in lift and drag, and the difference between the two aircraft's low-against-high drag errors
+   - Shared by both aircraft: F-8 lift and drag error, and the average low-against-high drag error
    - Assumed and shared: ==fuel flow 3%, weight 2% (D11)==
 3. `fly.py` flies 2,000 pairs. In each pair, every error is drawn at random from a normal distribution. The random seed is 20261218.
 4. `uncertainty.py` calculates for each pair: (oblique fuel − original fuel) ÷ original fuel × 100%.
@@ -385,100 +470,152 @@ Highlighted values are not decided yet. The code in brackets, such as (D2), matc
    - The two aircraft cruised at different speeds in more than 5% of pairs: report it as not a like-for-like comparison.
    - More than 5% of pairs could not be flown: give no conclusion.
 7. **Saved:** `results/mission/conclusion.json`, `results/stage7/error_sources.csv`.
-8. Copy all results to the personal computer, upload them to GitHub, and shut down the AWS machine.
+8. Upload all results to GitHub. Check that no AWS machine is still running.
 
 # Full run matrix
 
-Every row is one condition. Runs = wings × angles × repeats. The number in brackets is the step of Stage 3.
+Each row is one condition. Runs = wings × angles × repeats. The number in brackets is the step of Stage 3. "Copied" means the same run was already flown in Stage 3, so it takes no time. The same list, with one row for each run, is in `runs/planned/experiment_matrix.csv`.
 
-| Stage | Aircraft | Solver | Mesh | Mach | Altitude (m) | Sweep (°) | Angles of attack (°) | Sideslip (°) | Wing shape | Aspect ratio | Pivot (%) | Runs |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | ONERA M6 wing | Euler | SU2's own | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
-| 1 | ONERA M6 wing | Euler | Coarse | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
-| 1 | ONERA M6 wing | Euler | Medium | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
-| 1 | ONERA M6 wing | Euler | Fine | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
-| 1 | ONERA M6 wing | Euler | Extra-fine | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
-| 1 | ONERA M6 wing | RANS | Friction layers | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
-| 2 | F-8 model | Euler | Medium | 1.40 | Wind tunnel | 60 | +0.06, +1.99, +4.06 | 0 | – | – | – | 3 |
-| 2 | F-8 model | Euler | Medium | 1.20 | Wind tunnel | 45 | −0.04, +2, +3.85 | 0 | – | – | – | 3 |
-| 2 | F-8 model | Euler | Medium | 0.80 | Wind tunnel | 30 | −1.92, +0.11, +2.33 | 0 | – | – | – | 3 |
-| 2 | F-8 model | Euler | Coarse | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
-| 2 | F-8 model | Euler | Fine | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
-| 2 | F-8 model | RANS | Friction layers | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
-| 3 | Original C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 3 (5a) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Starting shape | 10 | 60 | 4 |
-| 3 (5a) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Airfoil SC(2) | 10 | 60 | 4 |
-| 3 (5b) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Ellipse | 10 | 60 | 4 |
-| 3 (5c) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | No twist | 10 | 60 | 4 |
-| 3 (5c) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Twist −2° to +1° | 10 | 60 | 4 |
-| 3 (5d) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Mounted at 2° | 10 | 60 | 4 |
-| 3 (5d) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Mounted at 4° | 10 | 60 | 4 |
-| 3 (6) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped | 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20 | 60 | 84 |
-| 3 (8) | Oblique C608 | Euler | Coarse | 0.90 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Shaped | 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20 | 60 | 88 |
-| 3 (9) | Oblique C608 | Euler | Coarse | 0.90 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Shaped | Best | 50, 75 | 8 |
-| 3 (9) | Oblique C608 | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped | Best | 50, 75 | 8 |
-| 3B | Oblique C608, wing above | Euler | Coarse | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | Winner | 1 |
-| 3B | Oblique C608, wing above | Euler | Coarse | 0.90 | 11,000 | 30 | +2 | 0 | Winner | Winner | Winner | 1 |
-| 3B | Oblique C608, wing above | RANS | Friction layers | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | Winner | 1 |
-| 4 | Original C608 | Euler | Medium | 0.40 | 3,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.40 | 3,000 | ==0 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.40 | 3,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.40 | 3,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 0.50 | 3,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==0 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 0.80 | 6,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.80 | 6,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.80 | 6,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.80 | 6,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 0.90 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 0.95 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.95 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.95 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 0.95 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 1.05 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.05 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.05 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.05 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 1.10 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.10 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.10 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.10 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 1.20 | 13,700 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.20 | 13,700 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.20 | 13,700 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.20 | 13,700 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Original C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==30 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==45 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==60 (D3)== | −2, 0, +2, +4 | 0 | Winner | Winner | Winner | 4 |
-| 4 | Original C608, 2 repeats | Euler | Medium | 1.40 | ==16,215 (D2)== | Fixed | 0 | 0 | – | – | – | 2 |
-| 4 | Original C608 | Euler | Medium | 0.40 | 3,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 0.50 | 3,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 0.80 | 6,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 0.90 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 0.95 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 1.05 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 1.10 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 1.20 | 13,700 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | Original C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | Oblique C608 | Euler | Medium | 0.50 | 3,000 | ==30 (D3)== | +2 | 2 | Winner | Winner | Winner | 1 |
-| 4 | Oblique C608 | Euler | Medium | 0.90 | 11,000 | ==30 (D3)== | +2 | 2 | Winner | Winner | Winner | 1 |
-| 4 | Oblique C608 | Euler | Medium | 1.40 | ==16,215 (D2)== | ==60 (D3)== | +2 | 2 | Winner | Winner | Winner | 1 |
-| 5 | Original C608 | Euler | Coarse | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
-| 5 | Original C608 | Euler | Fine | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
-| 5 | Oblique C608 | Euler | Fine | 0.90 | 11,000 | 30 | +2 | 0 | Winner | Winner | Winner | 1 |
-| 5 | Original C608 | RANS | Friction layers | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
-| 5 | Oblique C608 | RANS | Friction layers | 0.90 | 11,000 | 30 | +2 | 0 | Winner | Winner | Winner | 1 |
-| 5 | Original C608 | Euler | Fine | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | – | 1 |
-| 5 | Oblique C608 | Euler | Fine | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | Winner | 1 |
-| 5 | Original C608 | RANS | Friction layers | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | – | 1 |
-| 5 | Oblique C608 | RANS | Friction layers | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Winner | Winner | Winner | 1 |
-| **Total** | | | | | | | | | | | | **408** |
+## Matrix A: Does the software match real measurements? (Stages 1 and 2)
+
+Every condition was measured in a wind tunnel.
+
+| Run in stage | Computer | Aircraft | Resolution | Mesh | Mach | Altitude (m) | Sweep (°) | Angles of attack (°) | Sideslip (°) | Wing shape | Aspect ratio | Pivot (%) | Runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | PC | ONERA M6 wing | Low (Euler) | SU2's own | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | PC | ONERA M6 wing | Low (Euler) | Coarse | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | PC | ONERA M6 wing | Low (Euler) | Medium | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | PC | ONERA M6 wing | Low (Euler) | Fine | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | PC | ONERA M6 wing | Low (Euler) | Extra-fine | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | AWS | ONERA M6 wing | High (RANS) | Boundary layer | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 2 | PC | F-8 model | Low (Euler) | Medium | 1.40 | Wind tunnel | 60 | +0.06, +1.99, +4.06 | 0 | – | – | – | 3 |
+| 2 | PC | F-8 model | Low (Euler) | Medium | 1.20 | Wind tunnel | 45 | −0.04, +2, +3.85 | 0 | – | – | – | 3 |
+| 2 | PC | F-8 model | Low (Euler) | Medium | 0.80 | Wind tunnel | 30 | −1.92, +0.11, +2.33 | 0 | – | – | – | 3 |
+| 2 | PC | F-8 model | Low (Euler) | Coarse | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
+| 2 | AWS | F-8 model | Euler, mesh check | Fine | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
+| 2 | AWS | F-8 model | High (RANS) | Boundary layer | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
+| 2 | AWS | F-8 model | High (RANS) | Boundary layer | 1.20 | Wind tunnel | 45 | +2 | 0 | – | – | – | 1 |
+| 2 | AWS | F-8 model | High (RANS) | Boundary layer | 0.80 | Wind tunnel | 30 | +2.33 | 0 | – | – | – | 1 |
+| **Total** | | | | | | | | | | | | | **20** |
+
+## Matrix B: Is the low resolution good enough on this aircraft? (Stage 2B)
+
+Low and high resolution fly the same conditions. The hard cases are Mach 1.05, +4°, and aspect ratios 1 and 20. The rest is regular flight.
+
+| Run in stage | Computer | Aircraft | Resolution | Mesh | Mach | Altitude (m) | Sweep (°) | Angles of attack (°) | Sideslip (°) | Wing shape | Aspect ratio | Pivot (%) | Runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.05 | 11,000 | 45 | 0, +2, +4 | 0 | Starting wing | 10 | 60 | 3 |
+| 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.20 | 13,700 | 45 | 0, +2, +4 | 0 | Starting wing | 10 | 60 | 3 |
+| 2B | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | 30 | 0, +2, +4 | 0 | Starting wing | 10 | 60 | 3 |
+| 2B | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | 30 | 0, +2, +4 | 0 | Starting wing | 10 | 60 | 3 |
+| 2B | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | 0 | 0, +2, +4 | 0 | Starting wing | 10 | 60 | 3 |
+| 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | 0, +2, +4 | 0 | Starting wing | 1 | 60 | 3 |
+| 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | 0, +2, +4 | 0 | Starting wing | 20 | 60 | 3 |
+| 2B | PC | Original C608 | Low (Euler) | Coarse | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | AWS | Original C608 | Euler, mesh check | Fine | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | PC | Oblique C608 | Low (Euler) | Coarse | 0.90 | 11,000 | 30 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | AWS | Oblique C608 | Euler, mesh check | Fine | 0.90 | 11,000 | 30 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | PC | Original C608 | Low (Euler) | Coarse | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | AWS | Original C608 | Euler, mesh check | Fine | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | PC | Oblique C608 | Low (Euler) | Coarse | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | AWS | Oblique C608 | Euler, mesh check | Fine | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | AWS | Original C608 | High (RANS) | Boundary layer | 1.05 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.05 | 11,000 | 45 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | AWS | Original C608 | High (RANS) | Boundary layer | 1.40 | ==16,215 (D2)== | Fixed | +4, +2 | 0 | – | – | – | 2 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | ==16,215 (D2)== | 60 | +4, +2 | 0 | Starting wing | 10 | 60 | 2 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Starting wing | 1 | 60 | 1 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Starting wing | 20 | 60 | 1 |
+| 2B | AWS | Original C608 | High (RANS) | Boundary layer | 1.20 | 13,700 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.20 | 13,700 | 45 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | AWS | Original C608 | High (RANS) | Boundary layer | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 0.90 | 11,000 | 30 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | AWS | Original C608 | High (RANS) | Boundary layer | 0.80 | 6,000 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 0.80 | 6,000 | 30 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | AWS | Original C608 | High (RANS) | Boundary layer | 0.50 | 3,000 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 0.50 | 3,000 | 0 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Starting wing | 10 | 60 | 4 |
+| 2B | PC | Original C608 | Low (Euler) | Medium | 0.50 | 3,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 2B | PC | Original C608 | Low (Euler) | Medium | 0.80 | 6,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 2B | PC | Original C608 | Low (Euler) | Medium | 0.90 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 2B | PC | Original C608 | Low (Euler) | Medium | 1.05 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 2B | PC | Original C608 | Low (Euler) | Medium | 1.20 | 13,700 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 2B | PC | Original C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| **Total** | | | | | | | | | | | | | **73** |
+
+## Matrix C: The experiment (Stages 3 and 4)
+
+All at low resolution, on the PC. The original C608 at Mach 0.50, 0.80, 0.90, 1.05, 1.20 and 1.40 is in Matrix B, because Stage 2B already flies it.
+
+| Run in stage | Computer | Aircraft | Resolution | Mesh | Mach | Altitude (m) | Sweep (°) | Angles of attack (°) | Sideslip (°) | Wing shape | Aspect ratio | Pivot (%) | Runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 (5a) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Airfoil SC(2) | 10 | 60 | 4 |
+| 3 (5b) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Ellipse | 10 | 60 | 4 |
+| 3 (5c) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | No twist | 10 | 60 | 4 |
+| 3 (5c) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Twist −2° to +1° | 10 | 60 | 4 |
+| 3 (5d) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Mounted at 2° | 10 | 60 | 4 |
+| 3 (5d) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Mounted at 4° | 10 | 60 | 4 |
+| 3 (6) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped wing | 10 | 50 | 4 |
+| 3 (6) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped wing | 10 | 75 | 4 |
+| 3 (7) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped wing | 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20 | Chosen | 84 |
+| 3 (8) | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Shaped wing | 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20 | Chosen | 88 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | ==0 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 0.50 | 3,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 0.80 | 6,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 (copied) |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 0.90 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 0.95 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.95 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.95 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.95 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 0.95 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.05 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.05 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.05 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 1.05 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 1.10 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.10 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.10 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.10 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 1.10 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.20 | 13,700 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.20 | 13,700 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.20 | 13,700 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 1.20 | 13,700 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 (copied) |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 0.40 | 3,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.40 | 3,000 | ==0 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.40 | 3,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.40 | 3,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 0.40 | 3,000 | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | ==30 (D3)== | +2 | 2 | Chosen | Chosen | Chosen | 1 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | ==30 (D3)== | +2 | 2 | Chosen | Chosen | Chosen | 1 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | ==60 (D3)== | +2 | 2 | Chosen | Chosen | Chosen | 1 |
+| 4 | PC | Original C608, 2 repeats | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | Fixed | 0 | 0 | – | – | – | 2 |
+| **Total** | | | | | | | | | | | | | **330** |
+
+## Matrix D: High-resolution check of the chosen wing (Stage 5)
+
+The original C608 was already flown at high resolution in Stage 2B.
+
+| Run in stage | Computer | Aircraft | Resolution | Mesh | Mach | Altitude (m) | Sweep (°) | Angles of attack (°) | Sideslip (°) | Wing shape | Aspect ratio | Pivot (%) | Runs |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 5 | PC | Oblique C608 | Low (Euler) | Coarse | 0.90 | 11,000 | 30 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
+| 5 | AWS | Oblique C608 | Euler, mesh check | Fine | 0.90 | 11,000 | 30 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
+| 5 | AWS | Oblique C608 | High (RANS) | Boundary layer | 0.90 | 11,000 | 30 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
+| 5 | PC | Oblique C608 | Low (Euler) | Coarse | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
+| 5 | AWS | Oblique C608 | Euler, mesh check | Fine | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
+| 5 | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
+| **Total** | | | | | | | | | | | | | **6** |
 
 # Sources (APA 7)
 

@@ -1,3 +1,4 @@
+> **Out of date since 19 December 2026.** It describes the plan before the PC and AWS were split and before Stage 2B existed. Use it only for explanations of methods. Run counts, stages and commands are in document 12.
 > Background with the full explanations and settings. **The procedure to submit is [12_Full_Procedure.md](12_Full_Procedure.md).** Where they differ, document 12 is right. Stage 3 changed on 2026-12-19 (wing shaping and 22 aspect ratios) and is only described in document 12.
 
 # Detailed method

@@ -1,6 +1,9 @@
 """Writes every CFD run in the study, one row per run, from config/experiment.json.
 
-Output: runs/planned/experiment_matrix.csv. Prints the counts and a time range.
+Output: runs/planned/experiment_matrix.csv. Prints the counts and a time range for the PC.
+  computer       PC = low resolution, AWS = high resolution and fine meshes
+  first_needed   the stage that runs it. Some Stage 3 and 4 runs are already needed in Stage 2B, and are not repeated later
+  copy           yes = the same condition was already flown in an earlier stage, so run_case.py copies the result
 """
 import csv, json
 from collections import OrderedDict
@@ -9,101 +12,97 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 E = json.loads((ROOT / "config" / "experiment.json").read_text(encoding="utf-8"))
 CELLS, rows = E["cell_targets_millions"], []
+MAIN = E["main_mesh"]; A = E["c608_alpha_deg"]; W = E["wing_choice"]; S = E["screening"]; Q = E["qualification"]
+START = "T.OW.W.0"; AR0, P0 = W["shaping_aspect_ratio"], W["shaping_pivot_pct"]
 
 
-def add(stage, body, model, solver, mesh, mach, sweep, alpha, ar="", pivot="", note="", beta=0, wing=""):
+def add(stage, body, model, solver, mesh, mach, sweep, alpha, ar="", pivot="", note="", beta=0, wing="", need="", copy=""):
     name = "_".join(str(x) for x in [stage, body, f"AR{ar}" if ar else "", f"P{pivot}" if pivot else "",
                     f"S{sweep}" if sweep != "" else "", f"M{mach:.2f}", f"A{alpha:+g}", f"B{beta:+g}" if beta else "", mesh, note] if x != "")
-    rows.append(OrderedDict(run_id=name, stage=stage, aircraft=body, solver=solver, mesh=mesh,
+    cloud = solver == "RANS" or (mesh == "fine" and model != "ONERA_M6")
+    rows.append(OrderedDict(run_id=name, stage=stage, first_needed=need or stage, computer="AWS" if cloud else "PC", aircraft=body, solver=solver, mesh=mesh,
                 cells_millions=CELLS[model].get(mesh, ""), mach=mach, sweep_deg=sweep, alpha_deg=alpha, beta_deg=beta,
-                aspect_ratio=ar, pivot_pct=pivot, wing=wing, note=note))
+                aspect_ratio=ar, pivot_pct=pivot, wing=wing, note=note, copy=copy))
 
 
-MAIN = E["main_mesh"]; o = E["onera_m6"]
-for mesh in ("tutorial", "coarse", "medium", "fine", "extrafine"):
-    add("1", "ONERA", "ONERA_M6", "Euler", mesh, o["mach"], "", o["alpha_deg"])
+def c608(stage, body, solver, mesh, mach, sweep, alpha, **k):
+    add(stage, body, "C608", solver, mesh, mach, "" if body == "Baseline" else sweep, alpha, **k)
+
+
+# ---- Stage 1 and 2: real wind-tunnel tests, low and high resolution
+o = E["onera_m6"]
+for mesh in ("tutorial", "coarse", "medium", "fine", "extrafine"): add("1", "ONERA", "ONERA_M6", "Euler", mesh, o["mach"], "", o["alpha_deg"])
 add("1", "ONERA", "ONERA_M6", "RANS", "rans", o["mach"], "", o["alpha_deg"])
-
 for c in E["f8_cases"]:             # angles the wind tunnel actually measured
-    for a in c["alpha_deg"]:
-        add("2", "F8", "F8_OWRA", "Euler", MAIN, c["mach"], c["sweep_deg"], a)
-f = E["f8_mesh_check"]
-LEVELS = ("coarse", "medium", "fine")
-for mesh in LEVELS:
-    if mesh != MAIN: add("2", "F8", "F8_OWRA", "Euler", mesh, f["mach"], f["sweep_deg"], f["alpha_deg"])
-r8 = E["f8_rans"]; add("2", "F8", "F8_OWRA", "RANS", "rans", r8["mach"], r8["sweep_deg"], r8["alpha_deg"])
+    for a in c["alpha_deg"]: add("2", "F8", "F8_OWRA", "Euler", MAIN, c["mach"], c["sweep_deg"], a)
+f = E["f8_mesh_check"]; OTHER = [m for m in ("coarse", "medium", "fine") if m != MAIN]
+for mesh in OTHER: add("2", "F8", "F8_OWRA", "Euler", mesh, f["mach"], f["sweep_deg"], f["alpha_deg"])
+for m, sw, a in E["f8_rans"]["cases_mach_sweep_alpha"]: add("2", "F8", "F8_OWRA", "RANS", "rans", m, sw, a)
 
-s, A = E["screening"], E["c608_alpha_deg"]
-W = E["wing_choice"]; ref_ar, ref_p = W["shaping_aspect_ratio"], W["shaping_pivot_pct"]; (m_slow, s_slow), (m_fast, s_fast) = s["points_mach_sweep"]
-for a in A: add("3A0", "Baseline", "C608", "Euler", "coarse", 1.40, "", a)          # the original aircraft on the same mesh: gives the balance point used to compare the designs
-def design(stage, ar, p, wing, note, points):                                          # one wing at every angle
-    for mach, sweep in points:
-        for a in A: add(stage, "Oblique", "C608", "Euler", "coarse", mach, sweep, a, ar, p, note, wing=wing)
-fast, slow = [(m_fast, s_fast)], [(m_slow, s_slow)]
-for code in ("T.OW.W.0", "T.SC.W.0"): design("3A1", ref_ar, ref_p, code, code.split(".")[1], fast)      # step 1: airfoil
-design("3A2", ref_ar, ref_p, "BEST:outline=E", "ellipse", fast)                                          # step 2: outline
-for t in ("0", "F"): design("3A3", ref_ar, ref_p, f"BEST:twist={t}", f"twist{t}", fast)                  # step 3: twist
-for i in W["mount_angles_deg"]: design("3A4", ref_ar, ref_p, f"BEST:mount={i}", f"mount{i}", fast)       # step 4: mounting angle
-for ar in s["aspect_ratios"]:                                                                             # step 5: every aspect ratio. The shaping one is already done.
-    if ar != ref_ar: design("3", ar, ref_p, "BEST", "", fast)
-for ar in s["aspect_ratios"]: design("3T", ar, ref_p, "BEST", "", slow)                                   # step 6: every aspect ratio at the slower speed, where induced drag matters more
-for p in s["pivots_pct_chord_from_trailing_edge"]:                                                        # step 7: the other pivots, for the best aspect ratio
-    if p != ref_p: design("3P", "TOP1", p, "BEST", "", slow + fast)
+# ---- Stage 2B: low against high resolution on the C608. The oblique aircraft carries the starting wing, because no wing has been chosen yet
+first = dict(ar=AR0, pivot=P0, wing=START); H = Q["hard"]; both = ("Baseline", "Oblique"); wing_for = lambda b, **k: {} if b == "Baseline" else dict(first, **k)
+tm, ts = H["transonic_mach_sweep"]; hm, hs, ha = H["high_angle_mach_sweep_alpha"]; (ars, am, asw) = H["aspect_ratios_mach_sweep"]
+for m, sw in [(tm, ts)] + [tuple(x) for x in Q["regular_mach_sweep"] if tuple(x) != (1.40, 60)]:          # low resolution: the oblique partners (the original's partners are Stage 4 runs)
+    for a in Q["low_alpha_deg"]: c608("2B", "Oblique", "Euler", MAIN, m, sw, a, **first)
+for ar in ars:
+    for a in Q["low_alpha_deg"]: c608("2B", "Oblique", "Euler", MAIN, am, asw, a, **dict(first, ar=ar))
+for m, sw in Q["mesh_points_mach_sweep"]:                                                                  # mesh error of the low resolution
+    for b in both:
+        for mesh in OTHER: c608("2B", b, "Euler", mesh, m, sw, Q["alpha_deg"], **wing_for(b))
+for b in both: c608("2B", b, "RANS", "rans", tm, ts, Q["alpha_deg"], note="hard", **wing_for(b))             # high resolution: the hard cases come first, so a failure is found early
+for b in both: c608("2B", b, "RANS", "rans", hm, hs, ha, note="hard", **wing_for(b))
+for ar in ars: c608("2B", "Oblique", "RANS", "rans", am, asw, Q["alpha_deg"], note="hard", **dict(first, ar=ar))
+for m, sw in Q["regular_mach_sweep"]:
+    for b in both: c608("2B", b, "RANS", "rans", m, sw, Q["alpha_deg"], note="regular", **wing_for(b))
+early = {tm} | {m for m, _ in Q["regular_mach_sweep"]}                                                     # speeds at which Stage 2B already needs the original aircraft
 
-t = E["above_body_test"]                    # same winning wing, attached above the body instead of below
-for solver, mesh, pts in (("Euler", "coarse", t["euler_points_mach_sweep"]), ("RANS", "rans", t["rans_points_mach_sweep"])):
-    for mach, sweep in pts:
-        add("3B", "Oblique", "C608", solver, mesh, mach, sweep, t["alpha_deg"], "WIN", "WIN", "above_body")
+# ---- Stage 3: shape the wing, choose one mounting point, then every aspect ratio
+(m_slow, s_slow), (m_fast, s_fast) = S["points_mach_sweep"]
+def design(stage, ar, p, wing, note, mach, sweep, need="", copy=""):                                       # one wing at every angle
+    for a in A: c608(stage, "Oblique", "Euler", MAIN, mach, sweep, a, ar=ar, pivot=p, note=note, wing=wing, need=need, copy=copy)
+design("3A1", AR0, P0, START, "OW", m_fast, s_fast, need="2B")                                             # step 1: airfoil. The starting wing is already needed in Stage 2B
+design("3A1", AR0, P0, "T.SC.W.0", "SC", m_fast, s_fast)
+design("3A2", AR0, P0, "BEST:outline=E", "ellipse", m_fast, s_fast)                                        # step 2: outline
+for t in ("0", "F"): design("3A3", AR0, P0, f"BEST:twist={t}", f"twist{t}", m_fast, s_fast)                # step 3: twist
+for i in W["mount_angles_deg"]: design("3A4", AR0, P0, f"BEST:mount={i}", f"mount{i}", m_fast, s_fast)     # step 4: mounting angle
+for p in S["pivots_pct_chord_from_trailing_edge"]:                                                         # step 5: mounting point, chosen once and then kept
+    if p != P0: design("3P", AR0, p, "BEST", "", m_fast, s_fast)
+for ar in S["aspect_ratios"]:                                                                              # step 6: every aspect ratio at both speeds
+    if ar != AR0: design("3", ar, "TOP", "BEST", "", m_fast, s_fast)
+for ar in S["aspect_ratios"]: design("3T", ar, "TOP", "BEST", "", m_slow, s_slow)
 
-reused = {(m, sw) for m, sw in s["points_mach_sweep"]} if MAIN == "coarse" else set()      # Stage 3 runs are reused only if the mesh is the same
-for key, sweeps in E["main_sweeps_by_mach"].items():
-    for a in A:
-        add("4", "Baseline", "C608", "Euler", MAIN, float(key), "", a)
-    for sw in sweeps:
-        if (float(key), sw) in reused:
-            continue                      # already flown in Stage 3 for the winning design
-        for a in A:
-            add("4", "Oblique", "C608", "Euler", MAIN, float(key), sw, a, "WIN", "WIN")
-for i in range(E["repeat_runs"]):
-    add("4", "Baseline", "C608", "Euler", MAIN, 1.40, "", 0, note=f"repeat{i + 1}")
-b = E["sideslip"]
-for key in E["main_sweeps_by_mach"]:
-    add("4", "Baseline", "C608", "Euler", MAIN, float(key), "", b["alpha_deg"], beta=b["beta_deg"])
-for mach, sweep in b["oblique_points_mach_sweep"]:
-    add("4", "Oblique", "C608", "Euler", MAIN, mach, sweep, b["alpha_deg"], "WIN", "WIN", beta=b["beta_deg"])
+# ---- Stage 4: both aircraft over the whole flight. Mach 0.40 goes last: no fuel result uses it, so it is the first thing to lose if time runs out
+keys = sorted(E["main_sweeps_by_mach"], key=lambda k: (k == "0.40", float(k))); b = E["sideslip"]; flown = [tuple(x) for x in S["points_mach_sweep"]]
+for k in keys:
+    m = float(k); need = "2B" if m in early else ""
+    for a in A: c608("4", "Baseline", "Euler", MAIN, m, "", a, need=need)
+    for sw in E["main_sweeps_by_mach"][k]:
+        for a in A: c608("4", "Oblique", "Euler", MAIN, m, sw, a, ar="WIN", pivot="WIN", copy="yes" if (m, sw) in flown else "")
+    c608("4", "Baseline", "Euler", MAIN, m, "", b["alpha_deg"], beta=b["beta_deg"])
+for m, sw in b["oblique_points_mach_sweep"]: c608("4", "Oblique", "Euler", MAIN, m, sw, b["alpha_deg"], ar="WIN", pivot="WIN", beta=b["beta_deg"])
+for i in range(E["repeat_runs"]): c608("4", "Baseline", "Euler", MAIN, 1.40, "", 0, note=f"repeat{i + 1}")
 
-m = E["mesh_check"]
-for mach, sweep in m["points_mach_sweep"]:
-    for mesh in LEVELS:
-        if mesh == MAIN: continue               # already in Stage 4
-        if (mesh, mach) != ("coarse", 1.40): add("5", "Baseline", "C608", "Euler", mesh, mach, "", m["alpha_deg"])
-        if mesh != "coarse": add("5", "Oblique", "C608", "Euler", mesh, mach, sweep, m["alpha_deg"], "WIN", "WIN")
-    add("5", "Baseline", "C608", "RANS", "rans", mach, "", m["alpha_deg"])
-    add("5", "Oblique", "C608", "RANS", "rans", mach, sweep, m["alpha_deg"], "WIN", "WIN")
+# ---- Stage 5: the chosen wing at high resolution (the original's high-resolution runs are already in Stage 2B)
+for m, sw in E["mesh_check"]["points_mach_sweep"]:
+    for mesh in OTHER: c608("5", "Oblique", "Euler", mesh, m, sw, E["mesh_check"]["alpha_deg"], ar="WIN", pivot="WIN")
+    c608("5", "Oblique", "RANS", "rans", m, sw, E["mesh_check"]["alpha_deg"], ar="WIN", pivot="WIN", note="regular")
+
+
+def write(name):
+    with open(ROOT / "runs/planned" / name, "w", encoding="utf-8", newline="") as fh: w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+
 
 assert len({r["run_id"] for r in rows}) == len(rows), "duplicate run id"
-out = ROOT / "runs" / "planned" / "experiment_matrix.csv"
-out.parent.mkdir(parents=True, exist_ok=True)
-with open(out, "w", encoding="utf-8", newline="") as fh:
-    w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-
-# ---- pilot runs: a few coarse runs on the personal computer that only prove the scripts work. Not part of the experiment.
-main_rows, rows = rows, []
+(ROOT / "runs/planned").mkdir(parents=True, exist_ok=True); write("experiment_matrix.csv")
+main_rows, rows = rows, []                  # setup checks: a few coarse runs that only prove the scripts work. Not part of the experiment
 for a, beta in ((0, 0), (2, 0), (2, 2)):
-    add("P", "Baseline", "C608", "Euler", "coarse", 1.40, "", a, beta=beta); add("P", "Oblique", "C608", "Euler", "coarse", 1.40, 60, a, 8, 50, beta=beta, wing="T.OW.W.0")
-for a in (0, 2): add("P", "Oblique", "C608", "Euler", "coarse", 1.40, 60, a, 8, 50, "shaped", wing="T.SC.F.2")
-add("P", "ONERA", "ONERA_M6", "RANS", "rans", o["mach"], "", o["alpha_deg"])
-with open(ROOT / "runs/planned/pilot_runs.csv", "w", encoding="utf-8", newline="") as fh:
-    w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-rows = main_rows
-sp = E["measured_speed"]
-for st in dict.fromkeys(r["stage"] for r in rows):
-    e = [r for r in rows if r["stage"] == st and r["solver"] == "Euler"]
-    h = sum(r["cells_millions"] for r in e) * sp["seconds_per_iteration_per_million_cells"] / 3600
-    print(f"Stage {st}: {len(e):3d} Euler, {sum(r['stage'] == st and r['solver'] == 'RANS' for r in rows)} RANS, "
-          f"Euler time {h * sp['iterations_low']:.1f} to {h * sp['iterations_high']:.1f} h")
-e = [r for r in rows if r["solver"] == "Euler"]
-h = sum(r["cells_millions"] for r in e) * sp["seconds_per_iteration_per_million_cells"] / 3600
-print(f"TOTAL: {len(e)} Euler + {len(rows) - len(e)} RANS = {len(rows)} runs; Euler {h * sp['iterations_low']:.0f} to {h * sp['iterations_high']:.0f} h")
-one = CELLS["C608"]["coarse"] * sp["seconds_per_iteration_per_million_cells"] / 60
-print(f"One coarse C608 run: {one * sp['iterations_low']:.0f} to {one * sp['iterations_high']:.0f} min")
+    c608("P", "Baseline", "Euler", "coarse", 1.40, "", a, beta=beta); c608("P", "Oblique", "Euler", "coarse", 1.40, 60, a, ar=8, pivot=50, beta=beta, wing=START)
+add("P", "ONERA", "ONERA_M6", "RANS", "rans", o["mach"], "", o["alpha_deg"]); write("pilot_runs.csv"); rows = main_rows
+
+if __name__ == "__main__":
+    sp = E["measured_speed"]; (s0, s1), (n0, n1) = sp["seconds_per_step_per_million_cells"], sp["steps"]; new = [r for r in rows if not r["copy"]]
+    for st in dict.fromkeys(r["first_needed"] for r in rows):
+        pc = [r for r in new if r["first_needed"] == st and r["computer"] == "PC"]; aws = [r for r in new if r["first_needed"] == st and r["computer"] == "AWS"]; c = sum(r["cells_millions"] for r in pc) / 3600
+        print(f"Stage {st:4s} PC {len(pc):3d} runs, {c * s0 * n0:6.1f} to {c * s1 * n1:6.1f} h   AWS {len(aws):2d} runs")
+    pc = [r for r in new if r["computer"] == "PC"]; c = sum(r["cells_millions"] for r in pc) / 3600 / 24; euler = sum(r["solver"] == "Euler" for r in rows)
+    print(f"TOTAL {len(rows)} rows ({euler} Euler, {len(rows) - euler} RANS): {len(rows) - len(new)} copies, {len(pc)} PC runs ({c * s0 * n0:.0f} to {c * s1 * n1:.0f} days without stopping), {len(new) - len(pc)} AWS runs")

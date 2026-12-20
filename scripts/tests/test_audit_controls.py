@@ -58,7 +58,7 @@ for c in csv.DictReader(open(ROOT / "docs/claims.csv", encoding="utf-8")):
 
 # ---- A2 / A3 mesh-error method
 src5 = text("scripts/mesh_check.py")
-check("A2", "Stage 5 uses Stage 1's mesh_uncertainty function", "from compare_onera import gci, mesh_uncertainty" in src5 and "mesh_uncertainty(g, at)" in src5)
+check("A2", "Stages 2B and 5 use Stage 1's mesh_uncertainty function", "from compare_onera import gci, mesh_uncertainty" in src5 and "mesh_uncertainty(g, at)" in src5)
 import compare_onera
 runs = {l: json.loads(text(f"results_pc/runs/1_ONERA_M0.84_A+3.06_{l}/summary.json")) for l in ("fine", "medium", "coarse")}
 cells = [json.loads(text(f"meshes/ONERA_{l}.json"))["cells"] for l in ("fine", "medium", "coarse")]
@@ -115,13 +115,29 @@ proc = text("docs/12_Full_Procedure.md")
 plan = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")))
 def group(stage): return "3" if re.fullmatch(r"3(A\d|T|P)?", stage) else stage
 counts = {}
-for r in plan: counts[group(r["stage"])] = counts.get(group(r["stage"]), 0) + 1
-table = dict(re.findall(r"^\| (\w+) \| [^\n]*\| (\d+)(?: [a-z ]+)? \|$", proc.split("## Order of work")[0], re.M))
+for r in plan: counts[group(r["first_needed"])] = counts.get(group(r["first_needed"]), 0) + 1
+table = dict(re.findall(r"^\| (\w+) \| [^\n]*\| (\d+)(?: [a-z ]+)? \|$", proc.split("## Words used")[0], re.M))
 for st, n in counts.items():
     check("A8", f"Stage {st}: procedure says {table.get(st)}, run list has {n}", table.get(st) == str(n))
 total = re.search(r"\*\*(\d+)\*\* \((\d+) Euler, (\d+) RANS\)", proc)
 eu = sum(r["solver"] == "Euler" for r in plan)
 check("A8", f"total {total and total.group(1)} = {len(plan)} runs, Euler {total and total.group(2)} = {eu}", total and int(total.group(1)) == len(plan) and int(total.group(2)) == eu and int(total.group(3)) == len(plan) - eu)
+
+before = proc; subprocess.run([sys.executable, "scripts/matrix_tables.py"], cwd=ROOT, capture_output=True); after = (ROOT / "docs/12_Full_Procedure.md").read_text(encoding="utf-8")
+if after != before: (ROOT / "docs/12_Full_Procedure.md").write_text(before, encoding="utf-8", newline="\n")
+check("A8", "the run matrices in the procedure are exactly the run list", after == before, "run scripts/matrix_tables.py")
+for m in re.finditer(r"\*\*Runs:\*\* (\d+) \((\d+) PC, (\d+) AWS\)", proc):
+    st = re.findall(r"^## Stage (\w+):", proc[:m.start()], re.M)[-1]; mine = [r["computer"] for r in plan if group(r["first_needed"]) == st]
+    check("A8", f"Stage {st} text says {m[1]} runs, {m[2]} PC and {m[3]} AWS", (int(m[1]), int(m[2]), int(m[3])) == (len(mine), mine.count("PC"), mine.count("AWS")), f"run list: {len(mine)}, {mine.count('PC')}, {mine.count('AWS')}")
+
+# ---- A13 every high-resolution run on the C608 has low-resolution runs to be compared with, at 3 or more angles on both sides of it
+same = lambda r: tuple(r[k] for k in ("aircraft", "mach", "sweep_deg", "aspect_ratio", "pivot_pct", "wing"))
+for r in plan:
+    if r["solver"] != "RANS" or r["aircraft"] not in ("Baseline", "Oblique"): continue
+    low = {float(q["alpha_deg"]) for q in plan if q["solver"] == "Euler" and q["mesh"] == "medium" and not float(q["beta_deg"] or 0) and not q["note"].startswith("repeat") and same(q) == same(r)}
+    check("A13", f"{r['run_id']} has low-resolution partners at {sorted(low)}", len(low) >= 3 and min(low) < float(r["alpha_deg"]) <= max(low))
+for f in ("pc/run_stage.sh", "aws/run_stage.sh"):
+    check("A13", f"{f}: every stage in it exists in the procedure", all(f"## Stage {st}:" in proc for st in re.findall(r"^  (?:(\w+)\))", text(f), re.M) if st))
 
 # ---- A9 scripts exist
 tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
@@ -153,7 +169,7 @@ check("A11", "every open code in document 16 is used in the procedure", open16 <
 for f in sorted((ROOT / "meshes").glob("*.json")):
     m = json.loads(f.read_text())
     if m.get("target_cells"): check("A12", f"{f.name}: report gives the real count ({m['cells']:,}) and its gap from the target ({m.get('off_target_pct')}%)", "off_target_pct" in m)
-check("A12", "the procedure's mesh table says its counts are targets", "| Shape | Target: coarse |" in proc)
+check("A12", "the procedure's mesh table says its counts are targets", all(f"Target: {k}" in proc for k in ("coarse", "medium", "fine", "extra-fine")))
 
 # ---- report
 bad = [r for r in results if not r[2]]

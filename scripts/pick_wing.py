@@ -1,7 +1,7 @@
 """Stage 3: shapes and chooses the oblique wing, one question at a time.
   python scripts/pick_wing.py shape1 | shape2 | shape3 | shape4     airfoil, outline, twist, mounting angle   -> config/wing_shape.json
-  python scripts/pick_wing.py ratio                                 the best aspect ratio, for the pivot runs      -> config/shortlist.json
-  python scripts/pick_wing.py final                                 aspect ratio and pivot                      -> config/winning_wing.json
+  python scripts/pick_wing.py mount                                 the mounting point, chosen once             -> config/mounting_point.json
+  python scripts/pick_wing.py final                                 aspect ratio                                -> config/winning_wing.json
 Rule: least total drag (pressure + friction + balance) at the lift needed for level flight at Mach 1.40. In the final choice, designs within 2% are separated by drag at Mach 0.90.
 Every design and its numbers are saved in results/stage3/, including the ones that could not fly."""
 import csv, json, sys
@@ -64,14 +64,13 @@ def write(name, **what): (ROOT / "config" / name).write_text(json.dumps(what, in
 
 
 if __name__ == "__main__":
-    step = sys.argv[1]; cg = control.centre_of_gravity(control.Condition([ROOT / "results/runs" / f"3A0_Baseline_M1.40_A{a:+g}_coarse" for a in (-2, 0, 2, 4)]))
+    step = sys.argv[1]; cg = control.centre_of_gravity(control.Condition([ROOT / "results/runs" / f"4_Baseline_M1.40_A{a:+g}_{A.MAIN}" for a in (-2, 0, 2, 4)]))
     if step.startswith("shape"):
         n = int(step[5:]); ok = save(f"shape_step{n}", judge(*designs(SHAPE_STAGES[:n]), [1.4], cg))
         write("wing_shape.json", wing=ok[0]["wing"], after_step=n, _from=f"results/stage3/shape_step{n}.csv")
-    elif step == "ratio":
-        ok = save("aspect_ratios", judge(*designs(SHAPE_STAGES + ("3",)), [1.4], cg)); best = A.load("config/wing_shape.json")["wing"]; low, high = RULE["aspect_ratio_range_that_may_win"]
-        ok = [t for t in ok if t["wing"] == best and low <= t["aspect_ratio"] <= high]; n = RULE["shortlist"]; assert len(ok) >= n, f"only {len(ok)} aspect ratios can fly"
-        write("shortlist.json", aspect_ratios=[f"{t['aspect_ratio']:g}" for t in ok[:n]], _from="results/stage3/aspect_ratios.csv")
+    elif step == "mount":
+        best = A.load("config/wing_shape.json")["wing"]; ok = [t for t in save("mounting_point", judge(*designs(SHAPE_STAGES + ("3P",)), [1.4], cg)) if t["wing"] == best]; assert ok, "the shaped wing cannot fly at any mounting point"
+        write("mounting_point.json", pivot_pct=f"{ok[0]['pivot_pct']:g}", _from="results/stage3/mounting_point.csv")
     else:
         found, trouble = designs(SHAPE_STAGES + ("3", "3T", "3P")); found = {w: d for w, d in found.items() if 0.9 in d}; low, high = RULE["aspect_ratio_range_that_may_win"]
         ok = [t for t in save("final_choice", judge(found, trouble, [1.4, 0.9], cg)) if low <= t["aspect_ratio"] <= high]; assert ok, "no wing inside the allowed aspect ratios can fly"; least = ok[0]["CD_M1.40"]; close = [t for t in ok if t["CD_M1.40"] <= 1.02 * least]; win = min(close, key=lambda t: t["CD_M0.90"])

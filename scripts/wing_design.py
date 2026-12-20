@@ -22,7 +22,7 @@ def parts(code):
 def needs(row):
     """The choice file a run waits for, or None."""
     w, a = row.get("wing", ""), str(row["aspect_ratio"])
-    return "winning_wing.json" if "WIN" in (a, row["pivot_pct"]) else "shortlist.json" if a.startswith("TOP") else "wing_shape.json" if w.startswith("BEST") else None
+    return "winning_wing.json" if "WIN" in (a, row["pivot_pct"]) else "mounting_point.json" if row["pivot_pct"] == "TOP" else "wing_shape.json" if w.startswith("BEST") else None
 
 
 def ready(row): return needs(row) is None or (ROOT / "config" / needs(row)).exists()
@@ -33,7 +33,7 @@ def resolve(row):
     if row["aircraft"] != "Oblique": return row
     row = dict(row); a = str(row["aspect_ratio"]); row.setdefault("wing", "")
     if "WIN" in (a, row["pivot_pct"]): w = load("winning_wing.json"); return dict(row, aspect_ratio=str(w["aspect_ratio"]), pivot_pct=str(w["pivot_pct"]), wing=w["wing"])
-    if a.startswith("TOP"): row["aspect_ratio"] = str(load("shortlist.json")["aspect_ratios"][int(a[3:]) - 1])
+    if row["pivot_pct"] == "TOP": row["pivot_pct"] = str(load("mounting_point.json")["pivot_pct"])
     if row["wing"].startswith("BEST"):                       # BEST = the shape chosen so far;  BEST:twist=F = the same with one part changed
         best = load("wing_shape.json")["wing"].split(".", 3)
         for change in row["wing"].split(":")[1:]: k, v = change.split("="); best[PARTS.index(k)] = v
