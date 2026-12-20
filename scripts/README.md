@@ -20,6 +20,8 @@ These were written for this study with help from Claude, an AI assistant. All ar
 | `intake_check.py` | Measures the air entering the engine |
 | `control_design.py`, `control.py` | Automatic control method, balance and control tests |
 | `friction.py`, `aero_tables.py` | Friction drag, and the final lift and drag tables |
+| `swap_speed.py` | If the low resolution fails Stage 2B: what must be flown at high resolution instead |
+| `mesh_diagnosis.py`, `false_friction.py` | Why the ONERA meshes disagreed: one-change tests and two checks with known answers |
 | `mesh_error.py` | Mesh-error method of Eça and Hoekstra (2014), with its own test |
 | `mesh_check.py`, `friction_check.py` | Error from the mesh, and error from the friction formula |
 | `engine_table.py` | Engine thrust and fuel flow table |

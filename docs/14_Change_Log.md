@@ -10,6 +10,9 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-20 13:13 | error | The oblique C608's back edge has cells of about 40 mm (medium mesh), the original's about 11 mm (coarse mesh) | Found while looking for the cause. The mesh rule only refined curved places, and a sharp back edge is not curved | Earlier preliminary C608 numbers used these meshes. Must be fixed before Stage 2B |
+| 2026-12-20 13:13 | test | ONERA wing at 0 degrees, where lift must be zero: lift 0.0039 and 0.0050, drag slightly negative. With cells 4 times smaller at the back edge: lift 0.0007, drag positive | Looking for the cause of the jumping mesh results | Cause: edge cells too big, and uneven triangles at the back edge |
+| 2026-12-20 13:13 | change | New script swap_speed.py: if the low resolution fails at a speed, both aircraft are flown at high resolution there. Used by the run, table, wing-choice and gate scripts | The user asked for a way to swap in high-resolution runs | 16 checks with made-up results pass. Not tested with real runs |
 | 2026-12-20 00:37 | test | ONERA wing on four meshes with the new method: uncertainty of the fine mesh 11.1% for lift (limit 2%) and 38.6% for drag (limit 5%). Both FAIL. Results scatter by 3.4% and 5.8% | First use of the method on real runs | The meshes are not consistent enough yet. Must be solved before the month of PC runs |
 | 2026-12-20 00:37 | change | Mesh error is now calculated with Eca and Hoekstra (2014). A fourth mesh (cell sizes x 1.2) is added for both C608 versions and the ONERA wing | The user supplied the paper. It handles zig-zag results and defines a 95% range, which the old method did not | 444 rows: 415 PC (8 copies), 29 AWS. Old: 437 |
 | 2026-12-20 00:22 | correction | control.py counted part of the left tail as the left aileron when a long wing is swept 60 degrees: 20% too large at aspect ratio 5 and 31% at 10. The tail is now left out | Found by the new test on real shapes. Left and right ailerons now match within 2% for aspect ratio 5 and above (18 shapes, all pass) | Balance drag and control of every oblique wing. The early 69% bank figure is now 45% and still fails. No real results existed |
@@ -114,6 +117,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-20 00:39:22 | [a94a493](https://github.com/markcwbox-creator/School-Project/commit/a94a49340801ba5a9f56c2786416c66b0fa8e7e515a474b1ec080fb17059d921) | Mesh error with Eca and Hoekstra (2014), a fourth mesh level, first real result | 35 files, 926 insertions, 131 deletions |
 | 2026-12-20 00:24:11 | [5a1f7ae](https://github.com/markcwbox-creator/School-Project/commit/5a1f7ae3dc04cfddcb5dda2a03bf42bf4f68404f13a9a2f3d2db235fe0c0ea4b) | Fix aileron search on long swept wings, real time plan, rehearsal fix | 19 files, 625 insertions, 415 deletions |
 | 2026-12-19 23:25:57 | [b1eb9a6](https://github.com/markcwbox-creator/School-Project/commit/b1eb9a68661fe8834ea1c65ae7919dcfefb8c4e0ed1cae79d0021d99b00cc5df) | Restructure: validate, qualify low against high resolution, then full matrix on the PC | 46 files, 2132 insertions, 1075 deletions |
 | 2026-12-19 21:43:21 | [f6654b4](https://github.com/markcwbox-creator/School-Project/commit/f6654b4e115939528fd3e87898965d5b5d75a85d515395a0c63151ad5044c16f) | First finished boundary-layer run: SU2's official turbulent ONERA M6 tutorial | 5 files, 784 insertions |

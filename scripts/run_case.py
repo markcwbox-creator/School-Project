@@ -166,7 +166,7 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("ids", nargs="*"); a.add_argument("--stage"); a.add_argument("--threads", type=int, default=8)
     a.add_argument("--jobs", type=int, default=1); a.add_argument("--mesh-jobs", type=int); a.add_argument("--mesh-level", help="only rows with this mesh, e.g. coarse")
     a.add_argument("--computer", choices=("PC", "AWS")); a.add_argument("--dry-run", action="store_true"); a.add_argument("--iter", type=int); args = a.parse_args()
-    table = [r for f in ("experiment_matrix", "pilot_runs") for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8"))]
+    table = [r for f in ("experiment_matrix", "pilot_runs", "swap_runs") if (ROOT / f"runs/planned/{f}.csv").exists() for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8"))]
     pick = [r for r in table if r["run_id"] in args.ids or (args.stage and (r["first_needed"] == args.stage or r["stage"] == args.stage))]
     missing = set(args.ids) - {r["run_id"] for r in pick}
     if missing: sys.exit(f"not in the run list: {sorted(missing)}")

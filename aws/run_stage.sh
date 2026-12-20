@@ -3,7 +3,7 @@
 # The low-resolution part, every comparison and every decision happen on the PC (pc/run_stage.sh). Finished runs are skipped, so it is safe to repeat.
 # Settings (optional):  THREADS = processor threads for each friction run (default: all)
 set -eu
-cd "$(dirname "$0")/.."; S="${1:?give a stage: 0 0B 1 2 2B 5}"; mkdir -p results
+cd "$(dirname "$0")/.."; S="${1:?give a stage: 0 0B 1 2 2B 5 (and 2BX, 4H after a swap)}"; mkdir -p results
 CPU=$(nproc); T="${THREADS:-$CPU}"; MEM=$(awk '/MemTotal/ {print int($2 / 1000000)}' /proc/meminfo); J=$((MEM / 32)); [ "$J" -ge 1 ] || J=1; [ "$J" -le $((CPU / 8)) ] || J=$((CPU / 8)); [ "$J" -ge 1 ] || J=1
 box() { sh aws/box.sh "$@"; }
 # Fine friction-free runs: a few at a time on 8 threads each. Friction (RANS) runs: one by one on all threads, because one may fill the memory.
@@ -13,6 +13,7 @@ case "$S" in
   0) box python scripts/friction.py; box python scripts/su2_example.py 8;;
   0B) box python scripts/run_case.py 1_ONERA_M0.84_A+3.06_coarse --threads 8; box python scripts/run_case.py --stage P --threads 8 --jobs "$J" --mesh-jobs "$J" || true; box python scripts/verify_setup.py;;
   1|2|2B) high "$S";;
+  2BX|4H) [ -f runs/planned/swap_runs.csv ] || { echo "Nothing was swapped. Run python scripts/swap_speed.py --accept on the PC first, and copy runs/planned/swap_runs.csv and config/*.json here."; exit 1; }; high "$S";;
   5) [ -f config/winning_wing.json ] || { echo "Copy config/wing_shape.json, config/mounting_point.json and config/winning_wing.json from the PC first. Stage 5 flies the wing that Stage 3 chose."; exit 1; }; high 5;;
   *) echo "Stage $S runs on the PC: sh pc/run_stage.sh $S"; exit 1;;
 esac

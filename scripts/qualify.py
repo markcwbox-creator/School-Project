@@ -22,7 +22,7 @@ for s in runs:
     if r["aircraft"] not in ("Baseline", "Oblique") or r["stage"] == "P" or r["note"].startswith("repeat") or float(r.get("beta_deg") or 0) or s["status"] != "CONVERGED": continue
     if r["solver"] == "RANS": high.append(s)
     elif r["mesh"] == A.MAIN: low.setdefault(key(r), {})[float(r["alpha_deg"])] = s
-plan = [r for r in csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")) if r["solver"] == "RANS" and r["aircraft"] in ("Baseline", "Oblique")]
+plan = [r for f in ("experiment_matrix", "swap_runs") if (ROOT / f"runs/planned/{f}.csv").exists() for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8")) if r["solver"] == "RANS" and r["aircraft"] in ("Baseline", "Oblique")]
 done = {s["run_id"] for s in high}; error = {}
 
 
@@ -49,4 +49,5 @@ with open(ROOT / "results/qualification/checks.csv", "w", newline="", encoding="
 for q in rows: print(*q, sep=" | ")
 stage = sys.argv[1] if len(sys.argv) > 1 else "2B"; missing = [r["run_id"] for r in plan if r["stage"] == stage and r["run_id"] not in done]
 bad = [q for q in rows if q[-1] == "FAIL" and q[0].startswith(stage + "_")]
+if bad: print("Next: python scripts/swap_speed.py")
 print("LOW RESOLUTION:", f"not decided yet, {len(missing)} high-resolution runs are missing or did not count" if missing else f"FAILED {len(bad)} checks. Read the table 'If a check fails' in Stage 2B" if bad else "QUALIFIED"); sys.exit(bool(bad or missing))

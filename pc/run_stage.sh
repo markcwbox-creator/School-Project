@@ -13,6 +13,7 @@ if [ "$S" = check ]; then
     1) python scripts/compare_onera.py || bad=1; python scripts/friction_check.py || bad=1;;
     2) python scripts/compare_f8.py || bad=1; python scripts/friction_check.py || bad=1;;
     2B) python scripts/mesh_check.py 2B || bad=1; python scripts/friction_check.py || bad=1; python scripts/qualify.py 2B || bad=1; python scripts/gate.py 3 || bad=1;;
+    2BX) python scripts/friction_check.py || bad=1; python scripts/qualify.py 2BX || bad=1; python scripts/gate.py 3 || bad=1;;
     5) python scripts/mesh_check.py 5 || bad=1; python scripts/friction_check.py || bad=1; python scripts/qualify.py 5 || bad=1;;
     *) echo "no check for $2"; exit 1;;
   esac; exit $bad
@@ -23,7 +24,7 @@ case "$S" in
   0B) python scripts/run_case.py 1_ONERA_M0.84_A+3.06_coarse --threads "$T"; python scripts/run_case.py --stage P --threads "$T"; python scripts/verify_setup.py --pc;;
   1) steps 1 tutorial coarse between medium fine extrafine;;
   2) steps 2 coarse medium;;
-  2B) cfd 2B;;
+  2B|2BX) cfd "$S";;
   3) for n in 1 2 3 4; do cfd "3A$n"; python scripts/pick_wing.py "shape$n"; done; cfd 3P; python scripts/pick_wing.py mount; cfd 3; cfd 3T; python scripts/pick_wing.py final;;
   4) cfd 4; python scripts/control_design.py; python scripts/control.py || true; python scripts/aero_tables.py; python scripts/repeat_check.py;;
   5) cfd 5;;

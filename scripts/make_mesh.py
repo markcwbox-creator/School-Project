@@ -140,5 +140,5 @@ def build(row, test_factor=None):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("--run", required=True); a.add_argument("--mesh", help="coarse, medium or fine: overrides the level in the run list"); a.add_argument("--size-factor", type=float); args = a.parse_args()
-    rows = {r["run_id"]: r for f in ("experiment_matrix", "pilot_runs") for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8"))}
+    rows = {r["run_id"]: r for f in ("experiment_matrix", "pilot_runs", "swap_runs") if (ROOT / f"runs/planned/{f}.csv").exists() for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8"))}
     sys.exit(0 if build(with_winner(dict(rows[args.run], mesh=args.mesh or rows[args.run]["mesh"])), args.size_factor) else 1)

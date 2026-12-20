@@ -34,16 +34,23 @@ def parts_for(aircraft, row, skin_total):
 
 
 def collect(folder):
-    """Every usable C608 run: one row with friction added. Main mesh, wing below, Stage 4 only."""
-    rows, left_out = [], []
+    """Every usable C608 run: one row with friction added. Main mesh, wing below, Stage 4 only.
+    At a speed that Stage 2B handed over to the high resolution (swap_speed.py), only Stage 4H runs count. The two are never mixed at one speed."""
+    import swap_speed; swap = swap_speed.settings(); high = set(swap["speeds"]); rows, left_out = [], []
     for f in sorted(Path(folder).glob("*/summary.json")):
         s = json.loads(f.read_text(encoding="utf-8")); r = s["input_row"]
-        if r["aircraft"] not in ("Baseline", "Oblique") or r["stage"] not in ("4", "T") or r["note"].startswith("repeat") or r["mesh"] != MAIN or r["solver"] != "Euler": continue
+        if r["aircraft"] not in ("Baseline", "Oblique") or r["note"].startswith("repeat"): continue
+        if (r["stage"] != "4H" or r["solver"] != "RANS") if float(r["mach"]) in high else (r["stage"] not in ("4", "T") or r["mesh"] != MAIN or r["solver"] != "Euler"): continue
+        if swap["largest_angle"] and float(r["alpha_deg"]) > swap["largest_angle"]: continue
         if s["status"] != "CONVERGED": left_out.append([s["run_id"], s["status"]]); continue
         m = float(r["mach"]); sweep = float(r["sweep_deg"] or 0); alt = REF["_altitude_m"][f"{m:.2f}"]; T, p, rho, a, mu = isa(alt)
-        skin = s.get("aircraft_skin_m2") or json.loads((ROOT / "meshes" / s["mesh"].replace(".su2", ".json")).read_text())["aircraft_skin_m2"]
-        cf = friction.drag_coefficient(parts_for(r["aircraft"], r, skin), m, T, rho * m * a / mu, AREA, sweep if r["aircraft"] == "Oblique" else 0)
+        if r["solver"] == "RANS": cf = 0.0                                  # friction is already inside SU2's drag
+        if r["solver"] != "RANS": skin = s.get("aircraft_skin_m2") or json.loads((ROOT / "meshes" / s["mesh"].replace(".su2", ".json")).read_text())["aircraft_skin_m2"]
+        if r["solver"] != "RANS": cf = friction.drag_coefficient(parts_for(r["aircraft"], r, skin), m, T, rho * m * a / mu, AREA, sweep if r["aircraft"] == "Oblique" else 0)
         rows.append(dict(aircraft=r["aircraft"], mach=m, sweep_deg=sweep, alpha_deg=float(r["alpha_deg"]), CL=s["CL"], CD_euler=s["CD"], CD_friction=round(cf, 7), CD=s["CD"] + cf, run_id=s["run_id"], beta=float(r.get("beta_deg") or 0), folder=f.parent, fake=r["note"] == "FAKE"))
+    if high:
+        want = {r["run_id"] for r in csv.DictReader(open(swap_speed.RUNS, encoding="utf-8")) if r["stage"] == "4H" and not (swap["largest_angle"] and float(r["alpha_deg"]) > swap["largest_angle"])}; lost = sorted(want - {r["run_id"] for r in rows})
+        if lost: sys.exit("These high-resolution runs are missing or did not finish. Run sh aws/run_stage.sh 4H and copy the results:\n  " + "\n  ".join(lost))
     return rows, left_out
 
 

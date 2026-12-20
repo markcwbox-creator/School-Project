@@ -277,8 +277,26 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 | +4° | It fails at large angles | Do not use +4° results. A wing that needs more than +2° for level flight gets no result |
 | Aspect ratio 1 or 20 | It fails for very short or very long wings | Fly aspect ratio 5 or 13 at high resolution. Choose only wings between aspect ratios that passed |
 
-5. **Time check.** Multiply the average time of the 57 PC runs by the number of runs in Matrix C. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs, used by no fuel result), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs).
-6. **Saved:** `results/qualification`, `results/friction_runs`.
+5. **What the low resolution is compared with.** No wind-tunnel drag of the C608 is used in this study, so the comparison has two links:
+   - **Link 1, high resolution against reality:** Stages 1 and 2 compare it with wind-tunnel measurements of the ONERA M6 wing and the F-8 oblique-wing aircraft. If it fails there, it cannot judge anything, and Stage 2B does not start.
+   - **Link 2, low against high resolution:** this stage, on the C608 itself, at the same speed, lift, sweep and wing.
+   - **Limit of this method:** it shows that the two resolutions agree on the C608. It does not prove that either one matches a real C608. Report this. The high resolution is also flown on one mesh only, so its own mesh error is not measured ==(D15)==.
+6. **If a check in the second table fails, swap in high-resolution runs:**
+   - Type `python scripts/swap_speed.py`. It reads the failed checks and prints the action in the table. It changes nothing.
+   - Type `python scripts/swap_speed.py --accept`. **Comes out:** `config/high_resolution.json` and the extra run list `runs/planned/swap_runs.csv`.
+   - If aspect ratio 1 or 20 failed: run `sh pc/run_stage.sh 2BX` and `sh aws/run_stage.sh 2BX`, then `sh pc/run_stage.sh check 2BX`.
+   - If a speed failed: after Stage 3, copy the files in `config` and `runs/planned` to AWS, and run `sh aws/run_stage.sh 4H`. It repeats every Stage 4 condition at that speed at high resolution: both aircraft, every sweep and every angle.
+   - **Never mix the two resolutions at one speed.** Otherwise, a difference between the aircraft could be a difference between the methods. `aero_tables.py` refuses to make the tables while a swapped run is missing.
+
+| Failure | Extra AWS runs |
+|---|---|
+| Mach 0.50 | 18 |
+| Mach 0.80 or 1.20 | 17 each |
+| Mach 1.05 (which also swaps 0.95 and 1.10) | 51 |
+| Aspect ratio 1 or 20 | 1 each, plus 3 PC runs |
+
+7. **Time check.** Multiply the average time of the 57 PC runs by the number of runs in Matrix C. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs, used by no fuel result), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs).
+8. **Saved:** `results/qualification`, `results/friction_runs`.
 
 - **Sources:** Eça & Hoekstra (2014); Spalart & Allmaras (1992); Park & Carter (2021)
 

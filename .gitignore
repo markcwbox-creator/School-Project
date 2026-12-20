@@ -33,3 +33,6 @@ tools/downloads/rcaide_tutorial_tree/
 docs/papers/engine/PARTNER*
 
 *.tgz
+
+results_pc/mesh_diagnosis/**/surface_flow.csv
+results_pc/mesh_diagnosis/**/restart*

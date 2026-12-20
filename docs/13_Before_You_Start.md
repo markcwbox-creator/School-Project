@@ -23,10 +23,10 @@ Written 2026-12-17, updated 2026-12-19. This page is for you, not for the report
 ## What does not work yet
 | Problem | What it means | Next step |
 |---|---|---|
-| **ONERA mesh uncertainty is 11% for lift (limit 2%) and 39% for drag (limit 5%)**, with the method of Eça and Hoekstra (2014) on four meshes | Results jump up and down between meshes by up to 3.4% (lift) and 5.8% (drag) instead of settling. Any difference between two wings smaller than that could be noise | Find the cause on this small wing **before** the month of runs |
+| **ONERA mesh uncertainty is 11% for lift (limit 2%) and 39% for drag (limit 5%)** | **Cause found 20 December:** the cells along the front and back edges of the wing are too big, and the top and bottom triangles do not match at the back edge. See [15](15_Preliminary_Tests.md) | New edge rule for every wing, then repeat the mesh test. **Do not start Stage 2B before this** |
 | F-8 lift is 0.04 to 0.05 too high, limit 0.03 | Probably missing friction, not proven | Remaining 9 runs, then a friction run |
 | Friction (RANS) runs | The setup starts, but no run has been taken to the end | Stage 0B on AWS runs the ONERA one first. A C608 friction run needs about 32 GB of memory on the coarse skin and more on the medium skin |
-| Replacing a failed speed with high-resolution runs | Stage 2B may ask for this. The scripts for the lift and drag tables only read low-resolution runs | Write it only if Stage 2B fails there |
+| Replacing a failed speed with high-resolution runs | Written 20 December (`swap_speed.py`), tested with made-up results only. One high-resolution run on the C608 has not been flown yet, so its cost is not known | Stage 2B |
 | Fine C608 mesh, and friction meshes on the medium skin | Never built. Their real size, memory and time are not known | Stage 2B on AWS |
 | Uncertainty sizes in `config/mission.json` | Placeholders | Replace with the errors measured in Stages 1 to 5 |
 

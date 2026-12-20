@@ -8,7 +8,7 @@ import csv, json, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import aero_tables as A, control, wing_design
+import aero_tables as A, control, swap_speed, wing_design
 from isa import isa
 
 ROOT = A.ROOT; RULE = A.load("config/experiment.json")["wing_choice"]; SHAPE_STAGES = ("3A1", "3A2", "3A3", "3A4")
@@ -19,7 +19,7 @@ def designs(stages):
     """Every design flown in these stages: {wing: {Mach: [runs]}}, and the problems found. A run that was never started stops the choice."""
     out, trouble, missing = {}, {}, []
     for r in csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")):
-        if r["stage"] not in stages: continue
+        if r["stage"] not in stages or float(r["alpha_deg"]) > (swap_speed.settings()["largest_angle"] or 99): continue
         r = wing_design.resolve(r); f = ROOT / "results/runs" / r["run_id"] / "summary.json"; w = wing_of(r); out.setdefault(w, {}); mesh = ROOT / "meshes" / f"{__import__('make_mesh').mesh_name(r)}.json"
         if not f.exists():
             if mesh.exists() and not mesh.with_suffix(".su2").exists(): trouble.setdefault(w, []).append("mesh failed"); continue
@@ -72,6 +72,6 @@ if __name__ == "__main__":
         best = A.load("config/wing_shape.json")["wing"]; ok = [t for t in save("mounting_point", judge(*designs(SHAPE_STAGES + ("3P",)), [1.4], cg)) if t["wing"] == best]; assert ok, "the shaped wing cannot fly at any mounting point"
         write("mounting_point.json", pivot_pct=f"{ok[0]['pivot_pct']:g}", _from="results/stage3/mounting_point.csv")
     else:
-        found, trouble = designs(SHAPE_STAGES + ("3", "3T", "3P")); found = {w: d for w, d in found.items() if 0.9 in d}; low, high = RULE["aspect_ratio_range_that_may_win"]
+        found, trouble = designs(SHAPE_STAGES + ("3", "3T", "3P")); found = {w: d for w, d in found.items() if 0.9 in d}; low, high = swap_speed.allowed_aspect_ratios(*RULE["aspect_ratio_range_that_may_win"])
         ok = [t for t in save("final_choice", judge(found, trouble, [1.4, 0.9], cg)) if low <= t["aspect_ratio"] <= high]; assert ok, "no wing inside the allowed aspect ratios can fly"; least = ok[0]["CD_M1.40"]; close = [t for t in ok if t["CD_M1.40"] <= 1.02 * least]; win = min(close, key=lambda t: t["CD_M0.90"])
         write("winning_wing.json", aspect_ratio=f"{win['aspect_ratio']:g}", pivot_pct=f"{win['pivot_pct']:g}", wing=win["wing"], _from="results/stage3/final_choice.csv", _designs_within_2_percent=len(close))

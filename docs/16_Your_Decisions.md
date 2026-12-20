@@ -39,6 +39,7 @@ Adding every missing angle is 32 more PC runs, about 2 to 3 days. Dropping the f
 | D10 | How many replicates? | 3 runs of one condition (SU2 is not random), and 2,000 random pairs of flights |
 | D11 | Climb rates, and the two errors nothing measures? | 12 and 8 m/s. Fuel flow 3%, weight 2% |
 | D12 | Small limits I made up | C608 cell count 35%; designs within 2% count as tied; balance 50% of the limit; pitch-to-bank 10% |
+| D15 | Should the high resolution get its own mesh test? It judges the low resolution, but it is flown on one mesh only, so its own mesh error is unknown | Not planned. It needs 3 more AWS runs on the ONERA wing |
 | D14 | May a wing with an aspect ratio above 13 win? | No. All 22 are tested and reported, but the study doesn't add weight for longer wings, so their fuel results would look too good. 13 is the top of the published range |
 
 The page, paragraph and quote behind each wing choice are in [18_Evidence.md](18_Evidence.md).
