@@ -16,7 +16,7 @@ import shapes, wing_design
 
 ROOT = Path(__file__).resolve().parent.parent
 occ = gmsh.model.occ
-LEVEL = {"tutorial": None, "coarse": 1.4, "medium": 1.0, "fine": 1 / 1.4, "extrafine": 1 / 1.96}
+LEVEL = {"tutorial": None, "coarse": 1.4, "between": 1.2, "medium": 1.0, "fine": 1 / 1.4, "extrafine": 1 / 1.96}
 TARGET = json.loads((ROOT / "config/experiment.json").read_text(encoding="utf-8"))["cell_targets_millions"]
 SHAPE = {"ONERA": (shapes.onera_m6, "ONERA_M6"), "F8": (shapes.f8, "F8_OWRA"),
          "Baseline": (shapes.c608_baseline, "C608"), "Oblique": (shapes.c608_oblique, "C608")}

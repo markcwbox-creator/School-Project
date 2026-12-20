@@ -30,7 +30,7 @@ def partner(s):
     for f in (ROOT / "results/runs").glob("*/summary.json"):
         q = json.loads(f.read_text()); e = q["input_row"]
         if e["solver"] == "Euler" and q["status"] == "CONVERGED" and all(str(e.get(k)) == str(r.get(k)) for k in same) and not float(e.get("beta_deg") or 0) and ("above_body" in e["note"]) == ("above_body" in r["note"]) and not e["note"].startswith("repeat"): found[e["mesh"]] = q
-    return next((found[m] for m in ("extrafine", "fine", "medium", "coarse") if m in found), None)
+    return next((found[m] for m in ("extrafine", "fine", "medium", "between", "coarse") if m in found), None)
 
 
 for f in sorted((ROOT / "results/runs").glob("*/summary.json")):

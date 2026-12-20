@@ -4,7 +4,7 @@ Each check is named after the mistake it guards against. Fails (exit code 1) if 
 
   A1  Numbers quoted in the documents must match the raw result files (docs/claims.csv lists each one).
       Guards against: reporting a summary line or a target instead of the measured number.
-  A2  Stage 1 and Stage 5 must use the same mesh-error function (Celik et al., 2008).
+  A2  Stages 1, 2B and 5 must use the same mesh-error function (Eca and Hoekstra, 2014).
       Guards against: two stages quietly using two different rules.
   A3  The ONERA mesh-error result is recomputed from the raw run files and must match what is saved.
       Guards against: a summary that does not follow from the raw numbers.
@@ -57,17 +57,14 @@ for c in csv.DictReader(open(ROOT / "docs/claims.csv", encoding="utf-8")):
           "anchor not found" if not lines else f"document line: {lines[0][:120]}")
 
 # ---- A2 / A3 mesh-error method
-src5 = text("scripts/mesh_check.py")
-check("A2", "Stages 2B and 5 use Stage 1's mesh_uncertainty function", "from compare_onera import gci, mesh_uncertainty" in src5 and "mesh_uncertainty(g, at)" in src5)
-import compare_onera
-runs = {l: json.loads(text(f"results_pc/runs/1_ONERA_M0.84_A+3.06_{l}/summary.json")) for l in ("fine", "medium", "coarse")}
-cells = [json.loads(text(f"meshes/ONERA_{l}.json"))["cells"] for l in ("fine", "medium", "coarse")]
+check("A2", "Stages 1, 2B and 5 all use mesh_error.py", all("mesh_error" in text(f"scripts/{f}") for f in ("compare_onera.py", "mesh_check.py")) and "def gci" not in text("scripts/compare_onera.py"))
+import mesh_error
+LV = ["coarse", "between", "medium", "fine"]; runs = [json.loads(text(f"results_pc/runs/1_ONERA_M0.84_A+3.06_{l}/summary.json")) for l in LV]; cells = [json.loads(text(f"meshes/ONERA_{l}.json"))["cells"] for l in LV]
 saved = {r["check"]: r["value"] for r in csv.DictReader(open(ROOT / "results_pc/validation/onera_m6/summary.csv", encoding="utf-8"))}
 for q in ("CL", "CD"):
-    g = compare_onera.gci([runs[l][q] for l in ("fine", "medium", "coarse")], cells)
-    got = f"{100 * compare_onera.mesh_uncertainty(g, 1):.2f}%"
-    check("A3", f"ONERA {q} medium-mesh error recomputed from raw runs = {got}, behaviour {g['behaviour']}",
-          saved.get(f"{q} medium-mesh error (GCI)") == got and saved.get(f"{q} behaviour") == g["behaviour"], f"saved: {saved.get(f'{q} medium-mesh error (GCI)')}")
+    got = f"{100 * mesh_error.lines(q, [r[q] for r in runs], LV, cells, 'fine', 0.02)[0]:.2f}%"
+    check("A3", f"ONERA {q} fine-mesh uncertainty recomputed from raw runs = {got}", saved.get(f"{q} fine-mesh uncertainty (95%)") == got, f"saved: {saved.get(f'{q} fine-mesh uncertainty (95%)')}")
+r = subprocess.run([sys.executable, "-X", "utf8", "scripts/mesh_error.py"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"); check("A3", "the mesh-error method gives known answers", r.returncode == 0, r.stdout[-200:])
 
 # ---- A4 memory measurement
 if not QUICK:
@@ -169,7 +166,7 @@ check("A11", "every open code in document 16 is used in the procedure", open16 <
 for f in sorted((ROOT / "meshes").glob("*.json")):
     m = json.loads(f.read_text())
     if m.get("target_cells"): check("A12", f"{f.name}: report gives the real count ({m['cells']:,}) and its gap from the target ({m.get('off_target_pct')}%)", "off_target_pct" in m)
-check("A12", "the procedure's mesh table says its counts are targets", all(f"Target: {k}" in proc for k in ("coarse", "medium", "fine", "extra-fine")))
+check("A12", "the procedure's mesh table says its counts are targets", all(f"Target: {k}" in proc for k in ("coarse", "between", "medium", "fine", "extra-fine")))
 
 # ---- report
 bad = [r for r in results if not r[2]]

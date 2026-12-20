@@ -27,7 +27,7 @@ def link(name, source):
     """The same mesh file stands in for every size, but its report gets a believable cell count."""
     t, f = dst / "meshes" / (name + ".su2"), source.with_suffix(".su2")
     if not (t.exists() and os.path.samefile(t, f)): t.unlink(missing_ok=True); os.link(f, t)
-    j = json.loads(source.with_suffix(".json").read_text()); j["cells"] = int(j["cells"] * {"medium": 1.4 ** 3, "fine": 1.4 ** 6}.get(name.rsplit("_", 1)[1], 1)); t = t.with_suffix(".json"); t.unlink(missing_ok=True); t.write_text(json.dumps(j))
+    j = json.loads(source.with_suffix(".json").read_text()); j["cells"] = int(j["cells"] * {"between": (1.4 / 1.2) ** 3, "medium": 1.4 ** 3, "fine": 1.4 ** 6}.get(name.rsplit("_", 1)[1], 1)); t = t.with_suffix(".json"); t.unlink(missing_ok=True); t.write_text(json.dumps(j))
 
 
 def turned(q, sweep):
@@ -45,7 +45,7 @@ def vtk(folder, v, tri):
 n = 0
 for r in csv.DictReader(open(dst / "runs/planned/experiment_matrix.csv", encoding="utf-8")):
     if not {r["stage"], r["first_needed"]} & set(sys.argv[3:]) or r["mesh"] == "tutorial" or r["aircraft"] == "ONERA" or not wing_design.ready(r): continue
-    r = with_winner(r); name = mesh_name(r); out = dst / "results/runs" / r["run_id"]; out.mkdir(exist_ok=True); m, a = float(r["mach"]), float(r["alpha_deg"]); rans = r["solver"] == "RANS"; wobble = {"coarse": 1.03, "medium": 1.015, "fine": 1.0075}.get(r["mesh"], 1.0)
+    r = with_winner(r); name = mesh_name(r); out = dst / "results/runs" / r["run_id"]; out.mkdir(exist_ok=True); m, a = float(r["mach"]), float(r["alpha_deg"]); rans = r["solver"] == "RANS"; wobble = {"coarse": 1.03, "between": 1.0216, "medium": 1.015, "fine": 1.0075}.get(r["mesh"], 1.0)
     s = dict(run_id=r["run_id"], computer="Linux", FAKE="made-up rehearsal numbers", status="CONVERGED", minutes=0, threads=0, peak_memory_GB=0, mesh=name + ".su2", mesh_sha256=name, input_row=r, C_roll=0.0, Cm=0.0, C_yaw=0.0, CY=0.0)
     if r["aircraft"] == "F8":
         link(name, src / "meshes/F8_S60_coarse.su2"); t = [{k: float(x) if x else 0 for k, x in q.items()} for q in csv.DictReader(open(dst / "validation/f8_owra/wind_tunnel_points.csv"))]; t = min((q for q in t if q["mach"] == m and q["sweep_deg"] == float(r["sweep_deg"])), key=lambda q: abs(q["alpha_deg"] - a))

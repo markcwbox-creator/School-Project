@@ -31,11 +31,11 @@ def c608(stage, body, solver, mesh, mach, sweep, alpha, **k):
 
 # ---- Stage 1 and 2: real wind-tunnel tests, low and high resolution
 o = E["onera_m6"]
-for mesh in ("tutorial", "coarse", "medium", "fine", "extrafine"): add("1", "ONERA", "ONERA_M6", "Euler", mesh, o["mach"], "", o["alpha_deg"])
+for mesh in ("tutorial", "coarse", "between", "medium", "fine", "extrafine"): add("1", "ONERA", "ONERA_M6", "Euler", mesh, o["mach"], "", o["alpha_deg"])
 add("1", "ONERA", "ONERA_M6", "RANS", "rans", o["mach"], "", o["alpha_deg"])
 for c in E["f8_cases"]:             # angles the wind tunnel actually measured
     for a in c["alpha_deg"]: add("2", "F8", "F8_OWRA", "Euler", MAIN, c["mach"], c["sweep_deg"], a)
-f = E["f8_mesh_check"]; OTHER = [m for m in ("coarse", "medium", "fine") if m != MAIN]
+f = E["f8_mesh_check"]; OTHER = [m for m in ("coarse", "medium", "fine") if m != MAIN]; CHECK = ["coarse", "between"] + [m for m in OTHER if m != "coarse"]      # CHECK: the C608 gets a fourth mesh, which the mesh-error method needs
 for mesh in OTHER: add("2", "F8", "F8_OWRA", "Euler", mesh, f["mach"], f["sweep_deg"], f["alpha_deg"])
 for m, sw, a in E["f8_rans"]["cases_mach_sweep_alpha"]: add("2", "F8", "F8_OWRA", "RANS", "rans", m, sw, a)
 
@@ -48,7 +48,7 @@ for ar in ars:
     for a in Q["low_alpha_deg"]: c608("2B", "Oblique", "Euler", MAIN, am, asw, a, **dict(first, ar=ar))
 for m, sw in Q["mesh_points_mach_sweep"]:                                                                  # mesh error of the low resolution
     for b in both:
-        for mesh in OTHER: c608("2B", b, "Euler", mesh, m, sw, Q["alpha_deg"], **wing_for(b))
+        for mesh in CHECK: c608("2B", b, "Euler", mesh, m, sw, Q["alpha_deg"], **wing_for(b))
 for b in both: c608("2B", b, "RANS", "rans", tm, ts, Q["alpha_deg"], note="hard", **wing_for(b))             # high resolution: the hard cases come first, so a failure is found early
 for b in both: c608("2B", b, "RANS", "rans", hm, hs, ha, note="hard", **wing_for(b))
 for ar in ars: c608("2B", "Oblique", "RANS", "rans", am, asw, Q["alpha_deg"], note="hard", **dict(first, ar=ar))
@@ -84,7 +84,7 @@ for i in range(E["repeat_runs"]): c608("4", "Baseline", "Euler", MAIN, 1.40, "",
 
 # ---- Stage 5: the chosen wing at high resolution (the original's high-resolution runs are already in Stage 2B)
 for m, sw in E["mesh_check"]["points_mach_sweep"]:
-    for mesh in OTHER: c608("5", "Oblique", "Euler", mesh, m, sw, E["mesh_check"]["alpha_deg"], ar="WIN", pivot="WIN")
+    for mesh in CHECK: c608("5", "Oblique", "Euler", mesh, m, sw, E["mesh_check"]["alpha_deg"], ar="WIN", pivot="WIN")
     c608("5", "Oblique", "RANS", "rans", m, sw, E["mesh_check"]["alpha_deg"], ar="WIN", pivot="WIN", note="regular")
 
 

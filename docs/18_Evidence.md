@@ -72,7 +72,22 @@ Checked against NASA/TM-1999-209579 (Kennelly et al., 1999). The automatic check
 
 **Lift gap, not explained yet.** On the PC (coarse mesh) SU2 gave 0.04 to 0.05 more lift than the tunnel at both angles, a near-constant shift. Not from the pivot (verified) or the pivot height (tunnel data show it barely matters). A possible cause is that Euler has no boundary layer: on thick airfoils with a lot of camber near the trailing edge, like these, the real boundary layer lowers lift. That is a hypothesis to test with the friction (RANS) run, not a finding. If it holds, it matters for the main study, because the oblique wing's airfoils have more rear camber than the original C608's.
 
-## Mesh-error method for results that zig-zag
+## Mesh-error method
+
+**Used since 20 December: Eça and Hoekstra (2014).** The user got the paper through their school. It is copyrighted, so it is not in this repository. Read in full.
+
+| What we use | Where |
+|---|---|
+| At least 4 meshes | p. 106, Section 2.3, last paragraph; p. 125, Appendix A |
+| The steps, the safety factors 1.25 and 3 | p. 125, Appendix A |
+| The least-squares formulas and standard deviations | pp. 126 to 128, Appendix B |
+| The result is a range with 95% coverage | p. 108, Section 3, Eq. 18 |
+| Iterative error should be two to three orders smaller than mesh error | p. 105, Section 2.1 |
+| Zig-zag results count as anomalous and are fitted with h, h² or both | p. 108, Section 2.4.2 |
+
+`mesh_error.py` tests itself: with perfect data it gives the true error × 1.25, as the paper says it should. With 6,000 made-up noisy sets, the exact answer was inside the range in 95.7% to 100% of cases, depending on the noise. For the finest mesh alone it was as low as 90%.
+
+### The older method, no longer used
 
 Celik et al. (2008), p. 4, Step 3: "Negative values of ε32/ε21 < 0 are an indication of oscillatory convergence. If possible, the percentage occurrence of oscillatory convergence should also be reported." Their own example (Table 1, third column) still uses the same formula. Where results are close together, "calculations with additional grid refinement should be performed." Copy read: https://qa12.asme.org/wwwasmeorg/media/ResourceFiles/Shop/Journals/JFENumAccuracy.pdf. Stage 5 used a different rule (the spread of results) that had no source. It now uses the same function as Stage 1.
 
@@ -91,7 +106,6 @@ Celik et al. (2008), p. 4, Step 3: "Negative values of ε32/ε21 < 0 are an indi
 | Handling limits (MIL-F-8785C values) | Peahl et al. (1986) | Tables 2, 4 and 5 | Read earlier. Page numbers: check first |
 | Weights | Lockheed Martin (n.d.) | Product card, specifications list | Read |
 | Finishing rule for a run (D1) | NPARC Alliance (2021), NASA Glenn | "Residuals" and "Results" paragraphs | Read. Residuals are usually reduced "3-4" orders of magnitude and then "level-off"; lift and drag can also count as converged when they stop changing. Our C608 runs level off at 2.8 orders, below that usual range |
-| Grid Convergence Index | Celik et al. (2008) | – | **Check first.** The publisher's site refused the request |
 | Handling limits, original | U.S. Department of Defense (1980) | – | **Check first.** Only read through Peahl et al. |
 | Stability margins: 6 dB and 45°, and half of that for uncertain cases | Mansur et al. (2009) | p. 2 of the PDF, Introduction, paragraph 1 | Read. They quote the U.S. military standard MIL-F-9490D. Free, and replaces the paid SAE AS94900 |
 | ONERA M6 pressures | Schmitt & Charpin (1979) | – | **Check first.** Data came from SU2's and NASA's copies |

@@ -15,7 +15,9 @@
       "Baseline_coarse": 1.06,
       "Baseline_medium": 2.55,
       "Oblique_coarse": 1.49,
-      "Oblique_medium": 3.95
+      "Oblique_medium": 3.95,
+      "Baseline_between": 1.6,
+      "Oblique_between": 2.4
     },
     "minutes_around_each_run": 3
   },
@@ -23,6 +25,7 @@
     "ONERA_M6": {
       "tutorial": 0.583,
       "coarse": 0.2,
+      "between": 0.32,
       "medium": 0.55,
       "fine": 1.5,
       "extrafine": 3.75
@@ -34,6 +37,7 @@
     },
     "C608": {
       "coarse": 1.3,
+      "between": 2.0,
       "medium": 3.3,
       "fine": 7.9
     }
@@ -308,5 +312,6 @@
       "lift_same_angle": 0.03,
       "aircraft_gap": 0.05
     }
-  }
+  },
+  "_between_why": "Cell sizes x 1.2, between coarse (x 1.4) and medium (x 1). The mesh-error method of Eca and Hoekstra (2014) needs 4 or more meshes."
 }

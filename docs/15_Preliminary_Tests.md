@@ -14,7 +14,19 @@ These runs were done on 17 and 18 December 2026 on an 8-core laptop, mostly on c
 
 *Correction:* the first version of these pressure errors (0.095, 0.080, 0.075) was wrong, because the comparison script misread how SU2 scales pressure. The script was fixed the same day and now checks that the pressures add up to SU2's own lift and drag.
 
-**The mesh-error rule FAILED:** 19% for lift (limit 2%) and 13% for drag (limit 5%). Lift goes down and then up as the mesh gets finer, so the method cannot estimate the error properly. The actual spread between the three meshes is 2.4% for lift and 2.3% for drag. The cause is the shock wave: it becomes sharper and moves backward on each finer mesh, from about 53% to 55.5% of the chord at mid-span. The three meshes are therefore still too coarse for this test. The extra-fine mesh was added to the experiment because of this.
+**New method, 20 December (Eça and Hoekstra, 2014), with a fourth mesh of 313,948 cells:**
+
+| Mesh | Lift | Drag |
+|---|---|---|
+| Coarse | 0.2843 | 0.01069 |
+| Between | 0.2881 | 0.01110 |
+| Medium | 0.2784 | 0.01049 |
+| Fine | 0.2852 | 0.01073 |
+| **Uncertainty of the fine mesh (95%)** | **11.1%, limit 2%: FAIL** | **38.6%, limit 5%: FAIL** |
+
+The results scatter by 3.4% (lift) and 5.8% (drag) and do not settle toward one value. The paper says that this method can become too large when the scatter is as big as the changes (p. 125), and names meshes that are not exact copies of each other in shape as a main cause (p. 106). So the real error may be smaller, but it cannot be shown to be small yet. These runs used the older, looser finishing limit.
+
+**Old method (Celik et al., 2008), replaced.** **The mesh-error rule FAILED:** 19% for lift (limit 2%) and 13% for drag (limit 5%). Lift goes down and then up as the mesh gets finer, so the method cannot estimate the error properly. The actual spread between the three meshes is 2.4% for lift and 2.3% for drag. The cause is the shock wave: it becomes sharper and moves backward on each finer mesh, from about 53% to 55.5% of the chord at mid-span. The three meshes are therefore still too coarse for this test. The extra-fine mesh was added to the experiment because of this.
 
 ### F-8 oblique-wing aircraft (Stage 2 method)
 

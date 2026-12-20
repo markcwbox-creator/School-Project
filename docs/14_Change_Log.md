@@ -10,6 +10,8 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-20 00:37 | test | ONERA wing on four meshes with the new method: uncertainty of the fine mesh 11.1% for lift (limit 2%) and 38.6% for drag (limit 5%). Both FAIL. Results scatter by 3.4% and 5.8% | First use of the method on real runs | The meshes are not consistent enough yet. Must be solved before the month of PC runs |
+| 2026-12-20 00:37 | change | Mesh error is now calculated with Eca and Hoekstra (2014). A fourth mesh (cell sizes x 1.2) is added for both C608 versions and the ONERA wing | The user supplied the paper. It handles zig-zag results and defines a 95% range, which the old method did not | 444 rows: 415 PC (8 copies), 29 AWS. Old: 437 |
 | 2026-12-20 00:22 | correction | control.py counted part of the left tail as the left aileron when a long wing is swept 60 degrees: 20% too large at aspect ratio 5 and 31% at 10. The tail is now left out | Found by the new test on real shapes. Left and right ailerons now match within 2% for aspect ratio 5 and above (18 shapes, all pass) | Balance drag and control of every oblique wing. The early 69% bank figure is now 45% and still fails. No real results existed |
 | 2026-12-19 23:55 | test | First medium oblique C608 mesh (aspect ratio 10): 3,945,917 cells, all checks pass. 20 solver steps: 18 s per step, 9.25 GB | To replace guesses in the time plan | C608 targets now 1.3, 3.3 and 7.9 million. PC time 27 to 45 days, not 21 to 35 |
 | 2026-12-19 23:55 | test | A stranger's test: fresh copy from GitHub, following the procedure. Downloads, fingerprints, wing removal and run list all reproduced, and the ONERA coarse run gave lift 0.2843 and drag 0.01069, the same as before | The user asked that anyone can repeat the study from the procedure alone | Not tested: Docker steps, AWS, and Stages 2B to 7 with real data |
@@ -112,6 +114,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-20 00:24:11 | [5a1f7ae](https://github.com/markcwbox-creator/School-Project/commit/5a1f7ae3dc04cfddcb5dda2a03bf42bf4f68404f13a9a2f3d2db235fe0c0ea4b) | Fix aileron search on long swept wings, real time plan, rehearsal fix | 19 files, 625 insertions, 415 deletions |
 | 2026-12-19 23:25:57 | [b1eb9a6](https://github.com/markcwbox-creator/School-Project/commit/b1eb9a68661fe8834ea1c65ae7919dcfefb8c4e0ed1cae79d0021d99b00cc5df) | Restructure: validate, qualify low against high resolution, then full matrix on the PC | 46 files, 2132 insertions, 1075 deletions |
 | 2026-12-19 21:43:21 | [f6654b4](https://github.com/markcwbox-creator/School-Project/commit/f6654b4e115939528fd3e87898965d5b5d75a85d515395a0c63151ad5044c16f) | First finished boundary-layer run: SU2's official turbulent ONERA M6 tutorial | 5 files, 784 insertions |
 | 2026-12-19 20:23:35 | [0aebea4](https://github.com/markcwbox-creator/School-Project/commit/0aebea44d5344dc0fb407a77003aea46122029a14bd675ad17b1bb6f64e94e77) | Tighter lift-and-drag limit from SU2's official tutorial, audit correction, unused scripts removed | 17 files, 23 insertions, 663 deletions |

@@ -20,6 +20,7 @@ These were written for this study with help from Claude, an AI assistant. All ar
 | `intake_check.py` | Measures the air entering the engine |
 | `control_design.py`, `control.py` | Automatic control method, balance and control tests |
 | `friction.py`, `aero_tables.py` | Friction drag, and the final lift and drag tables |
+| `mesh_error.py` | Mesh-error method of Eça and Hoekstra (2014), with its own test |
 | `mesh_check.py`, `friction_check.py` | Error from the mesh, and error from the friction formula |
 | `engine_table.py` | Engine thrust and fuel flow table |
 | `mission/fly.py`, `check_mission.py` | Fly the mission, then check it without RCAIDE |

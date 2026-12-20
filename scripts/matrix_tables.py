@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; DOC = ROOT / "docs/12_Full_Procedure.md"
 ALT = json.loads((ROOT / "config/reference_values.json").read_text(encoding="utf-8"))["_altitude_m"]
 rows = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")))
-MESH = {"tutorial": "SU2's own", "coarse": "Coarse", "medium": "Medium", "fine": "Fine", "extrafine": "Extra-fine", "rans": "Boundary layer"}
+MESH = {"tutorial": "SU2's own", "coarse": "Coarse", "between": "Between", "medium": "Medium", "fine": "Fine", "extrafine": "Extra-fine", "rans": "Boundary layer"}
 SHAPE = {"T.OW.W.0": "Starting wing", "T.SC.W.0": "Airfoil SC(2)", "BEST:outline=E": "Ellipse", "BEST:twist=0": "No twist", "BEST:twist=F": "Twist −2° to +1°",
          "BEST:mount=2": "Mounted at 2°", "BEST:mount=4": "Mounted at 4°", "BEST": "Shaped wing", "": "–"}
 STEP = {"3A1": "3 (5a)", "3A2": "3 (5b)", "3A3": "3 (5c)", "3A4": "3 (5d)", "3P": "3 (6)", "3": "3 (7)", "3T": "3 (8)"}

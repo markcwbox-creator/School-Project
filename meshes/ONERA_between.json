@@ -1,0 +1,30 @@
+{
+  "mesh": "ONERA_between",
+  "aircraft_skin_m2": 1.55788,
+  "size_factor": 1.2,
+  "cells": 313948,
+  "target_cells": 320000,
+  "off_target_pct": -1.891,
+  "skin_triangles": 33108,
+  "skin_area_m2": 1.55752,
+  "area_error_pct": -0.023,
+  "volume_m3": 0.033767,
+  "volume_error_pct": -0.053,
+  "worst_cell_quality": 0.0966,
+  "inverted_cells": 0,
+  "poor_cells_pct": 0.0003,
+  "faces": {
+    "BODY": 3,
+    "FARFIELD": 1,
+    "SYMMETRY": 1
+  },
+  "sideways_skin_imbalance_pct": 55.2428,
+  "checks": {
+    "cells within 10% of target": "PASS",
+    "skin area within 0.5%": "PASS",
+    "volume within 0.5%": "PASS",
+    "no inverted cells": "PASS",
+    "under 0.1% poor cells": "PASS",
+    "skin faces left and right equally (0.1%)": "PASS"
+  }
+}

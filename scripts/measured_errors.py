@@ -2,7 +2,7 @@
 
 Rules (PROPOSED, fixed before any real run). Every number is one standard deviation, as a fraction.
   drag_own     errors that can differ between the aircraft: largest mesh error in drag (Stages 2B and 5) / 2, combined with half of the difference between the two aircraft's low-against-high drag errors
-  lift_own     largest mesh error in lift (Stages 2B and 5) / 2          (a Grid Convergence Index is treated as a 95% range, which is two standard deviations)
+  lift_own     largest mesh error in lift (Stages 2B and 5) / 2          (Eca and Hoekstra, 2014, p. 108: the uncertainty is a range with 95% coverage, and 95% of a normal distribution is about two standard deviations)
   drag_shared  errors both aircraft share: root-mean-square F-8 drag difference, combined with the C608 low-against-high drag error averaged over both aircraft
   lift_shared  root-mean-square error of the F-8 lift slope
 "Combined" = square root of the sum of squares. The engine and weight numbers stay as they are in config/mission.json, because no stage measures them."""

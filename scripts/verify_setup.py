@@ -17,7 +17,7 @@ def script(name, *args):
     p = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts" / name), *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"); return p.returncode == 0, (p.stdout.strip().splitlines() or [p.stderr.strip()[-100:]])[-1][:110]
 
 
-for what, name in (("security rules", "tests/test_security_rules.py"), ("audit controls (mistakes found 19 December)", "tests/test_audit_controls.py"), ("friction formula matches standard charts", "friction.py"), ("control method reproduces NASA's published aircraft", "control_design.py")):
+for what, name in (("security rules", "tests/test_security_rules.py"), ("audit controls (mistakes found 19 December)", "tests/test_audit_controls.py"), ("mesh-error method gives known answers", "mesh_error.py"), ("friction formula matches standard charts", "friction.py"), ("control method reproduces NASA's published aircraft", "control_design.py")):
     ok, text = script(name); add("small tests", what, text, "passes", ok)
 here = lambda s: s if s and s.get("computer", "Windows") == platform.system() else None      # files from another computer do not count
 s = here(load(RUNS / "1_ONERA_M0.84_A+3.06_coarse/summary.json")); known = (0.2843, 0.01069)

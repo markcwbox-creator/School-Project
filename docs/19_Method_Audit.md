@@ -29,9 +29,8 @@ This page is for you, not part of the procedure. It lists every method, formula 
 | Outer boundary | Sphere of 20 body lengths | None | **No source** |
 | Friction (RANS) meshes | Thin layers grown by a script I wrote (`make_friction_mesh.py`) | None. Gmsh itself has a boundary-layer feature | **Non-standard**: a custom mesher you would have to defend |
 | First layer for y+ = 1 | Flat-plate friction estimate | Normal practice | **Check first** (source not yet read) |
-| Mesh-error method | Celik et al. (2008), the same function in Stages 1 and 5 | Celik et al. (2008), pp. 3 to 5 | **Verified**. Stage 5 used an unsourced spread rule until today; fixed |
-| Better mesh-error method | Not used | Eça & Hoekstra (2014), *Journal of Computational Physics* 262, 104 to 130: least-squares fits through 4 or more meshes; handles scattered and zig-zagging results; for well-behaved results it gives the same answer as the method above | **Not read yet.** Paywalled; the authors' institute (MARIN) lists it. Needs your OK to get a copy |
-| Mesh error → one standard deviation | GCI ÷ 2, as if a GCI were a 95% range | Not in Celik et al. (2008) | **No source found** |
+| Mesh-error method | Least-squares fits through 4 or more meshes (`mesh_error.py`) | Eça & Hoekstra (2014), Appendix A and B, pp. 125 to 128 | **Verified** on 20 December. Replaces Celik et al. (2008) |
+| Mesh error → one standard deviation | Uncertainty ÷ 2 | Eça & Hoekstra (2014), p. 108, Eq. 18: a range with 95% coverage. For a normal distribution that is about two standard deviations | **Verified** (the normal distribution is our assumption) |
 
 ## 3. Friction and drag
 
