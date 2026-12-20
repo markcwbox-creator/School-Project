@@ -105,3 +105,4 @@ time,kind,what,why,results affected
 2026-12-20 15:01,test,Two guesses tested and rejected: matching top and bottom triangles (false lift stays 0.0038) and the Roe scheme (0.0046),Looking for the cause,SU2's official settings stay
 2026-12-20 15:01,change,make_mesh.py can find sharp back edges by itself and give them smaller cells. Off until the size is decided,Same rule for every wing,With 11 mm cells the coarse oblique mesh has 3.55 million cells instead of 1.49
 2026-12-20 15:01,note,The user confirmed that this is the design stage. No study runs are started. Design tests are not study data,Said by the user on 20 December,
+2026-12-20 16:30,test,"Oblique C608 coarse, Mach 1.40, +2 deg, back-edge cells 11 mm instead of about 40 to 60 mm: lift +2.0%, drag +6.9%, cells 1.49 to 3.55 million",Does the edge problem matter on the study's own aircraft?,Yes. It is larger than the 5% gap limit. Part of decision D16

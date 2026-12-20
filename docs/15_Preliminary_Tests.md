@@ -58,6 +58,15 @@ Lift scatter fell from 3.4% to 1.3%. Drag no longer jumps, but it keeps falling 
 
 **On the C608:** the oblique wing has about 20 m of sharp back edge, with cells of about 40 mm on the medium mesh. The original's back edges are slightly blunt and already had 11 mm cells on the coarse mesh. That is unequal treatment. A rule that finds every sharp edge is now in `make_mesh.py`, but it is off until its size is decided. With 11 mm cells, the coarse oblique mesh grows from 1.49 to 3.55 million cells.
 
+**Design test, oblique C608 (aspect ratio 8, pivot 50%, 60° sweep), Mach 1.40, +2°, coarse mesh, same SU2 settings:**
+
+| Back-edge cells | Cells | Lift | Drag |
+|---|---|---|---|
+| Old rule (about 40 to 60 mm) | 1.49 million | 0.1188 | 0.01585 |
+| 11 mm, like the original C608 | 3.55 million | 0.1212 (+2.0%) | 0.01695 (+6.9%) |
+
+The edge cells alone change the oblique aircraft's drag by about 7%, more than the 5% gap limit between the two aircraft. The old run did not meet the final finishing rule (it stopped on the looser one), so read this as a size, not an exact number.
+
 **Old method (Celik et al., 2008), replaced.** **The mesh-error rule FAILED:** 19% for lift (limit 2%) and 13% for drag (limit 5%). Lift goes down and then up as the mesh gets finer, so the method cannot estimate the error properly. The actual spread between the three meshes is 2.4% for lift and 2.3% for drag. The cause is the shock wave: it becomes sharper and moves backward on each finer mesh, from about 53% to 55.5% of the chord at mid-span. The three meshes are therefore still too coarse for this test. The extra-fine mesh was added to the experiment because of this.
 
 ### F-8 oblique-wing aircraft (Stage 2 method)
