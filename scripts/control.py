@@ -76,7 +76,8 @@ class Condition:
         else:
             g = load("meshes/" + self.mesh.replace(".su2", ".json")); dx = x - DES["oblique_wing"]["pivot_station_m_from_nose"]; out = -dx * math.sin(self.sweep) + y * math.cos(self.sweep); across = dx * math.cos(self.sweep) + y * math.sin(self.sweep)
             half, near = g["span_m"] / 2, (abs(y) > 0.65) & (abs(across) < g["root_chord_m"]) & (z < g["wing_height_m"] - dx * math.tan(math.radians(g.get("mount_deg", 0))) + 0.75 + abs(out) * 0.02)
-        out = out if right else -out; return near & (out > a["from"] * half) & (out < a["to"] * half)
+        t = s["tail"]; tail = (x > t["x_min_m"]) & (abs(y) < 2.35) & (z > t["z_min_m"] - 0.05)          # a long swept wing passes under the tail, which must not be counted as aileron
+        out = out if right else -out; return near & ~tail & (out > a["from"] * half) & (out < a["to"] * half)
 
     def at(self, alpha):
         """Force per triangle and its slope at any angle between the tested ones (straight line between neighbours)."""

@@ -10,7 +10,14 @@
       390,
       540
     ],
-    "source": "This PC, 8 threads. Seconds: oblique coarse 1,520,602 cells at 6.0 s per step (18 December) and original coarse 1,061,414 cells at 5.04 s (19 December, PC in use). Steps: C608 original 395 and F-8 392 and 533, the only runs that met the final finishing rule"
+    "source": "This PC, 8 threads. Seconds per step for every million cells: oblique coarse 4.0 (18 December), oblique medium 4.6 (3,945,917 cells, 18.0 s per step, 9.25 GB, 19 December), original coarse 4.75 (19 December). Steps: C608 original 395 and F-8 392 and 533, the only runs that met the final finishing rule. 3 minutes: starting and saving, oblique medium",
+    "cells_millions_for_time": {
+      "Baseline_coarse": 1.06,
+      "Baseline_medium": 2.55,
+      "Oblique_coarse": 1.49,
+      "Oblique_medium": 3.95
+    },
+    "minutes_around_each_run": 3
   },
   "cell_targets_millions": {
     "ONERA_M6": {
@@ -27,8 +34,8 @@
     },
     "C608": {
       "coarse": 1.3,
-      "medium": 3.0,
-      "fine": 7.2
+      "medium": 3.3,
+      "fine": 7.9
     }
   },
   "onera_m6": {
@@ -234,7 +241,7 @@
     ]
   },
   "monte_carlo_samples_per_aircraft": 2000,
-  "_c608_targets_why": "Set from real meshes on 19 December: the original came out at 1.06 (coarse) and 2.55 (medium), the oblique at 1.49 (coarse). One target serves both aircraft, so each is off by up to about 20%. Fine is medium x 2.4, the measured step from coarse to medium. The first targets (1.5, 4.1, 11.2) were never reached.",
+  "_c608_targets_why": "Set from real meshes on 19 December. Coarse: original 1.06, oblique 1.26 and 1.49. Medium: original 2.55, oblique 3.95. One target serves both aircraft, so each is off by up to 23%. Fine is medium x 2.4, the measured step of the original from coarse to medium. The first targets were 1.5, 4.1 and 11.2.",
   "qualification": {
     "_why": "Stage 2B: is the low resolution good enough on the C608 itself? Both resolutions fly the same conditions, before the main experiment.",
     "hard": {

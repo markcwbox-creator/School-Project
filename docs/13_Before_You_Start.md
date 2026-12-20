@@ -47,7 +47,7 @@ Written 2026-12-17, updated 2026-12-19. This page is for you, not for the report
 | Warning | Why it matters |
 |---|---|
 | Both oblique wings tested, plain and shaped, have about a third more drag than the original at Mach 1.40 | The oblique aircraft may not hold Mach 1.40 without an afterburner, so the goal may not be met. Not a result: coarse mesh, unfinished runs, only aspect ratio 8 |
-| Pitching makes the oblique aircraft bank by 69% of the command, limit 10% | The control settings may need to change, for both aircraft |
+| Pitching makes the oblique aircraft bank by 45% of the command, limit 10% (first reported as 69%, with a script error corrected on 20 December) | The control settings may need to change, for both aircraft |
 
 ## Decisions still open
 | # | Decision | My suggestion |
@@ -72,6 +72,7 @@ These are my suggestions, in files you can edit: `config/control.json` (balance 
 | ONERA coarse / medium / fine | 0.20 / 0.52 / 1.38 million | 4 / 8 / 25 minutes | 0.5 / 1.2 / 2.9 GB |
 | F-8 coarse | 0.93 million | 31 to 47 minutes, sharing the processor | 2.4 GB |
 | C608 oblique coarse | 1.49 million | 20 to 24 minutes (stopped early, before the 200-step rule) | 3.6 GB |
+| C608 oblique medium, 20 steps only (19 December) | 3.95 million | 18 seconds per step, so about 2 to 3 hours for a whole run. Mesh: about 35 minutes | 9.3 GB |
 | C608 original coarse, final limits (19 December) | 1.06 million | 33 minutes, 395 steps. **Passed the finishing rule:** density error down 712 times, lift 0.15264, drag 0.01537 | 2.6 GB |
 
 ## Engine table: what was found

@@ -30,6 +30,13 @@ def link(name, source):
     j = json.loads(source.with_suffix(".json").read_text()); j["cells"] = int(j["cells"] * {"medium": 1.4 ** 3, "fine": 1.4 ** 6}.get(name.rsplit("_", 1)[1], 1)); t = t.with_suffix(".json"); t.unlink(missing_ok=True); t.write_text(json.dumps(j))
 
 
+def turned(q, sweep):
+    """The pilot's oblique wing is at 60 degrees. Turns its outer parts about the pivot, so that the ailerons are where the label says."""
+    X = q["v"][:, 1:4].copy(); g = json.loads(q["mesh"].with_suffix(".json").read_text()); t = math.radians(60 - sweep); dx, y = X[:, 0] - 20.68, X[:, 1]; s, c = math.sin(math.radians(60)), math.cos(math.radians(60))
+    wing = (abs(dx * c + y * s) < g["root_chord_m"]) & (abs(-dx * s + y * c) < g["span_m"] / 2 * 1.02) & (abs(-dx * s + y * c) > 1.5) & (X[:, 2] < g["wing_height_m"] + 0.75)
+    X[wing, 0], X[wing, 1] = 20.68 + (dx * math.cos(t) + y * math.sin(t))[wing], (-dx * math.sin(t) + y * math.cos(t))[wing]; return X
+
+
 def vtk(folder, v, tri):
     used, c = np.unique(tri, return_inverse=True); c = c.reshape(-1, 3); y = rng.uniform(0.5, 1.1, len(used)); j = lambda a: "\n".join(" ".join(map(str, r)) for r in a)
     (folder / "surface_flow.vtk").write_text(f"# vtk DataFile Version 3.0\nFAKE\nASCII\nDATASET UNSTRUCTURED_GRID\nPOINTS {len(used)} double\n{j(v[used, 1:4])}\n\nCELLS {len(c)} {4 * len(c)}\n{j(np.column_stack([np.full(len(c), 3), c]))}\n\nCELL_TYPES {len(c)}\n" + "5\n" * len(c) + f"\nPOINT_DATA {len(used)}\nSCALARS Y_Plus double 1\nLOOKUP_TABLE default\n" + "\n".join(map(str, y)) + "\n")
@@ -46,8 +53,10 @@ for r in csv.DictReader(open(dst / "runs/planned/experiment_matrix.csv", encodin
         if rans: s["CD"] += 0.015
     else:
         q = P[r["aircraft"]]; link(name, q["mesh"]); cp = (q["c0"] + (q["c2"] - q["c0"]) * a / 2) * wobble - 0.05 * float(r["beta_deg"] or 0) * q["out"][:, 1]
-        F = -cp[q["tri"]].mean(1)[:, None] * q["N"]; area = 74.32; t = math.radians(a); f = F.sum(0) / area; s.update(CL=float(f[2] * math.cos(t) - f[0] * math.sin(t)), CD=float(f[0] * math.cos(t) + f[2] * math.sin(t)), CY=float(f[1]))
-        v = q["v"].copy(); v[:, 8] = (cp * 0.5 + air(m)) / 0.4 + (v[:, 5:8] ** 2).sum(1) / v[:, 4] / 2; np.savetxt(out / "surface_flow.csv", v, delimiter=",", fmt=["%d"] + ["%.9g"] * (v.shape[1] - 1), header=q["head"].strip(), comments=""); (out / "run.cfg").write_text(q["cfg"])
+        v = q["v"].copy(); N = q["N"]
+        if r["aircraft"] == "Oblique" and float(r["sweep_deg"]) != 60: v[:, 1:4] = turned(q, float(r["sweep_deg"])); Y = v[:, 1:4][q["tri"]]; M = np.cross(Y[:, 1] - Y[:, 0], Y[:, 2] - Y[:, 0]) / 2; N = M * np.sign((np.cross(*(lambda Z: (Z[:, 1] - Z[:, 0], Z[:, 2] - Z[:, 0]))(q["v"][:, 1:4][q["tri"]])) * q["N"]).sum())
+        F = -cp[q["tri"]].mean(1)[:, None] * N; area = 74.32; t = math.radians(a); f = F.sum(0) / area; s.update(CL=float(f[2] * math.cos(t) - f[0] * math.sin(t)), CD=float(f[0] * math.cos(t) + f[2] * math.sin(t)), CY=float(f[1]))
+        v[:, 8] = (cp * 0.5 + air(m)) / 0.4 + (v[:, 5:8] ** 2).sum(1) / v[:, 4] / 2; np.savetxt(out / "surface_flow.csv", v, delimiter=",", fmt=["%d"] + ["%.9g"] * (v.shape[1] - 1), header=q["head"].strip(), comments=""); (out / "run.cfg").write_text(q["cfg"])
         if rans: s["CD"] += 0.004 + 0.0002 * (r["aircraft"] == "Oblique"); vtk(out, v, q["tri"])
     (out / "summary.json").write_text(json.dumps(s, indent=1)); n += 1
 print(n, "made-up runs written to", dst)

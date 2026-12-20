@@ -100,9 +100,10 @@ for a, beta in ((0, 0), (2, 0), (2, 2)):
 add("P", "ONERA", "ONERA_M6", "RANS", "rans", o["mach"], "", o["alpha_deg"]); write("pilot_runs.csv"); rows = main_rows
 
 if __name__ == "__main__":
-    sp = E["measured_speed"]; (s0, s1), (n0, n1) = sp["seconds_per_step_per_million_cells"], sp["steps"]; new = [r for r in rows if not r["copy"]]
+    sp = E["measured_speed"]; (s0, s1), (n0, n1) = sp["seconds_per_step_per_million_cells"], sp["steps"]; new = [r for r in rows if not r["copy"]]; real = sp["cells_millions_for_time"]
+    hours = lambda pick, sec, steps: sum(float(real.get(f"{r['aircraft']}_{r['mesh']}", r["cells_millions"])) * sec * steps / 3600 + sp["minutes_around_each_run"] / 60 for r in pick)      # real mesh sizes where they are known
     for st in dict.fromkeys(r["first_needed"] for r in rows):
-        pc = [r for r in new if r["first_needed"] == st and r["computer"] == "PC"]; aws = [r for r in new if r["first_needed"] == st and r["computer"] == "AWS"]; c = sum(r["cells_millions"] for r in pc) / 3600
-        print(f"Stage {st:4s} PC {len(pc):3d} runs, {c * s0 * n0:6.1f} to {c * s1 * n1:6.1f} h   AWS {len(aws):2d} runs")
-    pc = [r for r in new if r["computer"] == "PC"]; c = sum(r["cells_millions"] for r in pc) / 3600 / 24; euler = sum(r["solver"] == "Euler" for r in rows)
-    print(f"TOTAL {len(rows)} rows ({euler} Euler, {len(rows) - euler} RANS): {len(rows) - len(new)} copies, {len(pc)} PC runs ({c * s0 * n0:.0f} to {c * s1 * n1:.0f} days without stopping), {len(new) - len(pc)} AWS runs")
+        pc = [r for r in new if r["first_needed"] == st and r["computer"] == "PC"]; aws = [r for r in new if r["first_needed"] == st and r["computer"] == "AWS"]
+        print(f"Stage {st:4s} PC {len(pc):3d} runs, {hours(pc, s0, n0):6.1f} to {hours(pc, s1, n1):6.1f} h   AWS {len(aws):2d} runs")
+    pc = [r for r in new if r["computer"] == "PC"]; euler = sum(r["solver"] == "Euler" for r in rows)
+    print(f"TOTAL {len(rows)} rows ({euler} Euler, {len(rows) - euler} RANS): {len(rows) - len(new)} copies, {len(pc)} PC runs ({hours(pc, s0, n0) / 24:.0f} to {hours(pc, s1, n1) / 24:.0f} days without stopping), {len(new) - len(pc)} AWS runs")

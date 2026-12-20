@@ -37,7 +37,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 | 7 | Uncertainty | Confidence in the fuel difference | RCAIDE, Python | 0 | 0 | 0 |
 | **Total** | | | | **408** | **29** | **437** (415 Euler, 22 RANS) |
 
-- 8 of the PC runs are copies of earlier ones, so 400 fly. Estimated PC time is 21 to 35 days without stopping. It comes from measured speeds: 4.0 to 4.75 seconds per step for every million cells, and 390 to 540 steps per run.
+- 8 of the PC runs are copies of earlier ones, so 400 fly. Estimated PC time is 27 to 45 days without stopping, plus about 1 day to build the meshes. It comes from measured mesh sizes and speeds: 4.0 to 4.75 seconds per step for every million cells, and 390 to 540 steps per run.
 - AWS time is not measured yet. Stage 0B measures it before anything expensive starts.
 
 ## Words used
@@ -137,12 +137,12 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 | Mesh | ONERA M6 | F-8 model | C608, both versions | Used for |
 |---|---|---|---|---|
 | Target: coarse | 0.20 million cells (measured 0.204) | 1.0 million (0.931) | 1.3 million (original 1.06, oblique 1.26 to 1.49) | Mesh error, setup checks |
-| **Target: medium** | 0.55 million (0.523) | 2.7 million | **3.0 million (original 2.55, oblique not built yet)** | **Low resolution** |
-| Target: fine | 1.50 million (1.380) | 7.4 million | 7.2 million | Mesh error |
+| **Target: medium** | 0.55 million (0.523) | 2.7 million | **3.3 million (original 2.55, oblique 3.95)** | **Low resolution** |
+| Target: fine | 1.50 million (1.380) | 7.4 million | 7.9 million | Mesh error |
 | Target: extra-fine | 3.75 million | – | – | Mesh error |
 | Boundary layer | 2.37 million cells, 1.08 million points | Medium skin, not built yet. On the coarse skin: 8.08 million cells, 3.53 million points | Medium skin, not built yet. On the coarse skin: 4.3 million points | **High resolution** |
 
-- Memory: about 2.5 GB for each million cells without friction, and 7.4 GB for each million points with friction.
+- Memory: about 2.5 GB for each million cells without friction (9.3 GB for the medium oblique mesh), and 7.4 GB for each million points with friction.
 - Gmsh decides the real cell count. Each mesh report records it.
 - Two thin places on the C608's nozzle get smaller cells: 14 mm at the bypass slot and 25 mm at the nozzle lip.
 - **Boundary-layer meshes:** the triangles of the medium skin, plus up to 45 thin layers. The first layer is thin enough for y+ = 1. Each layer is at most 1.25 times as thick as the last. The rest of the air is filled with ordinary cells.

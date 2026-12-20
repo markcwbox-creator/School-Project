@@ -54,6 +54,8 @@ All C608 runs made before 18 December 2026, 21:20 are **void**. Some walls insid
 | Bank caused by a pitch command (limit 10%) | 0.3%, PASS | **69%, FAIL** |
 | Every other control rule | PASS | PASS, except the 2° pitch command, which reached 2.25°, **FAIL** |
 
+**Correction, 20 December.** The balance and control numbers in this table used a script that counted part of the left tail as left aileron. With the corrected script and the 250 kg pivot included, the same two runs give: largest control movement 32% of the limit (pass), bank caused by a pitch command **45%** (still fails the 10% limit), and the smallest gain margin with wrong estimates 2.1 dB (fails the 3 dB limit). Still preliminary: coarse mesh, unfinished runs.
+
 **What this may mean.** With the engine sized so the original uses 85% of its thrust, an aircraft with 35% more drag could not hold Mach 1.40. If AWS shows the same, the oblique wing would be marked SPEED LIMITED and the goal would not be met. Most of the planned wings, finer meshes and friction runs are still untested, so this is a warning and not a result. With its pivot weight, the oblique aircraft needs slightly more than +2°, which was not tested here. AWS tests +4°.
 
 ### Plain wing against shaped wing (19 December 2026)
