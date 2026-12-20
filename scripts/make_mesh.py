@@ -7,7 +7,7 @@ Going from coarse to medium to fine multiplies EVERY cell size by 1/1.4, which t
 method (GCI) requires. Writes meshes/<name>.su2 (too big for GitHub) and meshes/<name>.json.
 A mesh that fails a check is not written.
 """
-import argparse, csv, json, sys
+import argparse, csv, json, math, sys
 from pathlib import Path
 import gmsh
 import numpy as np
@@ -50,7 +50,25 @@ def enclosed_volume(faces):
     return float(abs(np.einsum("ij,ij->i", P[q[:, 0]], np.cross(P[q[:, 1]], P[q[:, 2]])).sum() / 6))
 
 
-def build(row, test_factor=None):
+def knife_edges(skin, sharper_than=20.0, longer_than=0.1):
+    """Lines where two skin panels meet at less than 20 degrees, like the back edge of a wing. Found from the shape itself, so every wing gets the same rule."""
+    out = []
+    for c in sorted({abs(c) for _, c in gmsh.model.getBoundary([(2, t) for t in skin], combined=False, oriented=False)}):
+        panels = [t for t in gmsh.model.getAdjacencies(1, c)[0] if t in skin]; length = occ.getMass(1, c)
+        if len(panels) != 2 or length < longer_than: continue
+        (lo,), (hi,) = gmsh.model.getParametrizationBounds(1, c); angles = []
+        for share in (0.3, 0.5, 0.7):
+            u = lo + share * (hi - lo); p = np.array(gmsh.model.getValue(1, c, [u])); along = np.array(gmsh.model.getDerivative(1, c, [u])); along /= np.linalg.norm(along); into = []
+            for t in panels:
+                q = np.cross(np.array(gmsh.model.getNormal(t, gmsh.model.getParametrization(2, t, p))), along); step = 1e-3 * length
+                def off(x): near = gmsh.model.getClosestPoint(2, t, x)[0]; return np.linalg.norm(near - x) if gmsh.model.isInside(2, t, near) else 9.0
+                into.append(q if off(p + step * q) < off(p - step * q) else -q)
+            angles.append(math.degrees(math.acos(float(np.clip(into[0] @ into[1], -1, 1)))))
+        if np.median(angles) < sharper_than: out.append(c)
+    return out
+
+
+def build(row, test_factor=None, knife=None):
     make, key = SHAPE[row["aircraft"]]; level = row["mesh"]
     gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0); gmsh.option.setString("Geometry.OCCTargetUnit", "M")
     number = lambda k: float(row[k]) if row[k] != "" else 0.0
@@ -82,12 +100,14 @@ def build(row, test_factor=None):
 
     # ---- cell sizes
     s, field, fields = body["sizes"], gmsh.model.mesh.field, []
-    def grow(kind, tags, size, samples):
+    def grow(kind, tags, size, samples, g=s["growth"]):
         d = field.add("Distance"); field.setNumbers(d, kind, tags); field.setNumber(d, "Sampling", samples)
-        m = field.add("MathEval"); field.setString(m, "F", f"{f} * ({size} + {s['growth']} * F{d})"); fields.append(m)
+        m = field.add("MathEval"); field.setString(m, "F", f"{f} * ({size} + {g} * F{d})"); fields.append(m)
     grow("SurfacesList", skin, s["surface"], 120 if len(skin) < 10 else 30)
     if "edge" in s:
         grow("CurvesList", sorted({c for _, c in gmsh.model.getBoundary([(2, t) for t in skin], combined=False, oriented=False)}), s["edge"], 400)
+    sharp, knife = knife_edges(skin), knife or s.get("knife_edge")
+    if knife and sharp: grow("CurvesList", sharp, knife, 1000, s["edge_growth"])
     if "BYPASS_EXHAUST" in groups:                      # two thin places on the C608's nozzle need their own fine patches
         for size, x0, x1, y, z0, z1 in ((0.014, 26.95, 27.25, 0.5, -0.76, -0.58),      # the 3 cm bypass slot
                                         (0.025, 27.15, 27.70, 0.55, -0.65, -0.25)):    # the nozzle lip, where one bad cell stopped SU2 from finishing
@@ -119,7 +139,7 @@ def build(row, test_factor=None):
     pct = lambda a, b: round((a / b - 1) * 100, 3)
     name = mesh_name(row) + ("_TEST" if test_factor else "")
     own = [t for t in skin if t not in special]             # skin that counts as the aircraft (no duct or engine faces)
-    report = dict(mesh=name, aircraft_skin_m2=round(sum(occ.getMass(2, t) for t in own), 5), size_factor=round(f, 4), cells=n, target_cells=int(target), off_target_pct=pct(n, target), skin_triangles=len(q),
+    report = dict(mesh=name, knife_edges_m=round(sum(occ.getMass(1, c) for c in sharp), 3), knife_edge_cell_mm=round(1000 * f * knife, 3) if knife else None, aircraft_skin_m2=round(sum(occ.getMass(2, t) for t in own), 5), size_factor=round(f, 4), cells=n, target_cells=int(target), off_target_pct=pct(n, target), skin_triangles=len(q),
                   skin_area_m2=round(area, 5), area_error_pct=pct(area, cad_area), volume_m3=round(volume, 6), volume_error_pct=pct(volume, reference),
                   worst_cell_quality=round(float(quality.min()), 4), inverted_cells=int((quality <= 0).sum()),
                   poor_cells_pct=round(float((quality < 0.1).mean() * 100), 4), faces={k: len(v) for k, v in groups.items() if v}, **body.get("info", {}))
@@ -139,6 +159,6 @@ def build(row, test_factor=None):
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("--run", required=True); a.add_argument("--mesh", help="coarse, medium or fine: overrides the level in the run list"); a.add_argument("--size-factor", type=float); args = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("--run", required=True); a.add_argument("--mesh", help="coarse, medium or fine: overrides the level in the run list"); a.add_argument("--size-factor", type=float); a.add_argument("--knife", type=float, help="test only: cell size at sharp back edges in metres, medium mesh"); args = a.parse_args()
     rows = {r["run_id"]: r for f in ("experiment_matrix", "pilot_runs", "swap_runs") if (ROOT / f"runs/planned/{f}.csv").exists() for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8"))}
-    sys.exit(0 if build(with_winner(dict(rows[args.run], mesh=args.mesh or rows[args.run]["mesh"])), args.size_factor) else 1)
+    sys.exit(0 if build(with_winner(dict(rows[args.run], mesh=args.mesh or rows[args.run]["mesh"])), args.size_factor, args.knife) else 1)

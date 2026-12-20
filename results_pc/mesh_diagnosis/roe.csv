@@ -1,0 +1,2 @@
+mesh,angle_deg,steps,CL,CD,density_error_drop,note
+zero1,0,1478,0.004573992683,0.0007817387308,-3.26850918,"stopped by hand: lift and drag steady to 4 digits, density error stuck at 3.2 orders"

@@ -26,6 +26,38 @@ These runs were done on 17 and 18 December 2026 on an 8-core laptop, mostly on c
 
 The results scatter by 3.4% (lift) and 5.8% (drag) and do not settle toward one value. The paper says that this method can become too large when the scatter is as big as the changes (p. 125), and names meshes that are not exact copies of each other in shape as a main cause (p. 106). So the real error may be smaller, but it cannot be shown to be small yet. These runs used the older, looser finishing limit.
 
+### Why the ONERA meshes disagreed (design tests, 20 December)
+
+These are short tests for writing the procedure. They are not study data. Each changes one thing. All numbers are in `results_pc/mesh_diagnosis/summary.csv`.
+
+| Test on the coarse wing | Lift | Drag | What it shows |
+|---|---|---|---|
+| Three times the same size, points placed differently | 0.2848, 0.2859, 0.2870 | 0.0107 to 0.0108 | Chance alone moves lift by 0.8% |
+| At 0°, where lift must be 0 | 0.0039, 0.0050 | −0.0006 | False lift, and impossible negative drag |
+| At 0°, back-edge cells 4 times smaller | 0.0007 | +0.0020 | The back edge causes most of it |
+| At 0°, both edges 4 times smaller | 0.0020 | +0.0015 | Better than before, not perfect |
+| At 0°, top and bottom triangles made identical | 0.0038 | −0.0007 | Matching triangles do not help. This guess was wrong |
+| At 0°, SU2's Roe scheme instead of JST | 0.0046 | +0.0008 | The flow formula is not the cause (run stopped by hand, density error stuck) |
+| Both edges 4 times smaller, but cells grow faster away from them (0.3 or 0.5 instead of 0.18) | 0.278, 0.281 | 0.0135, 0.0168 | Fast growth makes drag much worse |
+
+Total pressure lost at the nose, where almost none should be lost: 2.6% with the old edge cells, 0.4% with cells 4 times smaller, 0.1% with cells 8 times smaller.
+
+NASA saw the same problem on another wing section: resolution near a sharp back edge was "the major factor affecting accuracy and convergence" (Diskin et al., 2015, abstract), and lift first rose and then fell on finer meshes.
+
+**Result with edge cells 4 times smaller, four meshes, method of Eça and Hoekstra (2014):**
+
+| Cells | Lift | Drag |
+|---|---|---|
+| 313,877 | 0.2843 | 0.01272 |
+| 536,852 | 0.2882 | 0.01241 |
+| 826,401 | 0.2858 | 0.01184 |
+| 1,390,612 | 0.2880 | 0.01161 |
+| **Uncertainty of the finest (95%)** | **4.6%, limit 2%: FAIL** | **35%, limit 5%: FAIL** |
+
+Lift scatter fell from 3.4% to 1.3%. Drag no longer jumps, but it keeps falling as cells get smaller, with a low order of 0.64. So the edges were one cause, and the size of the cells around the wing is another. **The mesh rule is not finished.**
+
+**On the C608:** the oblique wing has about 20 m of sharp back edge, with cells of about 40 mm on the medium mesh. The original's back edges are slightly blunt and already had 11 mm cells on the coarse mesh. That is unequal treatment. A rule that finds every sharp edge is now in `make_mesh.py`, but it is off until its size is decided. With 11 mm cells, the coarse oblique mesh grows from 1.49 to 3.55 million cells.
+
 **Old method (Celik et al., 2008), replaced.** **The mesh-error rule FAILED:** 19% for lift (limit 2%) and 13% for drag (limit 5%). Lift goes down and then up as the mesh gets finer, so the method cannot estimate the error properly. The actual spread between the three meshes is 2.4% for lift and 2.3% for drag. The cause is the shock wave: it becomes sharper and moves backward on each finer mesh, from about 53% to 55.5% of the chord at mid-span. The three meshes are therefore still too coarse for this test. The extra-fine mesh was added to the experiment because of this.
 
 ### F-8 oblique-wing aircraft (Stage 2 method)

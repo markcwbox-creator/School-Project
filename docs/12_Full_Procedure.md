@@ -123,6 +123,8 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 
 ## Exact settings for every flow run
 
+==**Not final (D16):** design tests on 20 December showed that cells at the sharp back edges of the wings are too big. The sizes, cell counts and times below will change.==
+
 **Resolution.** Every cell size below is multiplied by 1.4 for the coarse mesh, 1.2 for between, 1 for medium, 1 ÷ 1.4 for fine and 1 ÷ 1.96 for extra-fine. Both C608 versions use the same numbers.
 
 | Setting (medium mesh) | ONERA M6 | F-8 model | C608, both versions |
@@ -202,7 +204,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 6. **If it fails:** if finer meshes get closer to the tunnel, use a finer mesh. If not, check the settings. Repeat before Stage 2.
 7. **Saved:** `results/validation/onera_m6`, `results/friction_runs`.
 
-- **Sources:** Schmitt & Charpin (1979); Eça & Hoekstra (2014)
+- **Sources:** Schmitt & Charpin (1979); Eça & Hoekstra (2014); Diskin et al. (2015)
 
 ## Stage 2: Validate on the F-8 oblique-wing aircraft
 
@@ -663,6 +665,8 @@ Clark, J. A., & contributors. (n.d.). *Pillow* (Version 12.2.0) [Computer softwa
 Clarke, M. A., Guidotti, M., Sankalp Shekar, S., Molloy, A., Boggan, C., & Guerrero, Y. N. (2026). RCAIDE: A multidisciplinary analysis toolbox for aircraft design and flight simulation. *Aerospace Science and Technology, 177*, Article 112328. https://doi.org/10.1016/j.ast.2026.112328
 
 Docker, Inc. (n.d.). *Docker Engine* [Computer software]. https://docs.docker.com/engine/
+
+Diskin, B., Thomas, J. L., Rumsey, C. L., & Schwöppe, A. (2015, January 5–9). *Grid convergence for turbulent flows* (AIAA Paper 2015-1746) [Conference paper]. 53rd AIAA Aerospace Sciences Meeting, Kissimmee, FL, United States. https://doi.org/10.2514/6.2015-1746
 
 Eça, L., & Hoekstra, M. (2014). A procedure for the estimation of the numerical uncertainty of CFD calculations based on grid refinement studies. *Journal of Computational Physics, 262*, 104–130. https://doi.org/10.1016/j.jcp.2014.01.006
 

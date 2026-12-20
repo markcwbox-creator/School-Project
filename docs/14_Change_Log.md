@@ -10,6 +10,10 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-20 15:01 | note | The user confirmed that this is the design stage. No study runs are started. Design tests are not study data | Said by the user on 20 December |  |
+| 2026-12-20 15:01 | change | make_mesh.py can find sharp back edges by itself and give them smaller cells. Off until the size is decided | Same rule for every wing | With 11 mm cells the coarse oblique mesh has 3.55 million cells instead of 1.49 |
+| 2026-12-20 15:01 | test | Two guesses tested and rejected: matching top and bottom triangles (false lift stays 0.0038) and the Roe scheme (0.0046) | Looking for the cause | SU2's official settings stay |
+| 2026-12-20 15:01 | test | ONERA wing with edge cells 4 times smaller, four meshes: uncertainty 4.6% lift and 35% drag. Still FAIL. Lift scatter fell from 3.4% to 1.3%; drag falls steadily with smaller cells (order 0.64) | Trying to repair the mesh rule | Edges were one cause, not the only one. Open decision D16 |
 | 2026-12-20 13:13 | error | The oblique C608's back edge has cells of about 40 mm (medium mesh), the original's about 11 mm (coarse mesh) | Found while looking for the cause. The mesh rule only refined curved places, and a sharp back edge is not curved | Earlier preliminary C608 numbers used these meshes. Must be fixed before Stage 2B |
 | 2026-12-20 13:13 | test | ONERA wing at 0 degrees, where lift must be zero: lift 0.0039 and 0.0050, drag slightly negative. With cells 4 times smaller at the back edge: lift 0.0007, drag positive | Looking for the cause of the jumping mesh results | Cause: edge cells too big, and uneven triangles at the back edge |
 | 2026-12-20 13:13 | change | New script swap_speed.py: if the low resolution fails at a speed, both aircraft are flown at high resolution there. Used by the run, table, wing-choice and gate scripts | The user asked for a way to swap in high-resolution runs | 16 checks with made-up results pass. Not tested with real runs |
@@ -117,6 +121,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-20 13:16:17 | [c63cf4b](https://github.com/markcwbox-creator/School-Project/commit/c63cf4bc0f19e655f3c045c36df709f528d02164143338a35ed940a6623f7315) | Swap in high-resolution runs after a failed check; find the cause of the mesh scatter | 50 files, 3417 insertions, 21 deletions |
 | 2026-12-20 00:39:22 | [a94a493](https://github.com/markcwbox-creator/School-Project/commit/a94a49340801ba5a9f56c2786416c66b0fa8e7e515a474b1ec080fb17059d921) | Mesh error with Eca and Hoekstra (2014), a fourth mesh level, first real result | 35 files, 926 insertions, 131 deletions |
 | 2026-12-20 00:24:11 | [5a1f7ae](https://github.com/markcwbox-creator/School-Project/commit/5a1f7ae3dc04cfddcb5dda2a03bf42bf4f68404f13a9a2f3d2db235fe0c0ea4b) | Fix aileron search on long swept wings, real time plan, rehearsal fix | 19 files, 625 insertions, 415 deletions |
 | 2026-12-19 23:25:57 | [b1eb9a6](https://github.com/markcwbox-creator/School-Project/commit/b1eb9a68661fe8834ea1c65ae7919dcfefb8c4e0ed1cae79d0021d99b00cc5df) | Restructure: validate, qualify low against high resolution, then full matrix on the PC | 46 files, 2132 insertions, 1075 deletions |
