@@ -22,11 +22,12 @@ This page is for you, not part of the procedure. It lists every method, formula 
 
 | Item | What the code does | Source | Status |
 |---|---|---|---|
+| Size step between mesh levels | Cells × about 2.7 (cell size × 1.4), plus the extra "between" level | Same guidelines (DPW-4 items 2c to 2e): about 3 times the cells between levels, same family (same stretching, same layout) | **Close to the guideline.** The extra level is needed by Eça and Hoekstra (2014), who ask for 4 or more meshes |
 | Refinement between levels | Every cell size × 1/1.4 | Celik et al. (2008), p. 3: refinement ratio "greater than 1.3" | **Verified**. Real ratios from cell counts: ONERA 1.37 and 1.38, C608 1.34 |
-| Cell sizes | Size at the skin plus growth with distance; extra patches at the C608 nozzle | None | **No source** (normal practice, but my numbers) |
+| Cell sizes | Size at the skin plus growth with distance; extra patches at the C608 nozzle | NASA-hosted workshop gridding guidelines (DPW-4, 2008, item 2h; HiLiftPW-1, 2009, item g): cells along the front and back edges of a wing about 0.1% of the local chord on the medium mesh, spanwise about 0.1% of the half-span at root and tip | **Does not meet the guideline.** Our edges: ONERA 0.5% of chord, oblique C608 about 2%. Design tests on 20 December agree that this matters (doc 15). Decision D16 |
 | Cell-count targets | 1.5 / 4.1 / 11.2 million for the C608 | None. Set before the size rules were final | **No source**, and wrong by 29 to 38% on the C608 original |
 | Mesh pass limits | Count within 10% (35% C608), area and volume 0.5%, under 0.1% poor cells, left-right 0.1% | None | **No source** |
-| Outer boundary | Sphere of 20 body lengths | None | **No source** |
+| Outer boundary | Sphere of 20 body lengths (ONERA: 20 root chords) | Same guidelines (DPW-4 item 2g, HiLiftPW-1 item f): about 100 reference chords | **Does not meet the guideline.** Part of D16 |
 | Friction (RANS) meshes | Thin layers grown by a script I wrote (`make_friction_mesh.py`) | None. Gmsh itself has a boundary-layer feature | **Non-standard**: a custom mesher you would have to defend |
 | First layer for y+ = 1 | Flat-plate friction estimate | Normal practice | **Check first** (source not yet read) |
 | Mesh-error method | Least-squares fits through 4 or more meshes (`mesh_error.py`) | Eça & Hoekstra (2014), Appendix A and B, pp. 125 to 128 | **Verified** on 20 December. Replaces Celik et al. (2008) |

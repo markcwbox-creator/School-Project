@@ -149,3 +149,17 @@ Celik et al. (2008), p. 4, Step 3: "Negative values of ε32/ε21 < 0 are an indi
 - Graham, Jones & Boltz (1973): https://ntrs.nasa.gov/citations/19730024193
 - Van der Velden & Kroo: https://ntrs.nasa.gov/citations/19900019224
 - Jones & Nisbet: https://ntrs.nasa.gov/citations/19770047158
+
+## Meshing guidelines (read 20 December, not kept in this repository)
+
+Both pages are hosted by NASA Langley for AIAA workshops. The NASA addresses did not open, so the Internet Archive copies were read. SHA-256 of what was read: Drag Prediction Workshop 4 page `a0d5d516e230713ecd0f8685aba19faab40b9e53aa694204630172d09196be81` (archive of 1 June 2025); High Lift Workshop 1 PDF `06e0f9aa1b96a0e31f53721a5ed816c5452480709d8262dab224d572a76ef132` (archive of 2 June 2025).
+
+| Rule | DPW-4 (3 November 2008) | HiLiftPW-1 (11 June 2009) |
+|---|---|---|
+| Cells along the front and back edges, medium mesh | Item 2h(i): about 0.1% of local chord | Item g1: about 0.1% of local chord |
+| Spanwise cells at root and tip | Items 2h(ii, iii): about 0.1% of local half-span | Items g2, g3: the same |
+| Cells across a blunt back edge | Item 2j: at least 8, 12, 16, 24 (coarse to extra-fine) | Item i: at least 4, 6, 9, 14 |
+| Cells between levels | Item 2c: about 3 times | Item c: about 3 times |
+| Same family on every level | Item 2e | Item d |
+| Outer boundary | Item 2g: about 100 reference chords | Item f: the same |
+| First layer and growth in the boundary layer | Items 2a, 2f: y+ about 1 on coarse, growth below 1.25 | Items a, e1: the same |

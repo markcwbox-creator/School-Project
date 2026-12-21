@@ -10,6 +10,9 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-20 19:03 | source | NASA-hosted gridding guidelines (Drag Prediction Workshop 4, High Lift Workshop 1) read through the Internet Archive. Edge cells about 0.1% of chord, outer boundary about 100 chords, about 3 times the cells between levels | Published meshing rules for D16 | Our meshes do not meet the edge or outer-boundary guideline |
+| 2026-12-20 19:03 | change | Document 17 retired to docs/superseded. Document 12 holds everything it explained | It described an older plan; keeping two versions risked contradictions | User asked for out-of-date pages to be fixed |
+| 2026-12-20 19:03 | change | aws/README.md rewritten for the current plan: AWS does only the 29 high-resolution runs, stages 0, 0B, 1, 2, 2B, 5, plus the swap | It still described the old plan with 401 AWS runs and Stage 3B | User asked for out-of-date pages to be fixed |
 | 2026-12-20 16:30 | test | Oblique C608 coarse, Mach 1.40, +2 deg, back-edge cells 11 mm instead of about 40 to 60 mm: lift +2.0%, drag +6.9%, cells 1.49 to 3.55 million | Does the edge problem matter on the study's own aircraft? | Yes. It is larger than the 5% gap limit. Part of decision D16 |
 | 2026-12-20 15:01 | note | The user confirmed that this is the design stage. No study runs are started. Design tests are not study data | Said by the user on 20 December |  |
 | 2026-12-20 15:01 | change | make_mesh.py can find sharp back edges by itself and give them smaller cells. Off until the size is decided | Same rule for every wing | With 11 mm cells the coarse oblique mesh has 3.55 million cells instead of 1.49 |
@@ -122,6 +125,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-20 16:31:33 | [f0ac771](https://github.com/markcwbox-creator/School-Project/commit/f0ac77120a92916f9158d2cafb69ed36dbadc77268409978608a17a8ef6e6112) | Design test: back-edge cells change the oblique C608's drag by 7% | 8 files, 602 insertions |
 | 2026-12-20 15:03:53 | [ed0ec5f](https://github.com/markcwbox-creator/School-Project/commit/ed0ec5fe07cb88bc85d96fcbf2963a188da52c5df8baffbfc08fdf1437f69471) | Mesh design tests: edges were one cause, drag still depends on cell size; open decision D16 | 43 files, 4776 insertions, 27 deletions |
 | 2026-12-20 13:16:17 | [c63cf4b](https://github.com/markcwbox-creator/School-Project/commit/c63cf4bc0f19e655f3c045c36df709f528d02164143338a35ed940a6623f7315) | Swap in high-resolution runs after a failed check; find the cause of the mesh scatter | 50 files, 3417 insertions, 21 deletions |
 | 2026-12-20 00:39:22 | [a94a493](https://github.com/markcwbox-creator/School-Project/commit/a94a49340801ba5a9f56c2786416c66b0fa8e7e515a474b1ec080fb17059d921) | Mesh error with Eca and Hoekstra (2014), a fourth mesh level, first real result | 35 files, 926 insertions, 131 deletions |

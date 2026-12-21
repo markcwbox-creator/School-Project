@@ -11,7 +11,6 @@ Tests whether an oblique wing makes NASA's C608 (the X-59 design) burn measurabl
 | [docs/16_Your_Decisions.md](docs/16_Your_Decisions.md) | Choices that are still open |
 | [docs/18_Evidence.md](docs/18_Evidence.md) | Page, paragraph and quote behind each cited number |
 | [docs/07_Materials_List.md](docs/07_Materials_List.md) | **Materials**, ready to paste ([web page](docs/print/Materials.html)) |
-| [docs/17_Detailed_Method.md](docs/17_Detailed_Method.md) | Detailed explanations behind the procedure |
 | [docs/14_Change_Log.md](docs/14_Change_Log.md) | **Change log:** every change with its date, time, reason and the results it affects, mistakes included |
 | [docs/13_Before_You_Start.md](docs/13_Before_You_Start.md) | What works, what does not, and decisions still open |
 | [docs/15_Preliminary_Tests.md](docs/15_Preliminary_Tests.md) | Tests on the personal computer. They are not results |

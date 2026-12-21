@@ -123,7 +123,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 
 ## Exact settings for every flow run
 
-==**Not final (D16):** design tests on 20 December showed that cells at the sharp back edges of the wings are too big. The sizes, cell counts and times below will change.==
+==**Not final (D16):** design tests on 20 December showed that cells at the sharp back edges of the wings are too big. Published guidelines ask for about 0.1% of the local chord at the front and back edges, and an outer boundary about 100 chords away (AIAA CFD Drag Prediction Workshop, 2008; AIAA CFD High Lift Prediction Workshop, 2009). The sizes, cell counts and times below will change.==
 
 **Resolution.** Every cell size below is multiplied by 1.4 for the coarse mesh, 1.2 for between, 1 for medium, 1 ÷ 1.4 for fine and 1 ÷ 1.96 for extra-fine. Both C608 versions use the same numbers.
 
@@ -204,7 +204,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 6. **If it fails:** if finer meshes get closer to the tunnel, use a finer mesh. If not, check the settings. Repeat before Stage 2.
 7. **Saved:** `results/validation/onera_m6`, `results/friction_runs`.
 
-- **Sources:** Schmitt & Charpin (1979); Eça & Hoekstra (2014); Diskin et al. (2015)
+- **Sources:** Schmitt & Charpin (1979); Eça & Hoekstra (2014); Diskin et al. (2015); AIAA CFD Drag Prediction Workshop (2008); AIAA CFD High Lift Prediction Workshop (2009)
 
 ## Stage 2: Validate on the F-8 oblique-wing aircraft
 
@@ -233,7 +233,9 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 
 6. **Saved:** `results/validation/f8_owra`, `results/friction_runs`.
 
-- **Sources:** Kennelly et al. (1999); Loftin (1948); Hopkins (1972); Mason (n.d.)
+- **Sources:** AIAA CFD High Lift Prediction Workshop. (2009, June 11). *1st AIAA CFD High Lift Prediction Workshop: Gridding guidelines*. NASA Langley Research Center. Retrieved December 20, 2026, from the Internet Archive copy of 2 June 2025: https://web.archive.org/web/20250602171805/https://hiliftpw.larc.nasa.gov/Workshop1/GriddingGuidelinesHiLiftPW1-11JUN09.pdf
+
+Kennelly et al. (1999); Loftin (1948); Hopkins (1972); Mason (n.d.)
 
 # Part B: Qualify the low resolution on the C608
 
@@ -665,6 +667,8 @@ Clark, J. A., & contributors. (n.d.). *Pillow* (Version 12.2.0) [Computer softwa
 Clarke, M. A., Guidotti, M., Sankalp Shekar, S., Molloy, A., Boggan, C., & Guerrero, Y. N. (2026). RCAIDE: A multidisciplinary analysis toolbox for aircraft design and flight simulation. *Aerospace Science and Technology, 177*, Article 112328. https://doi.org/10.1016/j.ast.2026.112328
 
 Docker, Inc. (n.d.). *Docker Engine* [Computer software]. https://docs.docker.com/engine/
+
+AIAA CFD Drag Prediction Workshop. (2008, November 3). *4th AIAA CFD Drag Prediction Workshop: Gridding guidelines*. NASA Langley Research Center. Retrieved December 20, 2026, from the Internet Archive copy of 1 June 2025: https://web.archive.org/web/20250601025014/https://aiaa-dpw.larc.nasa.gov/Workshop4/gridding_guidelines_4.html
 
 Diskin, B., Thomas, J. L., Rumsey, C. L., & Schwöppe, A. (2015, January 5–9). *Grid convergence for turbulent flows* (AIAA Paper 2015-1746) [Conference paper]. 53rd AIAA Aerospace Sciences Meeting, Kissimmee, FL, United States. https://doi.org/10.2514/6.2015-1746
 
