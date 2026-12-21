@@ -44,7 +44,7 @@
   "mesh_rule": {
     "_decided": "D16, decided by the user on 20 December: follow the gridding guidelines NASA hosted for the AIAA Drag Prediction Workshop 4 (2008) and High Lift Prediction Workshop 1 (2009).",
     "edge_fraction": 0.001,
-    "_edge_why": "Medium mesh: cells along the front and back edges about 0.1% of the local chord, and spanwise at the root and tip about 0.1% of the semispan (DPW-4 guideline items on leading/trailing-edge and root/tip spacing). Applied to every edge line of the skin, with the smaller of 0.1% of the wing's mean chord and 0.1% of its semispan. The mean chord stands in for the local chord, so one number serves the whole wing (simplification).",
+    "_edge_why": "Medium mesh: cells along the main wing's front and back edges about 0.1% of the local chord, and at its root and tips about 0.1% of the semispan (DPW-4 guidelines). Applied to the wing's outline lines only: sharp edges, joins with the body, post or symmetry plane, and lines where the skin faces sideways or forward (wing_outline in scripts/make_mesh.py). Size = 0.1% of the smaller of mean chord and semispan (simplification: one number per wing). The tails, body and engine keep the general sizes, the same for both aircraft. The first version used every skin line of the aircraft and its test mesh never finished (21 December).",
     "farfield_chords": 100,
     "_farfield_why": "Outer boundary about 100 reference chords away (DPW-4). Never closer than before. Both C608 versions use the original's mean chord, so they share one boundary.",
     "wing": {

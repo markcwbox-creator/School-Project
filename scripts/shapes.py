@@ -145,15 +145,31 @@ def f8(sweep=0.0, **_):
         parts += tail((43.432, 0, -0.421, 9.396, (0, 1)), (43.432 + 9.434 * math.tan(math.radians(50.0)), s * 9.434, -0.421 + rise, 1.388, (0, 1)))
     wing, _, _ = oblique_wing(INCH, INCH, 0.40)
     swing(wing, sweep, 7.894, 5.0)                                     # the model's tilted pivot axis
-    occ.translate(wing, 31.783 * INCH, 0, 3.536 * INCH)
+    occ.translate(wing, 31.783 * INCH, 0, 3.536 * INCH); wing_box = occ.getBoundingBox(*wing[0])
     post = [(3, occ.addCylinder(31.783 * INCH, 0, 2.0 * INCH, 0, 0, 1.4 * INCH, 0.48 * INCH))]
     size = DESIGN["mesh_sizes_medium_m"]["F8_OWRA"]
     def faces(tags):                                                   # flat rear end: the tunnel's drag assumes outside air pressure there, so it is not counted
         return {t: "BASE" for t in tags if gmsh.model.getType(2, t) == "Plane" and abs(occ.getCenterOfMass(2, t)[0] - 55.677 * INCH) < 1e-3}
-    return dict(solid=one(parts + post + wing), half=False, faces=faces, centre=(28 * INCH, 0, 0), far=20 * 55.677 * INCH, sizes=size)
+    return dict(solid=one(parts + post + wing), half=False, faces=faces, centre=(28 * INCH, 0, 0), far=20 * 55.677 * INCH, sizes=size, wing_faces=faces_inside(wing_box))
 
 
 # ---------------------------------------------------------------- C608
+def faces_inside(box, tol=1e-3):
+    """Skin panels lying wholly inside a box (the wing's own box, measured before it is joined to the body). Used for the mesh rule (D16)."""
+    def pick(tags):
+        return [t for t in tags if all(a >= lo - tol for a, lo in zip(gmsh.model.getBoundingBox(2, t)[:3], box[:3])) and all(a <= hi + tol for a, hi in zip(gmsh.model.getBoundingBox(2, t)[3:], box[3:]))]
+    return pick
+
+
+def c608_wing_faces(tags):
+    """The original C608's wing panels: between 12.3 m and 25.5 m from the nose and reaching past the body side (0.52 m from the centreline), not the start of the tail.
+    The same region scripts/c608_geometry.py uses to cut the wing away."""
+    def wing(t):
+        b = gmsh.model.getBoundingBox(2, t); y = max(abs(b[1]), abs(b[4]))
+        return b[0] >= 12.3 - 0.1 and b[3] <= 25.5 + 0.1 and y > 0.52 and not (b[3] > 24.5 and y < 1.0)
+    return [t for t in tags if wing(t)]
+
+
 def engine_faces(tags):
     """Names the C608's fan face, exhausts and inside walls (DUCT). Inside walls are not counted as aircraft drag.
     The list of inside panels is in config/engine_panels.json, made by scripts/find_engine_panels.py."""
@@ -173,7 +189,7 @@ def engine_faces(tags):
 
 def c608_baseline(**_):
     halves = occ.importShapes(str(ROOT / "geometry/c608_boomworkshop_v5_whole.stp"))
-    return dict(solid=one(halves), half=False, centre=(14.3, 0, 0), far=20 * 28.6, sizes=DESIGN["mesh_sizes_medium_m"]["C608"], faces=engine_faces)
+    return dict(solid=one(halves), half=False, centre=(14.3, 0, 0), far=20 * 28.6, sizes=DESIGN["mesh_sizes_medium_m"]["C608"], faces=engine_faces, wing_faces=c608_wing_faces)
 
 
 def c608_oblique(sweep, aspect_ratio, pivot_pct, position=None, wing=wing_design.START, **_):
@@ -202,6 +218,7 @@ def c608_oblique(sweep, aspect_ratio, pivot_pct, position=None, wing=wing_design
     if position == "below": z = P[:, 2].min() - gap - top; post = (z + (top + bottom) / 2, P[:, 2].min() + 0.25)
     else: z = P[:, 2].max() + gap - bottom; post = (P[np.abs(P[:, 0] - xp) < 0.6][:, 2].max() - 0.25, z + (top + bottom) / 2)
     occ.translate(wing, xp, 0, z)
+    wing_box = occ.getBoundingBox(*wing[0])
     stem = [(3, occ.addCylinder(xp, 0, post[0], 0, 0, post[1] - post[0], min(0.48 / 8.193 * root, d["post_radius_limit_m"])))]
-    return dict(solid=one(body + stem + wing), half=False, centre=(14.3, 0, 0), far=20 * 28.6, faces=engine_faces,
+    return dict(solid=one(body + stem + wing), half=False, centre=(14.3, 0, 0), far=20 * 28.6, faces=engine_faces, wing_faces=faces_inside(wing_box),
                 sizes=DESIGN["mesh_sizes_medium_m"]["C608"], info=dict(wing=code, mount_deg=math.degrees(mount), span_m=round(span, 3), wing_wetted_area_m2=round(skin, 3), wing_outline_area_m2=round(plan, 3), wing_volume_m3=round(wing_volume, 3), root_chord_m=round(root, 3), wing_height_m=round(float(z), 3)))
