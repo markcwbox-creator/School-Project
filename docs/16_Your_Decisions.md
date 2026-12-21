@@ -10,14 +10,19 @@ This page is for you. It is not part of the procedure. The codes match the highl
 | D7 | Control surfaces and controller | Ailerons 25% and rudder 30% of the chord, 20° of movement, 60° per second. LQR from NASA's F-8 report. Your note mentions Xu et al. (2023), section 3 |
 | D8 | Engine size | The original cruises at 85% of full thrust. If it then cannot climb to Mach 1.40, should the engine get larger for both aircraft? |
 | D9 | Pass limits for Stages 1, 2, 2B and 5 | Proposed (20 December): NASA-STD-7009B, Appendix E.3.4: a comparison passes if the uncertainty range of the simulation and the uncertainty range of what it is compared with overlap. This replaces the made-up percentages. It needs the measurement uncertainty of each wind-tunnel test, and the high resolution's own mesh error (D15) |
-| D11 | Climb rates, and two errors no stage measures | Climb 12 and 8 m/s. Fuel flow 3%, weight 2%. No source yet |
+| D11 | Two errors no stage measures | Fuel flow 3%, weight 2%. No source yet. Only needed if Stage 7 keeps an uncertainty step (D18) |
 | D12 | Three small limits I made up | Designs within 2% count as tied; balance may use 50% of the control limit; pitch-to-bank 10%. No source yet |
 | D15 | Mesh test for the high resolution too? | Needed if D9 is accepted: NASA's rule needs an uncertainty for the high resolution. About 3 more AWS runs on the ONERA wing, more on the C608 |
-| D18 | Keep the uncertainty step (Stage 7)? It flies both aircraft 2,000 times, each time with every uncertain input (drag, lift, fuel flow, weight) changed at random within its measured error, to get a 95% range for the fuel difference. It is not a replicate | Yes, 2,000 pairs |
+| D18 | Replace the 2,000 random flights (you said Monte Carlo is not economical) | Proposed: change one error at a time by one standard deviation, fly both aircraft, and combine the changes by root-sum-square (NIST Technical Note 1297, Taylor & Kuyatt, 1994). About 2 flights per error, roughly 20 instead of 4,000. It assumes the errors are small and independent |
 | D17 | Speeds above Mach 1.40? | Not in the plan. NASA lists the X-59's design cruise as Mach 1.4. No wind-tunnel data used here goes above Mach 1.40, so faster runs would be outside the tested range |
 
 ## Already decided by you
 
+- **20 December, later:**
+  - Climb 12 m/s to 6,000 m, then 8 m/s; descent 8 m/s (part of D11)
+  - Replication: an iterative workflow with benchmarks, not n ≥ 30 repeats
+  - Angles −2° to +4° confirmed
+  - The 2,000-flight Monte Carlo is not economical: to be replaced (D18)
 - **20 December:**
   - D2: Mach 1.40 cruise at 16,215 m (53,200 ft, NASA's C608 notes)
   - D3: test the C608 fully. Every sweep from your draft plus every sweep added later: 0° to 60° depending on speed. Stage 4 grows from 126 to 157 runs

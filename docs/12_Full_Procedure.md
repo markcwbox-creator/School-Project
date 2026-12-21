@@ -37,6 +37,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 | 7 | Uncertainty | Confidence in the fuel difference | RCAIDE, Python | 0 | 0 | 0 |
 | **Total** | | | | **446** | **29** | **475** (453 Euler, 22 RANS) |
 
+- **Replication approach: an iterative workflow with benchmarks**, not 30 repeats. SU2 gives the same answer every time it runs the same case, so repeats add nothing (one repeat in Stage 4 only checks this). Instead each stage is checked against a benchmark before the next one starts: the ONERA M6 and F-8 wind-tunnel tests (Stages 1 and 2), the high resolution on the C608 itself (Stage 2B), the chosen wing at high resolution (Stage 5), and published NASA engine data (Stage 0). A failed check sends the work back to fix the setup.
 - 8 of the PC runs are copies of earlier ones, so 438 fly. Estimated PC time is 30 to 49 days without stopping ==(with the old mesh rule. The NASA-guideline meshes will be larger, so this will go up)==, plus about 1 day to build the meshes. It comes from measured mesh sizes and speeds: 4.0 to 4.75 seconds per step for every million cells, and 390 to 540 steps per run.
 - AWS time is not measured yet. Stage 0B measures it before anything expensive starts.
 
@@ -453,15 +454,15 @@ Nothing faster than Mach 1.40 is flown ==(D17)==. NASA lists the X-59's design c
 
 | Leg | Mach | Altitude (m) | Rate (m/s) |
 |---|---|---|---|
-| Climb 1 | 0.50 to 0.80 | 3,000 to 6,000 | ==12 (D11)== |
-| Climb 2 | 0.80 to 0.90 | 6,000 to 11,000 | ==8 (D11)== |
-| Climb 3 | 0.90 to 1.20 | 11,000 to 13,700 | ==8 (D11)== |
-| Climb 4 | 1.20 to 1.40 | 13,700 to 16,215 | ==8 (D11)== |
+| Climb 1 | 0.50 to 0.80 | 3,000 to 6,000 | 12 |
+| Climb 2 | 0.80 to 0.90 | 6,000 to 11,000 | 8 |
+| Climb 3 | 0.90 to 1.20 | 11,000 to 13,700 | 8 |
+| Climb 4 | 1.20 to 1.40 | 13,700 to 16,215 | 8 |
 | Cruise | 1.40 | 16,215 | Level, until the flight totals 800 miles |
-| Descent 1 | 1.40 to 1.20 | 16,215 to 13,700 | ==8 (D11)== |
-| Descent 2 | 1.20 to 0.90 | 13,700 to 11,000 | ==8 (D11)== |
-| Descent 3 | 0.90 to 0.80 | 11,000 to 6,000 | ==8 (D11)== |
-| Descent 4 | 0.80 to 0.50 | 6,000 to 3,000 | ==8 (D11)== |
+| Descent 1 | 1.40 to 1.20 | 16,215 to 13,700 | 8 |
+| Descent 2 | 1.20 to 0.90 | 13,700 to 11,000 | 8 |
+| Descent 3 | 0.90 to 0.80 | 11,000 to 6,000 | 8 |
+| Descent 4 | 0.80 to 0.50 | 6,000 to 3,000 | 8 |
 
 4. Run `sh pc/run_stage.sh 6`.
 5. At every point of the flight, RCAIDE:
