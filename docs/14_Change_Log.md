@@ -10,6 +10,9 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-21 01:49 | error | Flight timing test could not run: Docker Desktop 4.69.0 crashed at start (it could not remove its own leftover file run/dockerInference). Docker Desktop, started by Claude for the test, was closed again | Downloaded software is not debugged (user rule) | The 13 to 26 hours remain an estimate from one rehearsal |
+| 2026-12-21 01:49 | finding | Engine model intake loss (MIL-E-5007 formula, 0.978 at Mach 1.40) is more optimistic than NASA's measured C608 intake (0.98 at Mach 1.08 to 0.91 at Mach 1.55) | Found while checking Mach 1.6 (Castner et al., 2018, NASA/TM-2018-219956, p. 13) | New open decision D19 |
+| 2026-12-21 01:49 | decision | D17: no speeds above Mach 1.40 | User allowed limiting to Mach 1.4 if things break seriously. Engine model has no data above Mach 1.4 (extrapolation), C608 intake recovery falls above about 1.45, the X-59 needs afterburner, Mach 1.6 tunnel data are graphs without stated accuracy |  |
 | 2026-12-21 00:22 | error | results/README.md and results/surf_quick.csv were deleted by Claude's cleanup after the ONERA design test (rm -rf results) and committed in 16d8b36 | Claude assumed results/ held only the copied test runs | Restored from the previous commit in the next commit |
 | 2026-12-21 00:20 | source | Sources found for D11, D12, D17 (see docs/18, 21 December table) | User asked for sources | Still no one-standard-deviation source for engine fuel flow |
 | 2026-12-21 00:20 | test | New ONERA overlap check run on the old design-test meshes: 213 of 239 measured points overlap, so it fails; medium-mesh lift and drag errors 18% and 55% | Design test, not study data | Shows the rule works and that a large mesh error widens the ranges |
@@ -136,6 +139,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-21 00:22:33 | [7f7a674](https://github.com/markcwbox-creator/School-Project/commit/7f7a6744866f94b853b8b03d38fc45ffe9f3a87dfa68a57459487d114748ca42) | Restore results/README.md and results/surf_quick.csv, deleted by mistake in the previous commit | 4 files, 28 insertions |
 | 2026-12-21 00:22:20 | [16d8b36](https://github.com/markcwbox-creator/School-Project/commit/16d8b36ac38751a9c6a4fc74b86a7c5fce1e1ea22b2a4487ef3dd4477c6e751f) | D4, D7, D8 (cannot-reach report), D9 NASA overlap rule, D15 high-resolution mesh test, D18 NIST uncertainty method; sources for D11, D12, D17 | 36 files, 436 insertions, 181 deletions |
 | 2026-12-20 22:29:07 | [c104f31](https://github.com/markcwbox-creator/School-Project/commit/c104f318b1bfe4a1c6c471bf158e59956e67030811aadb01671d8439140d3488) | Record climb rates, iterative workflow with benchmarks; propose a cheaper uncertainty method | 6 files, 21 insertions, 12 deletions |
 | 2026-12-20 19:56:32 | [11aa276](https://github.com/markcwbox-creator/School-Project/commit/11aa276971c18777797c22fc61cdf4f246000750aa3c65b596044a614c4dfad2) | Measure the NASA-guideline back-edge mesh on the oblique C608: 4.11 million cells (coarse) | 5 files, 48 insertions |

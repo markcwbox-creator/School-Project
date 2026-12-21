@@ -372,7 +372,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 1. Run `sh pc/run_stage.sh 4`. Mach 0.40 flies last, because no fuel result uses it.
 2. SU2 runs both aircraft at −2°, 0°, +2° and +4° at every condition:
 
-Nothing faster than Mach 1.40 is flown ==(D17)==. NASA lists the X-59's design cruise as Mach 1.4, and no wind-tunnel data used here goes higher.
+Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mach 1.6, but above Mach 1.4 the engine model has no NASA data (Berton et al., 2020), the C608 intake loses pressure quickly (Castner et al., 2018), and the real X-59 needs its afterburner. Fuel results there would be extrapolated.
 
 | Phase | Mach | Altitude (m) | Oblique sweep (°) | Original runs | Oblique runs |
 |---|---|---|---|---|---|
@@ -398,7 +398,7 @@ Nothing faster than Mach 1.40 is flown ==(D17)==. NASA lists the X-59's design c
 7. **Comes out:** lift, drag, side force and turning effects for every condition.
 8. **Saved:** `results/runs/<run ID>`, `results/stage4/repeat_check.csv`.
 
-- **Sources:** Park & Carter (2021); National Oceanic and Atmospheric Administration et al. (1976)
+- **Sources:** Park & Carter (2021); National Oceanic and Atmospheric Administration et al. (1976); Berton et al. (2020); Castner et al. (2018)
 
 ## Stage 4B: Balance and control
 
@@ -460,6 +460,7 @@ Nothing faster than Mach 1.40 is flown ==(D17)==. NASA lists the X-59's design c
    - Fuel limit: 3,946 kg
 2. Set the engine, the same for both aircraft:
    - NASA's concept engine for a 55-tonne supersonic aircraft, with no afterburner
+   - Intake loss: ==the standard military formula (MIL-E-5007), 97.8% of the pressure kept at Mach 1.40. NASA measured less for the real C608 intake above about Mach 1.1 (Castner et al., 2018) (D19)==
    - Sized so the original cruises at Mach 1.40 with 85% of full thrust
 3. Set the flight path, 800 statute miles (1,287 km), without takeoff and landing:
 
@@ -504,7 +505,7 @@ Nothing faster than Mach 1.40 is flown ==(D17)==. NASA lists the X-59's design c
 - **Runs:** 17 flight cases (26 flights, about 5 to 10 minutes), no new flow runs
 - **Method:** the law of propagation of uncertainty of the National Institute of Standards and Technology (Taylor & Kuyatt, 1994, section 5.1 and Appendix A, Eq. A-3)
 
-**Why not 2,000 random flights (Monte Carlo):** a Monte Carlo study would fly both aircraft 2,000 times, 4,000 flights. One flight took 12 to 23 seconds in the rehearsal of 18 December, so that is about 13 to 26 hours on the PC, against 26 flights here. NIST's guidelines give the root-sum-of-squares method as the usual way to combine uncertainties, and allow other documented methods as equivalents (Taylor & Kuyatt, 1994, section 5.1). The method here also shows, input by input, how much each error moves the answer, which can be checked by hand. Its limit: it assumes the answer changes in a straight line with each error (section 5.4), so step 5 checks this.
+**Why not 2,000 random flights (Monte Carlo):** a Monte Carlo study would fly both aircraft 2,000 times, 4,000 flights. One flight took 12 to 23 seconds in the rehearsal of 18 December, so that is about 13 to 26 hours on the PC, against 26 flights here. **That time is not certain:** it comes from 6 flights with made-up lift and drag tables that all succeeded on the first try. A real flight can take several times longer: each flight repeats up to 4 times to match 800 miles, and a flight short of thrust is flown again at up to 10 slower speeds. NIST's guidelines give the root-sum-of-squares method as the usual way to combine uncertainties, and allow other documented methods as equivalents (Taylor & Kuyatt, 1994, section 5.1). The method here also shows, input by input, how much each error moves the answer, which can be checked by hand. Its limit: it assumes the answer changes in a straight line with each error (section 5.4), so step 5 checks this.
 
 1. Run `sh pc/run_stage.sh 7`.
 2. `measured_errors.py` turns the measured errors into one standard deviation each (8 inputs):
@@ -711,6 +712,8 @@ Alag, G. S., Kempel, R. W., Pahle, J. W., Bresina, J. J., & Bartoli, F. (1986). 
 Anthropic. (2026). *Claude* (Opus 5.5) [Large language model]. https://claude.ai
 
 Berton, J. J., Huff, D. L., Geiselhart, K., & Seidel, J. (2020). *Supersonic technology concept aeroplanes for environmental studies* (AIAA 2020-0263). AIAA Scitech 2020 Forum. https://doi.org/10.2514/6.2020-0263
+
+Castner, R., Simerly, S., & Rankin, M. (2018). *Supersonic inlet test for a quiet supersonic transport technology demonstrator in the NASA Glenn 8- by 6-foot supersonic wind tunnel* (NASA/TM-2018-219956). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/20180006432
 
 Clark, J. A., & contributors. (n.d.). *Pillow* (Version 12.2.0) [Computer software]. https://pypi.org/project/pillow/12.2.0/
 

@@ -181,3 +181,6 @@ Read from the official sites into a scratch folder, not kept in the repo unless 
 | Hoh et al. (1982), AFWAL-TR-82-3081 Vol. I, DTIC ADA123674 (Internet Archive copy of the DTIC address) | Up to 75% of roll control may be needed in sideslip | Printed p. about 28 (page not confirmed) | 16be09a3…cb3e |
 | Amaral et al. (2016), PARTNER-COE-2016-003 (FAA/NASA center of excellence, ascent.aero) | Aircraft fuel model about 5% from reported cruise fuel | Section 3 (page not confirmed) | 0d7d5c10…32e2 |
 | NASA (2026, May 28), "NASA's X-59 prepares for first supersonic flight", nasa.gov | X-59 maximum speed Mach 1.6 at 60,000 ft; Mach 1.4 at about 55,000 ft | Web page | (web page) |
+| Castner et al. (2018), NASA/TM-2018-219956, NTRS 20180006432 | C608 intake recovery 0.98 at Mach 1.08 falling to 0.91 at Mach 1.55 | Printed p. 13, section 3.2 | deefdd62…c00a |
+| Berton et al. (2020), AIAA 2020-0263, NTRS 20200000513 | NASA concept engine redesigned "for a Mach 1.4 cruise application"; no data above Mach 1.4 | p. 2; Table 1, p. 3 | (read by the research helper, not re-hashed) |
+| NASA (2024, Dec 20), "NASA runs X-59 engine with maximum afterburner for first time", nasa.gov | The X-59 needs its afterburner to meet its supersonic speed requirements | Web page | (web page) |
