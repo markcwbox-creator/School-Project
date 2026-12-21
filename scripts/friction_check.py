@@ -1,13 +1,14 @@
 """Checks every finished friction (RANS) run. Writes results/friction_runs/checks.csv.   Usage: python scripts/friction_check.py
 
 1. Was the mesh fine enough at the skin? y+ should average 1 or less, with 95% of the skin at 2 or less.
-2. ONERA wing and F-8 only: Euler + friction formula against RANS at the same angle: drag within 10%, lift within 0.03. The C608 is judged at the same lift by qualify.py.
+2. ONERA wing and F-8 only: Euler + friction formula against RANS at the same angle. Pass (D9, overlap.py): the two uncertainty ranges overlap,
+   each range being that resolution's mesh error. The C608 is judged at the same lift by qualify.py.
 """
 import csv, json, math, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import friction, su2_output
+import friction, overlap, su2_output
 from run_case import REF, air_for
 
 ROOT = su2_output.ROOT; LIM = json.loads((ROOT / "config/friction_mesh.json").read_text(encoding="utf-8"))["limits"]; FR = json.loads((ROOT / "config/friction.json").read_text(encoding="utf-8")); rows = []
@@ -45,8 +46,10 @@ for f in sorted((ROOT / "results/runs").glob("*/summary.json")):
     ref = REF[r["aircraft"]]; p, t = air_for(r); mach = float(r["mach"]); V = mach * math.sqrt(1.4 * 287.05 * t); re = p / 287.05 / t * V / friction.viscosity(t); info = json.loads((ROOT / "meshes" / e["mesh"].replace(".su2", ".json")).read_text()); skin = info.get("aircraft_skin_m2", info["skin_area_m2"]); sweep = float(r["sweep_deg"] or 0)
     if r["aircraft"] == "ONERA": parts = [{"part": "wing", "skin_m2": skin, "length_m": ref["chord_m"]}]; sweep = 0.0
     else: parts = [dict(q) for q in FR["F8"]]; parts[1]["skin_m2"] = skin - parts[0]["skin_m2"]
-    cf = friction.drag_coefficient(parts, mach, t, re, ref["area_m2"], sweep); d = (e["CD"] + cf) / s["CD"] - 1; add(s["run_id"], f"drag: {e['mesh'].split('.')[0]} Euler {e['CD']:.5f} + friction {cf:.5f} against RANS {s['CD']:.5f}", f"{100 * d:+.1f}%", "10%", abs(d) <= 0.10)
-    dl = e["CL"] - s["CL"]; add(s["run_id"], f"lift: Euler {e['CL']:.4f} against RANS {s['CL']:.4f}", f"{dl:+.4f}", "0.03", abs(dl) <= 0.03)
+    cf = friction.drag_coefficient(parts, mach, t, re, ref["area_m2"], sweep); lo, hi = overlap.mesh_fraction(r["aircraft"], "Euler"), overlap.mesh_fraction(r["aircraft"], "RANS")
+    if lo is None or hi is None: add(s["run_id"], "mesh tests of both resolutions", "not finished", "needed", False); continue
+    E_, R_ = e["CD"] + cf, s["CD"]; add(s["run_id"], f"drag: {e['mesh'].split('.')[0]} Euler {e['CD']:.5f} + friction {cf:.5f} against RANS {R_:.5f}", overlap.text(E_, lo["CD"] * E_, R_, hi["CD"] * R_), "ranges overlap", overlap.agree(E_, lo["CD"] * E_, R_, hi["CD"] * R_))
+    add(s["run_id"], f"lift: Euler {e['CL']:.4f} against RANS {s['CL']:.4f}", overlap.text(e["CL"], lo["CL"] * abs(e["CL"]), s["CL"], hi["CL"] * abs(s["CL"])), "ranges overlap", overlap.agree(e["CL"], lo["CL"] * abs(e["CL"]), s["CL"], hi["CL"] * abs(s["CL"])))
 if not rows: sys.exit("no friction runs yet")
 (ROOT / "results/friction_runs").mkdir(parents=True, exist_ok=True)
 with open(ROOT / "results/friction_runs/checks.csv", "w", newline="", encoding="utf-8") as fh: csv.writer(fh).writerows([["run", "check", "value", "limit", "result"]] + rows)

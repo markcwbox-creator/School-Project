@@ -20,9 +20,9 @@ for r in plan:
     if r["stage"] != STAGE or r["mesh"] != "fine" or r["solver"] != "Euler": continue
     r = with_winner(r); runs = [found.get(key(dict(r, mesh=m))) for m in LEVELS]; name = f"{r['aircraft']} Mach {r['mach']}"
     if None in runs: missing.append(name); continue
-    for q, lim in (("CL", 0.02), ("CD", 0.05)):
+    for q in ("CL", "CD"):                                          # D9: the mesh error is the uncertainty used by the overlap rule (overlap.py), not judged against a percentage
         v = [t[0][q] for t in runs]; u = mesh_error.uncertainty(v, [t[1] for t in runs]); error = float(u["U"][LEVELS.index(MAIN)] / abs(v[LEVELS.index(MAIN)]))
-        out.append([name, q, *v, u["kind"], "none" if u["p"] is None else round(u["p"], 3), u["F"], f"{100 * error:.2f}%", f"{100 * lim:g}%", "PASS" if error <= lim else "FAIL"])
+        out.append([name, q, *v, u["kind"], "none" if u["p"] is None else round(u["p"], 3), u["F"], f"{100 * error:.2f}%", "information", ""])
 OUT.mkdir(parents=True, exist_ok=True)
 with open(OUT / "mesh_error.csv", "w", newline="", encoding="utf-8") as f: csv.writer(f).writerows([["case", "quantity", *LEVELS, "fit_used", "observed_order", "safety_factor", f"{MAIN}_mesh_error", "limit", "result"]] + out)
 for o in out: print(*o, sep=" | ")

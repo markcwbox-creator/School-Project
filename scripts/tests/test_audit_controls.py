@@ -66,6 +66,7 @@ for q in ("CL", "CD"):
     check("A3", f"ONERA {q} fine-mesh uncertainty recomputed from raw runs = {got}", saved.get(f"{q} fine-mesh uncertainty (95%)") == got, f"saved: {saved.get(f'{q} fine-mesh uncertainty (95%)')}")
 r = subprocess.run([sys.executable, "-X", "utf8", "scripts/mesh_error.py"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"); check("A3", "the mesh-error method gives known answers", r.returncode == 0, r.stdout[-200:])
 r = subprocess.run([sys.executable, "-X", "utf8", "scripts/tests/test_swap_speed.py"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"); check("A3", "a failed Stage 2B leads to the planned high-resolution swap", r.returncode == 0, r.stdout[-200:])
+r = subprocess.run([sys.executable, "-X", "utf8", "scripts/tests/test_uncertainty_nist.py"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"); check("A3", "the Stage 7 uncertainty matches a hand-worked answer (NIST method)", r.returncode == 0, r.stdout[-200:])
 
 # ---- A4 memory measurement
 if not QUICK:

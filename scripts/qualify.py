@@ -4,15 +4,18 @@
   1. Drag at the same lift: low against high.     2. Lift at the same angle: low minus high.
   3. Gap: the oblique aircraft's drag error minus the original's at the same condition. The study compares the two aircraft, so an error both share matters less than one they do not.
 The low-resolution drag at the wanted lift is read from the same smooth curve the mission uses (aero_tables.py), never outside the tested angles.
-Writes results/qualification/checks.csv. Limits are in config/experiment.json, "qualification"."""
+Pass rule (D9): NASA-STD-7009B overlap (overlap.py). Each resolution's range is its mesh error, measured on the same aircraft (Stage 2B mesh tests),
+used as a fraction of the value. The gap passes if zero lies inside the sum of both aircraft's ranges.
+Writes results/qualification/checks.csv."""
 import csv, json, math, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import aero_tables as A
+import overlap
 from isa import isa
 
-ROOT = A.ROOT; LIM = A.load("config/experiment.json")["qualification"]["limits"]; SAME = ("aircraft", "mach", "sweep_deg", "aspect_ratio", "pivot_pct", "wing"); rows = []
+ROOT = A.ROOT; U = {(c, k): overlap.mesh_fraction(c, k, stages=("2B",)) for c in ("Baseline", "Oblique") for k in ("Euler", "RANS")}; SAME = ("aircraft", "mach", "sweep_deg", "aspect_ratio", "pivot_pct", "wing"); rows = []
 number = lambda v: float(v) if str(v).replace(".", "", 1).lstrip("-").isdigit() else v          # so "1.4" and "1.40" are the same condition
 key = lambda r: tuple(number(r.get(k) or "") for k in SAME)
 runs = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "results/runs").glob("*/summary.json"))]
@@ -37,13 +40,17 @@ for s in high:
     if len(points) < 3: add(name, g, "low-resolution runs at this condition", len(points), "3 or more", False); continue
     c = A.curve(points); x = A.drag_at(c, s["CL"])
     if x is None: add(name, g, "lift is inside the low-resolution angles", f"{s['CL']:.4f}", "inside", False); continue
-    e = x[1] / s["CD"] - 1; add(name, g, "drag at the same lift, low against high", f"{100 * e:+.1f}%", f"{100 * LIM['drag_same_lift']:g}%", abs(e) <= LIM["drag_same_lift"])
-    d = float(c[1](float(r["alpha_deg"]))) - s["CL"]; add(name, g, "lift at the same angle, low minus high", f"{d:+.4f}", LIM["lift_same_angle"], abs(d) <= LIM["lift_same_angle"])
+    lo, hi = U[(r["aircraft"], "Euler")], U[(r["aircraft"], "RANS")]
+    if lo is None or hi is None: add(name, g, "mesh tests of both resolutions on this aircraft (Stage 2B)", "not finished", "needed", False); continue
+    e = x[1] / s["CD"] - 1; add(name, g, "drag at the same lift, low against high", f"{100 * e:+.1f}%", "ranges overlap: " + overlap.text(x[1], lo["CD"] * x[1], s["CD"], hi["CD"] * s["CD"]), overlap.agree(x[1], lo["CD"] * x[1], s["CD"], hi["CD"] * s["CD"]))
+    cl = float(c[1](float(r["alpha_deg"]))); add(name, g, "lift at the same angle, low minus high", f"{cl - s['CL']:+.4f}", "ranges overlap: " + overlap.text(cl, lo["CL"] * abs(cl), s["CL"], hi["CL"] * abs(s["CL"])), overlap.agree(cl, lo["CL"] * abs(cl), s["CL"], hi["CL"] * abs(s["CL"])))
     error[(r["stage"], r["aircraft"], m, float(r["alpha_deg"]), number(r.get("aspect_ratio") or ""))] = (e, g, name)
 for (st, craft, m, al, ar), (e, g, name) in error.items():
     if craft != "Oblique": continue
     o = next((v for (s2, c2, m2, a2, _), v in error.items() if c2 == "Baseline" and (m2, a2) == (m, al)), None)
-    if o: add(name, g, f"gap: oblique drag error minus the original's, Mach {m:g}, {al:+g} deg", f"{100 * (e - o[0]):+.1f}%", f"{100 * LIM['aircraft_gap']:g}%", abs(e - o[0]) <= LIM["aircraft_gap"])
+    if o and None not in U.values():
+        room = sum(U[(k, res)]["CD"] for k in ("Baseline", "Oblique") for res in ("Euler", "RANS"))           # each drag error is uncertain by both resolutions' ranges, for each aircraft
+        add(name, g, f"gap: oblique drag error minus the original's, Mach {m:g}, {al:+g} deg", f"{100 * (e - o[0]):+.1f}%", f"zero inside the range: {100 * room:.1f}% or less", abs(e - o[0]) <= room)
 (ROOT / "results/qualification").mkdir(parents=True, exist_ok=True)
 with open(ROOT / "results/qualification/checks.csv", "w", newline="", encoding="utf-8") as fh: csv.writer(fh).writerows([["run", "group", "check", "value", "limit", "result"]] + rows)
 for q in rows: print(*q, sep=" | ")

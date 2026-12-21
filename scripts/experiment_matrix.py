@@ -14,6 +14,7 @@ E = json.loads((ROOT / "config" / "experiment.json").read_text(encoding="utf-8")
 CELLS, rows = E["cell_targets_millions"], []
 MAIN = E["main_mesh"]; A = E["c608_alpha_deg"]; W = E["wing_choice"]; S = E["screening"]; Q = E["qualification"]
 START = "T.OW.W.0"; AR0, P0 = W["shaping_aspect_ratio"], W["shaping_pivot_pct"]
+RANS_TEST = ("rans_coarse", "rans_between", "rans", "rans_fine")      # D15: mesh test of the high resolution. "rans" grows from the medium skin, the others from the coarse, between and fine skins
 
 
 def add(stage, body, model, solver, mesh, mach, sweep, alpha, ar="", pivot="", note="", beta=0, wing="", need="", copy=""):
@@ -32,12 +33,13 @@ def c608(stage, body, solver, mesh, mach, sweep, alpha, **k):
 # ---- Stage 1 and 2: real wind-tunnel tests, low and high resolution
 o = E["onera_m6"]
 for mesh in ("tutorial", "coarse", "between", "medium", "fine", "extrafine"): add("1", "ONERA", "ONERA_M6", "Euler", mesh, o["mach"], "", o["alpha_deg"])
-add("1", "ONERA", "ONERA_M6", "RANS", "rans", o["mach"], "", o["alpha_deg"])
+for mesh in RANS_TEST: add("1", "ONERA", "ONERA_M6", "RANS", mesh, o["mach"], "", o["alpha_deg"])
 for c in E["f8_cases"]:             # angles the wind tunnel actually measured
     for a in c["alpha_deg"]: add("2", "F8", "F8_OWRA", "Euler", MAIN, c["mach"], c["sweep_deg"], a)
-f = E["f8_mesh_check"]; OTHER = [m for m in ("coarse", "medium", "fine") if m != MAIN]; CHECK = ["coarse", "between"] + [m for m in OTHER if m != "coarse"]      # CHECK: the C608 gets a fourth mesh, which the mesh-error method needs
+f = E["f8_mesh_check"]; OTHER = [m for m in ("coarse", "between", "medium", "fine") if m != MAIN]; CHECK = list(dict.fromkeys(["coarse", "between"] + [m for m in OTHER if m != "coarse"]))      # CHECK: the C608 gets a fourth mesh, which the mesh-error method needs
 for mesh in OTHER: add("2", "F8", "F8_OWRA", "Euler", mesh, f["mach"], f["sweep_deg"], f["alpha_deg"])
 for m, sw, a in E["f8_rans"]["cases_mach_sweep_alpha"]: add("2", "F8", "F8_OWRA", "RANS", "rans", m, sw, a)
+for mesh in RANS_TEST[:2] + RANS_TEST[3:]: add("2", "F8", "F8_OWRA", "RANS", mesh, f["mach"], f["sweep_deg"], f["alpha_deg"])      # D15, at the F-8 mesh-test condition
 
 # ---- Stage 2B: low against high resolution on the C608. The oblique aircraft carries the starting wing, because no wing has been chosen yet
 first = dict(ar=AR0, pivot=P0, wing=START); H = Q["hard"]; both = ("Baseline", "Oblique"); wing_for = lambda b, **k: {} if b == "Baseline" else dict(first, **k)
@@ -54,6 +56,9 @@ for b in both: c608("2B", b, "RANS", "rans", hm, hs, ha, note="hard", **wing_for
 for ar in ars: c608("2B", "Oblique", "RANS", "rans", am, asw, Q["alpha_deg"], note="hard", **dict(first, ar=ar))
 for m, sw in Q["regular_mach_sweep"]:
     for b in both: c608("2B", b, "RANS", "rans", m, sw, Q["alpha_deg"], note="regular", **wing_for(b))
+tm2, ts2 = Q["mesh_points_mach_sweep"][-1]                                                               # D15: mesh test of the high resolution on both C608 versions
+for b in both:
+    for mesh in RANS_TEST[:2] + RANS_TEST[3:]: c608("2B", b, "RANS", mesh, tm2, ts2, Q["alpha_deg"], note="mesh test", **wing_for(b))
 early = {tm} | {m for m, _ in Q["regular_mach_sweep"]}                                                     # speeds at which Stage 2B already needs the original aircraft
 
 # ---- Stage 3: shape the wing, choose one mounting point, then every aspect ratio

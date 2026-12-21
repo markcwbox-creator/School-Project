@@ -74,7 +74,7 @@ def build_meshes(rows, args):
         n = mesh_name(with_winner(r))
         if (ROOT / "meshes" / f"{n}.su2").exists(): continue
         if r["solver"] == "RANS":                                   # a friction mesh grows from the Euler mesh of the same shape, which must exist first
-            level = "coarse" if r["stage"] == "P" else json.loads((ROOT / "config/friction_mesh.json").read_text(encoding="utf-8"))["skin_from_mesh"]; base = mesh_name(with_winner(dict(r, mesh=level))); skin[n] = (r["run_id"], level, base)
+            level = "coarse" if r["stage"] == "P" else r["mesh"].split("_", 1)[1] if r["mesh"].startswith("rans_") else json.loads((ROOT / "config/friction_mesh.json").read_text(encoding="utf-8"))["skin_from_mesh"]; base = mesh_name(with_winner(dict(r, mesh=level))); skin[n] = (r["run_id"], level, base)
             if not (ROOT / "meshes" / f"{base}.su2").exists(): need.setdefault(base, (r["run_id"], level))
         else: need.setdefault(n, (r["run_id"], r["mesh"]))
     def make(item):

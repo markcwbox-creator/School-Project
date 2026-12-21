@@ -1,0 +1,17 @@
+{
+  "_readme": "Measurement uncertainty of each wind-tunnel data set, used by scripts/overlap.py (NASA-STD-7009B overlap rule, D9). Each number is copied from the report named next to it.",
+  "ONERA_M6": {
+    "Cp": 0.02,
+    "alpha_deg": 0.03,
+    "mach": 0.001,
+    "_source": "Schmitt & Charpin (1979), AGARD-AR-138, chapter B1, printed page B1-4, section 6.1.1: at Mach 0.84, 'delta Cp = +/- 0.02'. Angles: printed page B1-3, section 3.8.1, 0.03 degree. Mach: section 3.5, +/- 0.001. Pages as scanned on NASA Glenn's NPARC site: https://www.grc.nasa.gov/www/wind/valid/m6wing/page04.pdf and page03.pdf",
+    "_note": "The report does not say whether +/- 0.02 is one standard deviation or a bound. It is used as the half-width of the measured interval, as printed."
+  },
+  "F8_OWRA": {
+    "CL": 0.0,
+    "CD": 0.0,
+    "Cm": 0.0,
+    "_source": "Kennelly et al. (1999), NASA/TM-1999-209579, printed page 11, Error Analysis: 'no formal analysis of the accuracy or precision of these results has been performed'. Repeat runs agree well except at very high angles (figure 34). Kennelly et al. (1990), NASA-TM-102230, page 6, says the same.",
+    "_note": "No number is published, so 0 is used. This makes the check harder to pass, never easier."
+  }
+}

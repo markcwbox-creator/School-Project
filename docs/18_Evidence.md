@@ -163,3 +163,21 @@ Both pages are hosted by NASA Langley for AIAA workshops. The NASA addresses did
 | Same family on every level | Item 2e | Item d |
 | Outer boundary | Item 2g: about 100 reference chords | Item f: the same |
 | First layer and growth in the boundary layer | Items 2a, 2f: y+ about 1 on coarse, growth below 1.25 | Items a, e1: the same |
+
+## Sources read on 21 December (D8, D9, D11, D12, D15, D17, D18)
+
+Read from the official sites into a scratch folder, not kept in the repo unless marked. SHA-256 lets anyone check they have the same file.
+
+| Source | What it supports | Where | SHA-256 |
+|---|---|---|---|
+| Taylor & Kuyatt (1994), NIST TN 1297 (kept: docs/papers) | Stage 7 method: root-sum-of-squares, sensitivity coefficients, k = 2 | Sections 5.1, 5.4, 6.5; Appendix A, Eq. A-3 | f2c8e602…7e92 |
+| Schmitt & Charpin (1979), AGARD-AR-138, pages on NASA Glenn's NPARC site | ONERA pressure accuracy ±0.02 at Mach 0.84; angle 0.03°; Mach ±0.001 | Printed pp. B1-3 (3.5, 3.8.1), B1-4 (6.1.1) | page03 d6976f27…9c2c, page04 1a19e599…ee77 |
+| Kennelly et al. (1999), NASA/TM-1999-209579, NTRS 20050243387 | F-8 tunnel: "no formal analysis of the accuracy or precision" | Printed p. 11 (PDF p. 16), Error Analysis | be6f10f3…d12a |
+| Kennelly et al. (1990), NASA TM-102230, NTRS 19920022969 | Same statement for the 1990 test | Printed p. 6, Error Analysis | 154a324e…b53b |
+| Hopkins & Yee (1977), NASA TM X-3547, NTRS 19770021142 | Oblique-wing forces at Mach 0.25 to 2.0, including 1.6 (Ames 6- by 6-ft tunnel) | Test facility and test procedure sections | fa9cc8ca…af64 |
+| Morrison & Hemsch (2007), NTRS 20080002265 | CFD total-drag spread about 2% of the mean on fine grids | Printed p. 55-14, section 4.3 | ace54ac0…81e6 |
+| Kempel et al. (1988), NASA TP-2874, NTRS 19890006559 | Pitch pulses changing bank by 4 to 5 degrees rated minor coupling | Printed pp. 10-11 | 565a7bed…f746 |
+| Horvath & Wells (2018), AIAA 2018-2032, NTRS 20190000431 | FLOPS within 4% of actual zero-fuel, operating and empty weight (737-200) | PDF pp. 12-13, Table 1 | 3690e6b1…41ab |
+| Hoh et al. (1982), AFWAL-TR-82-3081 Vol. I, DTIC ADA123674 (Internet Archive copy of the DTIC address) | Up to 75% of roll control may be needed in sideslip | Printed p. about 28 (page not confirmed) | 16be09a3…cb3e |
+| Amaral et al. (2016), PARTNER-COE-2016-003 (FAA/NASA center of excellence, ascent.aero) | Aircraft fuel model about 5% from reported cruise fuel | Section 3 (page not confirmed) | 0d7d5c10…32e2 |
+| NASA (2026, May 28), "NASA's X-59 prepares for first supersonic flight", nasa.gov | X-59 maximum speed Mach 1.6 at 60,000 ft; Mach 1.4 at about 55,000 ft | Web page | (web page) |

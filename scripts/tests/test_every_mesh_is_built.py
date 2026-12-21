@@ -9,7 +9,7 @@ class A: dry_run, mesh_jobs, jobs = False, 1, 1
 real_open = open; run_case.open = lambda f, *a, **k: real_open("nul" if run_case.WIN else "/dev/null", "w") if str(f).endswith(".log") else real_open(f, *a, **k); bad = 0
 for stage in "1 2 2B 3A1 3A2 3A3 3A4 3P 3 3T 4 5".split():                # in the order of the procedure
     rows = [r for r in csv.DictReader(real_open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")) if r["stage"] == stage or r["first_needed"] == stage]
-    for level in ("fine", "rans", None):
+    for level in ("fine", "rans", None, "rans_coarse", "rans_between", "rans_fine"):      # a friction mesh is asked for after the Euler mesh it grows from
         pick = [r for r in rows if level is None or r["mesh"] == level]; asked.clear(); run_case.build_meshes(pick, A)
         for cmd in asked:
             row = make_mesh.with_winner(next(r for r in rows if r["run_id"] == cmd[cmd.index("--run") + 1])); friction = "make_friction" in cmd[1]; name = make_mesh.mesh_name(row if friction else dict(row, mesh=cmd[cmd.index("--mesh") + 1]))

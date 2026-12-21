@@ -1,6 +1,6 @@
 # Procedure
 
-Highlighted values are not decided yet. The code in brackets, such as (D4), matches the decision list.
+Highlighted values are not decided yet. The code in brackets, such as (D11), matches the decision list.
 
 ## The question and the plan
 
@@ -26,19 +26,19 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 |---|---|---|---|---|---|---|
 | 0 | Install and test the software | Nothing (pass or fail) | Docker, SU2, RCAIDE, Python | 1 example | 1 example | – |
 | 0B | Verify the setup | Nothing (pass or fail) | Gmsh, SU2 | 8 checks | 8 checks | – |
-| 1 | Validate on the ONERA M6 wing | Accuracy | Gmsh, SU2 | 6 | 1 | 7 |
-| 2 | Validate on the F-8 oblique-wing aircraft | Accuracy | Gmsh, SU2 | 10 | 4 | 14 |
-| 2B | Qualify the low resolution on the C608 | Finding where it fails | Gmsh, SU2, Python | 57 | 20 | 77 |
+| 1 | Validate on the ONERA M6 wing | Accuracy | Gmsh, SU2 | 6 | 4 | 10 |
+| 2 | Validate on the F-8 oblique-wing aircraft | Accuracy | Gmsh, SU2 | 11 | 7 | 18 |
+| 2B | Qualify the low resolution on the C608 | Finding where it fails | Gmsh, SU2, Python | 57 | 26 | 83 |
 | 3 | Shape and choose the oblique wing | Lowest drag at cruise lift | Gmsh, SU2, Python | 204 | 0 | 204 |
 | 4 | Main test of both aircraft | Nothing (equal treatment) | Gmsh, SU2 | 165 | 0 | 165 |
 | 4B | Balance and control | Smallest control movement | Python | 0 | 0 | 0 |
 | 5 | Check the chosen wing at high resolution | Smallest known error | Gmsh, SU2 | 4 | 4 | 8 |
 | 6 | Turn drag into fuel burned | Lowest drag sweep at each speed | RCAIDE, Python | 0 | 0 | 0 |
-| 7 | Uncertainty | Confidence in the fuel difference | RCAIDE, Python | 0 | 0 | 0 |
-| **Total** | | | | **446** | **29** | **475** (453 Euler, 22 RANS) |
+| 7 | Uncertainty | Confidence in the fuel difference | RCAIDE, Python | 0 (26 flights) | 0 | 0 |
+| **Total** | | | | **447** | **41** | **488** (454 Euler, 34 RANS) |
 
 - **Replication approach: an iterative workflow with benchmarks**, not 30 repeats. SU2 gives the same answer every time it runs the same case, so repeats add nothing (one repeat in Stage 4 only checks this). Instead each stage is checked against a benchmark before the next one starts: the ONERA M6 and F-8 wind-tunnel tests (Stages 1 and 2), the high resolution on the C608 itself (Stage 2B), the chosen wing at high resolution (Stage 5), and published NASA engine data (Stage 0). A failed check sends the work back to fix the setup.
-- 8 of the PC runs are copies of earlier ones, so 438 fly. Estimated PC time is 30 to 49 days without stopping ==(with the old mesh rule. The NASA-guideline meshes will be larger, so this will go up)==, plus about 1 day to build the meshes. It comes from measured mesh sizes and speeds: 4.0 to 4.75 seconds per step for every million cells, and 390 to 540 steps per run.
+- 8 of the PC runs are copies of earlier ones, so 439 fly. Estimated PC time is 30 to 49 days without stopping ==(with the old mesh rule. The NASA-guideline meshes will be larger, so this will go up)==, plus about 1 day to build the meshes. It comes from measured mesh sizes and speeds: 4.0 to 4.75 seconds per step for every million cells, and 390 to 540 steps per run.
 - AWS time is not measured yet. Stage 0B measures it before anything expensive starts.
 
 ## Words used
@@ -178,23 +178,32 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 - **Saved for every run** in `results/runs/<run ID>`: `run.cfg` (settings), `history.csv` (every step), `summary.json` (results, time, memory, fingerprints) and `surface_flow.csv` (skin pressures). The mesh report is in `meshes`.
 - **Sources:** Economon et al. (2016); Geuzaine & Remacle (2009); Jameson et al. (1981); NPARC Alliance (2021); SU2 Foundation (n.d.); Spalart & Allmaras (1992); National Oceanic and Atmospheric Administration et al. (1976); Park & Carter (2021); Hopkins (1972)
 
+**The pass rule (D9, decided 21 December).** Every comparison in Stages 1, 2, 2B and 5 uses one rule from NASA's standard for models and simulations: the comparison is favorable only if the uncertainty ranges of the two values overlap, "at a minimum" (NASA, 2024, Appendix E.3.4):
+
+- |simulated value − compared value| ≤ uncertainty of the simulation + uncertainty of the compared value
+- **Uncertainty of a simulation:** its mesh error (95%), from four or more meshes (Eça & Hoekstra, 2014). It is measured once for each aircraft and resolution, at one condition, and then used as a fraction of the value at the other conditions. That is an assumption, and is reported.
+- **Uncertainty of a wind tunnel:** the accuracy its report states (`config/validation_uncertainty.json`). ONERA M6: pressure ±0.02 at Mach 0.84 (Schmitt & Charpin, 1979, section 6.1.1). F-8: the report says "no formal analysis of the accuracy or precision" was made (Kennelly et al., 1999, p. 11), so 0 is used. That makes the F-8 checks harder to pass, never easier.
+- **Why a large mesh error cannot hide a problem:** it makes a comparison easier to pass, but the same mesh error goes into Stage 7 and widens the final fuel interval. A sloppy simulation ends as "no clear difference", not as a false answer.
+- The scripts are `overlap.py` (the rule), `mesh_error.py` (the mesh error) and the comparison scripts of each stage.
+
 ## Stage 1: Validate on the ONERA M6 wing
 
 - **Optimizing for:** accuracy against wind-tunnel pressures
 - **Software:** Gmsh, SU2, Python (`compare_onera.py`, `mesh_error.py`, `friction_check.py`)
 - **Goes in:** ONERA M6 shape; measured pressures at 7 positions along the wing
-- **Runs:** 7 (6 PC, 1 AWS)
+- **Runs:** 10 (6 PC, 4 AWS)
 
 1. **Low resolution:** run `sh pc/run_stage.sh 1`. SU2 flies Mach 0.8395 and 3.06° without friction on six meshes, cheapest first: SU2's own, coarse, between, medium, fine and extra-fine.
-2. **High resolution:** run `sh aws/run_stage.sh 1`. SU2 flies the same condition once with a boundary layer.
+2. **High resolution:** run `sh aws/run_stage.sh 1`. SU2 flies the same condition with a boundary layer on four meshes, grown from the coarse, between, medium and fine skins, so the high resolution gets its own mesh error (decision D15).
 3. Copy the AWS results to the PC and run `sh pc/run_stage.sh check 1`:
    - `compare_onera.py` subtracts the measured pressure from the simulated pressure at every measured point.
    - `mesh_error.py` calculates the mesh error from our five meshes with the method below.
    - `friction_check.py` compares the high-resolution drag with low-resolution drag plus friction.
-4. **Pass if** ==(D9)==:
-   - ==Average pressure error away from the shock is 0.10 or less (low) and 0.07 or less (high).==
-   - ==Mesh error is 2% or less for lift and 5% or less for drag.==
-   - ==Low-resolution drag plus friction is within 10% of the high-resolution drag, and lift is within 0.03.==
+4. **Pass if** (the rule above):
+   - **Pressure, low resolution (medium mesh):** at every measured point away from the shock, the simulated and measured pressure ranges overlap. The simulation's range at each point is its mesh error at that point, from the five Euler meshes.
+   - **Pressure, high resolution:** the same, with the mesh error from the four boundary-layer meshes.
+   - **Low against high:** low-resolution drag plus friction, and the high-resolution drag, have overlapping ranges, and so do their lifts.
+   - Lift and drag mesh errors are reported. They are not judged on their own, but they are the ranges used here and in Stage 7.
 5. **Mesh error, step by step** (Eça & Hoekstra, 2014, Appendix A). It needs 4 or more meshes. The cell size h is 1 ÷ the cube root of the cell count.
    - Fit result = exact + a × h^p by least squares, once with equal weights and once with more weight on fine meshes. Keep the fit with the smallest standard deviation s.
    - If p is above 2, fit h and h² instead. If p is below 0.5 or cannot be found, fit h, h², and both together. Again keep the smallest s.
@@ -212,18 +221,19 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 - **Optimizing for:** accuracy against wind-tunnel forces, on a real oblique wing
 - **Software:** Gmsh, SU2, Python (`compare_f8.py`, `friction.py`, `friction_check.py`)
 - **Goes in:** dimensions and airfoils of NASA's F-8 model (wingspan 1.49 m); NASA's measured lift, drag, pitching and rolling
-- **Runs:** 14 (10 PC, 4 AWS)
+- **Runs:** 18 (11 PC, 7 AWS)
 
 1. **Low resolution:** run `sh pc/run_stage.sh 2`. SU2 first flies Mach 1.40 at 1.99° on the coarse mesh. Then it flies 9 cases on the medium mesh, at angles the tunnel measured:
    - Mach 1.40, 60° sweep: 0.06°, 1.99°, 4.06°
    - Mach 1.20, 45° sweep: −0.04°, 2.00°, 3.85°
    - Mach 0.80, 30° sweep: −1.92°, 0.11°, 2.33°
-2. **High resolution:** run `sh aws/run_stage.sh 2`. SU2 flies one case at each speed with a boundary layer: 1.99° at Mach 1.40, 2.00° at Mach 1.20 and 2.33° at Mach 0.80. It also flies Mach 1.40 at 1.99° on the fine mesh without friction.
+2. **High resolution:** run `sh aws/run_stage.sh 2`. SU2 flies one case at each speed with a boundary layer: 1.99° at Mach 1.40, 2.00° at Mach 1.20 and 2.33° at Mach 0.80. It also flies Mach 1.40 at 1.99° on the fine mesh without friction, and with a boundary layer on three more meshes (coarse, between and fine skins), so the high resolution gets its own mesh error (decision D15). The PC also flies the between mesh, so the low resolution has four meshes.
 3. Copy the AWS results to the PC and run `sh pc/run_stage.sh check 2`. `friction.py` adds friction drag to each low-resolution run, and `compare_f8.py` compares every run with the wind tunnel.
-4. **Pass if** ==(D9)==:
-   - ==Both resolutions: lift coefficient is within 0.03, and drag is within 10% at the same lift.==
-   - ==Low resolution: lift slope is within 5%, and pitching slope within 15%.==
-   - ==Both resolutions: rolling is in the correct direction.==
+4. **Pass if** (the rule above):
+   - Both resolutions: the lift ranges overlap, and the drag ranges overlap at the same lift.
+   - Low resolution: the lift slope differs from the tunnel's by no more than the lift mesh error, as a fraction (the same fraction is assumed to apply to the slope).
+   - Both resolutions: rolling is in the correct direction.
+   - The pitching slope is reported, not judged: nothing measures its uncertainty.
 5. **If it fails:**
 
 | What failed | What it means | Do this |
@@ -243,7 +253,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 - **Optimizing for:** finding where the low resolution is wrong, before a month of runs depends on it
 - **Software:** Gmsh, SU2, Python (`mesh_check.py`, `qualify.py`, `friction_check.py`)
 - **Goes in:** the original C608, and the oblique C608 with the starting wing of Stage 3 (aspect ratio 10, pivot 60%), because no wing has been chosen yet
-- **Runs:** 77 (57 PC, 20 AWS)
+- **Runs:** 83 (57 PC, 26 AWS)
 
 1. **Low resolution:** run `sh pc/run_stage.sh 2B`.
    - The original flies −2°, 0°, +2° and +4° at Mach 0.50, 0.80, 0.90, 1.05, 1.20 and 1.40. Stage 4 uses these runs again.
@@ -258,18 +268,19 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 | Hard | Mach 1.40, +4°, both aircraft | At larger angles, the boundary layer may leave the skin | 2 |
 | Hard | Mach 1.40, +2°, aspect ratios 1 and 20 | Near both ends of the range that Stage 3 tests | 2 |
 | Regular flight | Mach 0.50, 0.80, 0.90, 1.20 and 1.40, +2°, both aircraft | The speeds of the 800-mile flight | 10 |
+| Mesh test | Mach 1.40, +2°, both aircraft, boundary-layer meshes from the coarse, between and fine skins | The high resolution's own mesh error (decision D15) | 6 |
 
 3. Copy the AWS results to the PC and run `sh pc/run_stage.sh check 2B`.
    - `mesh_check.py` calculates the mesh error of the medium mesh from coarse, between, medium and fine, with the same method as Stage 1.
    - `qualify.py` draws a smooth curve through the low-resolution angles and adds friction. It reads the drag at the same lift as each high-resolution run.
-4. **The low resolution qualifies if every line passes** ==(D9)==. Comparing a fast model with a slower, more detailed model is allowed by NASA's simulation standard: the thing a model is compared with "can be the results obtained from a higher-fidelity" model (NASA, 2024, Appendix E.3.4). **Proposed instead of the percentages below (D9):** a check passes if the two uncertainty ranges overlap, the minimum NASA asks for (NASA, 2024, Appendix E.3.4).
+4. **The low resolution qualifies if every line passes** (the rule before Stage 1). Comparing a fast model with a slower, more detailed model is allowed by NASA's simulation standard: the thing a model is compared with "can be the results obtained from a higher-fidelity" model (NASA, 2024, Appendix E.3.4).
 
 | Check | Limit | If it fails |
 |---|---|---|
-| Mesh error | ==Lift 2%, drag 5% (D9)== | The medium mesh is too coarse. Use the fine mesh as the low resolution. It takes about 2.4 times as long, so fly fewer aspect ratios or use AWS |
-| Gap: the oblique aircraft's drag error minus the original's | ==5% (D9)== | See the next table. This is the most important check, because the study compares the two aircraft |
-| Drag at the same lift, low against high | ==10% (D9)== | See the next table |
-| Lift at the same angle, low minus high | ==0.03 (D9)== | If drag at the same lift passes, fuel is hardly affected. Report it, and continue with a written reason |
+| Mesh tests of both resolutions on both aircraft | Finished (four meshes each) | No check can be judged. Finish them first |
+| Gap: the oblique aircraft's drag error minus the original's | Zero lies inside the sum of the drag ranges of both resolutions on both aircraft | See the next table. This is the most important check, because the study compares the two aircraft |
+| Drag at the same lift, low against high | Ranges overlap | See the next table |
+| Lift at the same angle, low minus high | Ranges overlap | If drag at the same lift passes, fuel is hardly affected. Report it, and continue with a written reason |
 | y+ of every boundary-layer run | Average 1 or less, and 2 or less on 95% of the skin | That run does not count. Make the first layer thinner and repeat |
 
 | Where drag or the gap fails | What it means | Do this |
@@ -283,7 +294,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 5. **What the low resolution is compared with.** No wind-tunnel drag of the C608 is used in this study, so the comparison has two links:
    - **Link 1, high resolution against reality:** Stages 1 and 2 compare it with wind-tunnel measurements of the ONERA M6 wing and the F-8 oblique-wing aircraft. If it fails there, it cannot judge anything, and Stage 2B does not start.
    - **Link 2, low against high resolution:** this stage, on the C608 itself, at the same speed, lift, sweep and wing.
-   - **Limit of this method:** it shows that the two resolutions agree on the C608. It does not prove that either one matches a real C608. Report this. The high resolution is also flown on one mesh only, so its own mesh error is not measured ==(D15)==.
+   - **Limit of this method:** it shows that the two resolutions agree on the C608. It does not prove that either one matches a real C608. Report this. The high resolution's own mesh error is measured at Mach 1.40 only, and used as a fraction elsewhere.
 6. **If a check in the second table fails, swap in high-resolution runs:**
    - Type `python scripts/swap_speed.py`. It reads the failed checks and prints the action in the table. It changes nothing.
    - Type `python scripts/swap_speed.py --accept`. **Comes out:** `config/high_resolution.json` and the extra run list `runs/planned/swap_runs.csv`.
@@ -315,7 +326,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 1. Gmsh removes the original wing from NASA's C608 file, 0.52 m from the centerline on each side.
 2. Gmsh builds each oblique wing:
    - Size: the skin touching air is always 92.4 m², the same as the original wing
-   - Place: ==the pivot is 20.68 m from the nose, below the body. The gap is 5% of the center chord, up to 0.20 m (D4)==
+   - Place: the pivot is 20.68 m from the nose, below the body. The gap is 5% of the center chord, up to 0.20 m
    - Sweep: 0° is straight. The right side moves forward as the sweep increases
 3. Run `sh pc/run_stage.sh 3`. It does steps 4 to 11 in order. Every wing flies −2°, 0°, +2° and +4°.
 4. The original C608 at Mach 1.40, already flown in Stage 2B, gives the balance point.
@@ -342,7 +353,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
     - Lift coefficient = weight ÷ (0.7 × air pressure × Mach² × 74.32 m²)
 11. **A wing can be chosen only if:**
     - It can fly level inside the tested angles.
-    - It can be balanced with ==20° (D7)== of control movement or less.
+    - It can be balanced with 20° of control movement or less.
     - Any of the 22 aspect ratios may win. **Simplification:** every wing has the same structural weight, although a longer wing would really be heavier. This shows the largest possible benefit of longer wings. Report it as a limitation.
     - It has the lowest drag at Mach 1.40. ==If wings are within 2%, the one with the least drag at Mach 0.90 wins (D12).==
 12. A wing that cannot fly or gives no usable result is reported, not hidden.
@@ -398,11 +409,11 @@ Nothing faster than Mach 1.40 is flown ==(D17)==. NASA lists the X-59's design c
 
 1. Use the same balance point, surfaces, method and limits for both aircraft:
    - Balance point: where the original C608 balances by itself at Mach 1.40
-   - Surfaces: two tail halves, ==ailerons with 25% of the chord, rudder with 30% (D7)==
-   - Limits: ==20° of movement and 60° per second (D7)==
+   - Surfaces: two tail halves, ailerons with 25% of the chord, rudder with 30%
+   - Limits: 20° of movement and 60° per second
 2. `control.py` adds up the skin pressures to get rolling, pitching and yawing.
 3. `control.py` finds the smallest surface movements that cancel them, and the drag they add.
-4. `control_design.py` designs the automatic control: ==linear-quadratic regulator (LQR) with integral action (D7)==.
+4. `control_design.py` designs the automatic control: linear-quadratic regulator (LQR) with integral action.
 5. First test the control script on NASA's F-8 oblique-wing equations. **Pass:** within 10% of NASA's published response.
 6. Test both aircraft at Mach 0.50, 0.90 and 1.40. **Pass if:**
    - Gain margin is 6 dB or more, and phase margin is 45° or more.
@@ -430,7 +441,7 @@ Nothing faster than Mach 1.40 is flown ==(D17)==. NASA lists the X-59's design c
 1. Run `sh pc/run_stage.sh 5` (2 runs on the coarse mesh and 2 on the between mesh).
 2. Copy `config/wing_shape.json`, `config/mounting_point.json` and `config/winning_wing.json` to AWS. Run `sh aws/run_stage.sh 5` (2 runs on the fine mesh, then 2 with a boundary layer).
 3. Copy the AWS results to the PC and run `sh pc/run_stage.sh check 5`.
-4. **Pass if** ==the mesh error, drag, gap and lift checks of Stage 2B also pass for the chosen wing (D9)==.
+4. **Pass if** the drag, gap and lift checks of Stage 2B also pass for the chosen wing, with its own low-resolution mesh error and the high-resolution mesh error of Stage 2B.
 5. **If it fails:** the choice was made with results that are not accurate enough for this wing. Report it. Then check the second-best wing of Stage 3 in the same way, or fly Stage 4 again at high resolution.
 6. **Saved:** `results/stage5`, `results/qualification`.
 
@@ -449,7 +460,7 @@ Nothing faster than Mach 1.40 is flown ==(D17)==. NASA lists the X-59's design c
    - Fuel limit: 3,946 kg
 2. Set the engine, the same for both aircraft:
    - NASA's concept engine for a 55-tonne supersonic aircraft, with no afterburner
-   - ==Sized so the original cruises at Mach 1.40 with 85% of full thrust (D8)==
+   - Sized so the original cruises at Mach 1.40 with 85% of full thrust
 3. Set the flight path, 800 statute miles (1,287 km), without takeoff and landing:
 
 | Leg | Mach | Altitude (m) | Rate (m/s) |
@@ -471,7 +482,13 @@ Nothing faster than Mach 1.40 is flown ==(D17)==. NASA lists the X-59's design c
    - sets thrust equal to drag plus what climbing and speeding up need;
    - reads the fuel flow for that thrust from the engine table;
    - subtracts the fuel burned from the weight.
-6. If full thrust is not enough at Mach 1.40, fly again at 1.35, 1.30 and so on, down to 0.90. Mark the flight SPEED LIMITED.
+6. **No afterburner, and the engine is never made larger to rescue a flight (decision D8).** If full thrust is not enough at Mach 1.40, the aircraft is marked **CANNOT REACH MACH 1.40**, and it flies again at 1.35, 1.30 and so on, down to 0.90. `missions.csv` reports how close it came:
+   - the fastest cruise it could hold
+   - how much more thrust the Mach 1.40 flight needed (for example "needs 6% more thrust")
+   - where it first ran short: the part of the flight, Mach number and altitude
+   - how much of the flight was short of thrust
+   - the fuel of the slower flight that worked
+   If only one aircraft can reach Mach 1.40, the comparison is not like-for-like, and the report says so.
 7. Fly the oblique version again with pivot weights of 0, 125, 375 and 500 kg.
 8. `check_mission.py` repeats the fuel calculation without RCAIDE. **Pass:** thrust and fuel flow within 2%, and fuel within 0.5% of the weight lost.
 9. **Comes out:** fuel burned (kg), fuel per mile, flight time, thrust, and a record of the whole flight.
@@ -483,24 +500,35 @@ Nothing faster than Mach 1.40 is flown ==(D17)==. NASA lists the X-59's design c
 
 - **Optimizing for:** confidence in the fuel difference
 - **Software:** RCAIDE, Python (`measured_errors.py`, `fly.py`, `uncertainty.py`)
-- **Goes in:** errors measured in Stages 2, 2B and 5; everything from Stage 6
-- **Runs:** ==2,000 pairs of flights (D18)==
+- **Goes in:** errors measured in Stages 1, 2, 2B and 5; everything from Stage 6
+- **Runs:** 17 flight cases (26 flights, about 5 to 10 minutes), no new flow runs
+- **Method:** the law of propagation of uncertainty of the National Institute of Standards and Technology (Taylor & Kuyatt, 1994, section 5.1 and Appendix A, Eq. A-3)
+
+**Why not 2,000 random flights (Monte Carlo):** a Monte Carlo study would fly both aircraft 2,000 times, 4,000 flights. One flight took 12 to 23 seconds in the rehearsal of 18 December, so that is about 13 to 26 hours on the PC, against 26 flights here. NIST's guidelines give the root-sum-of-squares method as the usual way to combine uncertainties, and allow other documented methods as equivalents (Taylor & Kuyatt, 1994, section 5.1). The method here also shows, input by input, how much each error moves the answer, which can be checked by hand. Its limit: it assumes the answer changes in a straight line with each error (section 5.4), so step 5 checks this.
 
 1. Run `sh pc/run_stage.sh 7`.
-2. `measured_errors.py` turns the measured errors into one standard deviation each:
-   - Separate for each aircraft: mesh error in lift and drag, and the difference between the two aircraft's low-against-high drag errors
-   - Shared by both aircraft: F-8 lift and drag error, and the average low-against-high drag error
-   - Assumed and shared: ==fuel flow 3%, weight 2% (D11)==
-3. `fly.py` flies 2,000 pairs. In each pair, every error is drawn at random from a normal distribution. The random seed is 20261218.
-4. `uncertainty.py` calculates for each pair: (oblique fuel − original fuel) ÷ original fuel × 100%.
-5. **Comes out:** average difference, standard deviation and 95% interval.
+2. `measured_errors.py` turns the measured errors into one standard deviation each (8 inputs):
+   - Shared by both aircraft (they move together): engine fuel flow, weight, F-8 lift error, F-8 and low-against-high drag error
+   - Separate for each aircraft: its own lift error and its own drag error (mesh error and low-against-high difference)
+   - Fuel flow and weight: ==3% and 2% (D11)==
+3. `fly.py --sensitivity` flies:
+   - both aircraft once with every input at its normal value
+   - then each input moved by +1 and by −1 standard deviation, all others normal. A shared input re-flies both aircraft; an own input re-flies only that aircraft
+4. `uncertainty.py` calculates:
+   - the difference y = (oblique fuel − original fuel) ÷ original fuel × 100%, from the normal flights
+   - each input's share = (y at +1 − y at −1) ÷ 2 (sensitivity coefficient × standard deviation, Eq. A-3)
+   - combined standard uncertainty u_c = square root of the sum of the squared shares (section 5.1)
+   - expanded uncertainty U = 2 × u_c, about 95% (section 6.5, coverage factor 2). The 95% interval is y − U to y + U
+5. **Straight-line check:** for every input, the rise (y at +1 − y) and the fall (y − y at −1) are listed in `uncertainty_shares.csv`. If they differ a lot, report it: the interval is then less reliable.
 6. **Read the result:**
    - The whole interval is below zero: the oblique wing burns less fuel.
    - The interval includes zero: no clear difference.
    - The whole interval is above zero: the oblique wing burns more fuel.
-   - The two aircraft cruised at different speeds in more than 5% of pairs: report it as not a like-for-like comparison.
-   - More than 5% of pairs could not be flown: give no conclusion.
-7. **Saved:** `results/mission/conclusion.json`, `results/stage7/error_sources.csv`.
+   - The two aircraft cruise at different speeds: report it as not a like-for-like comparison.
+   - Any flight that does not fly normally: give no conclusion, and report which input caused it.
+7. **Saved:** `results/mission/sensitivity.csv`, `results/mission/conclusion.json`, `results/mission/uncertainty_shares.csv`, `results/stage7/error_sources.csv`.
+
+- **Sources:** Taylor & Kuyatt (1994)
 8. Upload all results to GitHub. Check that no AWS machine is still running.
 
 # Full run matrix
@@ -519,16 +547,23 @@ Every condition was measured in a wind tunnel.
 | 1 | PC | ONERA M6 wing | Low (Euler) | Medium | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
 | 1 | PC | ONERA M6 wing | Low (Euler) | Fine | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
 | 1 | PC | ONERA M6 wing | Low (Euler) | Extra-fine | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | AWS | ONERA M6 wing | High (RANS) | Boundary layer, coarse skin | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | AWS | ONERA M6 wing | High (RANS) | Boundary layer, between skin | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
 | 1 | AWS | ONERA M6 wing | High (RANS) | Boundary layer | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
+| 1 | AWS | ONERA M6 wing | High (RANS) | Boundary layer, fine skin | 0.8395 | Wind tunnel | 30 (fixed) | +3.06 | 0 | – | – | – | 1 |
 | 2 | PC | F-8 model | Low (Euler) | Medium | 1.40 | Wind tunnel | 60 | +0.06, +1.99, +4.06 | 0 | – | – | – | 3 |
 | 2 | PC | F-8 model | Low (Euler) | Medium | 1.20 | Wind tunnel | 45 | −0.04, +2, +3.85 | 0 | – | – | – | 3 |
 | 2 | PC | F-8 model | Low (Euler) | Medium | 0.80 | Wind tunnel | 30 | −1.92, +0.11, +2.33 | 0 | – | – | – | 3 |
 | 2 | PC | F-8 model | Low (Euler) | Coarse | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
+| 2 | PC | F-8 model | Low (Euler) | Between | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
 | 2 | AWS | F-8 model | Euler, mesh check | Fine | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
 | 2 | AWS | F-8 model | High (RANS) | Boundary layer | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
 | 2 | AWS | F-8 model | High (RANS) | Boundary layer | 1.20 | Wind tunnel | 45 | +2 | 0 | – | – | – | 1 |
 | 2 | AWS | F-8 model | High (RANS) | Boundary layer | 0.80 | Wind tunnel | 30 | +2.33 | 0 | – | – | – | 1 |
-| **Total** | | | | | | | | | | | | | **21** |
+| 2 | AWS | F-8 model | High (RANS) | Boundary layer, coarse skin | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
+| 2 | AWS | F-8 model | High (RANS) | Boundary layer, between skin | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
+| 2 | AWS | F-8 model | High (RANS) | Boundary layer, fine skin | 1.40 | Wind tunnel | 60 | +1.99 | 0 | – | – | – | 1 |
+| **Total** | | | | | | | | | | | | | **28** |
 
 ## Matrix B: Is the low resolution good enough on this aircraft? (Stage 2B)
 
@@ -569,6 +604,12 @@ Low and high resolution fly the same conditions. The hard cases are Mach 1.05, +
 | 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 0.80 | 6,000 | 30 | +2 | 0 | Starting wing | 10 | 60 | 1 |
 | 2B | AWS | Original C608 | High (RANS) | Boundary layer | 0.50 | 3,000 | Fixed | +2 | 0 | – | – | – | 1 |
 | 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 0.50 | 3,000 | 0 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | AWS | Original C608 | High (RANS) | Boundary layer, coarse skin | 1.40 | 16,215 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | AWS | Original C608 | High (RANS) | Boundary layer, between skin | 1.40 | 16,215 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | AWS | Original C608 | High (RANS) | Boundary layer, fine skin | 1.40 | 16,215 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer, coarse skin | 1.40 | 16,215 | 60 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer, between skin | 1.40 | 16,215 | 60 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer, fine skin | 1.40 | 16,215 | 60 | +2 | 0 | Starting wing | 10 | 60 | 1 |
 | 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | Starting wing | 10 | 60 | 4 |
 | 2B | PC | Original C608 | Low (Euler) | Medium | 0.50 | 3,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
 | 2B | PC | Original C608 | Low (Euler) | Medium | 0.80 | 6,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
@@ -576,7 +617,7 @@ Low and high resolution fly the same conditions. The hard cases are Mach 1.05, +
 | 2B | PC | Original C608 | Low (Euler) | Medium | 1.05 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
 | 2B | PC | Original C608 | Low (Euler) | Medium | 1.20 | 13,700 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
 | 2B | PC | Original C608 | Low (Euler) | Medium | 1.40 | 16,215 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| **Total** | | | | | | | | | | | | | **77** |
+| **Total** | | | | | | | | | | | | | **83** |
 
 ## Matrix C: The experiment (Stages 3 and 4)
 
@@ -751,6 +792,8 @@ Python Software Foundation. (n.d.). *Python* (Version 3.13) [Computer software].
 Schmitt, V., & Charpin, F. (1979). Pressure distributions on the ONERA-M6-wing at transonic Mach numbers. In *Experimental data base for computer program assessment* (AGARD AR-138). Advisory Group for Aerospace Research and Development.
 
 Spalart, P., & Allmaras, S. (1992). *A one-equation turbulence model for aerodynamic flows* (AIAA 92-0439). 30th Aerospace Sciences Meeting and Exhibit. https://doi.org/10.2514/6.1992-439
+
+Taylor, B. N., & Kuyatt, C. E. (1994). *Guidelines for evaluating and expressing the uncertainty of NIST measurement results* (NIST Technical Note 1297, 1994 ed.). National Institute of Standards and Technology. https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1297.pdf
 
 U.S. Department of Defense. (1980). *Flying qualities of piloted airplanes* (MIL-F-8785C).
 

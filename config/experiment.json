@@ -31,7 +31,7 @@
       "extrafine": 3.75
     },
     "F8_OWRA": {
-      "coarse": 1.0,
+      "coarse": 1.0, "between": 1.6,
       "medium": 2.7,
       "fine": 7.4
     },
@@ -315,12 +315,7 @@
         60
       ]
     ],
-    "limits": {
-      "_status": "PROPOSED (D9): no published source, the user decides",
-      "drag_same_lift": 0.1,
-      "lift_same_angle": 0.03,
-      "aircraft_gap": 0.05
-    }
+    "_pass_rule": "D9, decided 21 December: NASA-STD-7009B overlap of uncertainty ranges, see scripts/overlap.py. The old percentage limits (drag 10%, lift 0.03, gap 5%) had no source and are gone"
   },
   "_between_why": "Cell sizes x 1.2, between coarse (x 1.4) and medium (x 1). The mesh-error method of Eca and Hoekstra (2014) needs 4 or more meshes.",
   "_repeat_why": "D10 decided by the user on 2026-12-20: SU2 gives the same answer every time, so 2 runs of one condition are enough"

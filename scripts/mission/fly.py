@@ -1,7 +1,8 @@
 """Flies the 800-mile mission in RCAIDE and works out the fuel burned. Runs inside the container (see box.sh).
 
   fly.py <study> <output>                          both aircraft once, plus the extra-pivot-weight flights
-  fly.py <study> <output> --monte-carlo N [--part i/k]    N random pairs of flights; part i of k for running in parallel
+  fly.py <study> <output> --sensitivity                   Stage 7: change one error at a time by +1 and -1 standard deviation
+                                                           (law of propagation of uncertainty, NIST Technical Note 1297, Appendix A)
   options: --aero FOLDER (inside the study)   --table NAME
 
 RCAIDE solves the flight. This script supplies lift, drag and engine tables and then checks every answer:
@@ -19,7 +20,7 @@ from scipy.interpolate import RegularGridInterpolator
 from su2_table_aerodynamics import SU2TableAerodynamics, read_table
 from isa import isa
 
-ap = argparse.ArgumentParser(); ap.add_argument("study"); ap.add_argument("out"); ap.add_argument("--monte-carlo", type=int); ap.add_argument("--part", default="1/1"); ap.add_argument("--aero", default="results/aero")
+ap = argparse.ArgumentParser(); ap.add_argument("study"); ap.add_argument("out"); ap.add_argument("--sensitivity", action="store_true"); ap.add_argument("--aero", default="results/aero")
 arg = ap.parse_args(); STUDY, OUT = Path(arg.study), Path(arg.out); OUT.mkdir(parents=True, exist_ok=True)
 M = json.loads((STUDY / "config/mission.json").read_text(encoding="utf-8")); S_REF = json.loads((STUDY / "config/reference_values.json").read_text(encoding="utf-8"))["Baseline"]["area_m2"]
 MILE, G = 1609.344, 9.80665
@@ -121,7 +122,10 @@ def fly(table, mass, deck, top, lift=1.0, drag=1.0, save=None):
             else "SPEED_LIMITED" if P.throttle.max() > 1.0 + 1e-6
             else "BELOW_ENGINE_TABLE" if (P.throttle < P.min_throttle - 1e-6).any() else "ENERGY_ERROR" if abs(energy_error) > 0.02 else "OK")
     if save: P.to_csv(OUT / f"{save}.csv", index=False)
-    return dict(flag=flag, top_mach=top, fuel_kg=float(P.mass_kg.iloc[0] - P.mass_kg.iloc[-1]), minutes=float(P.time_s.iloc[-1] - P.time_s.iloc[0]) / 60, distance_miles=x / MILE, cruise_altitude_m=height, max_throttle=float(P.throttle.max()),
+    over = P[P.throttle > 1.0 + 1e-6]                                   # where the engine would need more than full thrust (D8: reported, never enlarged)
+    short = dict(thrust_short_pct=round(100 * (float(P.throttle.max()) - 1), 2), first_short_leg=over.leg.iloc[0], first_short_mach=round(float(over.mach.iloc[0]), 3),
+                 first_short_altitude_m=round(float(over.altitude_m.iloc[0])), share_of_flight_short_pct=round(100 * len(over) / len(P), 1)) if len(over) else {}
+    return dict(**short, flag=flag, top_mach=top, fuel_kg=float(P.mass_kg.iloc[0] - P.mass_kg.iloc[-1]), minutes=float(P.time_s.iloc[-1] - P.time_s.iloc[0]) / 60, distance_miles=x / MILE, cruise_altitude_m=height, max_throttle=float(P.throttle.max()),
                 min_alpha=float(P.alpha_deg.min()), max_alpha=float(P.alpha_deg.max()), energy_error=float(energy_error))
 
 
@@ -133,9 +137,12 @@ def best_flight(table, mass, deck, lift=1.0, drag=1.0, save=None):
         except Exception as x:
             r = dict(flag=f"CRASHED {type(x).__name__}", top_mach=top)
             if save: (OUT / f"{save}_error.txt").write_text(traceback.format_exc())
-        tried.append(f"M{top}: {r['flag']}")
+        tried.append(f"M{top}: {r['flag']}" + (f" (needs {r['thrust_short_pct']}% more thrust, first at {r['first_short_leg']}, Mach {r['first_short_mach']}, {r['first_short_altitude_m']} m)" if "thrust_short_pct" in r else ""))
+        if len(tried) == 1 and "thrust_short_pct" in r: first = {f"at_M{top}_{k}": r[k] for k in r if k.startswith(("thrust_short", "first_short", "share_of"))}
         if r["flag"] != "SPEED_LIMITED": break                 # only a lack of thrust may lead to a slower try; any other problem is reported as it is
-    r["speed_limited"] = len(tried) > 1; r["tried"] = "; ".join(tried); return r
+    r["speed_limited"] = len(tried) > 1; r["tried"] = "; ".join(tried)
+    if r["speed_limited"]: r.update(first, cannot_reach=f"CANNOT REACH Mach {M['cruise_speeds_to_try'][0]}: fastest cruise flown Mach {r['top_mach']}")
+    return r
 
 
 def engine_scale(table):
@@ -157,19 +164,28 @@ def write(name, rows):
 if __name__ == "__main__":
     tables = {k: STUDY / arg.aero / f"{k}.csv" for k in ("Baseline", "Oblique")}; m0 = M["start_mass_kg"]["value"]; pivot = M["extra_pivot_mass_kg"]; scale = engine_scale(tables["Baseline"])
     print(f"engine scale {scale:.3f} (1 = NASA's engine)")
-    if not arg.monte_carlo:
+    if not arg.sensitivity:
         deck, rows = engine_deck(scale, 1.0), []
         for craft, extra in [("Baseline", 0.0), ("Oblique", pivot["value"])] + [("Oblique", x) for x in pivot["study"]]:
             r = best_flight(tables[craft], m0 + extra, deck, save=f"{craft}_extra{extra:g}kg"); rows.append(dict(aircraft=craft, extra_mass_kg=extra, engine_scale=round(scale, 4), **r)); print(rows[-1], flush=True)
         write("missions.csv", rows)
     else:
-        u = dict(M["uncertainty"]); measured = STUDY / "config/measured_errors.json"; u.update(json.loads(measured.read_text(encoding="utf-8")) if measured.exists() else {}); kind = "measured" if measured.exists() else "PLACEHOLDER"; i, k = map(int, arg.part.split("/")); rows, rng = [], np.random.default_rng(u["random_seed"])
-        Z = rng.standard_normal((arg.monte_carlo, 8))                                     # all draws are made first, so splitting the work changes nothing
-        for n in range(i - 1, arg.monte_carlo, k):
-            z = Z[n]; deck = engine_deck(scale, 1 + u["fuel_flow_shared"] * z[0]); mass = m0 * (1 + u["mass_shared"] * z[1]); row = dict(sample=n, errors_used=kind)
-            for craft, a in (("Baseline", 4), ("Oblique", 6)):
-                lift = 1 + u["lift_shared"] * z[2] + u["lift_own"] * z[a]; drag = 1 + u["drag_shared"] * z[3] + u["drag_own"] * z[a + 1]
-                r = best_flight(tables[craft], mass + (pivot["value"] if craft == "Oblique" else 0), deck, lift, drag)
-                row.update({f"{craft}_{key}": r.get(key) for key in ("flag", "fuel_kg", "top_mach", "minutes")}, **{f"{craft}_lift": lift, f"{craft}_drag": drag})
-            rows.append(row)
-        write(f"monte_carlo_part{i}of{k}.csv", rows); print(len(rows), "pairs flown")
+        # One input error at a time is moved by +1 and then -1 standard deviation; everything else stays at its normal value.
+        # A shared error moves in both aircraft at once (the same wind-tunnel or engine error affects both); an own error moves in one aircraft only.
+        u = dict(M["uncertainty"]); measured = STUDY / "config/measured_errors.json"; u.update(json.loads(measured.read_text(encoding="utf-8")) if measured.exists() else {}); kind = "measured" if measured.exists() else "PLACEHOLDER"
+        INPUTS = [("fuel_flow_shared", ("Baseline", "Oblique")), ("mass_shared", ("Baseline", "Oblique")), ("lift_shared", ("Baseline", "Oblique")), ("drag_shared", ("Baseline", "Oblique")),
+                  ("lift_own", ("Baseline",)), ("drag_own", ("Baseline",)), ("lift_own", ("Oblique",)), ("drag_own", ("Oblique",))]
+
+        def flight(craft, name=None, sign=0):
+            x = {k: 1.0 for k in ("fuel_flow", "mass", "lift", "drag")}
+            if name: x[name.rsplit("_", 1)[0]] += sign * u[name]          # "fuel_flow_shared" moves "fuel_flow"
+            r = best_flight(tables[craft], m0 * x["mass"] + (pivot["value"] if craft == "Oblique" else 0), engine_deck(scale, x["fuel_flow"]), x["lift"], x["drag"])
+            return {f"{craft}_{key}": r.get(key) for key in ("flag", "fuel_kg", "top_mach", "minutes")}
+
+        normal = {**flight("Baseline"), **flight("Oblique")}; rows = [dict(input="none", aircraft_moved="none", sign=0, standard_deviation=0, errors_used=kind, **normal)]; print(rows[-1], flush=True)
+        for name, crafts in INPUTS:
+            for sign in (+1, -1):
+                row = dict(normal)                                      # an aircraft whose inputs did not move keeps its normal flight
+                for craft in crafts: row.update(flight(craft, name, sign))
+                rows.append(dict(input=name, aircraft_moved="+".join(crafts), sign=sign, standard_deviation=u[name], errors_used=kind, **row)); print(rows[-1], flush=True)
+        write("sensitivity.csv", rows); print(len(rows), "cases flown")

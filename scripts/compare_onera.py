@@ -2,13 +2,15 @@
 
 Pressure: simulation is cut at the 7 measured stations and compared point by point with NASA Glenn's copy of the 1979 data.
 "Away from the shock" leaves out points within 0.08 chord of the steepest upper-surface pressure rise between neighbouring measured points.
-Mesh error: Eca and Hoekstra (2014), see mesh_error.py. The SU2 example mesh is not used for it.   Usage: python scripts/compare_onera.py
+Mesh error: Eca and Hoekstra (2014), see mesh_error.py. The SU2 example mesh is not used for it.
+Pass rule (D9): NASA-STD-7009B overlap, see overlap.py. Every measured point away from the shock must overlap:
+|Cp simulated - Cp measured| <= mesh error of that point + 0.02 (AGARD-AR-138, section 6.1.1).   Usage: python scripts/compare_onera.py
 """
 import csv, json, math, re, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import mesh_error, su2_output
+import mesh_error, overlap, su2_output
 
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "results/validation/onera_m6"
 MACH, SPAN, ROOT_CHORD, TAPER, SWEEP = 0.8395, 1.1963, 0.8059, 0.562, math.tan(math.radians(30))
@@ -47,20 +49,28 @@ def compare(run_id):
 
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True); lines, runs = [], {}; levels = ["coarse", "between", "medium", "fine"]
-    if (ROOT / "results/runs/1_ONERA_M0.84_A+3.06_extrafine/summary.json").exists(): levels.append("extrafine")
-    friction = ["rans"] if (ROOT / "results/runs/1_ONERA_M0.84_A+3.06_rans/summary.json").exists() else []      # the friction run is checked against the tunnel, but is not part of the mesh-error sum
+    OUT.mkdir(parents=True, exist_ok=True); lines, runs, cps = [], {}, {}; done = lambda l: (ROOT / f"results/runs/1_ONERA_M0.84_A+3.06_{l}/summary.json").exists()
+    levels = [l for l in overlap.LEVELS["Euler"] if done(l)]; friction = [l for l in overlap.LEVELS["RANS"] if done(l)]          # the SU2 example mesh is left out
     for level in levels + friction:
-        limit = 0.07 if level == "rans" else 0.10; s, rows = compare(f"1_ONERA_M0.84_A+3.06_{level}"); runs[level] = s
+        s, rows = compare(f"1_ONERA_M0.84_A+3.06_{level}"); runs[level] = s; cps[level] = np.array([r[5] for r in rows]); counted = np.array([r[7] == "counted" for r in rows]); measured = np.array([r[4] for r in rows])
         if s["status"] != "CONVERGED": sys.exit(f"{level} run is {s['status']}")
         with open(OUT / f"pressure_{level}.csv", "w", newline="", encoding="utf-8") as fh:
             c = csv.writer(fh); c.writerow(["station", "y_over_b", "x_over_c", "side", "Cp_tunnel", "Cp_simulation", "difference", "use"]); c.writerows(rows)
         far = [abs(r[6]) for r in rows if r[7] == "counted"]; mean, all_ = float(np.mean(far)), float(np.mean([abs(r[6]) for r in rows]))
-        lines.append([f"{level}: mean Cp error away from shock", round(mean, 4), f"{limit:.2f} or less", "PASS" if mean <= limit else "FAIL"])
+        lines.append([f"{level}: mean Cp error away from shock", round(mean, 4), "information", ""])
         lines.append([f"{level}: mean Cp error, every point", round(all_, 4), "information", ""])
         lines += [[f"{level}: station {k} mean Cp error away from shock", round(float(np.mean([abs(r[6]) for r in rows if r[0] == k and r[7] == "counted"])), 4), "information", ""] for k in range(1, 8)]
-    cells = [json.loads((ROOT / f"meshes/ONERA_{l}.json").read_text())["cells"] for l in levels]             # SU2's own mesh is left out: it belongs to another family
-    for q, lim in (("CL", 0.02), ("CD", 0.05)): lines += mesh_error.lines(q, [runs[l][q] for l in levels], levels, cells, levels[-1], lim)[1]
+    cell = lambda l: json.loads((ROOT / "meshes" / runs[l]["mesh"].replace(".su2", ".json")).read_text())["cells"]
+    for family, used in ((levels, "medium"), (friction, "rans")):
+        if used not in family: lines.append([f"{used}: pressure overlap with the tunnel", "run not finished", "", "FAIL"]); continue
+        U = overlap.per_point({l: cps[l] for l in family}, {l: cell(l) for l in family})
+        if U is None: lines.append([f"{used}: pressure overlap with the tunnel", f"mesh test needs 4 meshes, {len(family)} finished", "", "FAIL"]); continue
+        ok = np.abs(cps[used] - measured) <= U + overlap.TUNNEL["ONERA_M6"]["Cp"]
+        lines.append([f"{used}: measured points away from the shock whose ranges overlap", f"{int(ok[counted].sum())} of {int(counted.sum())}", "all (NASA-STD-7009B)", "PASS" if ok[counted].all() else "FAIL"])
+        lines.append([f"{used}: median pressure mesh error of those points", round(float(np.median(U[counted])), 4), "information", ""])
+        for q in ("CL", "CD"):
+            share, info = mesh_error.lines(q, [runs[l][q] for l in family], family, [cell(l) for l in family], used, 1.0)
+            lines += info[:-1] + [[f"{q} {used}-mesh error (95%), used as the uncertainty", f"{100 * share:.2f}%", "information", ""]]
     with open(OUT / "summary.csv", "w", newline="", encoding="utf-8") as fh: c = csv.writer(fh); c.writerow(["check", "value", "limit", "result"]); c.writerows(lines)
     for l in lines:
         if "station" not in l[0]: print(*l, sep=" | ")

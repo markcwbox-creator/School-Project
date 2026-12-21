@@ -10,6 +10,10 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-21 00:20 | source | Sources found for D11, D12, D17 (see docs/18, 21 December table) | User asked for sources | Still no one-standard-deviation source for engine fuel flow |
+| 2026-12-21 00:20 | test | New ONERA overlap check run on the old design-test meshes: 213 of 239 measured points overlap, so it fails; medium-mesh lift and drag errors 18% and 55% | Design test, not study data | Shows the rule works and that a large mesh error widens the ranges |
+| 2026-12-21 00:20 | finding | The Monte Carlo would take about 13 to 26 hours (4,000 flights at 12 to 23 s, timed from the 18 December fake-data rehearsal), not more than the rest of the study (30 to 49 days) | The user asked for a justification saying it would dwarf the experiment; that claim is not true, so the written justification gives the real numbers |  |
+| 2026-12-21 00:20 | decision | D4, D7 accepted. D8: engine never enlarged; a flight that cannot reach Mach 1.40 is marked CANNOT REACH with how close it came (fly.py). D9: NASA-STD-7009B overlap rule in all comparisons (overlap.py). D15: high-resolution mesh test, 12 AWS RANS runs plus 1 F-8 between run. D18: NIST TN 1297 one-at-a-time method replaces the Monte Carlo | Decided by the user on 21 December | The old percentage limits are removed |
 | 2026-12-20 22:28 | decision | Climb and descent rates 12 and 8 m/s accepted; replication by an iterative workflow with benchmarks; angles -2 to +4 confirmed; Monte Carlo judged not economical | Decided by the user | Replacement for Monte Carlo proposed (NIST TN 1297 one-at-a-time), not yet chosen |
 | 2026-12-20 19:56 | test | Coarse oblique C608 mesh with NASA's 0.1%-of-chord back-edge cells (3.4 mm): 4.11 million cells (old rule 1.49, 11 mm edges 3.55), all cell checks pass. Built in 33 minutes | Measuring the cost of D16 | Medium mesh estimated at about 11 million cells, about 28 GB. Front edge, root and tip, and outer boundary rules not added yet |
 | 2026-12-20 19:25 | change | Note on what was tested with real runs, with made-up inputs, and never; AWS STOP_WHEN_DONE option and ways to spend less | User asked |  |
@@ -131,6 +135,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-20 22:29:07 | [c104f31](https://github.com/markcwbox-creator/School-Project/commit/c104f318b1bfe4a1c6c471bf158e59956e67030811aadb01671d8439140d3488) | Record climb rates, iterative workflow with benchmarks; propose a cheaper uncertainty method | 6 files, 21 insertions, 12 deletions |
 | 2026-12-20 19:56:32 | [11aa276](https://github.com/markcwbox-creator/School-Project/commit/11aa276971c18777797c22fc61cdf4f246000750aa3c65b596044a614c4dfad2) | Measure the NASA-guideline back-edge mesh on the oblique C608: 4.11 million cells (coarse) | 5 files, 48 insertions |
 | 2026-12-20 19:29:03 | [a6a004c](https://github.com/markcwbox-creator/School-Project/commit/a6a004c1ae73946291ef151564c4298e7d6a94ec8ffe8303e1adf83b27e40932) | Record decisions D2, D3, D5, D6, D10, D14, D16; NASA-STD-7009B for D9; untested-parts note; AWS spending options | 21 files, 235 insertions, 163 deletions |
 | 2026-12-20 19:07:18 | [752ee4b](https://github.com/markcwbox-creator/School-Project/commit/752ee4bc6eab45ae94e9aed5acac6882e6c616be2c5b6647b3e447cfb463299a) | Move the High Lift Workshop reference into the reference list | 4 files, 6 insertions, 5 deletions |

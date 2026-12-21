@@ -13,7 +13,7 @@ PC = [("Stage 0B, setup of the PC", "verification/pc.csv", "")]
 AWS = [("Stage 0B, setup of AWS", "verification/aws.csv", "")]
 ONERA = [("Stage 1, ONERA M6 wing", "validation/onera_m6/summary.csv", ""), ("Stage 1, high resolution", "friction_runs/checks.csv", "1_")]
 F8 = [("Stage 2, F-8 aircraft", "validation/f8_owra/checks.csv", ""), ("Stage 2, high resolution", "friction_runs/checks.csv", "2_")]
-LOW = [("Stage 2B, mesh error", "qualification/mesh_error.csv", ""), ("Stage 2B, low against high", "qualification/checks.csv", "2B_"), ("Stage 2B, high resolution", "friction_runs/checks.csv", "2B_")]
+LOW = [("Stage 2B, low against high", "qualification/checks.csv", "2B_"), ("Stage 2B, high resolution", "friction_runs/checks.csv", "2B_")]
 NEEDS = {"0": [], "0B": [], "1": PC, "2": PC, "2B": PC + AWS + ONERA + F8, "2BX": PC + AWS + ONERA + F8}       # every later stage needs all of it
 
 def problems(stage):

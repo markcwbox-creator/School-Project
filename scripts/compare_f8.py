@@ -1,12 +1,14 @@
 """Stage 2 check: compares finished F-8 runs with NASA's wind tunnel (NASA/TM-1999-209579). Writes results/validation/f8_owra/.
 
 Tunnel air for the friction estimate: 700 lb/ft2 dynamic pressure (report) and 311 K total temperature (PROPOSED, a normal value for that tunnel).
-These give 3.3 million Reynolds number per foot at Mach 1.40, the same as the report states."""
+These give 3.3 million Reynolds number per foot at Mach 1.40, the same as the report states.
+Pass rule (D9): NASA-STD-7009B overlap (overlap.py). U of the simulation = its mesh error at the F-8 mesh-test condition, as a fraction.
+U of the tunnel = 0: the report states no accuracy (config/validation_uncertainty.json)."""
 import csv, json, math, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import friction
+import friction, overlap
 
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "results/validation/f8_owra"; OUT.mkdir(parents=True, exist_ok=True)
 REF = json.loads((ROOT / "config/reference_values.json").read_text(encoding="utf-8"))["F8"]; FR = json.loads((ROOT / "config/friction.json").read_text(encoding="utf-8"))["F8"]
@@ -18,7 +20,7 @@ def air(m):
 
 
 assert abs(air(1.4)[1] * 0.3048 / 3.3e6 - 1) < 0.03, "tunnel air does not match the report"
-rows, checks = [], []
+rows, checks = [], []; UD = overlap.TUNNEL["F8_OWRA"]; US = {k: overlap.mesh_fraction("F8", k) for k in ("Euler", "RANS")}       # US: None until the mesh test of that resolution has finished
 for f in sorted((ROOT / "results/runs").glob("2_F8*/summary.json")):
     s = json.loads(f.read_text()); r = s["input_row"]; m, sw, a = float(r["mach"]), float(r["sweep_deg"]), float(r["alpha_deg"])
     if s["status"] != "CONVERGED": rows.append(dict(run_id=s["run_id"], status=s["status"])); continue
@@ -31,16 +33,22 @@ for f in sorted((ROOT / "results/runs").glob("2_F8*/summary.json")):
     rows.append(dict(run_id=s["run_id"], status=s["status"], mach=m, sweep_deg=sw, mesh=r["mesh"], alpha_deg=a, CL=s["CL"], CL_tunnel=near["CL"], CL_difference=round(s["CL"] - near["CL"], 4), CD_euler=s["CD"], CD_friction=round(cf, 5), CD_total=round(CD, 5),
                      CD_tunnel_same_lift=round(float(np.interp(s["CL"], [x["CL"] for x in upto], [x["CD"] for x in upto])), 5), Cm=s["Cm"], Cm_tunnel=near["Cm"], roll=round(-s["C_roll"] * REF["chord_m"] / SPAN, 5), roll_tunnel=near["C_roll"]))
     q = rows[-1]; d = q["CD_total"] / q["CD_tunnel_same_lift"] - 1
-    checks += [(s["run_id"], "lift within 0.03", q["CL_difference"], abs(q["CL_difference"]) <= 0.03), (s["run_id"], "drag within 10% at the same lift", f"{100 * d:+.1f}%", abs(d) <= 0.10)]
+    u = US[r["solver"]]
+    if u is None: checks.append((s["run_id"], f"mesh test of the {r['solver']} resolution", "not finished", False))
+    else: checks += [(s["run_id"], "lift ranges overlap: " + overlap.text(q["CL"], u["CL"] * abs(q["CL"]), q["CL_tunnel"], UD["CL"]), q["CL_difference"], overlap.agree(q["CL"], u["CL"] * abs(q["CL"]), q["CL_tunnel"], UD["CL"])),
+                     (s["run_id"], "drag ranges overlap at the same lift: " + overlap.text(CD, u["CD"] * CD, q["CD_tunnel_same_lift"], UD["CD"]), f"{100 * d:+.1f}%", overlap.agree(CD, u["CD"] * CD, q["CD_tunnel_same_lift"], UD["CD"]))]
     if abs(q["roll_tunnel"]) > 0.003: checks.append((s["run_id"], "rolls the right way", f"{q['roll']} vs {q['roll_tunnel']}", q["roll"] * q["roll_tunnel"] > 0))
 for key in sorted({(r["mach"], r["sweep_deg"]) for r in rows if "mach" in r}):
     g = sorted((r for r in rows if r.get("mach") == key[0] and r["sweep_deg"] == key[1] and r["mesh"] == MAIN), key=lambda r: r["alpha_deg"])
     if len(g) < 3: continue
     fit = lambda x, y: np.polyfit([r[x] for r in g], [r[y] for r in g], 1)[0]
-    for what, v, lim in (("lift slope within 5%", fit("alpha_deg", "CL") / fit("alpha_deg", "CL_tunnel") - 1, 0.05), ("pitching slope within 15%", fit("CL", "Cm") / fit("CL_tunnel", "Cm_tunnel") - 1, 0.15)): checks.append((f"Mach {key[0]}, {key[1]:g} deg", what, f"{100 * v:+.1f}%", abs(v) <= lim))
+    v = fit("alpha_deg", "CL") / fit("alpha_deg", "CL_tunnel") - 1; u = US["Euler"]                  # the lift mesh error, as a fraction, is used for the slope too (assumption, stated in the procedure)
+    limit = "mesh test not finished" if u is None else f"{100 * u['CL']:.1f}%"
+    checks.append((f"Mach {key[0]}, {key[1]:g} deg", f"lift slope ranges overlap: limit {limit}", f"{100 * v:+.1f}%", u is not None and abs(v) <= u["CL"]))
+    checks.append((f"Mach {key[0]}, {key[1]:g} deg", "pitching slope (information: no measured uncertainty for it)", f"{100 * (fit('CL', 'Cm') / fit('CL_tunnel', 'Cm_tunnel') - 1):+.1f}%", None))
 if rows:
     keys = list(dict.fromkeys(k for r in rows for k in r))
     with open(OUT / "comparison.csv", "w", newline="", encoding="utf-8") as f: w = csv.DictWriter(f, keys); w.writeheader(); w.writerows(rows)
-    with open(OUT / "checks.csv", "w", newline="", encoding="utf-8") as f: csv.writer(f).writerows([["case", "check", "value", "result"]] + [[*c[:3], "PASS" if c[3] else "FAIL"] for c in checks])
-for c in checks: print(*c[:3], "PASS" if c[3] else "FAIL", sep=" | ")
+    with open(OUT / "checks.csv", "w", newline="", encoding="utf-8") as f: csv.writer(f).writerows([["case", "check", "value", "result"]] + [[*c[:3], "" if c[3] is None else "PASS" if c[3] else "FAIL"] for c in checks])
+for c in checks: print(*c[:3], "information" if c[3] is None else "PASS" if c[3] else "FAIL", sep=" | ")
 print(sum(r["status"] == "CONVERGED" for r in rows), "of 14 planned F-8 runs compared")

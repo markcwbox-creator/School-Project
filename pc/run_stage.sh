@@ -29,6 +29,6 @@ case "$S" in
   4) cfd 4; python scripts/control_design.py; python scripts/control.py || true; python scripts/aero_tables.py; python scripts/repeat_check.py;;
   5) cfd 5;;
   6) python scripts/engine_table.py; sh scripts/mission/box.sh fly.py results/mission; python scripts/check_mission.py results/mission;;
-  7) python scripts/measured_errors.py; N="${SAMPLES:-2000}"; i=1; while [ "$i" -le "$T" ]; do sh scripts/mission/box.sh fly.py results/mission --monte-carlo "$N" --part "$i/$T" > "results/monte_carlo_$i.log" 2>&1 & i=$((i + 1)); done; wait; python scripts/uncertainty.py results/mission;;
+  7) python scripts/measured_errors.py; sh scripts/mission/box.sh fly.py results/mission --sensitivity > results/sensitivity.log 2>&1; python scripts/uncertainty.py results/mission;;
   *) echo "unknown stage $S"; exit 1;;
 esac
