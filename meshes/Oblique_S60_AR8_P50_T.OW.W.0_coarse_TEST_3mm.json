@@ -1,0 +1,43 @@
+{
+  "mesh": "Oblique_S60_AR8_P50_T.OW.W.0_coarse_TEST",
+  "knife_edges_m": 19.747,
+  "knife_edge_cell_mm": 3.36,
+  "aircraft_skin_m2": 221.62366,
+  "size_factor": 1.4,
+  "cells": 4109841,
+  "target_cells": 1300000,
+  "off_target_pct": 216.142,
+  "skin_triangles": 720734,
+  "skin_area_m2": 234.68463,
+  "area_error_pct": -0.067,
+  "volume_m3": 35.342465,
+  "volume_error_pct": -0.147,
+  "worst_cell_quality": 0.0061,
+  "inverted_cells": 0,
+  "poor_cells_pct": 0.0148,
+  "faces": {
+    "BODY": 378,
+    "FARFIELD": 1,
+    "DUCT": 38,
+    "BYPASS_EXHAUST": 2,
+    "FAN_FACE": 1,
+    "ENGINE_EXHAUST": 1
+  },
+  "wing": "T.OW.W.0",
+  "mount_deg": 0.0,
+  "span_m": 18.97,
+  "wing_wetted_area_m2": 92.406,
+  "wing_outline_area_m2": 44.983,
+  "wing_volume_m3": 9.985,
+  "root_chord_m": 3.477,
+  "wing_height_m": -1.452,
+  "sideways_skin_imbalance_pct": 0.0,
+  "checks": {
+    "cells within 35% of target": "FAIL",
+    "skin area within 0.5%": "PASS",
+    "volume within 0.5%": "PASS",
+    "no inverted cells": "PASS",
+    "under 0.1% poor cells": "PASS",
+    "skin faces left and right equally (0.1%)": "PASS"
+  }
+}

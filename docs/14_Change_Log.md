@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-20 19:56 | test | Coarse oblique C608 mesh with NASA's 0.1%-of-chord back-edge cells (3.4 mm): 4.11 million cells (old rule 1.49, 11 mm edges 3.55), all cell checks pass. Built in 33 minutes | Measuring the cost of D16 | Medium mesh estimated at about 11 million cells, about 28 GB. Front edge, root and tip, and outer boundary rules not added yet |
 | 2026-12-20 19:25 | change | Note on what was tested with real runs, with made-up inputs, and never; AWS STOP_WHEN_DONE option and ways to spend less | User asked |  |
 | 2026-12-20 19:25 | source | NASA-STD-7009B (2024), Appendix E.3.4: a higher-fidelity model may be the thing compared with; favorable comparison needs at least overlapping uncertainty ranges | Published source for D9, proposed | Replaces made-up percentages if accepted. Needs tunnel uncertainties and the high resolution's own mesh error (D15) |
 | 2026-12-20 19:25 | change | The 35% (and 10%) cell-count pass rule is removed. Counts are reported, not judged | User: 35% is not small. NASA-hosted guidelines define a mesh family by its size rules (DPW-4 items 2e, 2h) |  |
@@ -129,6 +130,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-20 19:29:03 | [a6a004c](https://github.com/markcwbox-creator/School-Project/commit/a6a004c1ae73946291ef151564c4298e7d6a94ec8ffe8303e1adf83b27e40932) | Record decisions D2, D3, D5, D6, D10, D14, D16; NASA-STD-7009B for D9; untested-parts note; AWS spending options | 21 files, 235 insertions, 163 deletions |
 | 2026-12-20 19:07:18 | [752ee4b](https://github.com/markcwbox-creator/School-Project/commit/752ee4bc6eab45ae94e9aed5acac6882e6c616be2c5b6647b3e447cfb463299a) | Move the High Lift Workshop reference into the reference list | 4 files, 6 insertions, 5 deletions |
 | 2026-12-20 19:06:01 | [5092bf9](https://github.com/markcwbox-creator/School-Project/commit/5092bf9128acb4230a349f62a9c0f51f146c65e0488d16bc7dcc00d10424612e) | Fix out-of-date pages (AWS guide, retire document 17); add NASA-hosted meshing guidelines | 12 files, 75 insertions, 36 deletions |
 | 2026-12-20 16:31:33 | [f0ac771](https://github.com/markcwbox-creator/School-Project/commit/f0ac77120a92916f9158d2cafb69ed36dbadc77268409978608a17a8ef6e6112) | Design test: back-edge cells change the oblique C608's drag by 7% | 8 files, 602 insertions |

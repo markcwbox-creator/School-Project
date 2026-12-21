@@ -65,6 +65,8 @@ Lift scatter fell from 3.4% to 1.3%. Drag no longer jumps, but it keeps falling 
 | Old rule (about 40 to 60 mm) | 1.49 million | 0.1188 | 0.01585 |
 | 11 mm, like the original C608 | 3.55 million | 0.1212 (+2.0%) | 0.01695 (+6.9%) |
 
+**Mesh size with NASA's guideline for the back edge** (0.1% of the mean chord, 2.4 mm on the medium mesh, so 3.4 mm on the coarse one; mesh built, not flown): 4.11 million cells, every cell check passes. The front edge, the spanwise cells at root and tip, and the outer boundary at 100 chords are not in this mesh yet. Scaled by 2.74 for the medium mesh, about 11 million cells and roughly 28 GB of memory, close to the 32 GB of this PC.
+
 The edge cells alone change the oblique aircraft's drag by about 7%, more than the 5% gap limit between the two aircraft. The old run did not meet the final finishing rule (it stopped on the looser one), so read this as a size, not an exact number.
 
 **Old method (Celik et al., 2008), replaced.** **The mesh-error rule FAILED:** 19% for lift (limit 2%) and 13% for drag (limit 5%). Lift goes down and then up as the mesh gets finer, so the method cannot estimate the error properly. The actual spread between the three meshes is 2.4% for lift and 2.3% for drag. The cause is the shock wave: it becomes sharper and moves backward on each finer mesh, from about 53% to 55.5% of the chord at mid-span. The three meshes are therefore still too coarse for this test. The extra-fine mesh was added to the experiment because of this.
