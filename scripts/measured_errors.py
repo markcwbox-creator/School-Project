@@ -14,7 +14,7 @@ def table(p):
     if not f.exists(): sys.exit(f"missing: {p}. Finish the earlier stages first")
     return list(csv.DictReader(open(f, encoding="utf-8")))
 mesh = table("results/qualification/mesh_error.csv") + table("results/stage5/mesh_error.csv"); col = next(k for k in mesh[0] if k.endswith("mesh_error")); m = {q: max(pct(r[col]) for r in mesh if r["quantity"] == q) for q in ("CL", "CD")}
-f8 = table("results/validation/f8_owra/checks.csv"); drag8 = [pct(r["value"]) for r in f8 if r["check"].startswith("drag") and not r["case"].endswith(("rans", "coarse", "fine"))]; slope8 = [pct(r["value"]) for r in f8 if r["check"].startswith("lift slope")]
+f8 = table("results/validation/f8_owra/checks.csv"); drag8 = [pct(r["value"]) for r in f8 if r["check"].startswith("drag") and not r["case"].endswith(("rans", "coarse", "between", "fine"))]; slope8 = [pct(r["value"]) for r in f8 if r["check"].startswith("lift slope")]
 fr = {}; note = "low against high resolution, regular flight, Stages 2B and 5"
 for r in table("results/qualification/checks.csv"):
     if r["group"] == "regular" and r["check"].startswith("drag"): fr.setdefault("Baseline" if "_Baseline_" in r["run"] else "Oblique", []).append(pct(r["value"]))

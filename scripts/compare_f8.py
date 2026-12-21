@@ -51,4 +51,4 @@ if rows:
     with open(OUT / "comparison.csv", "w", newline="", encoding="utf-8") as f: w = csv.DictWriter(f, keys); w.writeheader(); w.writerows(rows)
     with open(OUT / "checks.csv", "w", newline="", encoding="utf-8") as f: csv.writer(f).writerows([["case", "check", "value", "result"]] + [[*c[:3], "" if c[3] is None else "PASS" if c[3] else "FAIL"] for c in checks])
 for c in checks: print(*c[:3], "information" if c[3] is None else "PASS" if c[3] else "FAIL", sep=" | ")
-print(sum(r["status"] == "CONVERGED" for r in rows), "of 14 planned F-8 runs compared")
+print(sum(r["status"] == "CONVERGED" for r in rows), "of", sum(r["stage"] == "2" for r in csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8"))), "planned F-8 runs compared")

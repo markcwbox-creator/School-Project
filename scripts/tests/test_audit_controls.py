@@ -21,6 +21,9 @@ Each check is named after the mistake it guards against. Fails (exit code 1) if 
   A11 The highlighted decision codes in the procedure match the open list in document 16.
   A12 Saved mesh reports must say how far the real cell count is from the target, and the procedure's mesh
       table must call its counts targets.
+  A13 The stage launchers really start every planned run, and every stage of the procedure says what goes in,
+      what it optimizes, its software, what it saves and which stage uses it.
+      Guards against: 13 mesh-test runs that no launcher asked for (found 21 December).
 
 Run:  python -X utf8 scripts/tests/test_audit_controls.py           (add --quick to skip A4, A5 and A7)
 """
@@ -55,6 +58,12 @@ for c in csv.DictReader(open(ROOT / "docs/claims.csv", encoding="utf-8")):
     lines = [l for l in text(c["document"]).splitlines() if c["anchor"] in l]
     check("A1", f"{c['document']}: '{c['anchor']}' quotes {c['key']} = {want}", lines and any(want in l for l in lines),
           "anchor not found" if not lines else f"document line: {lines[0][:120]}")
+
+# ---- A13 launchers and stage descriptions
+r = subprocess.run([sys.executable, "-X", "utf8", "scripts/tests/test_launchers.py"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"); check("A13", "the launchers start every planned run", r.returncode == 0, r.stdout[-300:])
+for part in re.split(r"^## (?=Stage \d)", text("docs/12_Full_Procedure.md").split("# Full run matrix")[0], flags=re.M)[1:]:
+    part = re.split(r"^#{1,2} ", part, flags=re.M)[0]; lacks = [w for w in ("**Optimizing for:**", "**Software:**", "**Goes in:**", "**Saved:**", "**Used by:**") if w not in part]
+    check("A13", f"{part.split(':')[0]} describes every hand-over", not lacks, f"missing {lacks}")
 
 # ---- A2 / A3 mesh-error method
 check("A2", "Stages 1, 2B and 5 all use mesh_error.py", all("mesh_error" in text(f"scripts/{f}") for f in ("compare_onera.py", "mesh_check.py")) and "def gci" not in text("scripts/compare_onera.py"))

@@ -33,13 +33,70 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 | 4 | Main test of both aircraft | Nothing (equal treatment) | Gmsh, SU2 | 165 | 0 | 165 |
 | 4B | Balance and control | Smallest control movement | Python | 0 | 0 | 0 |
 | 5 | Check the chosen wing at high resolution | Smallest known error | Gmsh, SU2 | 4 | 4 | 8 |
-| 6 | Turn drag into fuel burned | Lowest drag sweep at each speed | RCAIDE, Python | 0 | 0 | 0 |
+| 6 | Turn drag into fuel burned | Nothing new (uses the sweeps from 4B) | RCAIDE, Python | 0 | 0 | 0 |
 | 7 | Uncertainty | Confidence in the fuel difference | RCAIDE, Python | 0 (26 flights) | 0 | 0 |
 | **Total** | | | | **447** | **41** | **488** (454 Euler, 34 RANS) |
 
 - **Replication approach: an iterative workflow with benchmarks**, not 30 repeats. SU2 gives the same answer every time it runs the same case, so repeats add nothing (one repeat in Stage 4 only checks this). Instead each stage is checked against a benchmark before the next one starts: the ONERA M6 and F-8 wind-tunnel tests (Stages 1 and 2), the high resolution on the C608 itself (Stage 2B), the chosen wing at high resolution (Stage 5), and published NASA engine data (Stage 0). A failed check sends the work back to fix the setup.
 - 8 of the PC runs are copies of earlier ones, so 439 fly. Estimated PC time is 30 to 49 days without stopping ==(with the old mesh rule. The NASA-guideline meshes will be larger, so this will go up)==, plus about 1 day to build the meshes. It comes from measured mesh sizes and speeds: 4.0 to 4.75 seconds per step for every million cells, and 390 to 540 steps per run.
 - AWS time is not measured yet. Stage 0B measures it before anything expensive starts.
+
+## How the software fits together
+
+Each program hands a file to the next one. No number is copied by hand.
+
+```
+NASA shape files, airfoils, wing dimensions
+   |
+   v
+Gmsh: builds the shape and the mesh ........... meshes/<name>.su2, <name>.json
+   |
+   v
+SU2: calculates the airflow ................... results/runs/<run ID>/summary.json, surface_flow
+   |                                 \
+   |                                  +--> Python: compares with wind tunnels and with
+   |                                       high resolution. PASS opens the next stage (gate.py)
+   v
+Python: adds friction drag and balance drag ... results/aero/Baseline.csv, Oblique.csv
+   |
+   |      NASA engine data --> Python: engine table ... results/engine/engine_table.csv
+   |                              |
+   v                              v
+RCAIDE: flies the 800 miles, adds up the fuel . results/mission/missions.csv
+   |
+   v
+Python: uncertainty of the fuel difference .... results/mission/conclusion.json  = THE ANSWER
+```
+
+| Program | Goes in | What it works out | Comes out | Used by |
+|---|---|---|---|---|
+| Gmsh 4.15.2 (`shapes.py`, `make_mesh.py`) | Shape files; sweep, aspect ratio, pivot; cell sizes in `config/design.json` | The solid shape, and the cells that fill the air around it | Mesh (`.su2`) and mesh report (`.json`) | SU2 |
+| SU2 8.6.0 (`run_case.py`) | Mesh; one row of the run matrix; the settings template | Air pressure and speed at every mesh point, repeated until they stop changing | Lift, drag and turning coefficients; skin pressures | Friction, control and every comparison |
+| `friction.py` | Skin area, part lengths, Mach, altitude | Friction drag (Van Driest II) | A drag coefficient added to each Euler run | `aero_tables.py`, comparisons |
+| `control.py`, `control_design.py` | Skin pressures; weight; control limits | Smallest surface movements that balance the aircraft, and an automatic control | Balance drag; control checks | `pick_wing.py`, `aero_tables.py` |
+| `pick_wing.py` | Stage 3 runs | The wing with the lowest drag at the lift needed for level flight | `config/winning_wing.json` | Stages 4 and 5 |
+| `aero_tables.py` | Stage 4 runs, friction drag, balance drag | Smooth curves through the 4 angles, and the best sweep at each Mach number | One lift and drag table per aircraft | RCAIDE |
+| `engine_table.py` | NASA engine data; gas properties; C608 intake loss | Thrust and fuel flow by Mach, altitude and throttle | `engine_table.csv` | RCAIDE |
+| RCAIDE 2.5.1 (`fly.py`) | Aero tables, engine table, weight, flight path | Angle, throttle and fuel flow at every point of the flight | Fuel burned (kg) and flight records | Uncertainty |
+| `uncertainty.py` | Fuel from the nudged flights; measured errors | The fuel difference and its 95% interval | `conclusion.json` | The answer |
+
+### Every stage at a glance
+
+If a stage fails, the stages that depend on it stay closed: `gate.py` checks the saved results before every PC stage. Three exceptions: check Stage 0 yourself before Stage 0B, because it stops with an error but locks nothing. Stage 4B only reports its control checks. In Stage 3, failing removes a wing from the choice.
+
+| Stage | Goes in | Passes if | Comes out | Used by |
+|---|---|---|---|---|
+| 0 | Official downloads | Fingerprints match; SU2's example falls 6 orders; 11 of 11 RCAIDE checks; friction within 3%; engine fuel within 5% and thrust within 10% | Working software; engine table | All stages |
+| 0B | ONERA wing; both C608 versions | All rules of Stage 0B; last line `SETUP VERIFIED` | `results/verification/pc.csv`, `aws.csv` | 1, 2 |
+| 1 | ONERA M6 shape and measured pressures | Simulated and measured pressure ranges overlap at every point away from the shock; low and high resolution overlap in lift and drag; y+ is 1 or less | `results/validation/onera_m6`; ONERA mesh error | 2B |
+| 2 | F-8 model shape and measured forces | Lift and drag ranges overlap the tunnel's; rolls the right way; low and high resolution overlap; y+ is 1 or less | `results/validation/f8_owra`; F-8 errors | 2B, 7 |
+| 2B | Both C608 versions | Low and high resolution overlap in drag and lift; the gap between the aircraft is inside its range; y+ is 1 or less | `results/qualification/checks.csv`, `mesh_error.csv`; balance point | 3, 4, 7 |
+| 3 | C608 body; wing options | Level flight inside the tested angles, with 20° of control or less. Then the lowest drag wins | `config/winning_wing.json` | 4, 5 |
+| 4 | Both aircraft, final wing | The repeated run agrees within 0.1% | `results/runs` | 4B |
+| 4B | Skin pressures from Stage 4 | The control limits of Stage 4B. A failure is reported, and does not stop the fuel stages | `results/control`, `results/aero` | 6 |
+| 5 | Chosen wing | The same rules as Stage 2B | `results/stage5` | 6, 7 |
+| 6 | Aero tables, engine table | Thrust and fuel flow within 2%, and fuel within 0.5%, of a calculation without RCAIDE | `results/mission/missions.csv` | 7 |
+| 7 | Measured errors; the Stage 6 setup | Every flight flies normally. The answer is clear if the 95% interval leaves out zero | `results/mission/conclusion.json` | The report |
 
 ## Words used
 
@@ -63,6 +120,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 ## Stage 0: Install and test the software
 
 - **Optimizing for:** nothing. Pass or fail
+- **Goes in:** the official downloads in the materials list, and NASA's and MIT's engine data
 - **Software:** SU2 8.6.0, Gmsh 4.15.2, RCAIDE-LEADS 2.5.1, Python 3.13, NumPy, SciPy, pandas, Matplotlib, Pillow, Docker, Git
 
 **On the PC** (Windows 11, 8 processor cores, 32 GB of memory, 200 GB of free disk):
@@ -87,7 +145,9 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
    - `git clone https://github.com/markcwbox-creator/School-Project.git && cd School-Project`
    - `sh aws/setup.sh`, then `sh aws/run_stage.sh 0`. This repeats the SU2 and friction tests.
 5. On both computers, write down the project version: `git rev-parse HEAD`. It must be the same.
-6. **Saved:** `results/benchmark`, `results/first_test`, `results/engine`.
+6. **If it fails:** find the cause, log it, and repeat Stage 0. Do not change the downloaded software.
+7. **Saved:** `results/benchmark`, `results/first_test`, `results/engine`.
+8. **Used by:** every later stage.
 
 - **Sources:** Economon et al. (2016); Clarke et al. (2026); Geuzaine & Remacle (2009); Harris et al. (2020); Virtanen et al. (2020); McKinney (2010); Hunter (2007); Clark et al. (n.d.); Python Software Foundation (n.d.); Docker, Inc. (n.d.); Anthropic (2026); NASA Glenn Research Center (n.d.-b); Koenig & Fishbach (1972); Liew et al. (2005); Pantalone et al. (2016); General Electric Company (1983); Gallagher et al. (2025); Berton et al. (2020); MIT Laboratory for Aviation and the Environment (2025); Hopkins (1972); Mason (n.d.)
 
@@ -105,13 +165,14 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 
 - **Optimizing for:** nothing. Pass or fail
 - **Software:** Gmsh, SU2, Python (`verify_setup.py`)
+- **Goes in:** the ONERA M6 wing and both C608 versions, on small meshes
 
 1. Run `sh pc/run_stage.sh 0B` on the PC and `sh aws/run_stage.sh 0B` on AWS. Each makes 8 runs:
    - ONERA M6 wing on the coarse mesh: 1 Euler run
    - ONERA M6 wing on the boundary-layer mesh: 1 RANS run
    - Each C608 version at Mach 1.40 on the coarse mesh, at 0°, at +2°, and at +2° with 2° of sideslip: 6 Euler runs. The oblique wing has aspect ratio 8, pivot 50% and sweep 60°
 2. Check every pass rule:
-   - ONERA lift is 0.2843 and drag is 0.01069, each within 0.5%, on both computers.
+   - ONERA lift is ==0.2843== and drag is ==0.01069==, each within 0.5%, on both computers. ==These two values are from the old mesh rule. They will be measured again on the final mesh.==
    - Skin pressures added up separately match SU2's lift (within 0.005) and drag (within 0.002).
    - Side force on a symmetric shape is 1% of lift or less.
    - Lift rises with angle of attack, and drag rises with lift.
@@ -121,20 +182,22 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
    - RANS drag is within 10% of Euler plus friction.
 3. Continue only if the last line is `SETUP VERIFIED`. If not, fix the cause, log it, and repeat Stage 0B.
 4. **Saved:** `results/verification/pc.csv` and `results/verification/aws.csv`, including the memory and time of each run.
+5. **Used by:** `gate.py`. Stages 1 and 2 stay closed until the PC has passed, and Stage 2B until AWS has passed too.
 
 ## Exact settings for every flow run
 
-**Decided: follow the NASA-hosted meshing guidelines (decision D16, 20 December).** ==The sizes, counts and times below are still from the old rule and will be replaced once the new meshes are measured.== Design tests on 20 December showed that cells at the sharp back edges of the wings are too big. Published guidelines ask for about 0.1% of the local chord at the front and back edges, and an outer boundary about 100 chords away (AIAA CFD Drag Prediction Workshop, 2008; AIAA CFD High Lift Prediction Workshop, 2009). The sizes, cell counts and times below will change.==
+**Decided: follow the NASA-hosted meshing guidelines (decision D16, 20 December).** ==The cell counts, memory and times below are still from the old rule, and will be replaced once the new meshes are measured.== Design tests on 20 December showed that cells at the sharp back edges of the wings are too big. Published guidelines ask for about 0.1% of the local chord at the front and back edges, and an outer boundary about 100 chords away (AIAA CFD Drag Prediction Workshop, 2008; AIAA CFD High Lift Prediction Workshop, 2009).
 
 **Resolution.** Every cell size below is multiplied by 1.4 for the coarse mesh, 1.2 for between, 1 for medium, 1 ÷ 1.4 for fine and 1 ÷ 1.96 for extra-fine. Both C608 versions use the same numbers.
 
 | Setting (medium mesh) | ONERA M6 | F-8 model | C608, both versions |
 |---|---|---|---|
 | Largest cell on the skin | 11.8 mm | 6.4 mm | 80 mm |
-| Smallest cell | 3.3 mm (at the edges) | 0.75 mm | 8 mm |
+| Cells along the main wing's front and back edges, root and tips (0.1% of its mean chord or half-span, whichever is smaller) | 0.65 mm | 0.14 mm | Original 4.5 mm. Oblique: calculated for each wing the same way |
+| Smallest cell anywhere | 0.65 mm | 0.14 mm | The edge size above, or 8 mm if that is smaller |
 | Cells around a full circle, where the skin curves | Not used | 21 | 25 |
 | Growth: extra cell size for each meter away from the skin | 0.18 m | 0.128 m | 0.095 m |
-| Distance to the outer edge of the air | 20 root chords (16.1 m) | 20 body lengths (28.3 m) | 20 body lengths (572 m) |
+| Distance to the outer edge of the air | 100 mean chords (64.6 m) | 20 body lengths (28.3 m, which is 199 mean chords) | 100 mean chords (642 m) |
 | Model | Half wing, 1.196 m | Whole, body 1.414 m | Whole, body 28.6 m |
 
 | Mesh | ONERA M6 | F-8 model | C608, both versions | Used for |
@@ -213,6 +276,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
    - The exact answer should be inside result ± uncertainty in 95% of cases.
 6. **If it fails:** if finer meshes get closer to the tunnel, use a finer mesh. If not, check the settings. Repeat before Stage 2.
 7. **Saved:** `results/validation/onera_m6`, `results/friction_runs`.
+8. **Used by:** the gate before Stage 2B.
 
 - **Sources:** Schmitt & Charpin (1979); Eça & Hoekstra (2014); Diskin et al. (2015); AIAA CFD Drag Prediction Workshop (2008); AIAA CFD High Lift Prediction Workshop (2009)
 
@@ -243,6 +307,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 | High fails, low passes | The low resolution may be right by luck | Check the boundary-layer mesh and settings. Do not continue |
 
 6. **Saved:** `results/validation/f8_owra`, `results/friction_runs`.
+7. **Used by:** the gate before Stage 2B, and Stage 7 (the F-8 errors become part of the final uncertainty).
 
 - **Sources:** Kennelly et al. (1999); Loftin (1948); Hopkins (1972); Mason (n.d.)
 
@@ -260,7 +325,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
    - The oblique aircraft flies 0°, +2° and +4° at the same speeds, and also −2° at Mach 1.40.
    - Wings with aspect ratios 1 and 20 fly 0°, +2° and +4° at Mach 1.40.
    - Both aircraft fly +2° at Mach 0.90 and 1.40 on the coarse and between meshes.
-2. **High resolution:** run `sh aws/run_stage.sh 2B`. Both aircraft fly +2° at Mach 0.90 and 1.40 on the fine mesh without friction (4 runs). Then the boundary-layer runs follow, hardest first:
+2. **High resolution:** run `sh aws/run_stage.sh 2B`. Both aircraft fly +2° at Mach 0.90 and 1.40 on the fine mesh without friction (4 runs). Then the boundary-layer runs follow, cheapest mesh first:
 
 | Group | Case | Why | Runs |
 |---|---|---|---|
@@ -306,6 +371,7 @@ The number of extra runs for each failure is in the Full run matrix, "Runs added
 
 7. **Time check.** Multiply the average time of the 57 PC runs by the number of runs in Matrix C. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs, used by no fuel result), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs).
 8. **Saved:** `results/qualification`, `results/friction_runs`.
+9. **Used by:** the gate before Stage 3, Stage 4 (the original's runs and the balance point), and Stage 7 (mesh error and low-against-high error).
 
 - **Sources:** Eça & Hoekstra (2014); Spalart & Allmaras (1992); Park & Carter (2021); National Aeronautics and Space Administration (2024)
 
@@ -354,6 +420,7 @@ The number of extra runs for each failure is in the Full run matrix, "Runs added
 12. A wing that cannot fly or gives no usable result is reported, not hidden.
 13. **Comes out:** one wing, with its airfoil, outline, twist, mounting angle, mounting point and aspect ratio.
 14. **Saved:** `results/stage3/` (a table for every step), `config/wing_shape.json`, `config/mounting_point.json`, `config/winning_wing.json`.
+15. **Used by:** Stages 4 and 5, which fly this wing.
 
 - **Sources:** Graham et al. (1973); Kennelly et al. (1990, 1999); Liu et al. (2026); Park & Carter (2021); NASA Glenn Research Center (n.d.-a); Hopkins (1972); Mason (n.d.)
 
@@ -391,7 +458,9 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
 5. The Mach 0.40 runs (approach) are reported but not used for fuel, because the flight leaves out takeoff and landing. It starts and ends at Mach 0.50.
 6. Never estimate a value outside the tested angles. If an aircraft needs a larger angle, add one run 2° further.
 7. **Comes out:** lift, drag, side force and turning effects for every condition.
-8. **Saved:** `results/runs/<run ID>`, `results/stage4/repeat_check.csv`.
+8. **If it fails:** a run that does not count is left out and listed in `results/aero/left_out.csv`. If the repeat differs by more than 0.1%, find the cause and fly both again. Stage 6 stays closed until it passes.
+9. **Saved:** `results/runs/<run ID>`, `results/stage4/repeat_check.csv`.
+10. **Used by:** Stage 4B.
 
 - **Sources:** Park & Carter (2021); National Oceanic and Atmospheric Administration et al. (1976); Berton et al. (2020); Castner et al. (2018)
 
@@ -421,7 +490,9 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
 7. `aero_tables.py` adds the three kinds of drag: pressure (SU2), friction (formula) and balance.
 8. `aero_tables.py` draws a curve through the 4 angles and saves lift and drag tables by Mach number and angle of attack.
 9. `aero_tables.py` picks the sweep with the lowest drag at each Mach number, at the lift needed for level flight.
-10. **Saved:** `results/control`, `results/aero`.
+10. **If it fails:** a sweep that needs more than 20° of control movement is marked `CANNOT BALANCE` and is never chosen. Any other failed control rule is reported with the answer. It does not change the fuel numbers, because they use only the balance drag.
+11. **Saved:** `results/control`, `results/aero`.
+12. **Used by:** Stage 6 (`Baseline.csv` and `Oblique.csv` are RCAIDE's lift and drag tables).
 
 - **Sources:** Alag et al. (1986); Glauert (1927); Tucker (1948); U.S. Department of Defense (1980); Peahl et al. (1986); Mansur et al. (2009)
 
@@ -438,14 +509,15 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
 2. Copy `config/wing_shape.json`, `config/mounting_point.json` and `config/winning_wing.json` to AWS. Run `sh aws/run_stage.sh 5` (2 runs on the fine mesh, then 2 with a boundary layer).
 3. Copy the AWS results to the PC and run `sh pc/run_stage.sh check 5`.
 4. **Pass if** the drag, gap and lift checks of Stage 2B also pass for the chosen wing, with its own low-resolution mesh error and the high-resolution mesh error of Stage 2B.
-5. **If it fails:** the choice was made with results that are not accurate enough for this wing. Report it. Then check the second-best wing of Stage 3 in the same way, or fly Stage 4 again at high resolution.
+5. **If it fails:** the choice was made with results that are not accurate enough for this wing. Report it. Then check the second-best wing of Stage 3 in the same way, or fly Stage 4 again at high resolution. Stage 6 stays closed after a failure. Going on needs a written reason, which is reported.
 6. **Saved:** `results/stage5`, `results/qualification`.
+7. **Used by:** the gate before Stage 6, and Stage 7 (the chosen wing's errors).
 
 - **Sources:** Eça & Hoekstra (2014); Spalart & Allmaras (1992)
 
 ## Stage 6: Turn drag into fuel burned
 
-- **Optimizing for:** the lowest-drag sweep at each Mach number (chosen in Stage 4B)
+- **Optimizing for:** nothing new. The oblique aircraft flies the lowest-drag sweep at each Mach number, chosen in Stage 4B
 - **Software:** RCAIDE, Python (`engine_table.py`, `fly.py`, `check_mission.py`)
 - **Goes in:** lift and drag tables; engine table; weight; flight path
 - **Runs:** 6 flights
@@ -485,11 +557,13 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
    - where it first ran short: the part of the flight, Mach number and altitude
    - how much of the flight was short of thrust
    - the fuel of the slower flight that worked
-   If only one aircraft can reach Mach 1.40, the comparison is not like-for-like, and the report says so.
+   - If only one aircraft can reach Mach 1.40, the comparison is not like-for-like, and the report says so.
 7. Fly the oblique version again with pivot weights of 0, 125, 375 and 500 kg.
 8. `check_mission.py` repeats the fuel calculation without RCAIDE. **Pass:** thrust and fuel flow within 2%, and fuel within 0.5% of the weight lost.
 9. **Comes out:** fuel burned (kg), fuel per mile, flight time, thrust, and a record of the whole flight.
-10. **Saved:** `results/mission/missions.csv` and one file for each flight.
+10. **If it fails:** Stage 7 stays closed. Find out whether the engine table or the flight is wrong, fix it, and fly Stage 6 again.
+11. **Saved:** `results/mission/missions.csv`, `results/mission/independent_checks.csv`, and one file for each flight.
+12. **Used by:** Stage 7.
 
 - **Sources:** Clarke et al. (2026); Berton et al. (2020); McBride et al. (2002); Lockheed Martin (n.d.)
 
@@ -524,9 +598,10 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
    - The two aircraft cruise at different speeds: report it as not a like-for-like comparison.
    - Any flight that does not fly normally: give no conclusion, and report which input caused it.
 7. **Saved:** `results/mission/sensitivity.csv`, `results/mission/conclusion.json`, `results/mission/uncertainty_shares.csv`, `results/stage7/error_sources.csv`.
+8. **Used by:** the report. `conclusion.json` is the answer to the question.
+9. Upload all results to GitHub. Check that no AWS machine is still running.
 
 - **Sources:** Taylor & Kuyatt (1994); Horvath & Wells (2018)
-8. Upload all results to GitHub. Check that no AWS machine is still running.
 
 # Full run matrix
 

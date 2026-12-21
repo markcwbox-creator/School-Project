@@ -14,7 +14,10 @@ AWS = [("Stage 0B, setup of AWS", "verification/aws.csv", "")]
 ONERA = [("Stage 1, ONERA M6 wing", "validation/onera_m6/summary.csv", ""), ("Stage 1, high resolution", "friction_runs/checks.csv", "1_")]
 F8 = [("Stage 2, F-8 aircraft", "validation/f8_owra/checks.csv", ""), ("Stage 2, high resolution", "friction_runs/checks.csv", "2_")]
 LOW = [("Stage 2B, low against high", "qualification/checks.csv", "2B_"), ("Stage 2B, high resolution", "friction_runs/checks.csv", "2B_")]
-NEEDS = {"0": [], "0B": [], "1": PC, "2": PC, "2B": PC + AWS + ONERA + F8, "2BX": PC + AWS + ONERA + F8}       # every later stage needs all of it
+BEST = [("Stage 4, repeat of the same run", "stage4/repeat_check.csv", ""), ("Stage 5, chosen wing, low against high", "qualification/checks.csv", "5_"), ("Stage 5, high resolution", "friction_runs/checks.csv", "5_")]
+FUEL = [("Stage 6, fuel checked without RCAIDE", "mission/independent_checks.csv", "")]
+BASE = PC + AWS + ONERA + F8
+NEEDS = {"0": [], "0B": [], "1": PC, "2": PC, "2B": BASE, "2BX": BASE, "6": BASE + LOW + BEST, "7": BASE + LOW + BEST + FUEL}       # Stages 3, 4 and 5 need BASE + LOW
 
 def problems(stage):
     bad = []
@@ -26,6 +29,7 @@ def problems(stage):
         for r in rows:
             v = list(r.values())
             if file == "qualification/checks.csv" and r["result"] == "FAIL" and swap_speed.handled(r): continue       # this speed, angle or aspect ratio was handed over to the high resolution
+            if r["result"] == "SKIPPED": continue          # a flight that could not be flown is a result, reported in missions.csv, not a failed check
             if "information" not in v and r["result"] != "PASS": bad.append(f"{name}: {v[0]} | {v[1]} | {v[2]} | {r['result'] or 'NOT DONE'}")
     if stage not in ("0", "0B", "1", "2", "2B", "2BX") and (R / "validation/f8_owra/comparison.csv").exists():
         n = sum(r["status"] == "CONVERGED" for r in csv.DictReader(open(R / "validation/f8_owra/comparison.csv", encoding="utf-8")))

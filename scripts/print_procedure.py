@@ -30,6 +30,8 @@ L = (ROOT / f"docs/{SRC}.md").read_text(encoding="utf-8").split("\n"); out, i, f
 while i < len(L):
     s = L[i]
     if not s.strip(): i += 1
+    elif s.startswith("```"):                             # a diagram: printed exactly as typed
+        j = L.index("```", i + 1); out.append('<pre style="font-size:8pt;line-height:1.25;break-inside:avoid">' + html.escape("\n".join(L[i + 1:j]), quote=False) + "</pre>"); i = j + 1
     elif m := re.match(r"(#+) (.*)", s):
         n = min(len(m[1]), 3); out.append(f'<h{n}{" class=break" if m[2] == "Procedure" else ""}>{inline(m[2])}</h{n}>'); i += 1
     elif s.startswith("|"):

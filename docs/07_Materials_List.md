@@ -4,7 +4,7 @@
 
 The low-resolution runs will be done on a personal computer (PC) with an 8-core Intel i9-10885H processor, 32 GB of memory, about 200 GB of free disk space and Windows 11. These are 439 of the 480 flow runs, and an estimated 30 to 49 days of calculation with the old mesh rule (the meshes that follow NASA-hosted guidelines will be larger, so this will go up). The fuel calculations also run there.
 
-The 29 high-resolution and fine-mesh runs will be done on one rented Amazon Web Services (AWS) computer, type c7i.16xlarge or c7a.16xlarge, with 64 virtual processors, 128 GB of memory and a 200 GB disk (https://aws.amazon.com/ec2/instance-types/c7i/). It will run Amazon Linux 2023 (https://aws.amazon.com/linux/amazon-linux-2023/). The boundary-layer runs need more memory than the PC has free.
+The 41 high-resolution and fine-mesh runs (34 with a boundary layer and 7 on the fine mesh) will be done on one rented Amazon Web Services (AWS) computer, type c7i.16xlarge or c7a.16xlarge, with 64 virtual processors, 128 GB of memory and a 200 GB disk (https://aws.amazon.com/ec2/instance-types/c7i/). It will run Amazon Linux 2023 (https://aws.amazon.com/linux/amazon-linux-2023/). The boundary-layer runs need more memory than the PC has free.
 
 ## Software
 

@@ -23,7 +23,7 @@ case "$S" in
   0) python scripts/mesh_error.py; python scripts/friction.py; python scripts/engine_table.py; python scripts/su2_example.py "$T"; sh scripts/mission/first_test.sh;;
   0B) python scripts/run_case.py 1_ONERA_M0.84_A+3.06_coarse --threads "$T"; python scripts/run_case.py --stage P --threads "$T"; python scripts/verify_setup.py --pc;;
   1) steps 1 tutorial coarse between medium fine extrafine;;
-  2) steps 2 coarse medium;;
+  2) steps 2 coarse between medium;;
   2B|2BX) cfd "$S";;
   3) for n in 1 2 3 4; do cfd "3A$n"; python scripts/pick_wing.py "shape$n"; done; cfd 3P; python scripts/pick_wing.py mount; cfd 3; cfd 3T; python scripts/pick_wing.py final;;
   4) cfd 4; python scripts/control_design.py; python scripts/control.py || true; python scripts/aero_tables.py; python scripts/repeat_check.py;;
