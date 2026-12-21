@@ -72,7 +72,7 @@ for ar in S["aspect_ratios"]:                                                   
 for ar in S["aspect_ratios"]: design("3T", ar, "TOP", "BEST", "", m_slow, s_slow)
 
 # ---- Stage 4: both aircraft over the whole flight. Mach 0.40 goes last: no fuel result uses it, so it is the first thing to lose if time runs out
-keys = sorted(E["main_sweeps_by_mach"], key=lambda k: (k == "0.40", float(k))); b = E["sideslip"]; flown = [tuple(x) for x in S["points_mach_sweep"]]
+keys = sorted((k for k in E["main_sweeps_by_mach"] if not k.startswith("_")), key=lambda k: (k == "0.40", float(k))); b = E["sideslip"]; flown = [tuple(x) for x in S["points_mach_sweep"]]
 for k in keys:
     m = float(k); need = "2B" if m in early else ""
     for a in A: c608("4", "Baseline", "Euler", MAIN, m, "", a, need=need)

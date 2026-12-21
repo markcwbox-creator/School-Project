@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs the high-resolution (AWS) part of one stage of docs/12_Full_Procedure.md:   sh aws/run_stage.sh 1
 # The low-resolution part, every comparison and every decision happen on the PC (pc/run_stage.sh). Finished runs are skipped, so it is safe to repeat.
-# Settings (optional):  THREADS = processor threads for each friction run (default: all)
+# Settings (optional):  THREADS = processor threads for each friction run (default: all)    STOP_WHEN_DONE=1 = shut down when finished
 set -eu
 cd "$(dirname "$0")/.."; S="${1:?give a stage: 0 0B 1 2 2B 5 (and 2BX, 4H after a swap)}"; mkdir -p results
 CPU=$(nproc); T="${THREADS:-$CPU}"; MEM=$(awk '/MemTotal/ {print int($2 / 1000000)}' /proc/meminfo); J=$((MEM / 32)); [ "$J" -ge 1 ] || J=1; [ "$J" -le $((CPU / 8)) ] || J=$((CPU / 8)); [ "$J" -ge 1 ] || J=1
@@ -18,3 +18,6 @@ case "$S" in
   *) echo "Stage $S runs on the PC: sh pc/run_stage.sh $S"; exit 1;;
 esac
 echo "Now pack the results, copy them to the PC, and stop the machine:   tar -czf from_aws.tgz results meshes/*.json"
+# STOP_WHEN_DONE=1 packs the results and shuts the machine down by itself, so it does not cost money while nobody is watching.
+# A stopped machine still keeps (and charges for) its disk until it is terminated in the AWS console.
+if [ "${STOP_WHEN_DONE:-0}" = 1 ]; then tar -czf from_aws.tgz results meshes/*.json && sudo shutdown -h +2; fi

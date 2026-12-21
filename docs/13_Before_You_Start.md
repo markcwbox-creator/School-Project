@@ -20,7 +20,18 @@ Written 2026-12-17, updated 2026-12-19. This page is for you, not for the report
 | PC package | `pc/` | New on 19 December. `setup.sh` has not been run from start to end on a clean PC |
 | AWS package | `aws/` | Now does the high resolution only. Never run on a real AWS machine |
 
-## What does not work yet
+## Tested three ways (20 December)
+
+1. **Real runs on this PC:** meshing, SU2 runs, the ONERA and F-8 comparisons, the engine intake check, the mesh-error method.
+2. **Made-up inputs ("synthetic"):** the scripts that need results of earlier stages: wing choice, mesh check of the C608, low against high resolution, swap, lift and drag tables, balance, flight, uncertainty. This proves that they read the files, apply each rule, catch failures and write their tables. It does not prove that real results will pass. For the report: "Analysis scripts were tested on synthetic inputs before data collection."
+3. **Never run at all:**
+   - `pc/setup.sh` from start to end on a clean PC
+   - anything on an AWS machine
+   - a friction (RANS) run on the C608, or on any shape to the end
+   - the fine C608 mesh, and friction meshes on the medium skin
+   - the full Stage 0B check with the final limits
+
+
 | Problem | What it means | Next step |
 |---|---|---|
 | **The mesh rule is not finished.** ONERA mesh uncertainty: was 11% lift and 39% drag, now 4.6% and 35% with smaller edge cells. Limits: 2% and 5% | Edge cells were too big, and drag still falls steadily as the cells around the wing get smaller. See [15](15_Preliminary_Tests.md) | A mesh rule that passes, or a limit you can defend (D16) |

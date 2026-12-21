@@ -1,6 +1,6 @@
 # Procedure
 
-Highlighted values are not decided yet. The code in brackets, such as (D2), matches the decision list.
+Highlighted values are not decided yet. The code in brackets, such as (D4), matches the decision list.
 
 ## The question and the plan
 
@@ -30,14 +30,14 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 | 2 | Validate on the F-8 oblique-wing aircraft | Accuracy | Gmsh, SU2 | 10 | 4 | 14 |
 | 2B | Qualify the low resolution on the C608 | Finding where it fails | Gmsh, SU2, Python | 57 | 20 | 77 |
 | 3 | Shape and choose the oblique wing | Lowest drag at cruise lift | Gmsh, SU2, Python | 204 | 0 | 204 |
-| 4 | Main test of both aircraft | Nothing (equal treatment) | Gmsh, SU2 | 134 | 0 | 134 |
+| 4 | Main test of both aircraft | Nothing (equal treatment) | Gmsh, SU2 | 165 | 0 | 165 |
 | 4B | Balance and control | Smallest control movement | Python | 0 | 0 | 0 |
 | 5 | Check the chosen wing at high resolution | Smallest known error | Gmsh, SU2 | 4 | 4 | 8 |
 | 6 | Turn drag into fuel burned | Lowest drag sweep at each speed | RCAIDE, Python | 0 | 0 | 0 |
 | 7 | Uncertainty | Confidence in the fuel difference | RCAIDE, Python | 0 | 0 | 0 |
-| **Total** | | | | **415** | **29** | **444** (422 Euler, 22 RANS) |
+| **Total** | | | | **446** | **29** | **475** (453 Euler, 22 RANS) |
 
-- 8 of the PC runs are copies of earlier ones, so 407 fly. Estimated PC time is 28 to 45 days without stopping, plus about 1 day to build the meshes. It comes from measured mesh sizes and speeds: 4.0 to 4.75 seconds per step for every million cells, and 390 to 540 steps per run.
+- 8 of the PC runs are copies of earlier ones, so 438 fly. Estimated PC time is 30 to 49 days without stopping ==(with the old mesh rule. The NASA-guideline meshes will be larger, so this will go up)==, plus about 1 day to build the meshes. It comes from measured mesh sizes and speeds: 4.0 to 4.75 seconds per step for every million cells, and 390 to 540 steps per run.
 - AWS time is not measured yet. Stage 0B measures it before anything expensive starts.
 
 ## Words used
@@ -123,7 +123,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 
 ## Exact settings for every flow run
 
-==**Not final (D16):** design tests on 20 December showed that cells at the sharp back edges of the wings are too big. Published guidelines ask for about 0.1% of the local chord at the front and back edges, and an outer boundary about 100 chords away (AIAA CFD Drag Prediction Workshop, 2008; AIAA CFD High Lift Prediction Workshop, 2009). The sizes, cell counts and times below will change.==
+**Decided: follow the NASA-hosted meshing guidelines (decision D16, 20 December).** ==The sizes, counts and times below are still from the old rule and will be replaced once the new meshes are measured.== Design tests on 20 December showed that cells at the sharp back edges of the wings are too big. Published guidelines ask for about 0.1% of the local chord at the front and back edges, and an outer boundary about 100 chords away (AIAA CFD Drag Prediction Workshop, 2008; AIAA CFD High Lift Prediction Workshop, 2009). The sizes, cell counts and times below will change.==
 
 **Resolution.** Every cell size below is multiplied by 1.4 for the coarse mesh, 1.2 for between, 1 for medium, 1 ÷ 1.4 for fine and 1 ÷ 1.96 for extra-fine. Both C608 versions use the same numbers.
 
@@ -149,7 +149,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 - Gmsh decides the real cell count. Each mesh report records it.
 - Two thin places on the C608's nozzle get smaller cells: 14 mm at the bypass slot and 25 mm at the nozzle lip.
 - **Boundary-layer meshes:** the triangles of the medium skin, plus up to 45 thin layers. The first layer is thin enough for y+ = 1. Each layer is at most 1.25 times as thick as the last. The rest of the air is filled with ordinary cells.
-- **A mesh passes if:** the cell count is within 10% of the target ==(35% for the C608, D12)==; skin area and volume are within 0.5% of the shape; no cell is inverted; fewer than 0.1% of cells are poor (Gmsh quality below 0.1); the skin faces left and right equally within 0.1%.
+- **A mesh passes if:** skin area and volume are within 0.5% of the shape; no cell is inverted; fewer than 0.1% of cells are poor (Gmsh quality below 0.1); the skin faces left and right equally within 0.1%.
 
 **SU2 settings.** The complete files are `config/su2_euler_template.cfg` and `config/su2_rans_template.cfg`. Most values come from SU2's official ONERA M6 examples.
 
@@ -261,7 +261,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 3. Copy the AWS results to the PC and run `sh pc/run_stage.sh check 2B`.
    - `mesh_check.py` calculates the mesh error of the medium mesh from coarse, between, medium and fine, with the same method as Stage 1.
    - `qualify.py` draws a smooth curve through the low-resolution angles and adds friction. It reads the drag at the same lift as each high-resolution run.
-4. **The low resolution qualifies if every line passes** ==(D9)==:
+4. **The low resolution qualifies if every line passes** ==(D9)==. Comparing a fast model with a slower, more detailed model is allowed by NASA's simulation standard: the thing a model is compared with "can be the results obtained from a higher-fidelity" model (NASA, 2024, Appendix E.3.4). **Proposed instead of the percentages below (D9):** a check passes if the two uncertainty ranges overlap, the minimum NASA asks for (NASA, 2024, Appendix E.3.4).
 
 | Check | Limit | If it fails |
 |---|---|---|
@@ -300,7 +300,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 7. **Time check.** Multiply the average time of the 57 PC runs by the number of runs in Matrix C. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs, used by no fuel result), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs).
 8. **Saved:** `results/qualification`, `results/friction_runs`.
 
-- **Sources:** Eça & Hoekstra (2014); Spalart & Allmaras (1992); Park & Carter (2021)
+- **Sources:** Eça & Hoekstra (2014); Spalart & Allmaras (1992); Park & Carter (2021); National Aeronautics and Space Administration (2024)
 
 # Part C: The experiment
 
@@ -316,7 +316,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
    - Size: the skin touching air is always 92.4 m², the same as the original wing
    - Place: ==the pivot is 20.68 m from the nose, below the body. The gap is 5% of the center chord, up to 0.20 m (D4)==
    - Sweep: 0° is straight. The right side moves forward as the sweep increases
-3. Run `sh pc/run_stage.sh 3`. It does steps 4 to 11 in order. Every wing flies ==−2°, 0°, +2° and +4° (D5)==.
+3. Run `sh pc/run_stage.sh 3`. It does steps 4 to 11 in order. Every wing flies −2°, 0°, +2° and +4°.
 4. The original C608 at Mach 1.40, already flown in Stage 2B, gives the balance point.
 5. **Shape the wing.** Start from NASA's F-8 oblique wing, at aspect ratio 10 with the pivot at 60%. Change one part at a time, at Mach 1.40 and 60° sweep. After each step, `pick_wing.py` keeps the option with the least drag:
 
@@ -342,7 +342,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 11. **A wing can be chosen only if:**
     - It can fly level inside the tested angles.
     - It can be balanced with ==20° (D7)== of control movement or less.
-    - ==Its aspect ratio is 13 or less (D14).== A longer wing is heavier and bends more, and this study gives every wing the same weight. All 22 still fly and are reported.
+    - Any of the 22 aspect ratios may win. **Simplification:** every wing has the same structural weight, although a longer wing would really be heavier. This shows the largest possible benefit of longer wings. Report it as a limitation.
     - It has the lowest drag at Mach 1.40. ==If wings are within 2%, the one with the least drag at Mach 0.90 wins (D12).==
 12. A wing that cannot fly or gives no usable result is reported, not hidden.
 13. **Comes out:** one wing, with its airfoil, outline, twist, mounting angle, mounting point and aspect ratio.
@@ -355,30 +355,32 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 - **Optimizing for:** nothing. Both aircraft are treated the same
 - **Software:** Gmsh, SU2
 - **Goes in:** original C608; oblique C608 with the chosen wing; conditions below
-- **Runs:** 134 on the PC, all at low resolution. 8 of them are copied from Stage 3, so 126 fly. Another 24 already exist from Stage 2B
+- **Runs:** 165 on the PC, all at low resolution. 8 of them are copied from Stage 3, so 157 fly. Another 24 already exist from Stage 2B
 
 1. Run `sh pc/run_stage.sh 4`. Mach 0.40 flies last, because no fuel result uses it.
-2. SU2 runs both aircraft at ==−2°, 0°, +2° and +4° (D5)== at every condition:
+2. SU2 runs both aircraft at −2°, 0°, +2° and +4° at every condition:
+
+Nothing faster than Mach 1.40 is flown ==(D17)==. NASA lists the X-59's design cruise as Mach 1.4, and no wind-tunnel data used here goes higher.
 
 | Phase | Mach | Altitude (m) | Oblique sweep (°) | Original runs | Oblique runs |
 |---|---|---|---|---|---|
-| Approach | 0.40 | 3,000 | ==0, 15, 30 (D3)== | 4 | 12 |
-| Initial climb | 0.50 | 3,000 | ==0, 15, 30 (D3)== | 4 | 12 |
-| Climb and descent | 0.80 | 6,000 | ==15, 30, 45 (D3)== | 4 | 12 |
-| Subsonic cruise | 0.90 | 11,000 | ==30, 45, 60 (D3)== | 4 | 12 |
-| Transonic | 0.95 | 11,000 | ==30, 45, 60 (D3)== | 4 | 12 |
-| Transonic | 1.05 | 11,000 | ==30, 45, 60 (D3)== | 4 | 12 |
-| Transonic | 1.10 | 11,000 | ==30, 45, 60 (D3)== | 4 | 12 |
-| Supersonic acceleration | 1.20 | 13,700 | ==30, 45, 60 (D3)== | 4 | 12 |
-| Supersonic cruise | 1.40 | ==16,215 (D2)== | ==30, 45, 60 (D3)== | 4 | 12 |
-| **Total** | | | | **36** | **108** |
+| Approach | 0.40 | 3,000 | 0, 15, 30 | 4 | 12 |
+| Initial climb | 0.50 | 3,000 | 0, 15, 30 | 4 | 12 |
+| Climb and descent | 0.80 | 6,000 | 0, 15, 30, 45 | 4 | 16 |
+| Subsonic cruise | 0.90 | 11,000 | 0, 15, 30, 45, 60 | 4 | 20 |
+| Transonic | 0.95 | 11,000 | 0, 30, 45, 60 | 4 | 16 |
+| Transonic | 1.05 | 11,000 | 0, 30, 45, 60 | 4 | 16 |
+| Transonic | 1.10 | 11,000 | 0, 30, 45, 60 | 4 | 16 |
+| Supersonic acceleration | 1.20 | 13,700 | 0, 30, 45, 60 | 4 | 16 |
+| Supersonic cruise | 1.40 | 16,215 | 0, 30, 45, 60 | 4 | 16 |
+| **Total** | | | | **36** | **140** |
 
 3. SU2 runs 12 sideslip cases (air 2° from the side) at +2°:
    - Original: all 9 Mach numbers
    - Oblique: Mach 0.50 and 0.90 at 30° sweep, and Mach 1.40 at 60° sweep
-4. **Replication:** ==SU2 repeats the original at Mach 1.40 and 0° two more times (3 runs of the same condition) (D10).==
+4. **Replication:** SU2 repeats the original at Mach 1.40 and 0° once (2 runs of the same condition).
    - **Pass:** lift and drag agree within 0.1%.
-   - SU2 has no random part, so repeats only check that the setup is consistent. Random replication is done in Stage 7, with 2,000 pairs.
+   - SU2 has no random part, so the repeat only checks that the setup is consistent.
 5. The Mach 0.40 runs (approach) are reported but not used for fuel, because the flight leaves out takeoff and landing. It starts and ends at Mach 0.50.
 6. Never estimate a value outside the tested angles. If an aircraft needs a larger angle, add one run 2° further.
 7. **Comes out:** lift, drag, side force and turning effects for every condition.
@@ -394,7 +396,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 - **Runs:** 0 new flow runs
 
 1. Use the same balance point, surfaces, method and limits for both aircraft:
-   - Balance point: ==where the original C608 balances by itself at Mach 1.40 (D6)==
+   - Balance point: where the original C608 balances by itself at Mach 1.40
    - Surfaces: two tail halves, ==ailerons with 25% of the chord, rudder with 30% (D7)==
    - Limits: ==20° of movement and 60° per second (D7)==
 2. `control.py` adds up the skin pressures to get rolling, pitching and yawing.
@@ -454,9 +456,9 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 | Climb 1 | 0.50 to 0.80 | 3,000 to 6,000 | ==12 (D11)== |
 | Climb 2 | 0.80 to 0.90 | 6,000 to 11,000 | ==8 (D11)== |
 | Climb 3 | 0.90 to 1.20 | 11,000 to 13,700 | ==8 (D11)== |
-| Climb 4 | 1.20 to 1.40 | 13,700 to ==16,215 (D2)== | ==8 (D11)== |
-| Cruise | 1.40 | ==16,215 (D2)== | Level, until the flight totals 800 miles |
-| Descent 1 | 1.40 to 1.20 | ==16,215 (D2)== to 13,700 | ==8 (D11)== |
+| Climb 4 | 1.20 to 1.40 | 13,700 to 16,215 | ==8 (D11)== |
+| Cruise | 1.40 | 16,215 | Level, until the flight totals 800 miles |
+| Descent 1 | 1.40 to 1.20 | 16,215 to 13,700 | ==8 (D11)== |
 | Descent 2 | 1.20 to 0.90 | 13,700 to 11,000 | ==8 (D11)== |
 | Descent 3 | 0.90 to 0.80 | 11,000 to 6,000 | ==8 (D11)== |
 | Descent 4 | 0.80 to 0.50 | 6,000 to 3,000 | ==8 (D11)== |
@@ -481,7 +483,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 - **Optimizing for:** confidence in the fuel difference
 - **Software:** RCAIDE, Python (`measured_errors.py`, `fly.py`, `uncertainty.py`)
 - **Goes in:** errors measured in Stages 2, 2B and 5; everything from Stage 6
-- **Runs:** ==2,000 pairs of flights (D10)==
+- **Runs:** ==2,000 pairs of flights (D18)==
 
 1. Run `sh pc/run_stage.sh 7`.
 2. `measured_errors.py` turns the measured errors into one standard deviation each:
@@ -538,26 +540,26 @@ Low and high resolution fly the same conditions. The hard cases are Mach 1.05, +
 | 2B | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | 30 | 0, +2, +4 | 0 | Starting wing | 10 | 60 | 3 |
 | 2B | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | 30 | 0, +2, +4 | 0 | Starting wing | 10 | 60 | 3 |
 | 2B | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | 0 | 0, +2, +4 | 0 | Starting wing | 10 | 60 | 3 |
-| 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | 0, +2, +4 | 0 | Starting wing | 1 | 60 | 3 |
-| 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | 0, +2, +4 | 0 | Starting wing | 20 | 60 | 3 |
+| 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | 0, +2, +4 | 0 | Starting wing | 1 | 60 | 3 |
+| 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | 0, +2, +4 | 0 | Starting wing | 20 | 60 | 3 |
 | 2B | PC | Original C608 | Low (Euler) | Coarse | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
 | 2B | PC | Original C608 | Low (Euler) | Between | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
 | 2B | AWS | Original C608 | Euler, mesh check | Fine | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
 | 2B | PC | Oblique C608 | Low (Euler) | Coarse | 0.90 | 11,000 | 30 | +2 | 0 | Starting wing | 10 | 60 | 1 |
 | 2B | PC | Oblique C608 | Low (Euler) | Between | 0.90 | 11,000 | 30 | +2 | 0 | Starting wing | 10 | 60 | 1 |
 | 2B | AWS | Oblique C608 | Euler, mesh check | Fine | 0.90 | 11,000 | 30 | +2 | 0 | Starting wing | 10 | 60 | 1 |
-| 2B | PC | Original C608 | Low (Euler) | Coarse | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | – | 1 |
-| 2B | PC | Original C608 | Low (Euler) | Between | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | – | 1 |
-| 2B | AWS | Original C608 | Euler, mesh check | Fine | 1.40 | ==16,215 (D2)== | Fixed | +2 | 0 | – | – | – | 1 |
-| 2B | PC | Oblique C608 | Low (Euler) | Coarse | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Starting wing | 10 | 60 | 1 |
-| 2B | PC | Oblique C608 | Low (Euler) | Between | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Starting wing | 10 | 60 | 1 |
-| 2B | AWS | Oblique C608 | Euler, mesh check | Fine | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | PC | Original C608 | Low (Euler) | Coarse | 1.40 | 16,215 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | PC | Original C608 | Low (Euler) | Between | 1.40 | 16,215 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | AWS | Original C608 | Euler, mesh check | Fine | 1.40 | 16,215 | Fixed | +2 | 0 | – | – | – | 1 |
+| 2B | PC | Oblique C608 | Low (Euler) | Coarse | 1.40 | 16,215 | 60 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | PC | Oblique C608 | Low (Euler) | Between | 1.40 | 16,215 | 60 | +2 | 0 | Starting wing | 10 | 60 | 1 |
+| 2B | AWS | Oblique C608 | Euler, mesh check | Fine | 1.40 | 16,215 | 60 | +2 | 0 | Starting wing | 10 | 60 | 1 |
 | 2B | AWS | Original C608 | High (RANS) | Boundary layer | 1.05 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
 | 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.05 | 11,000 | 45 | +2 | 0 | Starting wing | 10 | 60 | 1 |
-| 2B | AWS | Original C608 | High (RANS) | Boundary layer | 1.40 | ==16,215 (D2)== | Fixed | +4, +2 | 0 | – | – | – | 2 |
-| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | ==16,215 (D2)== | 60 | +4, +2 | 0 | Starting wing | 10 | 60 | 2 |
-| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Starting wing | 1 | 60 | 1 |
-| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Starting wing | 20 | 60 | 1 |
+| 2B | AWS | Original C608 | High (RANS) | Boundary layer | 1.40 | 16,215 | Fixed | +4, +2 | 0 | – | – | – | 2 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | 16,215 | 60 | +4, +2 | 0 | Starting wing | 10 | 60 | 2 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | 16,215 | 60 | +2 | 0 | Starting wing | 1 | 60 | 1 |
+| 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | 16,215 | 60 | +2 | 0 | Starting wing | 20 | 60 | 1 |
 | 2B | AWS | Original C608 | High (RANS) | Boundary layer | 1.20 | 13,700 | Fixed | +2 | 0 | – | – | – | 1 |
 | 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.20 | 13,700 | 45 | +2 | 0 | Starting wing | 10 | 60 | 1 |
 | 2B | AWS | Original C608 | High (RANS) | Boundary layer | 0.90 | 11,000 | Fixed | +2 | 0 | – | – | – | 1 |
@@ -566,13 +568,13 @@ Low and high resolution fly the same conditions. The hard cases are Mach 1.05, +
 | 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 0.80 | 6,000 | 30 | +2 | 0 | Starting wing | 10 | 60 | 1 |
 | 2B | AWS | Original C608 | High (RANS) | Boundary layer | 0.50 | 3,000 | Fixed | +2 | 0 | – | – | – | 1 |
 | 2B | AWS | Oblique C608 | High (RANS) | Boundary layer | 0.50 | 3,000 | 0 | +2 | 0 | Starting wing | 10 | 60 | 1 |
-| 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Starting wing | 10 | 60 | 4 |
+| 2B | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | Starting wing | 10 | 60 | 4 |
 | 2B | PC | Original C608 | Low (Euler) | Medium | 0.50 | 3,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
 | 2B | PC | Original C608 | Low (Euler) | Medium | 0.80 | 6,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
 | 2B | PC | Original C608 | Low (Euler) | Medium | 0.90 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
 | 2B | PC | Original C608 | Low (Euler) | Medium | 1.05 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
 | 2B | PC | Original C608 | Low (Euler) | Medium | 1.20 | 13,700 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 2B | PC | Original C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
+| 2B | PC | Original C608 | Low (Euler) | Medium | 1.40 | 16,215 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
 | **Total** | | | | | | | | | | | | | **77** |
 
 ## Matrix C: The experiment (Stages 3 and 4)
@@ -581,60 +583,68 @@ All at low resolution, on the PC. The original C608 at Mach 0.50, 0.80, 0.90, 1.
 
 | Run in stage | Computer | Aircraft | Resolution | Mesh | Mach | Altitude (m) | Sweep (°) | Angles of attack (°) | Sideslip (°) | Wing shape | Aspect ratio | Pivot (%) | Runs |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 3 (5a) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Airfoil SC(2) | 10 | 60 | 4 |
-| 3 (5b) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Ellipse | 10 | 60 | 4 |
-| 3 (5c) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | No twist | 10 | 60 | 4 |
-| 3 (5c) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Twist −2° to +1° | 10 | 60 | 4 |
-| 3 (5d) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Mounted at 2° | 10 | 60 | 4 |
-| 3 (5d) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Mounted at 4° | 10 | 60 | 4 |
-| 3 (6) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped wing | 10 | 50 | 4 |
-| 3 (6) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped wing | 10 | 75 | 4 |
-| 3 (7) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | 60 | −2, 0, +2, +4 | 0 | Shaped wing | 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20 | Chosen | 84 |
+| 3 (5a) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | Airfoil SC(2) | 10 | 60 | 4 |
+| 3 (5b) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | Ellipse | 10 | 60 | 4 |
+| 3 (5c) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | No twist | 10 | 60 | 4 |
+| 3 (5c) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | Twist −2° to +1° | 10 | 60 | 4 |
+| 3 (5d) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | Mounted at 2° | 10 | 60 | 4 |
+| 3 (5d) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | Mounted at 4° | 10 | 60 | 4 |
+| 3 (6) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | Shaped wing | 10 | 50 | 4 |
+| 3 (6) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | Shaped wing | 10 | 75 | 4 |
+| 3 (7) | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | Shaped wing | 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20 | Chosen | 84 |
 | 3 (8) | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Shaped wing | 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20 | Chosen | 88 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | ==0 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | 0 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | 15 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | 30 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
 | 4 | PC | Original C608 | Low (Euler) | Medium | 0.50 | 3,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | 0 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | 15 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | 30 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.80 | 6,000 | 45 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
 | 4 | PC | Original C608 | Low (Euler) | Medium | 0.80 | 6,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 (copied) |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | 0 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | 15 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 (copied) |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | 45 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | 60 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
 | 4 | PC | Original C608 | Low (Euler) | Medium | 0.90 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
 | 4 | PC | Original C608 | Low (Euler) | Medium | 0.95 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.95 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.95 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.95 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.95 | 11,000 | 0 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.95 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.95 | 11,000 | 45 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.95 | 11,000 | 60 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
 | 4 | PC | Original C608 | Low (Euler) | Medium | 0.95 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.05 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.05 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.05 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.05 | 11,000 | 0 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.05 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.05 | 11,000 | 45 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.05 | 11,000 | 60 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
 | 4 | PC | Original C608 | Low (Euler) | Medium | 1.05 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
 | 4 | PC | Original C608 | Low (Euler) | Medium | 1.10 | 11,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.10 | 11,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.10 | 11,000 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.10 | 11,000 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.10 | 11,000 | 0 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.10 | 11,000 | 30 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.10 | 11,000 | 45 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.10 | 11,000 | 60 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
 | 4 | PC | Original C608 | Low (Euler) | Medium | 1.10 | 11,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.20 | 13,700 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.20 | 13,700 | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.20 | 13,700 | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.20 | 13,700 | 0 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.20 | 13,700 | 30 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.20 | 13,700 | 45 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.20 | 13,700 | 60 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
 | 4 | PC | Original C608 | Low (Euler) | Medium | 1.20 | 13,700 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | ==45 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | ==60 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 (copied) |
-| 4 | PC | Original C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | Fixed | +2 | 2 | – | – | – | 1 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 0 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 30 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 45 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 (copied) |
+| 4 | PC | Original C608 | Low (Euler) | Medium | 1.40 | 16,215 | Fixed | +2 | 2 | – | – | – | 1 |
 | 4 | PC | Original C608 | Low (Euler) | Medium | 0.40 | 3,000 | Fixed | −2, 0, +2, +4 | 0 | – | – | – | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.40 | 3,000 | ==0 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.40 | 3,000 | ==15 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.40 | 3,000 | ==30 (D3)== | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.40 | 3,000 | 0 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.40 | 3,000 | 15 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.40 | 3,000 | 30 | −2, 0, +2, +4 | 0 | Chosen | Chosen | Chosen | 4 |
 | 4 | PC | Original C608 | Low (Euler) | Medium | 0.40 | 3,000 | Fixed | +2 | 2 | – | – | – | 1 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | ==30 (D3)== | +2 | 2 | Chosen | Chosen | Chosen | 1 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | ==30 (D3)== | +2 | 2 | Chosen | Chosen | Chosen | 1 |
-| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | ==60 (D3)== | +2 | 2 | Chosen | Chosen | Chosen | 1 |
-| 4 | PC | Original C608, 2 repeats | Low (Euler) | Medium | 1.40 | ==16,215 (D2)== | Fixed | 0 | 0 | – | – | – | 2 |
-| **Total** | | | | | | | | | | | | | **330** |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.50 | 3,000 | 30 | +2 | 2 | Chosen | Chosen | Chosen | 1 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 0.90 | 11,000 | 30 | +2 | 2 | Chosen | Chosen | Chosen | 1 |
+| 4 | PC | Oblique C608 | Low (Euler) | Medium | 1.40 | 16,215 | 60 | +2 | 2 | Chosen | Chosen | Chosen | 1 |
+| 4 | PC | Original C608, 2 repeats | Low (Euler) | Medium | 1.40 | 16,215 | Fixed | 0 | 0 | – | – | – | 1 |
+| **Total** | | | | | | | | | | | | | **361** |
 
 ## Matrix D: High-resolution check of the chosen wing (Stage 5)
 
@@ -646,10 +656,10 @@ The original C608 was already flown at high resolution in Stage 2B.
 | 5 | PC | Oblique C608 | Low (Euler) | Between | 0.90 | 11,000 | 30 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
 | 5 | AWS | Oblique C608 | Euler, mesh check | Fine | 0.90 | 11,000 | 30 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
 | 5 | AWS | Oblique C608 | High (RANS) | Boundary layer | 0.90 | 11,000 | 30 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
-| 5 | PC | Oblique C608 | Low (Euler) | Coarse | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
-| 5 | PC | Oblique C608 | Low (Euler) | Between | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
-| 5 | AWS | Oblique C608 | Euler, mesh check | Fine | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
-| 5 | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | ==16,215 (D2)== | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
+| 5 | PC | Oblique C608 | Low (Euler) | Coarse | 1.40 | 16,215 | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
+| 5 | PC | Oblique C608 | Low (Euler) | Between | 1.40 | 16,215 | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
+| 5 | AWS | Oblique C608 | Euler, mesh check | Fine | 1.40 | 16,215 | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
+| 5 | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | 16,215 | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
 | **Total** | | | | | | | | | | | | | **8** |
 
 # Sources (APA 7)
@@ -722,6 +732,8 @@ MIT Laboratory for Aviation and the Environment. (2025). *pyNA: Python noise ass
 NASA Glenn Research Center. (n.d.-a). *Induced drag coefficient*. https://www.grc.nasa.gov/www/k-12/VirtualAero/BottleRocket/airplane/induced.html
 
 NASA Glenn Research Center. (n.d.-b). *Inlet performance*. https://www.grc.nasa.gov/www/K-12/airplane/inleth.html
+
+National Aeronautics and Space Administration. (2024). *Standard for models and simulations* (NASA-STD-7009B). Office of the NASA Chief Engineer. https://standards.nasa.gov/sites/default/files/standards/NASA/B/1/NASA-STD-7009B-Final-3-5-2024.pdf
 
 National Oceanic and Atmospheric Administration, National Aeronautics and Space Administration, & United States Air Force. (1976). *U.S. standard atmosphere, 1976* (NOAA-S/T 76-1562; NASA-TM-X-74335). U.S. Government Printing Office.
 

@@ -55,7 +55,19 @@ The PC does the low resolution: every friction-free run on the coarse, between a
    ```
    tar -czf from_aws.tgz results meshes/*.json
    ```
+   - To save money while a long stage runs unattended: `STOP_WHEN_DONE=1 sh aws/run_stage.sh 2B`. It packs the results and shuts the machine down by itself. Start the machine again to copy `from_aws.tgz`.
 8. **Terminate the machine.** Then check the console to make sure nothing is still running.
+
+## Spending less
+
+| Way | Saving | Risk |
+|---|---|---|
+| `STOP_WHEN_DONE=1` | No paying for an idle machine | None |
+| Spot machines (choose "Spot" when starting the machine) | Often much cheaper. Check AWS's price page | AWS may stop the machine. Safe here: finished runs are skipped when the stage is repeated, and a stopped run starts over |
+| Compare `c7i` and `c7a` in step 4 | Pick the one with the lower price × time for the small test | None |
+| Friction runs one at a time on all processors, fine friction-free runs several at a time | Already set in `aws/run_stage.sh` | None |
+
+The scripts stay in Python, so they can be read and checked by hand.
 
 ## Swap: only if the low resolution fails Stage 2B
 

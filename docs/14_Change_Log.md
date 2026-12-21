@@ -10,6 +10,10 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-20 19:25 | change | Note on what was tested with real runs, with made-up inputs, and never; AWS STOP_WHEN_DONE option and ways to spend less | User asked |  |
+| 2026-12-20 19:25 | source | NASA-STD-7009B (2024), Appendix E.3.4: a higher-fidelity model may be the thing compared with; favorable comparison needs at least overlapping uncertainty ranges | Published source for D9, proposed | Replaces made-up percentages if accepted. Needs tunnel uncertainties and the high resolution's own mesh error (D15) |
+| 2026-12-20 19:25 | change | The 35% (and 10%) cell-count pass rule is removed. Counts are reported, not judged | User: 35% is not small. NASA-hosted guidelines define a mesh family by its size rules (DPW-4 items 2e, 2h) |  |
+| 2026-12-20 19:25 | decision | D2 16,215 m; D3 every sweep from the draft plus the added ones (Stage 4: 126 to 157 runs); D5 -2 to +4 degrees; D6 balance point at Mach 1.40; D10 two runs of one condition; D14 any of 22 aspect ratios may win, equal structural weight assumed; D16 follow NASA-hosted meshing guidelines | Decided by the user on 20 December |  |
 | 2026-12-20 19:03 | source | NASA-hosted gridding guidelines (Drag Prediction Workshop 4, High Lift Workshop 1) read through the Internet Archive. Edge cells about 0.1% of chord, outer boundary about 100 chords, about 3 times the cells between levels | Published meshing rules for D16 | Our meshes do not meet the edge or outer-boundary guideline |
 | 2026-12-20 19:03 | change | Document 17 retired to docs/superseded. Document 12 holds everything it explained | It described an older plan; keeping two versions risked contradictions | User asked for out-of-date pages to be fixed |
 | 2026-12-20 19:03 | change | aws/README.md rewritten for the current plan: AWS does only the 29 high-resolution runs, stages 0, 0B, 1, 2, 2B, 5, plus the swap | It still described the old plan with 401 AWS runs and Stage 3B | User asked for out-of-date pages to be fixed |
@@ -125,6 +129,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-20 19:07:18 | [752ee4b](https://github.com/markcwbox-creator/School-Project/commit/752ee4bc6eab45ae94e9aed5acac6882e6c616be2c5b6647b3e447cfb463299a) | Move the High Lift Workshop reference into the reference list | 4 files, 6 insertions, 5 deletions |
 | 2026-12-20 19:06:01 | [5092bf9](https://github.com/markcwbox-creator/School-Project/commit/5092bf9128acb4230a349f62a9c0f51f146c65e0488d16bc7dcc00d10424612e) | Fix out-of-date pages (AWS guide, retire document 17); add NASA-hosted meshing guidelines | 12 files, 75 insertions, 36 deletions |
 | 2026-12-20 16:31:33 | [f0ac771](https://github.com/markcwbox-creator/School-Project/commit/f0ac77120a92916f9158d2cafb69ed36dbadc77268409978608a17a8ef6e6112) | Design test: back-edge cells change the oblique C608's drag by 7% | 8 files, 602 insertions |
 | 2026-12-20 15:03:53 | [ed0ec5f](https://github.com/markcwbox-creator/School-Project/commit/ed0ec5fe07cb88bc85d96fcbf2963a188da52c5df8baffbfc08fdf1437f69471) | Mesh design tests: edges were one cause, drag still depends on cell size; open decision D16 | 43 files, 4776 insertions, 27 deletions |

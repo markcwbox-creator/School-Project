@@ -2,51 +2,32 @@
 
 This page is for you. It is not part of the procedure. The codes match the highlighted values in [12_Full_Procedure.md](12_Full_Procedure.md). I picked these values so the scripts could run. **You have not approved them.**
 
-## Where I used something different from your draft
+## Still open
 
-| Code | Your draft (15 December) | What the procedure uses now | What to decide |
-|---|---|---|---|
-| D2 | Mach 1.40 at 16,800 m | 16,215 m, the height in NASA's C608 notes (53,200 ft) | Which height? |
-| D3 | Sweep 0° at almost every speed, and 15° at Mach 0.90 | No 0° at Mach 0.80 and above, and no 15° at Mach 0.90. Adds 30° at Mach 0.40 and 0.50, 45° at Mach 0.80, and 60° at Mach 0.90 and 0.95 | See the table below |
-| D7 | Your note says the control logic in Xu et al. (2023), section 3, is very detailed | LQR, from NASA's oblique-wing F-8 report | Keep LQR, or base it on Xu et al.? |
-
-**D3, sweep angles at each speed:**
-
-| Mach | Your draft | Now | Runs to add for your draft |
-|---|---|---|---|
-| 0.40 | 0, 15 | 0, 15, 30 | 0 |
-| 0.50 | 0, 15 | 0, 15, 30 | 0 |
-| 0.80 | 0, 15, 30 | 15, 30, 45 | 4 |
-| 0.90 | 0, 15, 30, 45 | 30, 45, 60 | 8 |
-| 0.95 | 0, 30, 45 | 30, 45, 60 | 4 |
-| 1.05 | 30, 45 (and 0 and 60 while crossing) | 30, 45, 60 | 4 |
-| 1.10 | 0, 30, 45, 60 | 30, 45, 60 | 4 |
-| 1.20 | 0, 30, 45, 60 | 30, 45, 60 | 4 |
-| 1.40 | 0, 30, 45, 60 | 30, 45, 60 | 4 |
-
-Adding every missing angle is 32 more PC runs, about 2 to 3 days. Dropping the five sweeps that are not in your draft saves 20.
-
-## Values you have never answered
-
-| Code | Question | What I put in |
+| Code | Question | What the procedure uses now |
 |---|---|---|
 | D4 | Where does the oblique wing sit? | Pivot 20.68 m from the nose (center of the original wing), vertical pivot, gap 5% of the center chord up to 0.20 m |
-| D5 | Which angles of attack? | −2°, 0°, +2°, +4°. You asked for few and shallow |
-| D6 | Where is the balance point? NASA does not publish it | Where the original balances by itself at Mach 1.40 |
-| D7 | Control surface sizes and limits? | Ailerons 25% and rudder 30% of the chord, 20° of movement, 60° per second |
-| D8 | Engine size? | The original cruises at 85% of full thrust. If it then cannot climb to Mach 1.40, should the engine get larger for both aircraft? |
-| D9 | Pass limits for Stages 1, 2, 2B and 5? None has a published source yet | Pressure 0.10 and 0.07; lift 0.03; slopes 5% and 15%; drag 10%; mesh error 2% and 5%. **New:** the gap between the two aircraft, 5% |
-| D10 | How many replicates? | 3 runs of one condition (SU2 is not random), and 2,000 random pairs of flights |
-| D11 | Climb rates, and the two errors nothing measures? | 12 and 8 m/s. Fuel flow 3%, weight 2% |
-| D12 | Small limits I made up | C608 cell count 35%; designs within 2% count as tied; balance 50% of the limit; pitch-to-bank 10% |
-| D15 | Should the high resolution get its own mesh test? It judges the low resolution, but it is flown on one mesh only, so its own mesh error is unknown | Not planned. It needs 3 more AWS runs on the ONERA wing |
-| D16 | How should the meshes be repaired? Published guidelines ask for edge cells of about 0.1% of the chord (ours: 0.5% to 2%) and an outer boundary about 100 chords away (ours: 20) | Not decided. See [15](15_Preliminary_Tests.md) and [19](19_Method_Audit.md) |
-| D14 | May a wing with an aspect ratio above 13 win? | No. All 22 are tested and reported, but the study doesn't add weight for longer wings, so their fuel results would look too good. 13 is the top of the published range |
-
-The page, paragraph and quote behind each wing choice are in [18_Evidence.md](18_Evidence.md).
+| D7 | Control surfaces and controller | Ailerons 25% and rudder 30% of the chord, 20° of movement, 60° per second. LQR from NASA's F-8 report. Your note mentions Xu et al. (2023), section 3 |
+| D8 | Engine size | The original cruises at 85% of full thrust. If it then cannot climb to Mach 1.40, should the engine get larger for both aircraft? |
+| D9 | Pass limits for Stages 1, 2, 2B and 5 | Proposed (20 December): NASA-STD-7009B, Appendix E.3.4: a comparison passes if the uncertainty range of the simulation and the uncertainty range of what it is compared with overlap. This replaces the made-up percentages. It needs the measurement uncertainty of each wind-tunnel test, and the high resolution's own mesh error (D15) |
+| D11 | Climb rates, and two errors no stage measures | Climb 12 and 8 m/s. Fuel flow 3%, weight 2%. No source yet |
+| D12 | Three small limits I made up | Designs within 2% count as tied; balance may use 50% of the control limit; pitch-to-bank 10%. No source yet |
+| D15 | Mesh test for the high resolution too? | Needed if D9 is accepted: NASA's rule needs an uncertainty for the high resolution. About 3 more AWS runs on the ONERA wing, more on the C608 |
+| D18 | Keep the uncertainty step (Stage 7)? It flies both aircraft 2,000 times, each time with every uncertain input (drag, lift, fuel flow, weight) changed at random within its measured error, to get a 95% range for the fuel difference. It is not a replicate | Yes, 2,000 pairs |
+| D17 | Speeds above Mach 1.40? | Not in the plan. NASA lists the X-59's design cruise as Mach 1.4. No wind-tunnel data used here goes above Mach 1.40, so faster runs would be outside the tested range |
 
 ## Already decided by you
 
+- **20 December:**
+  - D2: Mach 1.40 cruise at 16,215 m (53,200 ft, NASA's C608 notes)
+  - D3: test the C608 fully. Every sweep from your draft plus every sweep added later: 0° to 60° depending on speed. Stage 4 grows from 126 to 157 runs
+  - D5: angles −2°, 0°, +2°, +4°
+  - D6: balance point where the original C608 balances by itself at Mach 1.40
+  - D10: 2 runs of one condition are enough, because SU2 gives the same answer every time
+  - D12, part: the 35% cell-count rule is removed. Cell counts are reported, not judged, because NASA-hosted guidelines define a mesh family by its size rules
+  - D14: any of the 22 aspect ratios may win. Simplification: every wing has the same structural weight
+  - D16: follow the NASA-hosted meshing guidelines (Drag Prediction Workshop 4, High Lift Workshop 1). The cost is being measured
+- D13 (mounting angle of the oblique wing): settled on 19 December by testing 0°, +2° and +4° inside Stage 3
 - D1, finishing rule for C608 runs: error at least 500 times smaller than its highest value, with lift and drag steady for 200 steps (19 December)
 - All 22 aspect ratios from your draft (19 December). **Correction:** this page used to say you chose 6, 8 and 10. I suggested that without saying it dropped your list, and wrongly recorded it as your choice
 - Pivots at 50%, 60% and 75%, and a shaped wing with a tested mounting angle (19 December)

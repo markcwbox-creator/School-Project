@@ -98,9 +98,9 @@
     ],
     "aspect_ratio_range_that_may_win": [
       0.5,
-      13
+      20
     ],
-    "_range_why": "Longer wings are heavier and bend more. This study gives every wing the same weight, so above 13 (the top of the published range, Liu et al. 2026, Section 2) the numbers would flatter them. They are flown and reported, but cannot be chosen. PROPOSED."
+    "_range_why": "D14 decided by the user on 2026-12-20: any of the 22 may win. Simplification: every wing has the same structural weight, to see the extreme effect of longer wings"
   },
   "screening": {
     "aspect_ratios": [
@@ -156,40 +156,49 @@
       30
     ],
     "0.80": [
+      0,
       15,
       30,
       45
     ],
     "0.90": [
+      0,
+      15,
       30,
       45,
       60
     ],
     "0.95": [
+      0,
       30,
       45,
       60
     ],
     "1.05": [
+      0,
       30,
       45,
       60
     ],
     "1.10": [
+      0,
       30,
       45,
       60
     ],
     "1.20": [
+      0,
       30,
       45,
       60
     ],
     "1.40": [
+      0,
       30,
       45,
       60
-    ]
+    ],
+    "_decided": "D3 decided by the user on 2026-12-20: test the C608 fully. Every sweep from the user's draft (15 December) plus every sweep added later"
   },
   "mesh_check": {
     "points_mach_sweep": [
@@ -204,7 +213,7 @@
     ],
     "alpha_deg": 2
   },
-  "repeat_runs": 2,
+  "repeat_runs": 1,
   "sideslip": {
     "_why": "Needed for balance and control: how each aircraft reacts when air arrives from the side. The original C608 is done at every speed because it also measures the fin, which both aircraft share.",
     "beta_deg": 2,
@@ -313,5 +322,6 @@
       "aircraft_gap": 0.05
     }
   },
-  "_between_why": "Cell sizes x 1.2, between coarse (x 1.4) and medium (x 1). The mesh-error method of Eca and Hoekstra (2014) needs 4 or more meshes."
+  "_between_why": "Cell sizes x 1.2, between coarse (x 1.4) and medium (x 1). The mesh-error method of Eca and Hoekstra (2014) needs 4 or more meshes.",
+  "_repeat_why": "D10 decided by the user on 2026-12-20: SU2 gives the same answer every time, so 2 runs of one condition are enough"
 }

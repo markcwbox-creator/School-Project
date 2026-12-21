@@ -17,7 +17,7 @@ angle = lambda v: ("+" if float(v) > 0 else "−" if float(v) < 0 else "") + num
 
 def altitude(r):
     if r["aircraft"] in ("ONERA", "F8"): return "Wind tunnel"
-    h = ALT[f"{float(r['mach']):.2f}"]; return "==16,215 (D2)==" if h == 16215 else f"{h:,}"
+    h = ALT[f"{float(r['mach']):.2f}"]; return f"{h:,}"
 
 
 def table(pick):
@@ -32,7 +32,7 @@ def table(pick):
         stage = STEP[r["stage"]] if r["stage"] in STEP and r["first_needed"] != "2B" else r["first_needed"]
         kind = "High (RANS)" if r["solver"] == "RANS" else "Euler, mesh check" if r["computer"] == "AWS" else "Low (Euler)"
         mach = f"{float(r['mach']):.4g}" if craft == "ONERA" else f"{float(r['mach']):.2f}"
-        sweep = "30 (fixed)" if craft == "ONERA" else "Fixed" if craft == "Baseline" else f"=={r['sweep_deg']} (D3)==" if r["stage"] == "4" else r["sweep_deg"]
+        sweep = "30 (fixed)" if craft == "ONERA" else "Fixed" if craft == "Baseline" else r["sweep_deg"]
         ratio = "–" if not own else "Chosen" if win else ", ".join(dict.fromkeys(num(x["aspect_ratio"]) for x in g))
         pivot = "–" if not own else "Chosen" if win or r["pivot_pct"] == "TOP" else r["pivot_pct"]
         out.append("| " + " | ".join([stage, r["computer"], CRAFT[craft] + (", 2 repeats" if r["note"].startswith("repeat") else ""), kind, MESH[r["mesh"]], mach, altitude(r), sweep,
