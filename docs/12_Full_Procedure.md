@@ -1,6 +1,6 @@
 # Procedure
 
-Highlighted values are not decided yet. The code in brackets, such as (D12), matches the decision list.
+Every decision in this procedure has been made by the student (decision list: document 16). Highlighted text marks numbers still being measured.
 
 ## The question and the plan
 
@@ -350,7 +350,7 @@ The number of extra runs for each failure is in the Full run matrix, "Runs added
     - It can fly level inside the tested angles.
     - It can be balanced with 20° of control movement or less.
     - Any of the 22 aspect ratios may win. **Simplification:** every wing has the same structural weight, although a longer wing would really be heavier. This shows the largest possible benefit of longer wings. Report it as a limitation.
-    - It has the lowest drag at Mach 1.40. ==If wings are within 2%, the one with the least drag at Mach 0.90 wins (D12).==
+    - It has the lowest drag at Mach 1.40. If wings are within 2%, the one with the least drag at Mach 0.90 wins. (2% is the spread of total drag between CFD codes on fine meshes in NASA's statistics of the Drag Prediction Workshop: Morrison & Hemsch (2007), p. 55-14.)
 12. A wing that cannot fly or gives no usable result is reported, not hidden.
 13. **Comes out:** one wing, with its airfoil, outline, twist, mounting angle, mounting point and aspect ratio.
 14. **Saved:** `results/stage3/` (a table for every step), `config/wing_shape.json`, `config/mounting_point.json`, `config/winning_wing.json`.
@@ -416,7 +416,8 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
    - Side-to-side damping is 0.08 or more, damping × frequency 0.15 or more, and frequency 0.4 rad/s or more.
    - Roll response time is 1.4 s or less.
    - It stays stable in 100 random cases with every estimate wrong by up to 20%, with at least 3 dB and 22.5° of margin.
-   - ==Balance uses 50% of the limit or less, and a pitch command causes 10% or less of bank (D12).==
+   - Balance uses 50% of any control's limit or less. **Stated assumption that needs more evidence:** no published number was found. The only one found is from a military draft standard (up to 75% of roll control in sideslip), and military standards are not civilian ones.
+   - During the 2° pitch command of the surface-limit test, bank changes by 5° or less. In NASA's piloted F-8 oblique-wing simulation, pitch pulses that changed bank by 4° to 5° caused only minor handling problems (Kempel et al. (1988), pp. 10–11). That study had pilots; this one has automatic control.
 7. `aero_tables.py` adds the three kinds of drag: pressure (SU2), friction (formula) and balance.
 8. `aero_tables.py` draws a curve through the 4 angles and saves lift and drag tables by Mach number and angle of attack.
 9. `aero_tables.py` picks the sweep with the lowest drag at each Mach number, at the lift needed for level flight.
@@ -1320,6 +1321,8 @@ Lockheed Martin. (n.d.). *X-59 quiet supersonic technology X-plane* [Product car
 
 Loftin, L. K., Jr. (1948). *Theoretical and experimental data for a number of NACA 6A-series airfoil sections* (NACA Report 903). National Advisory Committee for Aeronautics. https://ntrs.nasa.gov/citations/19930091970
 
+Kempel, R. W., McNeill, W. E., Gilyard, G. B., & Maine, T. A. (1988). *A piloted evaluation of an oblique-wing research aircraft motion simulation with decoupling control laws* (NASA TP-2874). NASA. https://ntrs.nasa.gov/citations/19890006559
+
 Mansur, M. H., Lusardi, J. A., Tischler, M. B., & Berger, T. (2009, May 27–29). *Achieving the best compromise between stability margins and disturbance rejection performance* [Paper presentation]. American Helicopter Society 65th Annual Forum, Grapevine, TX, United States. https://gcp-web.sjsu.edu/researchfoundation/docs/AHS_2009_Mansur.pdf
 
 Mason, W. H. (n.d.). Appendix D: Programs. In *Applied computational aerodynamics*. Virginia Tech. https://archive.aoe.vt.edu/mason/Mason_f/CAtxtAppD5.pdf
@@ -1329,6 +1332,8 @@ McBride, B. J., Zehe, M. J., & Gordon, S. (2002). *NASA Glenn coefficients for c
 McKinney, W. (2010). Data structures for statistical computing in Python. In *Proceedings of the 9th Python in Science Conference* (pp. 51–56).
 
 MIT Laboratory for Aviation and the Environment. (2025). *pyNA: Python noise assessment* (Commit 7afcfd4) [Computer software]. GitHub. https://github.com/MIT-LAE/pyna
+
+Morrison, J. H., & Hemsch, M. J. (2007). *Statistical analysis of the AIAA Drag Prediction Workshop CFD solutions*. NASA Langley Research Center. https://ntrs.nasa.gov/citations/20080002265
 
 NASA Glenn Research Center. (n.d.-a). *Induced drag coefficient*. https://www.grc.nasa.gov/www/k-12/VirtualAero/BottleRocket/airplane/induced.html
 

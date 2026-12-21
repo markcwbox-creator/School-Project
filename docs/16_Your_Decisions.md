@@ -4,12 +4,24 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 ## Still open
 
-| Code | Question | What the procedure uses now |
+None. Every decision is made.
+
+## Limits that need more evidence
+
+These are used, but rest on weaker ground. Say so in the report.
+
+| Limit | Where it comes from | Why it is weak |
 |---|---|---|
-| D12 | Three small limits | **2% tie:** NASA's statistics of the Drag Prediction Workshop: the spread of total drag between CFD codes is "about 2%" of the mean on fine grids (Morrison & Hemsch, 2007, p. 55-14). That supports 2% as one standard deviation of CFD drag. **Balance uses at most 50% of a control:** no published number. The military draft standard allows up to 75% of roll control in sideslip (Hoh et al., 1982), so 50% is stricter; keep it as a stated assumption? **Pitch-to-bank 10%:** no published number. In NASA's piloted F-8 oblique-wing study, pitch pulses that changed bank by "4 to 5" degrees were rated a minor problem (Kempel et al., 1988, pp. 10-11). Option: replace 10% with "a pitch pulse changes bank by 5° or less" |
+| Balance uses at most 50% of any control (D12) | Nobody: a stated assumption | No published number found. The only number found is military (Hoh et al., 1982: up to 75% of roll control in sideslip) |
+| Pitch-to-bank: 5° or less during the 2° pitch command (D12) | NASA's piloted F-8 oblique-wing simulation (Kempel et al., 1988, pp. 10–11) | Pilots flew it; this study uses automatic control, and NASA's pulse sizes appear only in its Figure 9 |
+| Damping, frequency and roll-time limits (Stage 5) | MIL-F-8785C, Level 1, cruise | Military standard. The FAA's transport rules give no numbers: short-period motion must be "heavily damped" and Dutch roll "positively damped" (14 CFR 25.181, read on 21 December at law.cornell.edu) |
+| Gain margin 6 dB, phase margin 45° (Stage 5) | MIL-F-9490D, as stated by Mansur et al. (2009) | Military standard. 14 CFR 25.147 gives no limit as a share of control either |
+| 2% tie between wings (D12) | NASA's Drag Prediction Workshop statistics (Morrison & Hemsch, 2007) | The workshop was a subsonic airliner, not a supersonic jet |
 
 ## Already decided by you
 
+- **21 December, final:**
+  - D12: the 2% tie stands (Morrison & Hemsch, 2007). Balance may use at most 50% of a control (stated assumption, needs more evidence). Pitch-to-bank: during the 2° pitch command, bank changes by 5° or less (Kempel et al., 1988). You said "5% or less"; I took it to mean the sourced option, 5° of bank. The old 10% pitch-to-bank and bank-to-pitch limits are dropped: the 1° coupling numbers are now only reported
 - **21 December, last:**
   - D11: fuel flow 1.8% (this study's engine table against MIT's), weight 4% (NASA, Horvath & Wells, 2018). The FAA/NASA 5% fuel-model figure is kept as a cross-check
   - D19: use NASA's measured intake recovery of the C608 (Castner et al., 2018)

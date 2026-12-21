@@ -1,0 +1,36 @@
+{
+  "mesh": "ONERA_coarse_TEST",
+  "edge_rule_mm": 0.904,
+  "mean_chord_m": 0.6461,
+  "semispan_m": 1.1963,
+  "farfield_m": 64.6,
+  "knife_edges_m": 1.243,
+  "knife_edge_cell_mm": null,
+  "aircraft_skin_m2": 1.55788,
+  "size_factor": 1.4,
+  "cells": 885520,
+  "target_cells": 200000,
+  "off_target_pct": 342.76,
+  "skin_triangles": 106902,
+  "skin_area_m2": 1.55776,
+  "area_error_pct": -0.007,
+  "volume_m3": 0.033773,
+  "volume_error_pct": -0.04,
+  "worst_cell_quality": 0.2148,
+  "inverted_cells": 0,
+  "poor_cells_pct": 0.0,
+  "faces": {
+    "BODY": 3,
+    "FARFIELD": 1,
+    "SYMMETRY": 1
+  },
+  "sideways_skin_imbalance_pct": 55.2466,
+  "cell_count_note": "Reported, not judged: the size rules define the mesh family (AIAA CFD Drag Prediction Workshop, 2008, items 2e and 2h)",
+  "checks": {
+    "skin area within 0.5%": "PASS",
+    "volume within 0.5%": "PASS",
+    "no inverted cells": "PASS",
+    "under 0.1% poor cells": "PASS",
+    "skin faces left and right equally (0.1%)": "PASS"
+  }
+}

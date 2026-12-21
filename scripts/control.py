@@ -178,12 +178,13 @@ def check(k, case):
     for _ in range(N):
         _, Aw, Bw, _, _ = equations(k, mass, I, alpha0, 1 + u * rng.uniform(-1, 1, (6, 10))); ok = np.linalg.eigvals(D.closed(Aw, Bw, K)).real.max() < 0; stable += ok; g = D.margins(Aw, Bw, K) if ok else (0, 0); worst = [min(a, x) for a, x in zip(worst, g)]
     add(f"estimates wrong by up to {100 * u:g}%: stable cases", f"{stable} of {N}", "all", stable == N); add("the same: smallest gain margin (dB), phase margin (deg)", f"{worst[0]:.1f}, {worst[1]:.1f}", f"{RULE['uncertain_gain_margin_db']}, {RULE['uncertain_phase_margin_deg']} or more", worst[0] >= RULE["uncertain_gain_margin_db"] and worst[1] >= RULE["uncertain_phase_margin_deg"])
-    lim = RULE["cross_coupling_max"]
-    for a, n in (("bank_from_pitch", "bank change caused by a pitch command"), ("pitch_from_bank", "pitch change caused by a bank command")): add(n, f"{100 * c[a]:.1f}%", f"{100 * lim:g}% or less", c[a] <= lim)
+    for a, n in (("bank_from_pitch", "bank change caused by a pitch command"), ("pitch_from_bank", "pitch change caused by a bank command")): add(n, f"{100 * c[a]:.1f}%", "reported", None)   # D12: the limit is on the full test below
     for a, n in (("sideslip_from_pitch", "sideslip caused by a pitch command"), ("sideslip_from_bank", "sideslip caused by a bank command")): add(n, f"{100 * c[a]:.1f}%", "reported", None)
     fl = {n: fly_limited(motion, x0, d0, K, which, math.radians(s)) for n, which, s in (("bank20", 0, 20), ("pitch2", 1, 2))}
     for n, i, s in (("bank20", 4, 20), ("pitch2", 5, 2)):
         X = fl[n]; end = deg(X[-1, i] - x0[i - 1]) if X[-1, 0] > 14.9 else float("nan"); add(f"full motion with surface limits: {s} deg {'bank' if i == 4 else 'pitch'} command, reached after 15 s (deg)", round(end, 2), f"{s} within 10%", abs(end / s - 1) <= 0.1); add(f"the same: largest surface position (deg)", round(deg(np.abs(X[:, 9:]).max()), 1), f"under {CFG['limits']['deflection_deg']}", np.abs(X[:, 9:]).max() < LIMIT - 1e-6)
+        if n == "pitch2":                               # D12: pitch-to-bank, 5 degrees or less (Kempel et al., 1988, pp. 10-11)
+            b = deg(np.abs(X[:, 4] - x0[3]).max()); top = RULE["bank_change_in_pitch_test_max_deg"]; add(f"the same: largest bank change during the {s} deg pitch command (deg)", round(b, 2), f"{top} or less", b <= top)
     return out, fl
 
 

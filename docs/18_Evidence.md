@@ -177,6 +177,7 @@ Read from the official sites into a scratch folder, not kept in the repo unless 
 | Hopkins & Yee (1977), NASA TM X-3547, NTRS 19770021142 | Oblique-wing forces at Mach 0.25 to 2.0, including 1.6 (Ames 6- by 6-ft tunnel) | Test facility and test procedure sections | fa9cc8ca…af64 |
 | Morrison & Hemsch (2007), NTRS 20080002265 | CFD total-drag spread about 2% of the mean on fine grids | Printed p. 55-14, section 4.3 | ace54ac0…81e6 |
 | Kempel et al. (1988), NASA TP-2874, NTRS 19890006559 | Pitch pulses changing bank by 4 to 5 degrees rated minor coupling | Printed pp. 10-11 | 565a7bed…f746 |
+| 14 CFR 25.181 and 25.147 (FAA transport rules), read at law.cornell.edu/cfr/text/14/25.181 and /25.147 on 21 December (eCFR redirected to a block page) | Dynamic stability stated in words ("heavily damped", "positively damped"), no numbers; 25.147 has no limit as a share of control | Read only, not saved | - |
 | Horvath & Wells (2018), AIAA 2018-2032, NTRS 20190000431 | FLOPS within 4% of actual zero-fuel, operating and empty weight (737-200) | PDF pp. 12-13, Table 1 | 3690e6b1…41ab |
 | Hoh et al. (1982), AFWAL-TR-82-3081 Vol. I, DTIC ADA123674 (Internet Archive copy of the DTIC address) | Up to 75% of roll control may be needed in sideslip | Printed p. about 28 (page not confirmed) | 16be09a3…cb3e |
 | Amaral et al. (2016), PARTNER-COE-2016-003 (FAA/NASA center of excellence, ascent.aero) | Aircraft fuel model about 5% from reported cruise fuel | Section 3 (page not confirmed) | 0d7d5c10…32e2 |

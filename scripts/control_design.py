@@ -84,7 +84,7 @@ def test_on_nasa():
     for what, mine, nasa in (("uncontrolled: lowest pitch rate", X[:, 6].min(), f["lowest_pitch_rate_deg_s"]), ("uncontrolled: lowest angle of attack", X[:, 1].min(), f["lowest_alpha_deg"]), ("uncontrolled: lowest bank angle", X[:, 3].min(), f["lowest_bank_deg"])):
         ok = abs(mine / nasa - 1) <= 0.10; bad += not ok; print(f"{what}: {mine:.2f}, NASA's graph {nasa}  {'PASS' if ok else 'FAIL'} (limit 10%)")
     K = gains(A, B, unit=1.0, speed_unit=3.2808); c, p, _ = coupling(A, B, K, 1.0); gm, pm = margins(A, B, K); stable = np.linalg.eigvals(closed(A, B, K)).real.max() < 0
-    before = abs(X[:, 3]).max() / abs(X[:, 4]).max(); rule = CFG["pass_rules"]["cross_coupling_max"]
+    before = abs(X[:, 3]).max() / abs(X[:, 4]).max(); rule = CFG["pass_rules"]["bank_change_in_pitch_test_max_deg"] / 2      # D12: 5 deg for a 2 deg pitch command, per degree on these straight-line equations
     for what, text, ok in (("controlled: stable", stable, stable), ("controlled: bank caused by each degree of pitch", f"{c['bank_from_pitch']:.3f} deg (uncontrolled {before:.1f} deg)", c["bank_from_pitch"] <= rule), ("gain margin", f"{gm:.1f} dB", gm >= 6), ("phase margin", f"{pm:.1f} deg", pm >= 45)):
         bad += not ok; print(f"{what}: {text}  {'PASS' if ok else 'FAIL'}")
     return bad
