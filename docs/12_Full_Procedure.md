@@ -480,12 +480,13 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
 4. `control_design.py` designs the automatic control: linear-quadratic regulator (LQR) with integral action.
 5. First test the control script on NASA's F-8 oblique-wing equations. **Pass:** within 10% of NASA's published response.
 6. Test both aircraft at Mach 0.50, 0.90 and 1.40. **Pass if:**
-   - Gain margin is 6 dB or more, and phase margin is 45° or more.
+   - Gain margin is 6 dB or more, and phase margin is 45° or more. (Military rule, MIL-F-9490D, as stated by Mansur et al. (2009). NASA's civil supersonic transport program used the same 6 dB requirement: Nagaraja et al. (1998). No civil or NASA source for 45° was found.)
    - Pitch damping is 0.30 to 2.00.
    - Side-to-side damping is 0.08 or more, damping × frequency 0.15 or more, and frequency 0.4 rad/s or more.
    - Roll response time is 1.4 s or less.
+   - (The damping, frequency and roll-time limits are MIL-F-8785C, Level 1, cruise. The FAA's transport rules give no numbers (14 CFR 25.181). NASA tested military flying-qualities criteria against SR-71, XB-70 and YF-12 supersonic flight data and found the criteria used for its civil supersonic transport design conservative: Cox & Jackson (1997).)
    - It stays stable in 100 random cases with every estimate wrong by up to 20%, with at least 3 dB and 22.5° of margin.
-   - Balance uses 50% of any control's limit or less. **Stated assumption that needs more evidence:** no published number was found. The only one found is from a military draft standard (up to 75% of roll control in sideslip), and military standards are not civilian ones.
+   - Balance uses 50% of any control's limit or less. **Stated assumption that needs more evidence:** no published number was found. The only one found is from a military draft standard (up to 75% of roll control in sideslip), and military standards are not civilian ones. The FAA's transport rules require that the aircraft can be trimmed and stays controllable when out of trim, including the largest mistrim the autopilot can hold in high-speed cruise (14 CFR 25.161 and 25.255(a)(2)), but they give no share of control.
    - During the 2° pitch command of the surface-limit test, bank changes by 5° or less. In NASA's piloted F-8 oblique-wing simulation, pitch pulses that changed bank by 4° to 5° caused only minor handling problems (Kempel et al. (1988), pp. 10–11). That study had pilots; this one has automatic control.
 7. `aero_tables.py` adds the three kinds of drag: pressure (SU2), friction (formula) and balance.
 8. `aero_tables.py` draws a curve through the 4 angles and saves lift and drag tables by Mach number and angle of attack.
@@ -494,7 +495,7 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
 11. **Saved:** `results/control`, `results/aero`.
 12. **Used by:** Stage 6 (`Baseline.csv` and `Oblique.csv` are RCAIDE's lift and drag tables).
 
-- **Sources:** Alag et al. (1986); Glauert (1927); Tucker (1948); U.S. Department of Defense (1980); Peahl et al. (1986); Mansur et al. (2009)
+- **Sources:** Alag et al. (1986); Glauert (1927); Tucker (1948); U.S. Department of Defense (1980); Peahl et al. (1986); Mansur et al. (2009); Nagaraja et al. (1998); Cox & Jackson (1997)
 
 # Part D: Confirm, and answer the question
 
@@ -1349,6 +1350,8 @@ Clark, J. A., & contributors. (n.d.). *Pillow* (Version 12.2.0) [Computer softwa
 
 Clarke, M. A., Guidotti, M., Sankalp Shekar, S., Molloy, A., Boggan, C., & Guerrero, Y. N. (2026). RCAIDE: A multidisciplinary analysis toolbox for aircraft design and flight simulation. *Aerospace Science and Technology, 177*, Article 112328. https://doi.org/10.1016/j.ast.2026.112328
 
+Cox, T. H., & Jackson, D. W. (1997). *Evaluation of high-speed civil transport handling qualities criteria with supersonic flight data* (NASA TM-4791). NASA. https://ntrs.nasa.gov/citations/19970014738
+
 Docker, Inc. (n.d.). *Docker Engine* [Computer software]. https://docs.docker.com/engine/
 
 AIAA CFD Drag Prediction Workshop. (2008, November 3). *4th AIAA CFD Drag Prediction Workshop: Gridding guidelines*. NASA Langley Research Center. Retrieved December 20, 2026, from the Internet Archive copy of 1 June 2025: https://web.archive.org/web/20250601025014/https://aiaa-dpw.larc.nasa.gov/Workshop4/gridding_guidelines_4.html
@@ -1409,6 +1412,8 @@ McKinney, W. (2010). Data structures for statistical computing in Python. In *Pr
 MIT Laboratory for Aviation and the Environment. (2025). *pyNA: Python noise assessment* (Commit 7afcfd4) [Computer software]. GitHub. https://github.com/MIT-LAE/pyna
 
 Morrison, J. H., & Hemsch, M. J. (2007). *Statistical analysis of the AIAA Drag Prediction Workshop CFD solutions*. NASA Langley Research Center. https://ntrs.nasa.gov/citations/20080002265
+
+Nagaraja, K. S., Kraft, R., & Felt, L. (1998). *Evaluation of aeroservoelastic effects on flutter* (NF1676L-13581) [Contractor report, NASA High-Speed Research program]. Boeing Commercial Airplane Co. for NASA Langley Research Center. https://ntrs.nasa.gov/citations/20110020845
 
 NASA Glenn Research Center. (n.d.-a). *Induced drag coefficient*. https://www.grc.nasa.gov/www/k-12/VirtualAero/BottleRocket/airplane/induced.html
 
