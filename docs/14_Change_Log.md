@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-21 00:22 | error | results/README.md and results/surf_quick.csv were deleted by Claude's cleanup after the ONERA design test (rm -rf results) and committed in 16d8b36 | Claude assumed results/ held only the copied test runs | Restored from the previous commit in the next commit |
 | 2026-12-21 00:20 | source | Sources found for D11, D12, D17 (see docs/18, 21 December table) | User asked for sources | Still no one-standard-deviation source for engine fuel flow |
 | 2026-12-21 00:20 | test | New ONERA overlap check run on the old design-test meshes: 213 of 239 measured points overlap, so it fails; medium-mesh lift and drag errors 18% and 55% | Design test, not study data | Shows the rule works and that a large mesh error widens the ranges |
 | 2026-12-21 00:20 | finding | The Monte Carlo would take about 13 to 26 hours (4,000 flights at 12 to 23 s, timed from the 18 December fake-data rehearsal), not more than the rest of the study (30 to 49 days) | The user asked for a justification saying it would dwarf the experiment; that claim is not true, so the written justification gives the real numbers |  |
@@ -135,6 +136,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-21 00:22:20 | [16d8b36](https://github.com/markcwbox-creator/School-Project/commit/16d8b36ac38751a9c6a4fc74b86a7c5fce1e1ea22b2a4487ef3dd4477c6e751f) | D4, D7, D8 (cannot-reach report), D9 NASA overlap rule, D15 high-resolution mesh test, D18 NIST uncertainty method; sources for D11, D12, D17 | 36 files, 436 insertions, 181 deletions |
 | 2026-12-20 22:29:07 | [c104f31](https://github.com/markcwbox-creator/School-Project/commit/c104f318b1bfe4a1c6c471bf158e59956e67030811aadb01671d8439140d3488) | Record climb rates, iterative workflow with benchmarks; propose a cheaper uncertainty method | 6 files, 21 insertions, 12 deletions |
 | 2026-12-20 19:56:32 | [11aa276](https://github.com/markcwbox-creator/School-Project/commit/11aa276971c18777797c22fc61cdf4f246000750aa3c65b596044a614c4dfad2) | Measure the NASA-guideline back-edge mesh on the oblique C608: 4.11 million cells (coarse) | 5 files, 48 insertions |
 | 2026-12-20 19:29:03 | [a6a004c](https://github.com/markcwbox-creator/School-Project/commit/a6a004c1ae73946291ef151564c4298e7d6a94ec8ffe8303e1adf83b27e40932) | Record decisions D2, D3, D5, D6, D10, D14, D16; NASA-STD-7009B for D9; untested-parts note; AWS spending options | 21 files, 235 insertions, 163 deletions |
