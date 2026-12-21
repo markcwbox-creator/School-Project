@@ -12,9 +12,15 @@
   "_profile_status": "PROPOSED. Speeds and heights follow config/study.json; climb rates are Claude's. Takeoff and landing are left out.",
   "cruise_speeds_to_try": [1.40, 1.35, 1.30, 1.25, 1.20, 1.15, 1.10, 1.05, 1.00, 0.95, 0.90],
   "uncertainty": {
-    "samples": 2000, "random_seed": 20261218,
-    "_kinds": "shared = same random value for both aircraft. own = drawn separately for each. Numbers are one standard deviation, as a fraction.",
-    "lift_shared": 0.01, "drag_shared": 0.03, "lift_own": 0.01, "drag_own": 0.02, "fuel_flow_shared": 0.03, "mass_shared": 0.02,
-    "status": "PLACEHOLDERS for the four lift and drag numbers. scripts/measured_errors.py replaces them in Stage 7 (config/measured_errors.json). fuel_flow_shared and mass_shared are PROPOSED assumptions."
+    "_kinds": "shared = moves both aircraft together. own = moves one aircraft. Numbers are one standard deviation, as a fraction (Stage 7, NIST one-at-a-time method).",
+    "lift_shared": 0.01,
+    "drag_shared": 0.03,
+    "lift_own": 0.01,
+    "drag_own": 0.02,
+    "fuel_flow_shared": 0.018,
+    "mass_shared": 0.04,
+    "status": "The four lift and drag numbers are PLACEHOLDERS: scripts/measured_errors.py replaces them in Stage 7 (config/measured_errors.json). Fuel flow and mass decided by the user on 21 December (D11).",
+    "_fuel_flow_source": "Measured in Stage 0: this study's engine table differs from MIT's published engine table by 1.8% on average in fuel per thrust (results/engine/engine_checks.csv). Cross-check: an FAA/NASA center report finds an aircraft fuel model about 5% from reported cruise fuel (Amaral et al., 2016, section 3)",
+    "_mass_source": "NASA's FLOPS weight method is within 4% of the actual zero-fuel, operating and empty weight of a Boeing 737-200 (Horvath & Wells, 2018, PDF p. 13). 4% is used as one standard deviation, which is on the cautious side"
   }
 }

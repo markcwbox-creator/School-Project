@@ -6,12 +6,13 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 | Code | Question | What the procedure uses now |
 |---|---|---|
-| D19 | The engine model's intake loss | **New finding:** our engine model uses the standard military intake-loss formula (MIL-E-5007), which keeps 97.8% of the pressure at Mach 1.40. NASA measured the C608's real intake: it keeps 98% at Mach 1.08, falling to 91% at Mach 1.55 (Castner et al., 2018, p. 13). So our engine is probably a little too strong near Mach 1.4. Both aircraft share the engine, so the fuel difference changes little, but it can decide whether a flight reaches Mach 1.40. Options: keep the standard formula, or use NASA's measured C608 recovery |
-| D11 | Fuel-flow and weight uncertainty (Stage 7) | Now 3% and 2%. **Found:** NASA's comparison of weight methods: FLOPS is "within four percent of the actual weight for zero fuel, operating, and empty weight" on a Boeing 737-200 (Horvath & Wells, 2018, PDF p. 13; one aircraft, 1.7% to 3.6%). Fuel use: an FAA/NASA center report finds an aircraft fuel model about 5% from airline-reported fuel in cruise (Amaral et al., 2016, section 3). No source gives one standard deviation of an engine model's fuel flow. **Why it matters little:** both errors are shared by both aircraft, so they cancel almost completely in the fuel difference (the Stage 7 test shows exactly 0 for a shared error that scales both fuels). **Also measured in this study:** our engine table's fuel per thrust differs from MIT's published engine table by 1.8% on average, and from NASA's two sea-level values by 0.4% and 1.2% (Stage 0, `engine_checks.csv`). Options: keep 3% and 2%; use 5% and 4% from these sources; or use the measured 1.8% for fuel flow. Still not searched: the FAA's AEDT uncertainty report, ICAO's engine-test fuel-flow accuracy |
 | D12 | Three small limits | **2% tie:** NASA's statistics of the Drag Prediction Workshop: the spread of total drag between CFD codes is "about 2%" of the mean on fine grids (Morrison & Hemsch, 2007, p. 55-14). That supports 2% as one standard deviation of CFD drag. **Balance uses at most 50% of a control:** no published number. The military draft standard allows up to 75% of roll control in sideslip (Hoh et al., 1982), so 50% is stricter; keep it as a stated assumption? **Pitch-to-bank 10%:** no published number. In NASA's piloted F-8 oblique-wing study, pitch pulses that changed bank by "4 to 5" degrees were rated a minor problem (Kempel et al., 1988, pp. 10-11). Option: replace 10% with "a pitch pulse changes bank by 5° or less" |
 
 ## Already decided by you
 
+- **21 December, last:**
+  - D11: fuel flow 1.8% (this study's engine table against MIT's), weight 4% (NASA, Horvath & Wells, 2018). The FAA/NASA 5% fuel-model figure is kept as a cross-check
+  - D19: use NASA's measured intake recovery of the C608 (Castner et al., 2018)
 - **21 December, later:**
   - D17: **nothing above Mach 1.40**. Checked what would break at the X-59's maximum, Mach 1.6:
     - the engine model has NASA data only up to Mach 1.4 (Berton et al., 2020), so fuel above it would be extrapolated

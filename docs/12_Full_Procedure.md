@@ -1,6 +1,6 @@
 # Procedure
 
-Highlighted values are not decided yet. The code in brackets, such as (D11), matches the decision list.
+Highlighted values are not decided yet. The code in brackets, such as (D12), matches the decision list.
 
 ## The question and the plan
 
@@ -302,12 +302,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
    - If a speed failed: after Stage 3, copy the files in `config` and `runs/planned` to AWS, and run `sh aws/run_stage.sh 4H`. It repeats every Stage 4 condition at that speed at high resolution: both aircraft, every sweep and every angle.
    - **Never mix the two resolutions at one speed.** Otherwise, a difference between the aircraft could be a difference between the methods. `aero_tables.py` refuses to make the tables while a swapped run is missing.
 
-| Failure | Extra AWS runs |
-|---|---|
-| Mach 0.50 | 18 |
-| Mach 0.80 or 1.20 | 17 each |
-| Mach 1.05 (which also swaps 0.95 and 1.10) | 51 |
-| Aspect ratio 1 or 20 | 1 each, plus 3 PC runs |
+The number of extra runs for each failure is in the Full run matrix, "Runs added only if a check fails".
 
 7. **Time check.** Multiply the average time of the 57 PC runs by the number of runs in Matrix C. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs, used by no fuel result), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs).
 8. **Saved:** `results/qualification`, `results/friction_runs`.
@@ -460,7 +455,7 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
    - Fuel limit: 3,946 kg
 2. Set the engine, the same for both aircraft:
    - NASA's concept engine for a 55-tonne supersonic aircraft, with no afterburner
-   - Intake loss: ==the standard military formula (MIL-E-5007), 97.8% of the pressure kept at Mach 1.40. NASA measured less for the real C608 intake above about Mach 1.1 (Castner et al., 2018) (D19)==
+   - Intake loss: NASA's wind-tunnel measurement of the real C608 intake (Castner et al., 2018). It keeps 98.5% of the pressure at Mach 0.9, 98% at Mach 1.08 and about 94% at Mach 1.40 (`config/engine.json`, `c608_intake`). The standard military formula (97.8% at Mach 1.40) is used only to check the engine model against NASA's and MIT's engines, which were not behind this intake
    - Sized so the original cruises at Mach 1.40 with 85% of full thrust
 3. Set the flight path, 800 statute miles (1,287 km), without takeoff and landing:
 
@@ -505,13 +500,13 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
 - **Runs:** 17 flight cases (26 flights, about 5 to 10 minutes), no new flow runs
 - **Method:** the law of propagation of uncertainty of the National Institute of Standards and Technology (Taylor & Kuyatt, 1994, section 5.1 and Appendix A, Eq. A-3)
 
-**Why not 2,000 random flights (Monte Carlo):** a Monte Carlo study would fly both aircraft 2,000 times, 4,000 flights. One flight took 12 to 23 seconds in the rehearsal of 18 December, so that is about 13 to 26 hours on the PC, against 26 flights here. **That time is not certain:** it comes from 6 flights with made-up lift and drag tables that all succeeded on the first try. A real flight can take several times longer: each flight repeats up to 4 times to match 800 miles, and a flight short of thrust is flown again at up to 10 slower speeds. NIST's guidelines give the root-sum-of-squares method as the usual way to combine uncertainties, and allow other documented methods as equivalents (Taylor & Kuyatt, 1994, section 5.1). The method here also shows, input by input, how much each error moves the answer, which can be checked by hand. Its limit: it assumes the answer changes in a straight line with each error (section 5.4), so step 5 checks this.
+**Why not 2,000 random flights (Monte Carlo):** a Monte Carlo study would fly both aircraft 2,000 times, 4,000 flights. One flight took 12 to 23 seconds in the rehearsal of 18 December, so that is about 13 to 26 hours on the PC, against 26 flights here. **Measured again on 21 December** (design test, made-up lift and drag tables): the 26 flights of this method, plus 3 flown again at a slower speed, took 375 seconds, about 13 seconds each. 4,000 flights would take about 15 hours, more if many need a slower speed. The solver's time hardly depends on the table values, so this is a fair estimate. NIST's guidelines give the root-sum-of-squares method as the usual way to combine uncertainties, and allow other documented methods as equivalents (Taylor & Kuyatt, 1994, section 5.1). The method here also shows, input by input, how much each error moves the answer, which can be checked by hand. Its limit: it assumes the answer changes in a straight line with each error (section 5.4), so step 5 checks this.
 
 1. Run `sh pc/run_stage.sh 7`.
 2. `measured_errors.py` turns the measured errors into one standard deviation each (8 inputs):
    - Shared by both aircraft (they move together): engine fuel flow, weight, F-8 lift error, F-8 and low-against-high drag error
    - Separate for each aircraft: its own lift error and its own drag error (mesh error and low-against-high difference)
-   - Fuel flow and weight: ==3% and 2% (D11)==
+   - Fuel flow 1.8%: this study's engine table against MIT's published table (Stage 0). Weight 4%: NASA's weight method was within 4% of a real Boeing 737-200 (Horvath & Wells, 2018)
 3. `fly.py --sensitivity` flies:
    - both aircraft once with every input at its normal value
    - then each input moved by +1 and by −1 standard deviation, all others normal. A shared input re-flies both aircraft; an own input re-flies only that aircraft
@@ -520,7 +515,7 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
    - each input's share = (y at +1 − y at −1) ÷ 2 (sensitivity coefficient × standard deviation, Eq. A-3)
    - combined standard uncertainty u_c = square root of the sum of the squared shares (section 5.1)
    - expanded uncertainty U = 2 × u_c, about 95% (section 6.5, coverage factor 2). The 95% interval is y − U to y + U
-5. **Straight-line check:** for every input, the rise (y at +1 − y) and the fall (y − y at −1) are listed in `uncertainty_shares.csv`. If they differ a lot, report it: the interval is then less reliable.
+5. **Straight-line check:** for every input, the rise (y at +1 − y) and the fall (y − y at −1) are listed in `uncertainty_shares.csv`. If they differ a lot, report it: the interval is then less reliable. If a nudged input changes the cruise speed of either aircraft (for example, the original can no longer hold Mach 1.40), the straight-line assumption fails: `uncertainty.py` lists those cases and says so in the conclusion.
 6. **Read the result:**
    - The whole interval is below zero: the oblique wing burns less fuel.
    - The interval includes zero: no clear difference.
@@ -529,10 +524,74 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
    - Any flight that does not fly normally: give no conclusion, and report which input caused it.
 7. **Saved:** `results/mission/sensitivity.csv`, `results/mission/conclusion.json`, `results/mission/uncertainty_shares.csv`, `results/stage7/error_sources.csv`.
 
-- **Sources:** Taylor & Kuyatt (1994)
+- **Sources:** Taylor & Kuyatt (1994); Horvath & Wells (2018)
 8. Upload all results to GitHub. Check that no AWS machine is still running.
 
 # Full run matrix
+
+## The design
+
+**Question:** does the oblique C608 burn less fuel than the original on the 800-mile flight? **Measured result:** fuel difference in % (Stages 6 and 7).
+
+| Factor | Levels | Where |
+|---|---|---|
+| Aircraft | Original C608; oblique C608 | Every stage on the C608 |
+| Mach number (with its altitude) | 0.40 (3,000 m); 0.50 (3,000 m); 0.80 (6,000 m); 0.90 (11,000 m); 0.95 (11,000 m); 1.05 (11,000 m); 1.10 (11,000 m); 1.20 (13,700 m); 1.40 (16,215 m) | Stage 4 |
+| Oblique sweep (°) | 0, 15, 30, 45, 60, depending on speed (see the grid) | Stage 4 |
+| Angle of attack (°) | −2, 0, +2, +4 | Every condition of Stages 3 and 4 |
+| Sideslip (°) | 0; 2 at +2° for the balance check | Stage 4 |
+| Aspect ratio | 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18, 20 | Stage 3 |
+| Pivot (% of the center chord) | 50, 60, 75 | Stage 3 |
+| Wing shape | airfoil, outline, twist, mounting angle | Stage 3 |
+| Resolution | low (Euler + friction formula, PC); high (RANS with boundary layer, AWS) | Stages 1, 2, 2B, 5 |
+| Mesh | coarse, between, medium, fine (extra-fine on the ONERA wing); four boundary-layer meshes for the high resolution | Mesh tests |
+
+**Controlled (the same for both aircraft):** engine, start weight 11,340 kg, 200 kg cargo, 800 statute miles, flight path and climb rates, balance point, control surfaces and limits, mesh rules, SU2 settings, finishing rule.
+
+**Fixed by Stage 3, not a factor in Stage 4:** the oblique wing's aspect ratio, pivot and shape. Stage 3 chooses one wing ("Chosen" in the tables below); every Stage 4 and 5 run of the oblique C608 uses it.
+
+### Main grid, Stage 4 (low resolution, runs per cell = angles of attack)
+
+| Phase | Mach | Altitude (m) | Original C608 | Oblique, 0° sweep | Oblique, 15° sweep | Oblique, 30° sweep | Oblique, 45° sweep | Oblique, 60° sweep |
+|---|---|---|---|---|---|---|---|---|
+| Approach (reported only) | 0.40 | 3,000 | 4 | 4 | 4 | 4 | – | – |
+| Initial climb | 0.50 | 3,000 | 4 | 4 | 4 | 4 | – | – |
+| Climb and descent | 0.80 | 6,000 | 4 | 4 | 4 | 4 | 4 | – |
+| Subsonic cruise | 0.90 | 11,000 | 4 | 4 | 4 | 4 | 4 | 4 |
+| Transonic | 0.95 | 11,000 | 4 | 4 | – | 4 | 4 | 4 |
+| Transonic | 1.05 | 11,000 | 4 | 4 | – | 4 | 4 | 4 |
+| Transonic | 1.10 | 11,000 | 4 | 4 | – | 4 | 4 | 4 |
+| Supersonic acceleration | 1.20 | 13,700 | 4 | 4 | – | 4 | 4 | 4 |
+| Supersonic cruise | 1.40 | 16,215 | 4 | 4 | – | 4 | 4 | 4 |
+
+176 runs in this grid (the original C608 runs come from Stage 2B where it already flies them). "–" = that sweep is not flown at that speed (decision D3: every sweep from the draft plus the added ones). Sideslip and repeat runs are in Matrices B and C.
+
+### Runs per resolution
+
+| Stage | Low (Euler, PC) | Euler mesh check (AWS) | High (RANS, AWS) | Total |
+|---|---|---|---|---|
+| 1 | 6 | 0 | 4 | 10 |
+| 2 | 11 | 1 | 6 | 18 |
+| 2B | 57 | 4 | 22 | 83 |
+| 3 | 204 | 0 | 0 | 204 |
+| 4 | 157 | 0 | 0 | 157 |
+| 5 | 4 | 2 | 2 | 8 |
+| **Total** | **439** | **7** | **34** | **480** |
+
+Copies (the same run used twice, flown once): 8.
+
+### Runs added only if a check fails (Stage 2B swap)
+
+| If this happens | Extra runs (PC) | Extra runs (AWS) |
+|---|---|---|
+| Mach 0.50 fails in Stage 2B | 0 | 18 |
+| Mach 0.80 fails | 0 | 21 |
+| Mach 1.20 fails | 0 | 21 |
+| Mach 1.05 fails (0.95, 1.05 and 1.10 are swapped together) | 0 | 63 |
+| Aspect ratio 1 fails | 3 | 1 |
+| Aspect ratio 20 fails | 3 | 1 |
+
+If Mach 0.90 or 1.40 fails, the low resolution has failed for the whole study: Stages 3 and 4 stop (Stage 2B, step 4).
 
 Each row is one condition. Runs = wings × angles × repeats. The number in brackets is the step of Stage 3. "Copied" means the same run was already flown in Stage 3, so it takes no time. The same list, with one row for each run, is in `runs/planned/experiment_matrix.csv`.
 
@@ -705,6 +764,501 @@ The original C608 was already flown at high resolution in Stage 2B.
 | 5 | AWS | Oblique C608 | High (RANS) | Boundary layer | 1.40 | 16,215 | 60 | +2 | 0 | Chosen | Chosen | Chosen | 1 |
 | **Total** | | | | | | | | | | | | | **8** |
 
+## Every run, one row each
+
+Numbered in the order the stages run. The run ID is the folder name in `results/runs`.
+
+| # | Run ID | Stage | Computer | Aircraft | Solver | Mesh | Mach | Sweep (°) | Angle (°) | Sideslip (°) | Aspect ratio | Pivot (%) | Copy of |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1\_ONERA\_M0.84\_A+3.06\_tutorial | 1 | PC | ONERA M6 wing | Euler | SU2's own | 0.8395 | – | +3.06 | 0 | – | – | – |
+| 2 | 1\_ONERA\_M0.84\_A+3.06\_coarse | 1 | PC | ONERA M6 wing | Euler | Coarse | 0.8395 | – | +3.06 | 0 | – | – | – |
+| 3 | 1\_ONERA\_M0.84\_A+3.06\_between | 1 | PC | ONERA M6 wing | Euler | Between | 0.8395 | – | +3.06 | 0 | – | – | – |
+| 4 | 1\_ONERA\_M0.84\_A+3.06\_medium | 1 | PC | ONERA M6 wing | Euler | Medium | 0.8395 | – | +3.06 | 0 | – | – | – |
+| 5 | 1\_ONERA\_M0.84\_A+3.06\_fine | 1 | PC | ONERA M6 wing | Euler | Fine | 0.8395 | – | +3.06 | 0 | – | – | – |
+| 6 | 1\_ONERA\_M0.84\_A+3.06\_extrafine | 1 | PC | ONERA M6 wing | Euler | Extra-fine | 0.8395 | – | +3.06 | 0 | – | – | – |
+| 7 | 1\_ONERA\_M0.84\_A+3.06\_rans\_coarse | 1 | AWS | ONERA M6 wing | RANS | Boundary layer, coarse skin | 0.8395 | – | +3.06 | 0 | – | – | – |
+| 8 | 1\_ONERA\_M0.84\_A+3.06\_rans\_between | 1 | AWS | ONERA M6 wing | RANS | Boundary layer, between skin | 0.8395 | – | +3.06 | 0 | – | – | – |
+| 9 | 1\_ONERA\_M0.84\_A+3.06\_rans | 1 | AWS | ONERA M6 wing | RANS | Boundary layer | 0.8395 | – | +3.06 | 0 | – | – | – |
+| 10 | 1\_ONERA\_M0.84\_A+3.06\_rans\_fine | 1 | AWS | ONERA M6 wing | RANS | Boundary layer, fine skin | 0.8395 | – | +3.06 | 0 | – | – | – |
+| 11 | 2\_F8\_S60\_M1.40\_A+0.06\_medium | 2 | PC | F-8 model | Euler | Medium | 1.4 | 60 | +0.06 | 0 | – | – | – |
+| 12 | 2\_F8\_S60\_M1.40\_A+1.99\_medium | 2 | PC | F-8 model | Euler | Medium | 1.4 | 60 | +1.99 | 0 | – | – | – |
+| 13 | 2\_F8\_S60\_M1.40\_A+4.06\_medium | 2 | PC | F-8 model | Euler | Medium | 1.4 | 60 | +4.06 | 0 | – | – | – |
+| 14 | 2\_F8\_S45\_M1.20\_A-0.04\_medium | 2 | PC | F-8 model | Euler | Medium | 1.2 | 45 | −0.04 | 0 | – | – | – |
+| 15 | 2\_F8\_S45\_M1.20\_A+2\_medium | 2 | PC | F-8 model | Euler | Medium | 1.2 | 45 | +2 | 0 | – | – | – |
+| 16 | 2\_F8\_S45\_M1.20\_A+3.85\_medium | 2 | PC | F-8 model | Euler | Medium | 1.2 | 45 | +3.85 | 0 | – | – | – |
+| 17 | 2\_F8\_S30\_M0.80\_A-1.92\_medium | 2 | PC | F-8 model | Euler | Medium | 0.8 | 30 | −1.92 | 0 | – | – | – |
+| 18 | 2\_F8\_S30\_M0.80\_A+0.11\_medium | 2 | PC | F-8 model | Euler | Medium | 0.8 | 30 | +0.11 | 0 | – | – | – |
+| 19 | 2\_F8\_S30\_M0.80\_A+2.33\_medium | 2 | PC | F-8 model | Euler | Medium | 0.8 | 30 | +2.33 | 0 | – | – | – |
+| 20 | 2\_F8\_S60\_M1.40\_A+1.99\_coarse | 2 | PC | F-8 model | Euler | Coarse | 1.4 | 60 | +1.99 | 0 | – | – | – |
+| 21 | 2\_F8\_S60\_M1.40\_A+1.99\_between | 2 | PC | F-8 model | Euler | Between | 1.4 | 60 | +1.99 | 0 | – | – | – |
+| 22 | 2\_F8\_S60\_M1.40\_A+1.99\_fine | 2 | AWS | F-8 model | Euler | Fine | 1.4 | 60 | +1.99 | 0 | – | – | – |
+| 23 | 2\_F8\_S60\_M1.40\_A+1.99\_rans | 2 | AWS | F-8 model | RANS | Boundary layer | 1.4 | 60 | +1.99 | 0 | – | – | – |
+| 24 | 2\_F8\_S45\_M1.20\_A+2\_rans | 2 | AWS | F-8 model | RANS | Boundary layer | 1.2 | 45 | +2 | 0 | – | – | – |
+| 25 | 2\_F8\_S30\_M0.80\_A+2.33\_rans | 2 | AWS | F-8 model | RANS | Boundary layer | 0.8 | 30 | +2.33 | 0 | – | – | – |
+| 26 | 2\_F8\_S60\_M1.40\_A+1.99\_rans\_coarse | 2 | AWS | F-8 model | RANS | Boundary layer, coarse skin | 1.4 | 60 | +1.99 | 0 | – | – | – |
+| 27 | 2\_F8\_S60\_M1.40\_A+1.99\_rans\_between | 2 | AWS | F-8 model | RANS | Boundary layer, between skin | 1.4 | 60 | +1.99 | 0 | – | – | – |
+| 28 | 2\_F8\_S60\_M1.40\_A+1.99\_rans\_fine | 2 | AWS | F-8 model | RANS | Boundary layer, fine skin | 1.4 | 60 | +1.99 | 0 | – | – | – |
+| 29 | 2B\_Oblique\_AR10\_P60\_S45\_M1.05\_A+0\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.05 | 45 | 0 | 0 | 10 | 60 | – |
+| 30 | 2B\_Oblique\_AR10\_P60\_S45\_M1.05\_A+2\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.05 | 45 | +2 | 0 | 10 | 60 | – |
+| 31 | 2B\_Oblique\_AR10\_P60\_S45\_M1.05\_A+4\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.05 | 45 | +4 | 0 | 10 | 60 | – |
+| 32 | 2B\_Oblique\_AR10\_P60\_S45\_M1.20\_A+0\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.2 | 45 | 0 | 0 | 10 | 60 | – |
+| 33 | 2B\_Oblique\_AR10\_P60\_S45\_M1.20\_A+2\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.2 | 45 | +2 | 0 | 10 | 60 | – |
+| 34 | 2B\_Oblique\_AR10\_P60\_S45\_M1.20\_A+4\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.2 | 45 | +4 | 0 | 10 | 60 | – |
+| 35 | 2B\_Oblique\_AR10\_P60\_S30\_M0.90\_A+0\_medium | 2B | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 10 | 60 | – |
+| 36 | 2B\_Oblique\_AR10\_P60\_S30\_M0.90\_A+2\_medium | 2B | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 10 | 60 | – |
+| 37 | 2B\_Oblique\_AR10\_P60\_S30\_M0.90\_A+4\_medium | 2B | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 10 | 60 | – |
+| 38 | 2B\_Oblique\_AR10\_P60\_S30\_M0.80\_A+0\_medium | 2B | PC | Oblique C608 | Euler | Medium | 0.8 | 30 | 0 | 0 | 10 | 60 | – |
+| 39 | 2B\_Oblique\_AR10\_P60\_S30\_M0.80\_A+2\_medium | 2B | PC | Oblique C608 | Euler | Medium | 0.8 | 30 | +2 | 0 | 10 | 60 | – |
+| 40 | 2B\_Oblique\_AR10\_P60\_S30\_M0.80\_A+4\_medium | 2B | PC | Oblique C608 | Euler | Medium | 0.8 | 30 | +4 | 0 | 10 | 60 | – |
+| 41 | 2B\_Oblique\_AR10\_P60\_S0\_M0.50\_A+0\_medium | 2B | PC | Oblique C608 | Euler | Medium | 0.5 | 0 | 0 | 0 | 10 | 60 | – |
+| 42 | 2B\_Oblique\_AR10\_P60\_S0\_M0.50\_A+2\_medium | 2B | PC | Oblique C608 | Euler | Medium | 0.5 | 0 | +2 | 0 | 10 | 60 | – |
+| 43 | 2B\_Oblique\_AR10\_P60\_S0\_M0.50\_A+4\_medium | 2B | PC | Oblique C608 | Euler | Medium | 0.5 | 0 | +4 | 0 | 10 | 60 | – |
+| 44 | 2B\_Oblique\_AR1\_P60\_S60\_M1.40\_A+0\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 1 | 60 | – |
+| 45 | 2B\_Oblique\_AR1\_P60\_S60\_M1.40\_A+2\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 1 | 60 | – |
+| 46 | 2B\_Oblique\_AR1\_P60\_S60\_M1.40\_A+4\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 1 | 60 | – |
+| 47 | 2B\_Oblique\_AR20\_P60\_S60\_M1.40\_A+0\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 20 | 60 | – |
+| 48 | 2B\_Oblique\_AR20\_P60\_S60\_M1.40\_A+2\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 20 | 60 | – |
+| 49 | 2B\_Oblique\_AR20\_P60\_S60\_M1.40\_A+4\_medium | 2B | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 20 | 60 | – |
+| 50 | 2B\_Baseline\_M0.90\_A+2\_coarse | 2B | PC | Original C608 | Euler | Coarse | 0.9 | – | +2 | 0 | – | – | – |
+| 51 | 2B\_Baseline\_M0.90\_A+2\_between | 2B | PC | Original C608 | Euler | Between | 0.9 | – | +2 | 0 | – | – | – |
+| 52 | 2B\_Baseline\_M0.90\_A+2\_fine | 2B | AWS | Original C608 | Euler | Fine | 0.9 | – | +2 | 0 | – | – | – |
+| 53 | 2B\_Oblique\_AR10\_P60\_S30\_M0.90\_A+2\_coarse | 2B | PC | Oblique C608 | Euler | Coarse | 0.9 | 30 | +2 | 0 | 10 | 60 | – |
+| 54 | 2B\_Oblique\_AR10\_P60\_S30\_M0.90\_A+2\_between | 2B | PC | Oblique C608 | Euler | Between | 0.9 | 30 | +2 | 0 | 10 | 60 | – |
+| 55 | 2B\_Oblique\_AR10\_P60\_S30\_M0.90\_A+2\_fine | 2B | AWS | Oblique C608 | Euler | Fine | 0.9 | 30 | +2 | 0 | 10 | 60 | – |
+| 56 | 2B\_Baseline\_M1.40\_A+2\_coarse | 2B | PC | Original C608 | Euler | Coarse | 1.4 | – | +2 | 0 | – | – | – |
+| 57 | 2B\_Baseline\_M1.40\_A+2\_between | 2B | PC | Original C608 | Euler | Between | 1.4 | – | +2 | 0 | – | – | – |
+| 58 | 2B\_Baseline\_M1.40\_A+2\_fine | 2B | AWS | Original C608 | Euler | Fine | 1.4 | – | +2 | 0 | – | – | – |
+| 59 | 2B\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_coarse | 2B | PC | Oblique C608 | Euler | Coarse | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 60 | 2B\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_between | 2B | PC | Oblique C608 | Euler | Between | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 61 | 2B\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_fine | 2B | AWS | Oblique C608 | Euler | Fine | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 62 | 2B\_Baseline\_M1.05\_A+2\_rans\_hard | 2B | AWS | Original C608 | RANS | Boundary layer | 1.05 | – | +2 | 0 | – | – | – |
+| 63 | 2B\_Oblique\_AR10\_P60\_S45\_M1.05\_A+2\_rans\_hard | 2B | AWS | Oblique C608 | RANS | Boundary layer | 1.05 | 45 | +2 | 0 | 10 | 60 | – |
+| 64 | 2B\_Baseline\_M1.40\_A+4\_rans\_hard | 2B | AWS | Original C608 | RANS | Boundary layer | 1.4 | – | +4 | 0 | – | – | – |
+| 65 | 2B\_Oblique\_AR10\_P60\_S60\_M1.40\_A+4\_rans\_hard | 2B | AWS | Oblique C608 | RANS | Boundary layer | 1.4 | 60 | +4 | 0 | 10 | 60 | – |
+| 66 | 2B\_Oblique\_AR1\_P60\_S60\_M1.40\_A+2\_rans\_hard | 2B | AWS | Oblique C608 | RANS | Boundary layer | 1.4 | 60 | +2 | 0 | 1 | 60 | – |
+| 67 | 2B\_Oblique\_AR20\_P60\_S60\_M1.40\_A+2\_rans\_hard | 2B | AWS | Oblique C608 | RANS | Boundary layer | 1.4 | 60 | +2 | 0 | 20 | 60 | – |
+| 68 | 2B\_Baseline\_M1.40\_A+2\_rans\_regular | 2B | AWS | Original C608 | RANS | Boundary layer | 1.4 | – | +2 | 0 | – | – | – |
+| 69 | 2B\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_rans\_regular | 2B | AWS | Oblique C608 | RANS | Boundary layer | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 70 | 2B\_Baseline\_M1.20\_A+2\_rans\_regular | 2B | AWS | Original C608 | RANS | Boundary layer | 1.2 | – | +2 | 0 | – | – | – |
+| 71 | 2B\_Oblique\_AR10\_P60\_S45\_M1.20\_A+2\_rans\_regular | 2B | AWS | Oblique C608 | RANS | Boundary layer | 1.2 | 45 | +2 | 0 | 10 | 60 | – |
+| 72 | 2B\_Baseline\_M0.90\_A+2\_rans\_regular | 2B | AWS | Original C608 | RANS | Boundary layer | 0.9 | – | +2 | 0 | – | – | – |
+| 73 | 2B\_Oblique\_AR10\_P60\_S30\_M0.90\_A+2\_rans\_regular | 2B | AWS | Oblique C608 | RANS | Boundary layer | 0.9 | 30 | +2 | 0 | 10 | 60 | – |
+| 74 | 2B\_Baseline\_M0.80\_A+2\_rans\_regular | 2B | AWS | Original C608 | RANS | Boundary layer | 0.8 | – | +2 | 0 | – | – | – |
+| 75 | 2B\_Oblique\_AR10\_P60\_S30\_M0.80\_A+2\_rans\_regular | 2B | AWS | Oblique C608 | RANS | Boundary layer | 0.8 | 30 | +2 | 0 | 10 | 60 | – |
+| 76 | 2B\_Baseline\_M0.50\_A+2\_rans\_regular | 2B | AWS | Original C608 | RANS | Boundary layer | 0.5 | – | +2 | 0 | – | – | – |
+| 77 | 2B\_Oblique\_AR10\_P60\_S0\_M0.50\_A+2\_rans\_regular | 2B | AWS | Oblique C608 | RANS | Boundary layer | 0.5 | 0 | +2 | 0 | 10 | 60 | – |
+| 78 | 2B\_Baseline\_M1.40\_A+2\_rans\_coarse\_mesh test | 2B | AWS | Original C608 | RANS | Boundary layer, coarse skin | 1.4 | – | +2 | 0 | – | – | – |
+| 79 | 2B\_Baseline\_M1.40\_A+2\_rans\_between\_mesh test | 2B | AWS | Original C608 | RANS | Boundary layer, between skin | 1.4 | – | +2 | 0 | – | – | – |
+| 80 | 2B\_Baseline\_M1.40\_A+2\_rans\_fine\_mesh test | 2B | AWS | Original C608 | RANS | Boundary layer, fine skin | 1.4 | – | +2 | 0 | – | – | – |
+| 81 | 2B\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_rans\_coarse\_mesh test | 2B | AWS | Oblique C608 | RANS | Boundary layer, coarse skin | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 82 | 2B\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_rans\_between\_mesh test | 2B | AWS | Oblique C608 | RANS | Boundary layer, between skin | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 83 | 2B\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_rans\_fine\_mesh test | 2B | AWS | Oblique C608 | RANS | Boundary layer, fine skin | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 84 | 3A1\_Oblique\_AR10\_P60\_S60\_M1.40\_A-2\_medium\_OW | 2B | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 10 | 60 | – |
+| 85 | 3A1\_Oblique\_AR10\_P60\_S60\_M1.40\_A+0\_medium\_OW | 2B | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 10 | 60 | – |
+| 86 | 3A1\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_medium\_OW | 2B | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 87 | 3A1\_Oblique\_AR10\_P60\_S60\_M1.40\_A+4\_medium\_OW | 2B | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 10 | 60 | – |
+| 88 | 3A1\_Oblique\_AR10\_P60\_S60\_M1.40\_A-2\_medium\_SC | 3A1 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 10 | 60 | – |
+| 89 | 3A1\_Oblique\_AR10\_P60\_S60\_M1.40\_A+0\_medium\_SC | 3A1 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 10 | 60 | – |
+| 90 | 3A1\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_medium\_SC | 3A1 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 91 | 3A1\_Oblique\_AR10\_P60\_S60\_M1.40\_A+4\_medium\_SC | 3A1 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 10 | 60 | – |
+| 92 | 3A2\_Oblique\_AR10\_P60\_S60\_M1.40\_A-2\_medium\_ellipse | 3A2 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 10 | 60 | – |
+| 93 | 3A2\_Oblique\_AR10\_P60\_S60\_M1.40\_A+0\_medium\_ellipse | 3A2 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 10 | 60 | – |
+| 94 | 3A2\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_medium\_ellipse | 3A2 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 95 | 3A2\_Oblique\_AR10\_P60\_S60\_M1.40\_A+4\_medium\_ellipse | 3A2 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 10 | 60 | – |
+| 96 | 3A3\_Oblique\_AR10\_P60\_S60\_M1.40\_A-2\_medium\_twist0 | 3A3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 10 | 60 | – |
+| 97 | 3A3\_Oblique\_AR10\_P60\_S60\_M1.40\_A+0\_medium\_twist0 | 3A3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 10 | 60 | – |
+| 98 | 3A3\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_medium\_twist0 | 3A3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 99 | 3A3\_Oblique\_AR10\_P60\_S60\_M1.40\_A+4\_medium\_twist0 | 3A3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 10 | 60 | – |
+| 100 | 3A3\_Oblique\_AR10\_P60\_S60\_M1.40\_A-2\_medium\_twistF | 3A3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 10 | 60 | – |
+| 101 | 3A3\_Oblique\_AR10\_P60\_S60\_M1.40\_A+0\_medium\_twistF | 3A3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 10 | 60 | – |
+| 102 | 3A3\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_medium\_twistF | 3A3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 103 | 3A3\_Oblique\_AR10\_P60\_S60\_M1.40\_A+4\_medium\_twistF | 3A3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 10 | 60 | – |
+| 104 | 3A4\_Oblique\_AR10\_P60\_S60\_M1.40\_A-2\_medium\_mount2 | 3A4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 10 | 60 | – |
+| 105 | 3A4\_Oblique\_AR10\_P60\_S60\_M1.40\_A+0\_medium\_mount2 | 3A4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 10 | 60 | – |
+| 106 | 3A4\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_medium\_mount2 | 3A4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 107 | 3A4\_Oblique\_AR10\_P60\_S60\_M1.40\_A+4\_medium\_mount2 | 3A4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 10 | 60 | – |
+| 108 | 3A4\_Oblique\_AR10\_P60\_S60\_M1.40\_A-2\_medium\_mount4 | 3A4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 10 | 60 | – |
+| 109 | 3A4\_Oblique\_AR10\_P60\_S60\_M1.40\_A+0\_medium\_mount4 | 3A4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 10 | 60 | – |
+| 110 | 3A4\_Oblique\_AR10\_P60\_S60\_M1.40\_A+2\_medium\_mount4 | 3A4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 10 | 60 | – |
+| 111 | 3A4\_Oblique\_AR10\_P60\_S60\_M1.40\_A+4\_medium\_mount4 | 3A4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 10 | 60 | – |
+| 112 | 3P\_Oblique\_AR10\_P50\_S60\_M1.40\_A-2\_medium | 3P | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 10 | 50 | – |
+| 113 | 3P\_Oblique\_AR10\_P50\_S60\_M1.40\_A+0\_medium | 3P | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 10 | 50 | – |
+| 114 | 3P\_Oblique\_AR10\_P50\_S60\_M1.40\_A+2\_medium | 3P | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 10 | 50 | – |
+| 115 | 3P\_Oblique\_AR10\_P50\_S60\_M1.40\_A+4\_medium | 3P | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 10 | 50 | – |
+| 116 | 3P\_Oblique\_AR10\_P75\_S60\_M1.40\_A-2\_medium | 3P | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 10 | 75 | – |
+| 117 | 3P\_Oblique\_AR10\_P75\_S60\_M1.40\_A+0\_medium | 3P | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 10 | 75 | – |
+| 118 | 3P\_Oblique\_AR10\_P75\_S60\_M1.40\_A+2\_medium | 3P | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 10 | 75 | – |
+| 119 | 3P\_Oblique\_AR10\_P75\_S60\_M1.40\_A+4\_medium | 3P | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 10 | 75 | – |
+| 120 | 3\_Oblique\_AR0.5\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 0.5 | Chosen | – |
+| 121 | 3\_Oblique\_AR0.5\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 0.5 | Chosen | – |
+| 122 | 3\_Oblique\_AR0.5\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 0.5 | Chosen | – |
+| 123 | 3\_Oblique\_AR0.5\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 0.5 | Chosen | – |
+| 124 | 3\_Oblique\_AR1\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 1 | Chosen | – |
+| 125 | 3\_Oblique\_AR1\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 1 | Chosen | – |
+| 126 | 3\_Oblique\_AR1\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 1 | Chosen | – |
+| 127 | 3\_Oblique\_AR1\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 1 | Chosen | – |
+| 128 | 3\_Oblique\_AR2\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 2 | Chosen | – |
+| 129 | 3\_Oblique\_AR2\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 2 | Chosen | – |
+| 130 | 3\_Oblique\_AR2\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 2 | Chosen | – |
+| 131 | 3\_Oblique\_AR2\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 2 | Chosen | – |
+| 132 | 3\_Oblique\_AR3\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 3 | Chosen | – |
+| 133 | 3\_Oblique\_AR3\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 3 | Chosen | – |
+| 134 | 3\_Oblique\_AR3\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 3 | Chosen | – |
+| 135 | 3\_Oblique\_AR3\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 3 | Chosen | – |
+| 136 | 3\_Oblique\_AR4\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 4 | Chosen | – |
+| 137 | 3\_Oblique\_AR4\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 4 | Chosen | – |
+| 138 | 3\_Oblique\_AR4\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 4 | Chosen | – |
+| 139 | 3\_Oblique\_AR4\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 4 | Chosen | – |
+| 140 | 3\_Oblique\_AR5\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 5 | Chosen | – |
+| 141 | 3\_Oblique\_AR5\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 5 | Chosen | – |
+| 142 | 3\_Oblique\_AR5\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 5 | Chosen | – |
+| 143 | 3\_Oblique\_AR5\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 5 | Chosen | – |
+| 144 | 3\_Oblique\_AR6\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 6 | Chosen | – |
+| 145 | 3\_Oblique\_AR6\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 6 | Chosen | – |
+| 146 | 3\_Oblique\_AR6\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 6 | Chosen | – |
+| 147 | 3\_Oblique\_AR6\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 6 | Chosen | – |
+| 148 | 3\_Oblique\_AR7\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 7 | Chosen | – |
+| 149 | 3\_Oblique\_AR7\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 7 | Chosen | – |
+| 150 | 3\_Oblique\_AR7\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 7 | Chosen | – |
+| 151 | 3\_Oblique\_AR7\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 7 | Chosen | – |
+| 152 | 3\_Oblique\_AR8\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 8 | Chosen | – |
+| 153 | 3\_Oblique\_AR8\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 8 | Chosen | – |
+| 154 | 3\_Oblique\_AR8\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 8 | Chosen | – |
+| 155 | 3\_Oblique\_AR8\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 8 | Chosen | – |
+| 156 | 3\_Oblique\_AR8.5\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 8.5 | Chosen | – |
+| 157 | 3\_Oblique\_AR8.5\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 8.5 | Chosen | – |
+| 158 | 3\_Oblique\_AR8.5\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 8.5 | Chosen | – |
+| 159 | 3\_Oblique\_AR8.5\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 8.5 | Chosen | – |
+| 160 | 3\_Oblique\_AR9\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 9 | Chosen | – |
+| 161 | 3\_Oblique\_AR9\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 9 | Chosen | – |
+| 162 | 3\_Oblique\_AR9\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 9 | Chosen | – |
+| 163 | 3\_Oblique\_AR9\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 9 | Chosen | – |
+| 164 | 3\_Oblique\_AR9.5\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 9.5 | Chosen | – |
+| 165 | 3\_Oblique\_AR9.5\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 9.5 | Chosen | – |
+| 166 | 3\_Oblique\_AR9.5\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 9.5 | Chosen | – |
+| 167 | 3\_Oblique\_AR9.5\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 9.5 | Chosen | – |
+| 168 | 3\_Oblique\_AR10.5\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 10.5 | Chosen | – |
+| 169 | 3\_Oblique\_AR10.5\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 10.5 | Chosen | – |
+| 170 | 3\_Oblique\_AR10.5\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 10.5 | Chosen | – |
+| 171 | 3\_Oblique\_AR10.5\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 10.5 | Chosen | – |
+| 172 | 3\_Oblique\_AR11\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 11 | Chosen | – |
+| 173 | 3\_Oblique\_AR11\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 11 | Chosen | – |
+| 174 | 3\_Oblique\_AR11\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 11 | Chosen | – |
+| 175 | 3\_Oblique\_AR11\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 11 | Chosen | – |
+| 176 | 3\_Oblique\_AR11.5\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 11.5 | Chosen | – |
+| 177 | 3\_Oblique\_AR11.5\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 11.5 | Chosen | – |
+| 178 | 3\_Oblique\_AR11.5\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 11.5 | Chosen | – |
+| 179 | 3\_Oblique\_AR11.5\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 11.5 | Chosen | – |
+| 180 | 3\_Oblique\_AR12\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 12 | Chosen | – |
+| 181 | 3\_Oblique\_AR12\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 12 | Chosen | – |
+| 182 | 3\_Oblique\_AR12\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 12 | Chosen | – |
+| 183 | 3\_Oblique\_AR12\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 12 | Chosen | – |
+| 184 | 3\_Oblique\_AR13\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 13 | Chosen | – |
+| 185 | 3\_Oblique\_AR13\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 13 | Chosen | – |
+| 186 | 3\_Oblique\_AR13\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 13 | Chosen | – |
+| 187 | 3\_Oblique\_AR13\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 13 | Chosen | – |
+| 188 | 3\_Oblique\_AR14\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 14 | Chosen | – |
+| 189 | 3\_Oblique\_AR14\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 14 | Chosen | – |
+| 190 | 3\_Oblique\_AR14\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 14 | Chosen | – |
+| 191 | 3\_Oblique\_AR14\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 14 | Chosen | – |
+| 192 | 3\_Oblique\_AR16\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 16 | Chosen | – |
+| 193 | 3\_Oblique\_AR16\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 16 | Chosen | – |
+| 194 | 3\_Oblique\_AR16\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 16 | Chosen | – |
+| 195 | 3\_Oblique\_AR16\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 16 | Chosen | – |
+| 196 | 3\_Oblique\_AR18\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 18 | Chosen | – |
+| 197 | 3\_Oblique\_AR18\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 18 | Chosen | – |
+| 198 | 3\_Oblique\_AR18\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 18 | Chosen | – |
+| 199 | 3\_Oblique\_AR18\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 18 | Chosen | – |
+| 200 | 3\_Oblique\_AR20\_PTOP\_S60\_M1.40\_A-2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | 20 | Chosen | – |
+| 201 | 3\_Oblique\_AR20\_PTOP\_S60\_M1.40\_A+0\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | 20 | Chosen | – |
+| 202 | 3\_Oblique\_AR20\_PTOP\_S60\_M1.40\_A+2\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | 20 | Chosen | – |
+| 203 | 3\_Oblique\_AR20\_PTOP\_S60\_M1.40\_A+4\_medium | 3 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | 20 | Chosen | – |
+| 204 | 3T\_Oblique\_AR0.5\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 0.5 | Chosen | – |
+| 205 | 3T\_Oblique\_AR0.5\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 0.5 | Chosen | – |
+| 206 | 3T\_Oblique\_AR0.5\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 0.5 | Chosen | – |
+| 207 | 3T\_Oblique\_AR0.5\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 0.5 | Chosen | – |
+| 208 | 3T\_Oblique\_AR1\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 1 | Chosen | – |
+| 209 | 3T\_Oblique\_AR1\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 1 | Chosen | – |
+| 210 | 3T\_Oblique\_AR1\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 1 | Chosen | – |
+| 211 | 3T\_Oblique\_AR1\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 1 | Chosen | – |
+| 212 | 3T\_Oblique\_AR2\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 2 | Chosen | – |
+| 213 | 3T\_Oblique\_AR2\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 2 | Chosen | – |
+| 214 | 3T\_Oblique\_AR2\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 2 | Chosen | – |
+| 215 | 3T\_Oblique\_AR2\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 2 | Chosen | – |
+| 216 | 3T\_Oblique\_AR3\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 3 | Chosen | – |
+| 217 | 3T\_Oblique\_AR3\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 3 | Chosen | – |
+| 218 | 3T\_Oblique\_AR3\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 3 | Chosen | – |
+| 219 | 3T\_Oblique\_AR3\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 3 | Chosen | – |
+| 220 | 3T\_Oblique\_AR4\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 4 | Chosen | – |
+| 221 | 3T\_Oblique\_AR4\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 4 | Chosen | – |
+| 222 | 3T\_Oblique\_AR4\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 4 | Chosen | – |
+| 223 | 3T\_Oblique\_AR4\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 4 | Chosen | – |
+| 224 | 3T\_Oblique\_AR5\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 5 | Chosen | – |
+| 225 | 3T\_Oblique\_AR5\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 5 | Chosen | – |
+| 226 | 3T\_Oblique\_AR5\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 5 | Chosen | – |
+| 227 | 3T\_Oblique\_AR5\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 5 | Chosen | – |
+| 228 | 3T\_Oblique\_AR6\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 6 | Chosen | – |
+| 229 | 3T\_Oblique\_AR6\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 6 | Chosen | – |
+| 230 | 3T\_Oblique\_AR6\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 6 | Chosen | – |
+| 231 | 3T\_Oblique\_AR6\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 6 | Chosen | – |
+| 232 | 3T\_Oblique\_AR7\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 7 | Chosen | – |
+| 233 | 3T\_Oblique\_AR7\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 7 | Chosen | – |
+| 234 | 3T\_Oblique\_AR7\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 7 | Chosen | – |
+| 235 | 3T\_Oblique\_AR7\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 7 | Chosen | – |
+| 236 | 3T\_Oblique\_AR8\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 8 | Chosen | – |
+| 237 | 3T\_Oblique\_AR8\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 8 | Chosen | – |
+| 238 | 3T\_Oblique\_AR8\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 8 | Chosen | – |
+| 239 | 3T\_Oblique\_AR8\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 8 | Chosen | – |
+| 240 | 3T\_Oblique\_AR8.5\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 8.5 | Chosen | – |
+| 241 | 3T\_Oblique\_AR8.5\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 8.5 | Chosen | – |
+| 242 | 3T\_Oblique\_AR8.5\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 8.5 | Chosen | – |
+| 243 | 3T\_Oblique\_AR8.5\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 8.5 | Chosen | – |
+| 244 | 3T\_Oblique\_AR9\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 9 | Chosen | – |
+| 245 | 3T\_Oblique\_AR9\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 9 | Chosen | – |
+| 246 | 3T\_Oblique\_AR9\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 9 | Chosen | – |
+| 247 | 3T\_Oblique\_AR9\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 9 | Chosen | – |
+| 248 | 3T\_Oblique\_AR9.5\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 9.5 | Chosen | – |
+| 249 | 3T\_Oblique\_AR9.5\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 9.5 | Chosen | – |
+| 250 | 3T\_Oblique\_AR9.5\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 9.5 | Chosen | – |
+| 251 | 3T\_Oblique\_AR9.5\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 9.5 | Chosen | – |
+| 252 | 3T\_Oblique\_AR10\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 10 | Chosen | – |
+| 253 | 3T\_Oblique\_AR10\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 10 | Chosen | – |
+| 254 | 3T\_Oblique\_AR10\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 10 | Chosen | – |
+| 255 | 3T\_Oblique\_AR10\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 10 | Chosen | – |
+| 256 | 3T\_Oblique\_AR10.5\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 10.5 | Chosen | – |
+| 257 | 3T\_Oblique\_AR10.5\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 10.5 | Chosen | – |
+| 258 | 3T\_Oblique\_AR10.5\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 10.5 | Chosen | – |
+| 259 | 3T\_Oblique\_AR10.5\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 10.5 | Chosen | – |
+| 260 | 3T\_Oblique\_AR11\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 11 | Chosen | – |
+| 261 | 3T\_Oblique\_AR11\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 11 | Chosen | – |
+| 262 | 3T\_Oblique\_AR11\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 11 | Chosen | – |
+| 263 | 3T\_Oblique\_AR11\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 11 | Chosen | – |
+| 264 | 3T\_Oblique\_AR11.5\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 11.5 | Chosen | – |
+| 265 | 3T\_Oblique\_AR11.5\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 11.5 | Chosen | – |
+| 266 | 3T\_Oblique\_AR11.5\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 11.5 | Chosen | – |
+| 267 | 3T\_Oblique\_AR11.5\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 11.5 | Chosen | – |
+| 268 | 3T\_Oblique\_AR12\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 12 | Chosen | – |
+| 269 | 3T\_Oblique\_AR12\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 12 | Chosen | – |
+| 270 | 3T\_Oblique\_AR12\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 12 | Chosen | – |
+| 271 | 3T\_Oblique\_AR12\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 12 | Chosen | – |
+| 272 | 3T\_Oblique\_AR13\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 13 | Chosen | – |
+| 273 | 3T\_Oblique\_AR13\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 13 | Chosen | – |
+| 274 | 3T\_Oblique\_AR13\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 13 | Chosen | – |
+| 275 | 3T\_Oblique\_AR13\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 13 | Chosen | – |
+| 276 | 3T\_Oblique\_AR14\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 14 | Chosen | – |
+| 277 | 3T\_Oblique\_AR14\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 14 | Chosen | – |
+| 278 | 3T\_Oblique\_AR14\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 14 | Chosen | – |
+| 279 | 3T\_Oblique\_AR14\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 14 | Chosen | – |
+| 280 | 3T\_Oblique\_AR16\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 16 | Chosen | – |
+| 281 | 3T\_Oblique\_AR16\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 16 | Chosen | – |
+| 282 | 3T\_Oblique\_AR16\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 16 | Chosen | – |
+| 283 | 3T\_Oblique\_AR16\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 16 | Chosen | – |
+| 284 | 3T\_Oblique\_AR18\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 18 | Chosen | – |
+| 285 | 3T\_Oblique\_AR18\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 18 | Chosen | – |
+| 286 | 3T\_Oblique\_AR18\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 18 | Chosen | – |
+| 287 | 3T\_Oblique\_AR18\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 18 | Chosen | – |
+| 288 | 3T\_Oblique\_AR20\_PTOP\_S30\_M0.90\_A-2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | 20 | Chosen | – |
+| 289 | 3T\_Oblique\_AR20\_PTOP\_S30\_M0.90\_A+0\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | 20 | Chosen | – |
+| 290 | 3T\_Oblique\_AR20\_PTOP\_S30\_M0.90\_A+2\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | 20 | Chosen | – |
+| 291 | 3T\_Oblique\_AR20\_PTOP\_S30\_M0.90\_A+4\_medium | 3T | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | 20 | Chosen | – |
+| 292 | 4\_Baseline\_M0.50\_A-2\_medium | 2B | PC | Original C608 | Euler | Medium | 0.5 | – | −2 | 0 | – | – | – |
+| 293 | 4\_Baseline\_M0.50\_A+0\_medium | 2B | PC | Original C608 | Euler | Medium | 0.5 | – | 0 | 0 | – | – | – |
+| 294 | 4\_Baseline\_M0.50\_A+2\_medium | 2B | PC | Original C608 | Euler | Medium | 0.5 | – | +2 | 0 | – | – | – |
+| 295 | 4\_Baseline\_M0.50\_A+4\_medium | 2B | PC | Original C608 | Euler | Medium | 0.5 | – | +4 | 0 | – | – | – |
+| 296 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.50\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 0 | −2 | 0 | Chosen | Chosen | – |
+| 297 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.50\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 0 | 0 | 0 | Chosen | Chosen | – |
+| 298 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.50\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 0 | +2 | 0 | Chosen | Chosen | – |
+| 299 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.50\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 0 | +4 | 0 | Chosen | Chosen | – |
+| 300 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.50\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 15 | −2 | 0 | Chosen | Chosen | – |
+| 301 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.50\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 15 | 0 | 0 | Chosen | Chosen | – |
+| 302 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.50\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 15 | +2 | 0 | Chosen | Chosen | – |
+| 303 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.50\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 15 | +4 | 0 | Chosen | Chosen | – |
+| 304 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.50\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 30 | −2 | 0 | Chosen | Chosen | – |
+| 305 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.50\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 30 | 0 | 0 | Chosen | Chosen | – |
+| 306 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.50\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 307 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.50\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 30 | +4 | 0 | Chosen | Chosen | – |
+| 308 | 4\_Baseline\_M0.50\_A+2\_B+2\_medium | 4 | PC | Original C608 | Euler | Medium | 0.5 | – | +2 | 2 | – | – | – |
+| 309 | 4\_Baseline\_M0.80\_A-2\_medium | 2B | PC | Original C608 | Euler | Medium | 0.8 | – | −2 | 0 | – | – | – |
+| 310 | 4\_Baseline\_M0.80\_A+0\_medium | 2B | PC | Original C608 | Euler | Medium | 0.8 | – | 0 | 0 | – | – | – |
+| 311 | 4\_Baseline\_M0.80\_A+2\_medium | 2B | PC | Original C608 | Euler | Medium | 0.8 | – | +2 | 0 | – | – | – |
+| 312 | 4\_Baseline\_M0.80\_A+4\_medium | 2B | PC | Original C608 | Euler | Medium | 0.8 | – | +4 | 0 | – | – | – |
+| 313 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.80\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 0 | −2 | 0 | Chosen | Chosen | – |
+| 314 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.80\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 0 | 0 | 0 | Chosen | Chosen | – |
+| 315 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.80\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 0 | +2 | 0 | Chosen | Chosen | – |
+| 316 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.80\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 0 | +4 | 0 | Chosen | Chosen | – |
+| 317 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.80\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 15 | −2 | 0 | Chosen | Chosen | – |
+| 318 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.80\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 15 | 0 | 0 | Chosen | Chosen | – |
+| 319 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.80\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 15 | +2 | 0 | Chosen | Chosen | – |
+| 320 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.80\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 15 | +4 | 0 | Chosen | Chosen | – |
+| 321 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.80\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 30 | −2 | 0 | Chosen | Chosen | – |
+| 322 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.80\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 30 | 0 | 0 | Chosen | Chosen | – |
+| 323 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.80\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 324 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.80\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 30 | +4 | 0 | Chosen | Chosen | – |
+| 325 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.80\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 45 | −2 | 0 | Chosen | Chosen | – |
+| 326 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.80\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 45 | 0 | 0 | Chosen | Chosen | – |
+| 327 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.80\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 45 | +2 | 0 | Chosen | Chosen | – |
+| 328 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.80\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.8 | 45 | +4 | 0 | Chosen | Chosen | – |
+| 329 | 4\_Baseline\_M0.80\_A+2\_B+2\_medium | 4 | PC | Original C608 | Euler | Medium | 0.8 | – | +2 | 2 | – | – | – |
+| 330 | 4\_Baseline\_M0.90\_A-2\_medium | 2B | PC | Original C608 | Euler | Medium | 0.9 | – | −2 | 0 | – | – | – |
+| 331 | 4\_Baseline\_M0.90\_A+0\_medium | 2B | PC | Original C608 | Euler | Medium | 0.9 | – | 0 | 0 | – | – | – |
+| 332 | 4\_Baseline\_M0.90\_A+2\_medium | 2B | PC | Original C608 | Euler | Medium | 0.9 | – | +2 | 0 | – | – | – |
+| 333 | 4\_Baseline\_M0.90\_A+4\_medium | 2B | PC | Original C608 | Euler | Medium | 0.9 | – | +4 | 0 | – | – | – |
+| 334 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.90\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 0 | −2 | 0 | Chosen | Chosen | – |
+| 335 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.90\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 0 | 0 | 0 | Chosen | Chosen | – |
+| 336 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.90\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 0 | +2 | 0 | Chosen | Chosen | – |
+| 337 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.90\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 0 | +4 | 0 | Chosen | Chosen | – |
+| 338 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.90\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 15 | −2 | 0 | Chosen | Chosen | – |
+| 339 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.90\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 15 | 0 | 0 | Chosen | Chosen | – |
+| 340 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.90\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 15 | +2 | 0 | Chosen | Chosen | – |
+| 341 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.90\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 15 | +4 | 0 | Chosen | Chosen | – |
+| 342 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.90\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | −2 | 0 | Chosen | Chosen | yes |
+| 343 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.90\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | 0 | 0 | Chosen | Chosen | yes |
+| 344 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.90\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 0 | Chosen | Chosen | yes |
+| 345 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.90\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +4 | 0 | Chosen | Chosen | yes |
+| 346 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.90\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 45 | −2 | 0 | Chosen | Chosen | – |
+| 347 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.90\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 45 | 0 | 0 | Chosen | Chosen | – |
+| 348 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.90\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 45 | +2 | 0 | Chosen | Chosen | – |
+| 349 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.90\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 45 | +4 | 0 | Chosen | Chosen | – |
+| 350 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M0.90\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 60 | −2 | 0 | Chosen | Chosen | – |
+| 351 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M0.90\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 60 | 0 | 0 | Chosen | Chosen | – |
+| 352 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M0.90\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 60 | +2 | 0 | Chosen | Chosen | – |
+| 353 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M0.90\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 60 | +4 | 0 | Chosen | Chosen | – |
+| 354 | 4\_Baseline\_M0.90\_A+2\_B+2\_medium | 4 | PC | Original C608 | Euler | Medium | 0.9 | – | +2 | 2 | – | – | – |
+| 355 | 4\_Baseline\_M0.95\_A-2\_medium | 4 | PC | Original C608 | Euler | Medium | 0.95 | – | −2 | 0 | – | – | – |
+| 356 | 4\_Baseline\_M0.95\_A+0\_medium | 4 | PC | Original C608 | Euler | Medium | 0.95 | – | 0 | 0 | – | – | – |
+| 357 | 4\_Baseline\_M0.95\_A+2\_medium | 4 | PC | Original C608 | Euler | Medium | 0.95 | – | +2 | 0 | – | – | – |
+| 358 | 4\_Baseline\_M0.95\_A+4\_medium | 4 | PC | Original C608 | Euler | Medium | 0.95 | – | +4 | 0 | – | – | – |
+| 359 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.95\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 0 | −2 | 0 | Chosen | Chosen | – |
+| 360 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.95\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 0 | 0 | 0 | Chosen | Chosen | – |
+| 361 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.95\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 0 | +2 | 0 | Chosen | Chosen | – |
+| 362 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.95\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 0 | +4 | 0 | Chosen | Chosen | – |
+| 363 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.95\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 30 | −2 | 0 | Chosen | Chosen | – |
+| 364 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.95\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 30 | 0 | 0 | Chosen | Chosen | – |
+| 365 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.95\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 366 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.95\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 30 | +4 | 0 | Chosen | Chosen | – |
+| 367 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.95\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 45 | −2 | 0 | Chosen | Chosen | – |
+| 368 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.95\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 45 | 0 | 0 | Chosen | Chosen | – |
+| 369 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.95\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 45 | +2 | 0 | Chosen | Chosen | – |
+| 370 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M0.95\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 45 | +4 | 0 | Chosen | Chosen | – |
+| 371 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M0.95\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 60 | −2 | 0 | Chosen | Chosen | – |
+| 372 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M0.95\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 60 | 0 | 0 | Chosen | Chosen | – |
+| 373 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M0.95\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 60 | +2 | 0 | Chosen | Chosen | – |
+| 374 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M0.95\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.95 | 60 | +4 | 0 | Chosen | Chosen | – |
+| 375 | 4\_Baseline\_M0.95\_A+2\_B+2\_medium | 4 | PC | Original C608 | Euler | Medium | 0.95 | – | +2 | 2 | – | – | – |
+| 376 | 4\_Baseline\_M1.05\_A-2\_medium | 2B | PC | Original C608 | Euler | Medium | 1.05 | – | −2 | 0 | – | – | – |
+| 377 | 4\_Baseline\_M1.05\_A+0\_medium | 2B | PC | Original C608 | Euler | Medium | 1.05 | – | 0 | 0 | – | – | – |
+| 378 | 4\_Baseline\_M1.05\_A+2\_medium | 2B | PC | Original C608 | Euler | Medium | 1.05 | – | +2 | 0 | – | – | – |
+| 379 | 4\_Baseline\_M1.05\_A+4\_medium | 2B | PC | Original C608 | Euler | Medium | 1.05 | – | +4 | 0 | – | – | – |
+| 380 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.05\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 0 | −2 | 0 | Chosen | Chosen | – |
+| 381 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.05\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 0 | 0 | 0 | Chosen | Chosen | – |
+| 382 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.05\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 0 | +2 | 0 | Chosen | Chosen | – |
+| 383 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.05\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 0 | +4 | 0 | Chosen | Chosen | – |
+| 384 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.05\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 30 | −2 | 0 | Chosen | Chosen | – |
+| 385 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.05\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 30 | 0 | 0 | Chosen | Chosen | – |
+| 386 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.05\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 387 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.05\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 30 | +4 | 0 | Chosen | Chosen | – |
+| 388 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.05\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 45 | −2 | 0 | Chosen | Chosen | – |
+| 389 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.05\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 45 | 0 | 0 | Chosen | Chosen | – |
+| 390 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.05\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 45 | +2 | 0 | Chosen | Chosen | – |
+| 391 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.05\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 45 | +4 | 0 | Chosen | Chosen | – |
+| 392 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.05\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 60 | −2 | 0 | Chosen | Chosen | – |
+| 393 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.05\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 60 | 0 | 0 | Chosen | Chosen | – |
+| 394 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.05\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 60 | +2 | 0 | Chosen | Chosen | – |
+| 395 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.05\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.05 | 60 | +4 | 0 | Chosen | Chosen | – |
+| 396 | 4\_Baseline\_M1.05\_A+2\_B+2\_medium | 4 | PC | Original C608 | Euler | Medium | 1.05 | – | +2 | 2 | – | – | – |
+| 397 | 4\_Baseline\_M1.10\_A-2\_medium | 4 | PC | Original C608 | Euler | Medium | 1.1 | – | −2 | 0 | – | – | – |
+| 398 | 4\_Baseline\_M1.10\_A+0\_medium | 4 | PC | Original C608 | Euler | Medium | 1.1 | – | 0 | 0 | – | – | – |
+| 399 | 4\_Baseline\_M1.10\_A+2\_medium | 4 | PC | Original C608 | Euler | Medium | 1.1 | – | +2 | 0 | – | – | – |
+| 400 | 4\_Baseline\_M1.10\_A+4\_medium | 4 | PC | Original C608 | Euler | Medium | 1.1 | – | +4 | 0 | – | – | – |
+| 401 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.10\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 0 | −2 | 0 | Chosen | Chosen | – |
+| 402 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.10\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 0 | 0 | 0 | Chosen | Chosen | – |
+| 403 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.10\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 0 | +2 | 0 | Chosen | Chosen | – |
+| 404 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.10\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 0 | +4 | 0 | Chosen | Chosen | – |
+| 405 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.10\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 30 | −2 | 0 | Chosen | Chosen | – |
+| 406 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.10\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 30 | 0 | 0 | Chosen | Chosen | – |
+| 407 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.10\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 408 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.10\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 30 | +4 | 0 | Chosen | Chosen | – |
+| 409 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.10\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 45 | −2 | 0 | Chosen | Chosen | – |
+| 410 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.10\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 45 | 0 | 0 | Chosen | Chosen | – |
+| 411 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.10\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 45 | +2 | 0 | Chosen | Chosen | – |
+| 412 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.10\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 45 | +4 | 0 | Chosen | Chosen | – |
+| 413 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.10\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 60 | −2 | 0 | Chosen | Chosen | – |
+| 414 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.10\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 60 | 0 | 0 | Chosen | Chosen | – |
+| 415 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.10\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 60 | +2 | 0 | Chosen | Chosen | – |
+| 416 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.10\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.1 | 60 | +4 | 0 | Chosen | Chosen | – |
+| 417 | 4\_Baseline\_M1.10\_A+2\_B+2\_medium | 4 | PC | Original C608 | Euler | Medium | 1.1 | – | +2 | 2 | – | – | – |
+| 418 | 4\_Baseline\_M1.20\_A-2\_medium | 2B | PC | Original C608 | Euler | Medium | 1.2 | – | −2 | 0 | – | – | – |
+| 419 | 4\_Baseline\_M1.20\_A+0\_medium | 2B | PC | Original C608 | Euler | Medium | 1.2 | – | 0 | 0 | – | – | – |
+| 420 | 4\_Baseline\_M1.20\_A+2\_medium | 2B | PC | Original C608 | Euler | Medium | 1.2 | – | +2 | 0 | – | – | – |
+| 421 | 4\_Baseline\_M1.20\_A+4\_medium | 2B | PC | Original C608 | Euler | Medium | 1.2 | – | +4 | 0 | – | – | – |
+| 422 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.20\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 0 | −2 | 0 | Chosen | Chosen | – |
+| 423 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.20\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 0 | 0 | 0 | Chosen | Chosen | – |
+| 424 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.20\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 0 | +2 | 0 | Chosen | Chosen | – |
+| 425 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.20\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 0 | +4 | 0 | Chosen | Chosen | – |
+| 426 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.20\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 30 | −2 | 0 | Chosen | Chosen | – |
+| 427 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.20\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 30 | 0 | 0 | Chosen | Chosen | – |
+| 428 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.20\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 429 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.20\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 30 | +4 | 0 | Chosen | Chosen | – |
+| 430 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.20\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 45 | −2 | 0 | Chosen | Chosen | – |
+| 431 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.20\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 45 | 0 | 0 | Chosen | Chosen | – |
+| 432 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.20\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 45 | +2 | 0 | Chosen | Chosen | – |
+| 433 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.20\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 45 | +4 | 0 | Chosen | Chosen | – |
+| 434 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.20\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 60 | −2 | 0 | Chosen | Chosen | – |
+| 435 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.20\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 60 | 0 | 0 | Chosen | Chosen | – |
+| 436 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.20\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 60 | +2 | 0 | Chosen | Chosen | – |
+| 437 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.20\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.2 | 60 | +4 | 0 | Chosen | Chosen | – |
+| 438 | 4\_Baseline\_M1.20\_A+2\_B+2\_medium | 4 | PC | Original C608 | Euler | Medium | 1.2 | – | +2 | 2 | – | – | – |
+| 439 | 4\_Baseline\_M1.40\_A-2\_medium | 2B | PC | Original C608 | Euler | Medium | 1.4 | – | −2 | 0 | – | – | – |
+| 440 | 4\_Baseline\_M1.40\_A+0\_medium | 2B | PC | Original C608 | Euler | Medium | 1.4 | – | 0 | 0 | – | – | – |
+| 441 | 4\_Baseline\_M1.40\_A+2\_medium | 2B | PC | Original C608 | Euler | Medium | 1.4 | – | +2 | 0 | – | – | – |
+| 442 | 4\_Baseline\_M1.40\_A+4\_medium | 2B | PC | Original C608 | Euler | Medium | 1.4 | – | +4 | 0 | – | – | – |
+| 443 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.40\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 0 | −2 | 0 | Chosen | Chosen | – |
+| 444 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.40\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 0 | 0 | 0 | Chosen | Chosen | – |
+| 445 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.40\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 0 | +2 | 0 | Chosen | Chosen | – |
+| 446 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M1.40\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 0 | +4 | 0 | Chosen | Chosen | – |
+| 447 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.40\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 30 | −2 | 0 | Chosen | Chosen | – |
+| 448 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.40\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 30 | 0 | 0 | Chosen | Chosen | – |
+| 449 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.40\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 450 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M1.40\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 30 | +4 | 0 | Chosen | Chosen | – |
+| 451 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.40\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 45 | −2 | 0 | Chosen | Chosen | – |
+| 452 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.40\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 45 | 0 | 0 | Chosen | Chosen | – |
+| 453 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.40\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 45 | +2 | 0 | Chosen | Chosen | – |
+| 454 | 4\_Oblique\_ARWIN\_PWIN\_S45\_M1.40\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 45 | +4 | 0 | Chosen | Chosen | – |
+| 455 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.40\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | −2 | 0 | Chosen | Chosen | yes |
+| 456 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.40\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | 0 | 0 | Chosen | Chosen | yes |
+| 457 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.40\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 0 | Chosen | Chosen | yes |
+| 458 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.40\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +4 | 0 | Chosen | Chosen | yes |
+| 459 | 4\_Baseline\_M1.40\_A+2\_B+2\_medium | 4 | PC | Original C608 | Euler | Medium | 1.4 | – | +2 | 2 | – | – | – |
+| 460 | 4\_Baseline\_M0.40\_A-2\_medium | 4 | PC | Original C608 | Euler | Medium | 0.4 | – | −2 | 0 | – | – | – |
+| 461 | 4\_Baseline\_M0.40\_A+0\_medium | 4 | PC | Original C608 | Euler | Medium | 0.4 | – | 0 | 0 | – | – | – |
+| 462 | 4\_Baseline\_M0.40\_A+2\_medium | 4 | PC | Original C608 | Euler | Medium | 0.4 | – | +2 | 0 | – | – | – |
+| 463 | 4\_Baseline\_M0.40\_A+4\_medium | 4 | PC | Original C608 | Euler | Medium | 0.4 | – | +4 | 0 | – | – | – |
+| 464 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.40\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 0 | −2 | 0 | Chosen | Chosen | – |
+| 465 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.40\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 0 | 0 | 0 | Chosen | Chosen | – |
+| 466 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.40\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 0 | +2 | 0 | Chosen | Chosen | – |
+| 467 | 4\_Oblique\_ARWIN\_PWIN\_S0\_M0.40\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 0 | +4 | 0 | Chosen | Chosen | – |
+| 468 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.40\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 15 | −2 | 0 | Chosen | Chosen | – |
+| 469 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.40\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 15 | 0 | 0 | Chosen | Chosen | – |
+| 470 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.40\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 15 | +2 | 0 | Chosen | Chosen | – |
+| 471 | 4\_Oblique\_ARWIN\_PWIN\_S15\_M0.40\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 15 | +4 | 0 | Chosen | Chosen | – |
+| 472 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.40\_A-2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 30 | −2 | 0 | Chosen | Chosen | – |
+| 473 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.40\_A+0\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 30 | 0 | 0 | Chosen | Chosen | – |
+| 474 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.40\_A+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 475 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.40\_A+4\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.4 | 30 | +4 | 0 | Chosen | Chosen | – |
+| 476 | 4\_Baseline\_M0.40\_A+2\_B+2\_medium | 4 | PC | Original C608 | Euler | Medium | 0.4 | – | +2 | 2 | – | – | – |
+| 477 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.50\_A+2\_B+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.5 | 30 | +2 | 2 | Chosen | Chosen | – |
+| 478 | 4\_Oblique\_ARWIN\_PWIN\_S30\_M0.90\_A+2\_B+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 0.9 | 30 | +2 | 2 | Chosen | Chosen | – |
+| 479 | 4\_Oblique\_ARWIN\_PWIN\_S60\_M1.40\_A+2\_B+2\_medium | 4 | PC | Oblique C608 | Euler | Medium | 1.4 | 60 | +2 | 2 | Chosen | Chosen | – |
+| 480 | 4\_Baseline\_M1.40\_A+0\_medium\_repeat1 | 4 | PC | Original C608 | Euler | Medium | 1.4 | – | 0 | 0 | – | – | – |
+| 481 | 5\_Oblique\_ARWIN\_PWIN\_S30\_M0.90\_A+2\_coarse | 5 | PC | Oblique C608 | Euler | Coarse | 0.9 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 482 | 5\_Oblique\_ARWIN\_PWIN\_S30\_M0.90\_A+2\_between | 5 | PC | Oblique C608 | Euler | Between | 0.9 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 483 | 5\_Oblique\_ARWIN\_PWIN\_S30\_M0.90\_A+2\_fine | 5 | AWS | Oblique C608 | Euler | Fine | 0.9 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 484 | 5\_Oblique\_ARWIN\_PWIN\_S30\_M0.90\_A+2\_rans\_regular | 5 | AWS | Oblique C608 | RANS | Boundary layer | 0.9 | 30 | +2 | 0 | Chosen | Chosen | – |
+| 485 | 5\_Oblique\_ARWIN\_PWIN\_S60\_M1.40\_A+2\_coarse | 5 | PC | Oblique C608 | Euler | Coarse | 1.4 | 60 | +2 | 0 | Chosen | Chosen | – |
+| 486 | 5\_Oblique\_ARWIN\_PWIN\_S60\_M1.40\_A+2\_between | 5 | PC | Oblique C608 | Euler | Between | 1.4 | 60 | +2 | 0 | Chosen | Chosen | – |
+| 487 | 5\_Oblique\_ARWIN\_PWIN\_S60\_M1.40\_A+2\_fine | 5 | AWS | Oblique C608 | Euler | Fine | 1.4 | 60 | +2 | 0 | Chosen | Chosen | – |
+| 488 | 5\_Oblique\_ARWIN\_PWIN\_S60\_M1.40\_A+2\_rans\_regular | 5 | AWS | Oblique C608 | RANS | Boundary layer | 1.4 | 60 | +2 | 0 | Chosen | Chosen | – |
+
 # Sources (APA 7)
 
 Alag, G. S., Kempel, R. W., Pahle, J. W., Bresina, J. J., & Bartoli, F. (1986). *Model-following control for an oblique-wing aircraft* (NASA TM-88269). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19860020395
@@ -744,6 +1298,8 @@ Graham, L. A., Jones, R. T., & Summers, J. L. (1973). *Wind tunnel tests of an F
 Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., Virtanen, P., Cournapeau, D., Wieser, E., Taylor, J., Berg, S., Smith, N. J., Kern, R., Picus, M., Hoyer, S., van Kerkwijk, M. H., Brett, M., Haldane, A., del Río, J. F., Wiebe, M., Peterson, P., . . . Oliphant, T. E. (2020). Array programming with NumPy. *Nature, 585*(7825), 357–362. https://doi.org/10.1038/s41586-020-2649-2
 
 Hopkins, E. J. (1972). *Charts for predicting turbulent skin friction from the Van Driest method (II)* (NASA TN D-6945). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19730001588
+
+Horvath, B. L., & Wells, D. P. (2018). Comparison of aircraft conceptual design weight estimation methods to the Flight Optimization System. In *2018 AIAA Aerospace Sciences Meeting* (AIAA 2018-2032). American Institute of Aeronautics and Astronautics. https://ntrs.nasa.gov/citations/20190000431
 
 Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering, 9*(3), 90–95. https://doi.org/10.1109/MCSE.2007.55
 

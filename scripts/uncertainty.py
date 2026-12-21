@@ -29,6 +29,9 @@ else:
     uc = math.sqrt(sum(s["share_pct"] ** 2 for s in shares)); U = 2 * uc; lo, hi = y0 - U, y0 + U
     verdict = "SAVES FUEL" if hi < 0 else "BURNS MORE FUEL" if lo > 0 else "NO CLEAR DIFFERENCE"
     if float(normal[0]["Oblique_top_mach"]) != float(normal[0]["Baseline_top_mach"]): verdict += ". NOT A LIKE-FOR-LIKE COMPARISON: the two aircraft cruised at different speeds"
+    jumped = [f"{r['input']} {r['aircraft_moved']} {int(r['sign']):+d}" for r in rows if r["input"] != "none" and (r["Baseline_top_mach"], r["Oblique_top_mach"]) != (normal[0]["Baseline_top_mach"], normal[0]["Oblique_top_mach"])]
+    out["cases_with_a_different_cruise_speed"] = jumped                  # the straight-line assumption (NIST TN 1297, section 5.4) does not hold for these: report them
+    if jumped: verdict += f". STRAIGHT-LINE CHECK FAILED: in {len(jumped)} cases a nudged input changed the cruise speed, so the interval is less reliable"
     with open(folder / "uncertainty_shares.csv", "w", newline="", encoding="utf-8") as f: w = csv.DictWriter(f, list(shares[0])); w.writeheader(); w.writerows(shares)
     out.update(baseline_fuel_kg=round(float(normal[0]["Baseline_fuel_kg"]), 2), oblique_fuel_kg=round(float(normal[0]["Oblique_fuel_kg"]), 2), difference_pct=round(y0, 3),
                combined_standard_uncertainty_pct=round(uc, 3), expanded_uncertainty_pct_k2=round(U, 3), interval_95_pct=[round(lo, 3), round(hi, 3)], conclusion=verdict)

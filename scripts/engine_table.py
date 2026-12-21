@@ -18,6 +18,16 @@ CFG = json.loads((ROOT / "config/engine.json").read_text(encoding="utf-8")); N, 
 DATA = json.loads((ROOT / "engine/nasa_gas_data.json").read_text(encoding="utf-8"))["gases"]
 RU, LBF, SFC = 8.314462618, 4.4482216, 3600 * 9.80665          # SFC turns kg/s per N into lb/hr per lb
 T_GRID = np.arange(200.0, 2400.5, 0.5)
+INTAKE = {"which": "standard"}        # "standard" while matching and checking against NASA's and MIT's engines, "C608" for the table the flights use (D19)
+C608 = CFG["c608_intake"]
+
+
+def recovery(mach):
+    """Share of the total pressure the intake keeps. Standard: the military formula NASA Glenn gives. C608: NASA's wind-tunnel measurement of the
+    real C608 intake (Castner et al., 2018), straight lines between the measured points. Never used outside the measured Mach range."""
+    if INTAKE["which"] == "standard": return 1.0 if mach <= 1 else 1 - 0.075 * (mach - 1) ** 1.35
+    m, v = zip(*C608["mach_recovery"]); assert m[0] <= mach <= m[-1], f"Mach {mach} is outside the measured C608 intake data"
+    return float(np.interp(mach, m, v))
 
 
 def species(g):
@@ -78,8 +88,7 @@ def cycle(x, outside, T4, e, size=None):
     """Runs the engine once for guesses x. Returns the six mismatches and the results."""
     fpr, cpr, bpr, w2, hp_ratio, lp_ratio = x; mach, Ts, ps = outside; air = gas(0.0)
     V0 = mach * math.sqrt(1.4 * R_AIR * Ts); T2 = air.T(air.h(Ts) + V0 * V0 / 2)
-    recovery = 1.0 if mach <= 1 else 1 - 0.075 * (mach - 1) ** 1.35
-    P2 = ps * math.exp((air.s(T2) - air.s(Ts)) / R_AIR) * recovery
+    P2 = ps * math.exp((air.s(T2) - air.s(Ts)) / R_AIR) * recovery(mach)
     T21, P21 = air.squeeze(T2, fpr, e["squeeze"]), P2 * fpr; T3, P3 = air.squeeze(T21, cpr, e["squeeze"]), P21 * cpr
     core = w2 / (1 + bpr); c1, c2 = e["cool"], e["cool2"]; f = burn(T3, T4); fuel = core * (1 - c1 - c2) * f
     P4 = P3 * A["burner_pressure"]
@@ -166,7 +175,7 @@ if __name__ == "__main__":
         report.append([q["name"] + ": thrust lbf", round(F), q["thrust_lbf"], round(F / q["thrust_lbf"] - 1, 4), "input" if q.get("was_input") else ok(F / q["thrust_lbf"] - 1, k["thrust_tolerance"])])
         print(q["name"], {a: round(float(r[a]), 3) for a in ("bpr", "fpr", "opr", "er", "npr")}, "T3", round(r["T3"] * 1.8), "R")
     limit = lambda T2: N["burner_R"] / 1.8 * min(1.0, T2 / d["T2"])
-    rows, bad = [], []
+    rows, bad = [], []; INTAKE["which"] = "C608"                 # the table behind the real C608 intake (D19)
     for alt in CFG["grid"]["altitude_m"]:
         T, p = isa(alt)[:2]
         for m in CFG["grid"]["mach"]:
@@ -179,6 +188,7 @@ if __name__ == "__main__":
                 v = new; rows.append([alt, m, w, round(r["thrust"], 2), round(r["fuel"], 6), round(top * w, 1)])
     for name, head, data in (("engine_table.csv", ["altitude_m", "mach", "power", "thrust_N", "fuel_flow_kg_s", "burner_K"], rows), ("engine_table_unsolved.csv", ["altitude_m", "mach", "power"], bad)):
         with open(out / name, "w", newline="", encoding="utf-8") as fh: c = csv.writer(fh); c.writerow(head); c.writerows(data)
+    INTAKE["which"] = "standard"                                  # the MIT check compares engines with the same standard intake
     # MIT's table stops at Mach 0.5. Compare fuel per thrust at the same fraction of full thrust.
     mit = [{a: float(b) for a, b in r.items()} for r in csv.DictReader(open(ROOT / "engine/mit_stca/engine_deck_stca.csv"))]; diff = []
     for z in (0.0, 1499.9208, 2999.8416, 4499.7624):

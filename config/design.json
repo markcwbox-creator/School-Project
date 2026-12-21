@@ -40,5 +40,32 @@
       "growth": 0.095,
       "edge_growth": 0.18
     }
+  },
+  "mesh_rule": {
+    "_decided": "D16, decided by the user on 20 December: follow the gridding guidelines NASA hosted for the AIAA Drag Prediction Workshop 4 (2008) and High Lift Prediction Workshop 1 (2009).",
+    "edge_fraction": 0.001,
+    "_edge_why": "Medium mesh: cells along the front and back edges about 0.1% of the local chord, and spanwise at the root and tip about 0.1% of the semispan (DPW-4 guideline items on leading/trailing-edge and root/tip spacing). Applied to every edge line of the skin, with the smaller of 0.1% of the wing's mean chord and 0.1% of its semispan. The mean chord stands in for the local chord, so one number serves the whole wing (simplification).",
+    "farfield_chords": 100,
+    "_farfield_why": "Outer boundary about 100 reference chords away (DPW-4). Never closer than before. Both C608 versions use the original's mean chord, so they share one boundary.",
+    "wing": {
+      "ONERA": {
+        "mean_chord_m": 0.64607,
+        "semispan_m": 1.1963,
+        "_source": "NASA Glenn NPARC, ONERA M6 Table 2 (as in scripts/shapes.py)"
+      },
+      "F8": {
+        "mean_chord_m": 0.14191,
+        "semispan_m": 0.74331,
+        "_source": "Model reference chord (config/reference_values.json) and half of the 58.524 in span (Kennelly et al., 1999)"
+      },
+      "C608": {
+        "mean_chord_m": 6.42,
+        "semispan_m": 4.496,
+        "_source": "geometry/c608_summary.json: wing area through the body 57.725 m2 / span 8.992 m"
+      },
+      "Oblique": {
+        "_source": "measured from each wing: outline area / span, and span / 2 (shapes.py, info)"
+      }
+    }
   }
 }

@@ -76,6 +76,10 @@ def build(row, test_factor=None, knife=None):
                 position="above" if "above_body" in row["note"] else None)
     occ.synchronize()
     far_r, centre, f = body["far"], body["centre"], test_factor or LEVEL[level]
+    R = shapes.DESIGN["mesh_rule"]; W = R["wing"]; key_w = {"ONERA": "ONERA", "F8": "F8", "Baseline": "C608"}.get(row["aircraft"])           # D16: NASA-hosted gridding guidelines
+    chord, semi = (W[key_w]["mean_chord_m"], W[key_w]["semispan_m"]) if key_w else (body["info"]["wing_outline_area_m2"] / body["info"]["span_m"], body["info"]["span_m"] / 2)
+    rule = R["edge_fraction"] * min(chord, semi)                                   # medium-mesh cell along every edge line of the skin
+    far_r = max(far_r, R["farfield_chords"] * (W["C608"]["mean_chord_m"] if row["aircraft"] in ("Baseline", "Oblique") else chord))
     cad_area = sum(occ.getMass(2, t) for _, t in gmsh.model.getBoundary(body["solid"], oriented=False)
                    if not (body["half"] and abs(occ.getCenterOfMass(2, t)[1]) < 1e-6))
     air = [(3, occ.addSphere(*centre, far_r))]
@@ -104,8 +108,8 @@ def build(row, test_factor=None, knife=None):
         d = field.add("Distance"); field.setNumbers(d, kind, tags); field.setNumber(d, "Sampling", samples)
         m = field.add("MathEval"); field.setString(m, "F", f"{f} * ({size} + {g} * F{d})"); fields.append(m)
     grow("SurfacesList", skin, s["surface"], 120 if len(skin) < 10 else 30)
-    if "edge" in s:
-        grow("CurvesList", sorted({c for _, c in gmsh.model.getBoundary([(2, t) for t in skin], combined=False, oriented=False)}), s["edge"], 400)
+    lines = sorted({abs(c) for _, c in gmsh.model.getBoundary([(2, t) for t in skin], combined=False, oriented=False)})
+    grow("CurvesList", lines, rule, 1000, s.get("edge_growth", s["growth"]))       # front and back edges, root and tip, and every other skin edge line (D16)
     sharp, knife = knife_edges(skin), knife or s.get("knife_edge")
     if knife and sharp: grow("CurvesList", sharp, knife, 1000, s["edge_growth"])
     if "BYPASS_EXHAUST" in groups:                      # two thin places on the C608's nozzle need their own fine patches
@@ -118,7 +122,7 @@ def build(row, test_factor=None, knife=None):
     curved = "per_circle" in s                          # aircraft also refine where the surface bends (leading edges, nose, tips)
     for k, v in {"Mesh.MeshSizeExtendFromBoundary": int(curved), "Mesh.MeshSizeFromPoints": 0,
                  "Mesh.MeshSizeFromCurvature": s["per_circle"] / f if curved else 0,
-                 "Mesh.MeshSizeMin": f * min(s["smallest"], 0.014) if curved else 0, "Mesh.MeshSizeMax": f * far_r / 5,
+                 "Mesh.MeshSizeMin": f * min(s["smallest"], 0.014, rule) if curved else 0, "Mesh.MeshSizeMax": f * far_r / 5,
                  "Mesh.Algorithm": 5 if not curved else 6, "Mesh.Algorithm3D": 1, "Mesh.Optimize": 1, "General.NumThreads": 1}.items():
         gmsh.option.setNumber(k, v)
     gmsh.model.mesh.setOutwardOrientation(fluid[0][1])
@@ -139,7 +143,7 @@ def build(row, test_factor=None, knife=None):
     pct = lambda a, b: round((a / b - 1) * 100, 3)
     name = mesh_name(row) + ("_TEST" if test_factor else "")
     own = [t for t in skin if t not in special]             # skin that counts as the aircraft (no duct or engine faces)
-    report = dict(mesh=name, knife_edges_m=round(sum(occ.getMass(1, c) for c in sharp), 3), knife_edge_cell_mm=round(1000 * f * knife, 3) if knife else None, aircraft_skin_m2=round(sum(occ.getMass(2, t) for t in own), 5), size_factor=round(f, 4), cells=n, target_cells=int(target), off_target_pct=pct(n, target), skin_triangles=len(q),
+    report = dict(mesh=name, edge_rule_mm=round(1000 * f * rule, 3), mean_chord_m=round(chord, 4), semispan_m=round(semi, 4), farfield_m=round(far_r, 1), knife_edges_m=round(sum(occ.getMass(1, c) for c in sharp), 3), knife_edge_cell_mm=round(1000 * f * knife, 3) if knife else None, aircraft_skin_m2=round(sum(occ.getMass(2, t) for t in own), 5), size_factor=round(f, 4), cells=n, target_cells=int(target), off_target_pct=pct(n, target), skin_triangles=len(q),
                   skin_area_m2=round(area, 5), area_error_pct=pct(area, cad_area), volume_m3=round(volume, 6), volume_error_pct=pct(volume, reference),
                   worst_cell_quality=round(float(quality.min()), 4), inverted_cells=int((quality <= 0).sum()),
                   poor_cells_pct=round(float((quality < 0.1).mean() * 100), 4), faces={k: len(v) for k, v in groups.items() if v}, **body.get("info", {}))
