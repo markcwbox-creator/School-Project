@@ -233,9 +233,7 @@ The procedure assumes that Part B passes. Stage 2B says exactly what counts as a
 
 6. **Saved:** `results/validation/f8_owra`, `results/friction_runs`.
 
-- **Sources:** AIAA CFD High Lift Prediction Workshop. (2009, June 11). *1st AIAA CFD High Lift Prediction Workshop: Gridding guidelines*. NASA Langley Research Center. Retrieved December 20, 2026, from the Internet Archive copy of 2 June 2025: https://web.archive.org/web/20250602171805/https://hiliftpw.larc.nasa.gov/Workshop1/GriddingGuidelinesHiLiftPW1-11JUN09.pdf
-
-Kennelly et al. (1999); Loftin (1948); Hopkins (1972); Mason (n.d.)
+- **Sources:** Kennelly et al. (1999); Loftin (1948); Hopkins (1972); Mason (n.d.)
 
 # Part B: Qualify the low resolution on the C608
 
@@ -669,6 +667,8 @@ Clarke, M. A., Guidotti, M., Sankalp Shekar, S., Molloy, A., Boggan, C., & Guerr
 Docker, Inc. (n.d.). *Docker Engine* [Computer software]. https://docs.docker.com/engine/
 
 AIAA CFD Drag Prediction Workshop. (2008, November 3). *4th AIAA CFD Drag Prediction Workshop: Gridding guidelines*. NASA Langley Research Center. Retrieved December 20, 2026, from the Internet Archive copy of 1 June 2025: https://web.archive.org/web/20250601025014/https://aiaa-dpw.larc.nasa.gov/Workshop4/gridding_guidelines_4.html
+
+AIAA CFD High Lift Prediction Workshop. (2009, June 11). *1st AIAA CFD High Lift Prediction Workshop: Gridding guidelines*. NASA Langley Research Center. Retrieved December 20, 2026, from the Internet Archive copy of 2 June 2025: https://web.archive.org/web/20250602171805/https://hiliftpw.larc.nasa.gov/Workshop1/GriddingGuidelinesHiLiftPW1-11JUN09.pdf
 
 Diskin, B., Thomas, J. L., Rumsey, C. L., & Schwöppe, A. (2015, January 5–9). *Grid convergence for turbulent flows* (AIAA Paper 2015-1746) [Conference paper]. 53rd AIAA Aerospace Sciences Meeting, Kissimmee, FL, United States. https://doi.org/10.2514/6.2015-1746
 

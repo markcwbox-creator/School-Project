@@ -125,6 +125,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-20 19:06:01 | [5092bf9](https://github.com/markcwbox-creator/School-Project/commit/5092bf9128acb4230a349f62a9c0f51f146c65e0488d16bc7dcc00d10424612e) | Fix out-of-date pages (AWS guide, retire document 17); add NASA-hosted meshing guidelines | 12 files, 75 insertions, 36 deletions |
 | 2026-12-20 16:31:33 | [f0ac771](https://github.com/markcwbox-creator/School-Project/commit/f0ac77120a92916f9158d2cafb69ed36dbadc77268409978608a17a8ef6e6112) | Design test: back-edge cells change the oblique C608's drag by 7% | 8 files, 602 insertions |
 | 2026-12-20 15:03:53 | [ed0ec5f](https://github.com/markcwbox-creator/School-Project/commit/ed0ec5fe07cb88bc85d96fcbf2963a188da52c5df8baffbfc08fdf1437f69471) | Mesh design tests: edges were one cause, drag still depends on cell size; open decision D16 | 43 files, 4776 insertions, 27 deletions |
 | 2026-12-20 13:16:17 | [c63cf4b](https://github.com/markcwbox-creator/School-Project/commit/c63cf4bc0f19e655f3c045c36df709f528d02164143338a35ed940a6623f7315) | Swap in high-resolution runs after a failed check; find the cause of the mesh scatter | 50 files, 3417 insertions, 21 deletions |
