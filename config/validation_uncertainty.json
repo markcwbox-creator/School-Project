@@ -1,9 +1,9 @@
 {
   "_readme": "Measurement uncertainty of each wind-tunnel data set, used by scripts/overlap.py (NASA-STD-7009B overlap rule, D9). Each number is copied from the report named next to it.",
   "mesh_error_cap": {
-    "CD": 0.03,
+    "CD": 0.01,
     "_what": "Largest allowed mesh error (95%) of drag, as a fraction, for each aircraft and resolution, on the mesh that resolution uses. Above it the check fails and a finer mesh is needed. Decided by the project owner on 22 December 2026, before any study run (D9).",
-    "_source": "3% is this project's own limit, not a published one. NASA-STD-7009B, Table 8, asks that model errors satisfy project-specified requirements and gives no number. The closest published criterion is 1% (Knill et al., 1996, MAD Report 96-12-01, printed page 5), for bodies of revolution at Mach 2.5 with a much cheaper method. The reasons are in docs/17."
+    "_source": "NASA-STD-7009B, Table 8, asks that model errors satisfy project-specified requirements and gives no number. 1% follows Knill et al. (1996), MAD Report 96-12-01, printed page 5: drag within one percent of the extrapolated value, used there for bodies of revolution at Mach 2.5 with a much cheaper method and without a safety factor. The reasons are in docs/17."
   },
   "ONERA_M6": {
     "Cp": 0.02,

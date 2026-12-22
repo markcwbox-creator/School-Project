@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-22 13:42 | rule change | The limit for the mesh error of drag is now 1% instead of 3%, in the scripts, the procedure and docs 16 and 17 | Decided by the project owner: it follows the published example (Knill et al., 1996, p. 5). An ONERA design test of the current meshes was running at that moment and had given no result yet | none: no study run has been flown |
 | 2026-12-22 13:37 | source | Folder Cited_PDFs with a copy of every cited document that could be obtained, and an index of the missing ones. The PDFs stay on this computer; only the index is on GitHub | Asked for by the project owner, to submit with the project | none |
 | 2026-12-22 13:37 | rule change | The mesh error (95%) of drag may be 3% at most, for every aircraft and both resolutions, in Stages 1, 2, 2B and 5. Above it the next stage stays closed, and a swap to the high resolution cannot repair it. New test: scripts/tests/test_mesh_cap.py | Decided by the project owner before any study run (D9). 3% is this study's own limit: the closest published criterion is 1% (Knill et al., 1996, p. 5), read in the report itself. Reasons in docs/17 | none: no study run has been flown |
 | 2026-12-22 12:58 | source search | Searched for a published limit on mesh error. No general limit was found in the documents read. NASA-STD-7009B (Table 8) leaves the error limit to each project. 20 downloads logged; none kept. No rule was changed | The project owner first chose a 10% cap, then asked for a published limit before any cap is added | none: no study run has been flown |
@@ -197,6 +198,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-22 13:39:12 | [4fd2557](https://github.com/markcwbox-creator/School-Project/commit/4fd25577065270fe9fef3b16f19e4100ef1a489a15f9918300727b21f8b25e4a) | Cap the mesh error of drag at 3% (decision D9), with its reasons, and index the cited PDFs | 22 files, 299 insertions, 18 deletions |
 | 2026-12-22 12:58:31 | [2845b98](https://github.com/markcwbox-creator/School-Project/commit/2845b98feb4f7315a7baea9e5676cb58d20c3a24d8fea1f4809b91847e2d61bf) | Log the search for a published mesh-error limit | 3 files, 23 insertions |
 | 2026-12-22 02:37:36 | [392f73e](https://github.com/markcwbox-creator/School-Project/commit/392f73ef380cfa66bd7bf5ffdfcd7f0e29df1d063f79b4e945a4584a437f16ae) | Fix the silent failures found by the forensic audit, and rehearse the whole study | 69 files, 1248 insertions, 454 deletions |
 | 2026-12-22 00:56:46 | [92ea2f4](https://github.com/markcwbox-creator/School-Project/commit/92ea2f4e54fb55d5a8e822bd2a8e18c9730c03f8e6e93f647ab4188ae1b7a7d3) | Materials: remove run-time estimate that came from design tests | 5 files, 5 insertions, 2 deletions |

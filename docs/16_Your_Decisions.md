@@ -16,13 +16,13 @@ These are used, but rest on weaker ground. Say so in the report.
 | Pitch-to-bank: 5° or less during the 2° pitch command (D12) | NASA's piloted F-8 oblique-wing simulation (Kempel et al., 1988, pp. 10–11) | Pilots flew it; this study uses automatic control, and NASA's pulse sizes appear only in its Figure 9 |
 | Damping, frequency and roll-time limits (Stage 5) | MIL-F-8785C, Level 1, cruise | Military standard. The FAA's transport rules give no numbers: short-period motion must be "heavily damped" and Dutch roll "positively damped" (14 CFR 25.181, read on 21 December at law.cornell.edu). Support added 21 December: NASA found military-type criteria conservative for its civil supersonic transport design, using SR-71, XB-70 and YF-12 flight data (Cox & Jackson, 1997, abstract) |
 | Gain margin 6 dB, phase margin 45° (Stage 5) | MIL-F-9490D, as stated by Mansur et al. (2009) | Military standard. 14 CFR 25.147 gives no limit as a share of control either. Support added 21 December: NASA's civil supersonic transport program used a "required 6 dB gain margin" (Nagaraja et al., 1998, abstract). No civil or NASA source for 45° found |
-| Drag mesh error 3% or less (D9) | This study's own limit. Closest published criterion: 1% (Knill et al., 1996, p. 5) | No source gives 3%. The 1% was for simple bodies at Mach 2.5. Earlier design tests on the ONERA wing had far larger mesh errors, so the meshes may have to become finer |
+| Drag mesh error 1% or less (D9) | Knill et al. (1996, p. 5): drag within 1% of the extrapolated value | Theirs was for simple bodies at Mach 2.5, without a safety factor. Earlier design tests on the ONERA wing had far larger mesh errors, so the meshes may have to become much finer |
 | 2% tie between wings (D12) | NASA's Drag Prediction Workshop statistics (Morrison & Hemsch, 2007) | The workshop was a subsonic airliner, not a supersonic jet |
 
 ## Already decided by you
 
 - **22 December:**
-  - D9, addition: the mesh error of drag may be 3% at most, for both resolutions, in Stages 1, 2, 2B and 5. The reasons are in document 17
+  - D9, addition: the mesh error of drag may be 1% at most, for both resolutions, in Stages 1, 2, 2B and 5. The reasons are in document 17
 - **21 December, final:**
   - D12: the 2% tie stands (Morrison & Hemsch, 2007). Balance may use at most 50% of a control (stated assumption, needs more evidence). Pitch-to-bank: during the 2° pitch command, bank changes by 5° or less (Kempel et al., 1988). You said "5% or less"; I took it to mean the sourced option, 5° of bank. The old 10% pitch-to-bank and bank-to-pitch limits are dropped: the 1° coupling numbers are now only reported
 - **21 December, last:**

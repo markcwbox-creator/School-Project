@@ -84,7 +84,7 @@ f = [r["check"] for r in table(R / "friction_runs/checks.csv") if r["run"] == "1
 e = {r["source"]: float(r["fraction"]) for r in table(R / "stage7/error_sources.csv")}; want = math.sqrt((e["largest mesh error, drag"] / 2) ** 2 + (e["largest high-resolution mesh error, drag"] / 2) ** 2 + (e["low-against-high drag error, oblique minus original"] / 2) ** 2)
 say(10, f"the high-resolution mesh error counts in the fuel uncertainty ({e['USED: drag_own']} = {want:.5f} by hand)", e["largest high-resolution mesh error, drag"] > 0 and abs(e["USED: drag_own"] - want) < 3e-5)
 
-# the 3% cap on the mesh error of drag (decided 22 December)
+# the 1% cap on the mesh error of drag (decided 22 December)
 want = {"2B_mesh_error_Baseline_Euler", "2B_mesh_error_Baseline_RANS", "2B_mesh_error_Oblique_Euler", "2B_mesh_error_Oblique_RANS", "5_mesh_error_chosen_wing_Euler"}; say("cap", "the mesh error of drag is judged for both aircraft, both resolutions and the chosen wing", {r["run"] for r in q if r["group"] == "mesh cap"} == want)
 with damage(PC / "config/validation_uncertainty.json", R / "qualification"):
     f = PC / "config/validation_uncertainty.json"; d = json.loads(f.read_text(encoding="utf-8")); d["mesh_error_cap"]["CD"] = 0.0001; f.write_text(json.dumps(d), encoding="utf-8"); py("qualify.py", "2B"); c, t = py("gate.py", "3"); say("cap", "a mesh error above the cap keeps Stage 3 closed", c != 0 and t.count("mesh error of drag (95%)") == 4, t)

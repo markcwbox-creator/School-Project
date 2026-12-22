@@ -12,7 +12,7 @@ procedure). U_D of a wind tunnel is the accuracy its report states (config/valid
 none, U_D = 0, which makes the check harder to pass, never easier.
 
 A large mesh error makes a check easier to pass. Two things prevent that from helping a poor simulation: the mesh error of drag
-may not be larger than the cap below (3%, decided 22 December), and the C608 mesh errors of BOTH resolutions go into the fuel
+may not be larger than the cap below (1%, decided 22 December), and the C608 mesh errors of BOTH resolutions go into the fuel
 uncertainty of Stage 7 (measured_errors.py), where they widen the final interval.
 """
 import json

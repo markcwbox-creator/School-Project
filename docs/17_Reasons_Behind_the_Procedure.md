@@ -37,24 +37,24 @@ Each program hands a file to the next. No number is copied by hand.
 5. **C2:** using the mesh error from one condition as a fraction at other conditions is an assumption, and is reported.
 6. **C3:** the F-8 report says "no formal analysis of the accuracy or precision" was made (Kennelly et al., 1999, p. 11). Using 0 makes the F-8 checks harder to pass, never easier.
 7. **Why a large mesh error cannot hide a problem:** it makes a comparison easier to pass, but the C608 mesh errors of both resolutions go into Stage 7 and widen the final fuel interval. A sloppy simulation ends as "no clear difference", not as a false answer.
-8. **Why drag may have a mesh error of 3% at most:** see the next section.
+8. **Why drag may have a mesh error of 1% at most:** see the next section.
 9. **Meaning of the mesh error (E1 to E5):** the exact answer should be inside result ± uncertainty in 95% of cases (Eça & Hoekstra, 2014).
 
-## Why the drag mesh error may be 3% at most
+## Why the drag mesh error may be 1% at most
 
-Decided by the student on 22 December, before any study run (decision D9). The 3% is this study's own limit. No published source gives it.
+Decided by the student on 22 December, before any study run (decision D9). The same day the student had first chosen 10%, then 3%, and then 1%.
 
 1. **A project has to set its own limit.** NASA's standard for models and simulations asks that model errors "satisfy program/project-specified requirements" and gives no number (National Aeronautics and Space Administration, 2024, Table 8). A search on 22 December found no general published limit.
-2. **It is tied to the answer.** In steady level flight thrust equals drag, so cruise fuel goes up about as much as drag, in percent. Stage 7 divides each 95% mesh error by 2 and combines both resolutions, both aircraft and the coverage factor 2: 2 × √2 × √(1.5%² + 1.5%²) = 6%. So at the cap, mesh errors alone widen the fuel comparison by about ±6%. The other errors come on top. With a 10% cap it would be ±20%, and with 1% it would be ±2%.
-3. **1% was the target of the closest published study, but with a much cheaper method.** Knill et al. (1996, p. 5) accepted a mesh when drag was within 1% of the value extrapolated to an endless number of cells. That was for simple bodies of revolution at Mach 2.5, with a method that marches from nose to tail and works only in fully supersonic flow. The same page says that near the speed of sound the cost rises about ten times and that their way of checking the mesh would not be feasible. This study flies complete aircraft from Mach 0.40 to 1.40.
-4. **What 1% would cost here.** Mesh error shrinks with cell size to the power p, so an error 3 times smaller needs 3^(3/p) times the cells: 5 times at p = 2, and 27 times if p falls to 1, which can happen near shock waves. Every one of the 480 flow runs would grow by that much or more.
-5. **The two percentages are not the same measure.** Theirs is the distance to an extrapolated value. Ours is a 95% range with a safety factor of 1.25 or 3 on top (Eça & Hoekstra, 2014). For smooth results, 3% here means an estimated error of about 2.4%.
+2. **1% has a published example in the same field.** In a NASA-supported study of supersonic transports, Knill et al. (1996, p. 5) accepted a mesh when drag was within 1% of the value extrapolated to an endless number of cells.
+3. **Small drag errors matter for this kind of aircraft.** In the same study, 2 counts of drag, on designs with 70 to 85 counts (2.4% to 2.9%), cut the range by 120 of 5,500 nautical miles, which the authors call "a large effect" (abstract). A limit of 1% stays below that.
+4. **It is tied to the answer.** In steady level flight thrust equals drag, so cruise fuel goes up about as much as drag, in percent. Stage 7 divides each 95% mesh error by 2 and combines both resolutions, both aircraft and the coverage factor 2: 2 × √2 × √(0.5%² + 0.5%²) = 2%. So at the limit, mesh errors alone widen the fuel comparison by about ±2%. With 3% it would be ±6%, and with 10% ±20%. The other errors come on top.
 
-**What this does not claim:**
+**What to say about its limits:**
 
-- It does not claim that 3% of drag is unimportant. Knill et al. (1996, abstract) found that 2 counts of drag, on designs with 70 to 85 counts (2.4% to 2.9%), cut the range of a supersonic airliner by 120 of 5,500 nautical miles and had "a large effect". That is why the mesh error goes into the final fuel interval instead of being ignored.
-- A fuel difference smaller than about 6% may therefore end as "no clear difference".
-- It is not known yet whether the planned meshes reach 3%. If they do not, a finer mesh is needed. The limit is not to be raised after seeing results.
+- Knill et al. used 1% for simple bodies of revolution at Mach 2.5, with a method that marches from nose to tail. The same page says that near the speed of sound the cost rises about ten times and that their way of checking the mesh would not be feasible. This study flies complete aircraft from Mach 0.40 to 1.40, which is harder.
+- The two percentages are not the same measure. Theirs is the distance to an extrapolated value. Ours is a 95% range with a safety factor of 1.25 or 3 on top (Eça & Hoekstra, 2014), so 1% here is stricter: for smooth results it means an estimated error of about 0.8%.
+- It costs computing. Mesh error shrinks with cell size to the power p, so an error 3 times smaller needs 3^(3/p) times the cells: 5 times at p = 2, and 27 times if p falls to 1, which can happen near shock waves.
+- It is not known yet whether the planned meshes reach 1%. If they do not, a finer mesh is needed. The limit is not to be raised after seeing study results.
 
 ## Stage 1 and Stage 2
 

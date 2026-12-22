@@ -6,7 +6,7 @@
 The low-resolution drag at the wanted lift is read from the same smooth curve the mission uses (aero_tables.py), never outside the tested angles.
 Pass rule (D9): NASA-STD-7009B overlap (overlap.py). Each resolution's range is its mesh error, measured on the same aircraft (Stage 2B mesh tests),
 used as a fraction of the value. The gap passes if zero lies inside the sum of both aircraft's ranges.
-Cap (D9): the mesh error of drag of each aircraft and resolution must be 3% or less (config/validation_uncertainty.json). A swap cannot repair that.
+Cap (D9): the mesh error of drag of each aircraft and resolution must be 1% or less (config/validation_uncertainty.json). A swap cannot repair that.
 Writes results/qualification/checks.csv."""
 import csv, json, math, sys
 from pathlib import Path
