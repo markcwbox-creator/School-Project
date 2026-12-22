@@ -66,6 +66,14 @@ nums = [int(m) for m in re.findall(r"^(\d+)\. ", steps_text, re.M)]
 check("A13", f"the procedure is one chronological list: steps 1 to {len(nums)} numbered without a gap", nums == list(range(1, len(nums) + 1)) and len(nums) > 50)
 loose = [l for l in steps_text.splitlines()[1:] if l.strip() and not re.match(r"(#+ |\d+\. |\s+- )", l)]
 check("A13", "every line of the procedure is a heading, a numbered step or a list item inside a step", not loose, (loose or [""])[0][:80])
+one_step = re.split(r"^(?=\d+\. )", steps_text, flags=re.M)[1:]; IO_LINE = r"^   - \*\*Software:\*\* .+\.\n   - \*\*Input:\*\* .+\.\n   - \*\*Output:\*\* .+\.\n   - \*\*Optimizes:\*\* .+\.$"
+bare = [s.split("\n")[0][:60] for s in one_step if len(re.findall(IO_LINE, s, re.M)) != 1]
+check("A13", f"each of the {len(one_step)} steps states its software, input, output and what it optimizes", one_step and not bare, "; ".join(bare)[:200])
+known = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout + "\n".join(f.read_text(encoding="utf-8", errors="replace") for d in ("scripts", "pc", "aws", "config") for f in (ROOT / d).rglob("*") if f.suffix in (".py", ".sh", ".cfg") and f.resolve() != Path(__file__).resolve())
+named = {n.split("/")[-1] for l in re.findall(IO_LINE, steps_text, re.M) for n in re.findall(r"`([\w./\-]+\.(?:csv|json|step|stp|tec|txt|tgz|cfg|log|dat|vtk|py|sh))`", l)}
+PATTERN = {"Baseline.csv": "{craft}.csv", "Oblique.csv": "{craft}.csv", "restart_flow.dat": "RESTART_FILENAME= restart_flow", **{f"shape_step{n}.csv": "/shape_step{n}.csv" for n in (1, 2, 3, 4)}}      # names a script or SU2 puts together from a pattern
+lost = sorted(n for n in named if PATTERN.get(n, n) not in known)
+check("A13", f"every one of the {len(named)} files named in those lines is in the project or written by a script", len(named) > 60 and not lost, ", ".join(lost)[:300])
 steps_part = text("docs/12_Full_Procedure.md").split("# Full run matrix")[0]; boxes = [l for l in steps_part.splitlines() if l.lstrip().startswith("|")]
 check("A13", "the procedure has no tables outside the run matrix (steps are numbered lists)", not boxes, boxes[0][:80] if boxes else "")
 check("A13", "the procedure quotes no design-test result", not re.search(r"design test|rehears|\(measured ", text("docs/12_Full_Procedure.md").split("# Sources (APA 7)")[0], re.I))

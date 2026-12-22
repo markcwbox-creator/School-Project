@@ -9,37 +9,113 @@
    - Use no afterburner and never enlarge the engine. Mark a setup that cannot reach a speed as such.
    - Follow the security rules in document 8.
    - Check each stage against its benchmark before starting the next (an iterative workflow with benchmarks). If a check fails, fix the setup and repeat the stage.
+   - **Software:** none (done by hand).
+   - **Input:** none.
+   - **Output:** `docs/14_Change_Log.md`, kept up to date.
+   - **Optimizes:** nothing (rules).
 2. Use these conventions throughout:
    - Angle of attack: nose-up positive. Sideslip: angle of the air arriving from the side.
    - Low resolution: SU2 without friction (Euler) on the medium mesh, plus friction drag from the Van Driest II formula, on the PC. High resolution: SU2 with a boundary layer (RANS, Spalart-Allmaras), on AWS.
    - Run ID: stage, aircraft, aspect ratio, pivot, sweep, Mach, angle of attack and mesh, for example `4_Oblique_ARWIN_PWIN_S60_M1.40_A+2_medium`. It is the run's folder name in `results/runs`.
+   - **Software:** none (done by hand).
+   - **Input:** none.
+   - **Output:** none.
+   - **Optimizes:** nothing (conventions).
 3. Set up the personal computer (PC): Windows 11, 8 processor cores, 32 GB memory, 200 GB free disk. Keep it plugged in, set it never to sleep, and pause automatic restarts.
+   - **Software:** Windows 11.
+   - **Input:** the PC.
+   - **Output:** a PC ready for long runs.
+   - **Optimizes:** nothing (setup).
 4. Install Python 3.13 (Python Software Foundation, n.d.), Git for Windows and Docker Desktop (Docker, Inc., n.d.). Start Docker Desktop.
+   - **Software:** the three installers.
+   - **Input:** official downloads from python.org, git-scm.com and docker.com.
+   - **Output:** Python, Git Bash and Docker installed.
+   - **Optimizes:** nothing (setup).
 5. Open Git Bash. Type `git clone https://github.com/markcwbox-creator/School-Project.git && cd School-Project` to get the project's scripts (written with the help of Claude: Anthropic, 2026).
+   - **Software:** Git.
+   - **Input:** the project's GitHub address.
+   - **Output:** the `School-Project` folder.
+   - **Optimizes:** nothing (setup).
 6. Type `sh pc/setup.sh`. It downloads SU2 8.6.0 (Economon et al., 2016), Gmsh 4.15.2 (Geuzaine & Remacle, 2009), RCAIDE 2.5.1 (Clarke et al., 2026), NumPy (Harris et al., 2020), SciPy (Virtanen et al., 2020), pandas (McKinney, 2010), Matplotlib (Hunter, 2007), Pillow (Clark et al., n.d.), NASA's C608 shape file (Park & Carter, 2021) and the run list. It checks each against its SHA-256 fingerprint, builds the C608 body without its wing, and writes the versions to `results/versions_pc.txt`. Confirm that its last line is `READY`.
+   - **Software:** Python, Docker, Gmsh (`c608_geometry.py`), `get_files.py`, `experiment_matrix.py`.
+   - **Input:** official downloads; `docs/downloads_log.csv` (addresses and fingerprints); `config/experiment.json`.
+   - **Output:** SU2 in `tools`; the `school-rcaide:2.5.1` Docker image; `geometry/c608_body_no_wing.step`; run list `runs/planned/experiment_matrix.csv` and `pilot_runs.csv`; `results/versions_pc.txt`.
+   - **Optimizes:** nothing (setup).
 7. Start a rented AWS computer of type `c7i.16xlarge` or `c7a.16xlarge` (64 virtual processors, 128 GB memory), 200 GB disk, Amazon Linux 2023.
+   - **Software:** AWS console.
+   - **Input:** machine type, disk size and operating system above.
+   - **Output:** a running AWS computer.
+   - **Optimizes:** nothing (setup).
 8. On AWS, type `sudo dnf install -y docker git tmux && sudo systemctl start docker && sudo usermod -aG docker $USER`. Log out, log back in, and type `tmux`.
+   - **Software:** dnf (Amazon Linux's installer).
+   - **Input:** Amazon's own packages.
+   - **Output:** Docker, Git and tmux installed.
+   - **Optimizes:** nothing (setup).
 9. On AWS, type `git clone https://github.com/markcwbox-creator/School-Project.git && cd School-Project`, then `sh aws/setup.sh`. Confirm that its last line is `READY`.
+   - **Software:** Git, Docker, Gmsh (`c608_geometry.py`), `get_files.py`.
+   - **Input:** the project's GitHub address; official downloads; `docs/downloads_log.csv`.
+   - **Output:** the project folder; the `school-su2:8.6.0` Docker image; `geometry/c608_body_no_wing.step`; `results/versions_aws.txt`.
+   - **Optimizes:** nothing (setup).
 10. On both computers, type `git rev-parse HEAD`. Confirm that the two project versions are the same.
+   - **Software:** Git.
+   - **Input:** the project folder on each computer.
+   - **Output:** two version codes, which must be the same.
+   - **Optimizes:** nothing (check against fixed limits).
 11. From here on, start each stage on the PC with `sh pc/run_stage.sh STAGE` and on AWS with `sh aws/run_stage.sh STAGE`. Each computer runs only its own runs from the run list (Full run matrix). To restart a stopped stage, type the same command again: finished runs are skipped and a run stopped halfway starts over. `gate.py` blocks a PC stage until every check before it has passed. To go past a failed check, type `OVERRIDE="reason" sh pc/run_stage.sh STAGE`; the reason is saved in `results/gate_overrides.csv` and reported.
+   - **Software:** `pc/run_stage.sh`, `aws/run_stage.sh`, `gate.py`.
+   - **Input:** the stage name; the check files of earlier stages.
+   - **Output:** the stage starts or is blocked; `results/gate_overrides.csv` if overridden.
+   - **Optimizes:** nothing (check against fixed limits).
 12. Start an AWS stage only after the checks of the stage before it have passed on the PC. After each AWS stage, type `tar -czf from_aws.tgz results meshes/*.json` on AWS, copy the file into the project folder on the PC, type `tar -xzf from_aws.tgz` there, and stop the AWS machine. Then type `sh pc/run_stage.sh check STAGE` on the PC.
+   - **Software:** tar; a file copy.
+   - **Input:** `results` and `meshes/*.json` on AWS.
+   - **Output:** the same files on the PC, through `from_aws.tgz`.
+   - **Optimizes:** nothing (copying).
 
 ## Stage 0: Install and test the software
 
 13. On the PC, type `sh pc/run_stage.sh 0`. It runs the known-answer tests of `mesh_error.py` and `friction.py`.
+   - **Software:** `mesh_error.py`, `friction.py`.
+   - **Input:** made-up numbers with known answers, inside the scripts.
+   - **Output:** results on the screen.
+   - **Optimizes:** least-squares fit error, inside `mesh_error.py`.
 14. It then runs `engine_table.py`, which builds the engine table: thrust and fuel flow by altitude, Mach number and throttle for NASA's concept engine for a 55-tonne supersonic aircraft, with no afterburner (Berton et al., 2020). The method follows NASA's engine programs (Koenig & Fishbach, 1972; Liew et al., 2005) with part values from NASA and GE engine reports (Pantalone et al., 2016; General Electric Company, 1983; Gallagher et al., 2025), NASA gas properties (McBride et al., 2002), and, for this check only, the standard military intake formula (97.8% of the pressure kept at Mach 1.40: NASA Glenn Research Center, n.d.-b). It saves `results/engine/engine_table.csv`, `engine_table_unsolved.csv` and `engine_checks.csv`.
+   - **Software:** `engine_table.py`.
+   - **Input:** `config/engine.json`; `engine/nasa_gas_data.json`; `engine/mit_stca/engine_deck_stca.csv` (for the comparison).
+   - **Output:** `results/engine/engine_table.csv`, `engine_table_unsolved.csv`, `engine_checks.csv`.
+   - **Optimizes:** nothing (solves the engine's balance at each point).
 15. It then runs `su2_example.py` (SU2's own ONERA M6 example, unchanged; saved in `results/benchmark`) and `first_test.sh` (RCAIDE's Concorde example and 11 checks inside Docker; saved in `results/first_test`).
+   - **Software:** SU2 (`su2_example.py`); RCAIDE in Docker (`first_test.sh`).
+   - **Input:** SU2's example mesh and settings (`validation/onera_m6/su2_tutorial_euler`); RCAIDE's Concorde example; `config/first_test.json`.
+   - **Output:** `results/benchmark/onera_m6_tutorial/`; `results/first_test/summary.csv`.
+   - **Optimizes:** nothing (repeats published examples).
 16. On AWS, type `sh aws/run_stage.sh 0`. It repeats the SU2 and friction tests.
+   - **Software:** SU2 (`su2_example.py`) and `friction.py`, in Docker.
+   - **Input:** SU2's example mesh and settings.
+   - **Output:** `results/benchmark/onera_m6_tutorial/` on AWS; friction results on the screen.
+   - **Optimizes:** nothing (repeats published examples).
 17. Confirm:
    - SU2's example: the density error falls 6 orders or more.
    - RCAIDE: all 11 checks pass.
    - Friction formula (Van Driest II: Hopkins, 1972; Mason, n.d.) within 3% of a second formula from Mach 0 to 1.40.
    - Engine table: fuel use within 5% of NASA's two sea-level values and of MIT's table on average (MIT Laboratory for Aviation and the Environment, 2025); thrust within 10% of NASA's sea-level values.
+   - **Software:** none (done by hand).
+   - **Input:** the output of steps 13 to 16.
+   - **Output:** pass or fail of each check.
+   - **Optimizes:** nothing (check against fixed limits).
 18. If any check fails, find the cause, log it and repeat Stage 0. Stage 0 does not lock the next stage, so read every line of its output before going on.
+   - **Software:** none (done by hand).
+   - **Input:** the failed check.
+   - **Output:** a line in `docs/14_Change_Log.md`; Stage 0 repeated.
+   - **Optimizes:** nothing (correction).
 
 ## Stage 0B: Verify the setup
 
 19. On the PC, type `sh pc/run_stage.sh 0B`; on AWS, type `sh aws/run_stage.sh 0B`. Each computer flies the 8 setup runs in rows 1 to 8 of the run matrix: the ONERA M6 wing without friction on the coarse mesh; the ONERA M6 wing with a boundary layer on the coarse skin; and each C608 version at Mach 1.40 on the coarse mesh at 0°, at +2°, and at +2° with 2° of sideslip (oblique wing: aspect ratio 8, pivot 50%, sweep 60°).
+   - **Software:** Gmsh (`make_mesh.py`, `make_friction_mesh.py`), SU2 (`run_case.py`); in Docker on AWS.
+   - **Input:** `runs/planned/pilot_runs.csv` and the ONERA coarse row of the run list; shape files; settings below.
+   - **Output:** `results/runs/<run ID>/` for each run, on each computer.
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
 20. Gmsh (`make_mesh.py`) builds every mesh of the study with these settings. Each size is for the medium mesh and is multiplied by the size factor: 1.4 coarse, 1.2 between, 1 medium, 1 ÷ 1.4 fine, 1 ÷ 1.96 extra-fine. Both C608 versions use the same numbers.
    - Largest cell on the skin: ONERA M6 11.8 mm; F-8 model 6.4 mm; C608 80 mm.
    - Cells along the main wing's front and back edges, root and tips: 0.1% of its mean chord or half-span, whichever is smaller (AIAA CFD Drag Prediction Workshop, 2008; AIAA CFD High Lift Prediction Workshop, 2009). ONERA M6 0.65 mm; F-8 model 0.14 mm; original C608 4.5 mm; oblique C608 worked out for each wing the same way.
@@ -49,8 +125,20 @@
    - Outer edge of the air: ONERA M6 100 mean chords (64.6 m); F-8 model 20 body lengths (28.3 m, which is 199 mean chords); C608 100 mean chords (642 m). Models: ONERA M6 half wing (1.196 m); F-8 whole, body 1.414 m; C608 whole, body 28.6 m.
    - Two thin places on the C608's nozzle: 14 mm cells at the bypass slot and 25 mm at the nozzle lip.
    - Target cell counts (Gmsh sets the real count; the mesh report records it and its distance from the target). Target: coarse. ONERA M6 0.20 million, F-8 model 1.0 million, C608 1.3 million. Target: between. ONERA M6 0.32 million, C608 2.0 million. Target: medium. ONERA M6 0.55 million, F-8 model 2.7 million, C608 3.3 million. Target: fine. ONERA M6 1.50 million, F-8 model 7.4 million, C608 7.9 million. Target: extra-fine. ONERA M6 3.75 million.
+   - **Software:** Gmsh (`make_mesh.py`, `shapes.py`).
+   - **Input:** run list row (shape and mesh level); shape files in `geometry` and `validation`; `config/design.json`, `reference_values.json`, `engine_panels.json`, `experiment.json`.
+   - **Output:** `meshes/<name>.su2`, `<name>.json`, `<name>.log`.
+   - **Optimizes:** cell quality (Gmsh's Netgen and Relocate3D optimizers).
 21. Gmsh (`make_friction_mesh.py`) builds every boundary-layer mesh from the triangles of a skin (medium for the main high-resolution mesh; coarse, between and fine for its mesh test): up to 45 layers, the first thin enough for y+ = 1 at the run's conditions, each at most 1.25 times as thick as the one below, and ordinary cells in the rest of the air.
+   - **Software:** Gmsh (`make_friction_mesh.py`).
+   - **Input:** the skin of `meshes/<name>.su2` from step 20; run list row; `config/friction_mesh.json`.
+   - **Output:** `meshes/<name>.su2`, `<name>.json`, `<name>.log` with boundary layers.
+   - **Optimizes:** cell quality of the tetrahedra (Gmsh's Netgen optimizer).
 22. Use a mesh only if the skin area and enclosed volume are within 0.5% of the shape, no cell is inverted, fewer than 0.1% of cells have a Gmsh quality below 0.1, and (whole models) the skin faces left and right equally within 0.1%. Use a boundary-layer mesh only if the layers are missing on 1% of the skin or less, no tetrahedron is inverted, fewer than 0.1% are poor, and no layer is more than 1.25 times as thick as the one below (to 0.01). Each mesh saves `meshes/<name>.su2`, `<name>.json` and `<name>.log`.
+   - **Software:** `make_mesh.py`, `make_friction_mesh.py`.
+   - **Input:** the finished mesh; the shape's own area and volume.
+   - **Output:** pass or fail of each check in `meshes/<name>.json`.
+   - **Optimizes:** nothing (check against fixed limits).
 23. SU2 (`run_case.py`) flies every run of the study with the settings files `config/su2_euler_template.cfg` (low resolution) and `config/su2_rans_template.cfg` (high resolution), from SU2's ONERA M6 examples (SU2 Foundation, n.d.):
    - Friction: low resolution none (added later by `friction.py`); high resolution full boundary layer with Sutherland's law for viscosity.
    - Turbulence model: high resolution Spalart-Allmaras (Spalart & Allmaras, 1992), scalar upwind, first order.
@@ -61,12 +149,28 @@
    - Air: the 1976 U.S. Standard Atmosphere (National Oceanic and Atmospheric Administration et al., 1976) at the run's altitude; wind-tunnel cases at the tunnel's Mach and Reynolds numbers. C608 reference area 74.32 m² and length 27.432 m.
    - Engine in every C608 run: air flows through it, with the fan face at Mach 0.40. At Mach 1.40 the main exhaust has 10 times the pressure and 7 times the temperature of the outside air, and the bypass exhaust 2.4 and 2.0 times (total values); at other speeds they keep the same ratio to the oncoming air's total values. The exact values of every run are in the run matrix.
    - Each run saves the data listed under "Every variable recorded" in `results/runs/<run ID>/`.
+   - **Software:** SU2 (`run_case.py`).
+   - **Input:** run list row; `meshes/<name>.su2`; the settings file; `config/reference_values.json`.
+   - **Output:** `results/runs/<run ID>/`: `run.cfg`, `run.log`, `history.csv`, `surface_flow.csv`, `restart_flow.dat`, `summary.json` (RANS also `surface_flow.vtk`).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
 24. Count a run only if:
    - over the last 100 steps (C608 Euler runs: 200; RANS: 500), the average change per step in lift and in drag, divided by the value or by 0.1 if the value is smaller, is below 0.000001 (SU2 Foundation, n.d.);
    - ONERA and F-8 Euler runs: the density error has fallen 6 orders; RANS runs: 4 orders;
    - C608 Euler runs: the density error has fallen at least 2.7 orders from its highest value, and lift and drag have stayed steady for 200 steps (NPARC Alliance, 2021).
+   - **Software:** `run_case.py`.
+   - **Input:** `history.csv` and SU2's exit code.
+   - **Output:** `status` in `summary.json` (`CONVERGED` = the run counts).
+   - **Optimizes:** nothing (check against fixed limits).
 25. `verify_setup.py` writes `results/verification/pc.csv` or `aws.csv` with every check, each computer's ONERA lift and drag, memory and time.
+   - **Software:** `verify_setup.py`, `friction_check.py`.
+   - **Input:** the 8 setup runs in `results/runs`; their `meshes/<name>.json`.
+   - **Output:** `results/verification/pc.csv` or `aws.csv`; `results/friction_runs/checks.csv`.
+   - **Optimizes:** nothing (check against fixed limits).
 26. Copy the AWS results to the PC and type `sh pc/run_stage.sh check 0B`. It compares the two computers and writes `results/verification/both.csv`.
+   - **Software:** tar; `verify_setup.py`.
+   - **Input:** `results/verification/pc.csv` and `aws.csv`.
+   - **Output:** `results/verification/both.csv`.
+   - **Optimizes:** nothing (check against fixed limits).
 27. Confirm:
    - Every run counts and every mesh passes its checks.
    - Skin pressures added up separately match SU2's own lift within 0.005 and drag within 0.002.
@@ -77,27 +181,63 @@
    - Boundary-layer run: average y+ 1 or less, and 2 or less on 95% of the skin; drag within 10% of the Euler run plus friction.
    - The PC and AWS give the same ONERA lift and drag, each within 0.5%.
    - The last line of `verify_setup.py` on each computer is `SETUP VERIFIED`.
+   - **Software:** none (done by hand).
+   - **Input:** `results/verification/pc.csv`, `aws.csv`, `both.csv`.
+   - **Output:** setup accepted or not.
+   - **Optimizes:** nothing (check against fixed limits).
 28. If any check fails, fix the cause, log it and repeat Stage 0B on that computer. Stages 1 and 2 need the PC to have passed; Stage 2B needs both computers passed and agreeing.
+   - **Software:** none (done by hand).
+   - **Input:** the failed check.
+   - **Output:** a line in `docs/14_Change_Log.md`; Stage 0B repeated.
+   - **Optimizes:** nothing (correction).
 
 ## Stage 1: Validate on the ONERA M6 wing
 
 29. This stage has 10 runs (6 PC, 4 AWS), compared with pressures measured at 7 positions along the wing (Schmitt & Charpin, 1979). On the PC, type `sh pc/run_stage.sh 1`. SU2 flies Mach 0.8395 at 3.06° without friction on six meshes, cheapest first: SU2's own, coarse, between, medium, fine and extra-fine. It stops at the first mesh level with a run that does not count.
+   - **Software:** Gmsh (`make_mesh.py`), SU2 (`run_case.py`).
+   - **Input:** run list; SU2 settings files; meshes; SU2's own ONERA M6 mesh (flown in step 15).
+   - **Output:** `results/runs/<run ID>/` for each run (6 on the PC).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
 30. On AWS, type `sh aws/run_stage.sh 1`. SU2 flies the same condition with a boundary layer on four meshes, grown from the coarse, between, medium and fine skins.
+   - **Software:** Gmsh (`make_mesh.py`, `make_friction_mesh.py`), SU2 (`run_case.py`), in Docker.
+   - **Input:** run list; SU2 settings files; meshes with boundary layers.
+   - **Output:** `results/runs/<run ID>/` for each run (4 on AWS).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
 31. Copy the AWS results to the PC and type `sh pc/run_stage.sh check 1`. `compare_onera.py` subtracts the measured from the simulated pressure at every measured point. `friction_check.py` compares high-resolution drag with low-resolution drag plus friction, and checks y+. Results are saved in `results/validation/onera_m6` and `results/friction_runs`.
+   - **Software:** `compare_onera.py`, `friction_check.py`.
+   - **Input:** the 10 runs; `meshes/*.json`; measured pressures `validation/onera_m6/nasa_glenn/ONERAb114.tec`.
+   - **Output:** `results/validation/onera_m6/` (`pressure_<mesh>.csv`, `summary.csv`); `results/friction_runs/checks.csv`.
+   - **Optimizes:** nothing (check against fixed limits).
 32. `mesh_error.py` works out each mesh error (95%) by the method of Eça and Hoekstra (2014, Appendix A), used for every mesh error of the study. With cell size h = 1 ÷ cube root of the cell count:
    - Fit result = exact + a × h^p by least squares, once with equal weights and once with more weight on the fine meshes; keep the fit with the smallest standard deviation s.
    - If p is above 2, fit h and h² instead; if p is below 0.5 or cannot be found, fit h, h² and both together; keep the smallest s.
    - Data range D = (largest result − smallest result) ÷ (number of meshes − 1).
    - Safety factor F = 1.25 if p is from 0.5 to 2.1 and s is smaller than D; otherwise 3.
    - Uncertainty = F × fitted error + s + distance from the fit; if s is D or larger, 3 × (s ÷ D) × (fitted error + s + distance from the fit).
+   - **Software:** `mesh_error.py`.
+   - **Input:** the same result on 4 or more meshes; their cell counts.
+   - **Output:** mesh error (95%), observed order p and safety factor F.
+   - **Optimizes:** least-squares fit error (smallest s).
 33. `overlap.py` makes every comparison of the study (Stages 1, 2, 2B and 5) with one rule: favorable only if |simulated value − compared value| ≤ uncertainty of the simulation + uncertainty of the compared value (National Aeronautics and Space Administration, 2024, Appendix E.3.4). The simulation's uncertainty is its mesh error, measured once for each aircraft and resolution and used as a fraction at other conditions. A wind tunnel's uncertainty is the accuracy its report states (`config/validation_uncertainty.json`): ONERA M6 pressure ±0.02 at Mach 0.84 (Schmitt & Charpin, 1979, section 6.1.1); F-8 0, because its report states none (Kennelly et al., 1999, p. 11).
+   - **Software:** `overlap.py`.
+   - **Input:** simulated value and its mesh error; compared value and its uncertainty; `config/validation_uncertainty.json`.
+   - **Output:** favorable or not, for each comparison.
+   - **Optimizes:** nothing (check against fixed limits).
 34. Confirm:
    - Low resolution (medium mesh): at every measured point away from the shock, the simulated and measured pressures agree, with the mesh error at that point from the five Euler meshes.
    - High resolution: the same, with the mesh error from the four boundary-layer meshes (Diskin et al., 2015).
    - Low-resolution drag plus friction agrees with high-resolution drag, and so do their lifts.
    - Every boundary-layer run: average y+ 1 or less, and 2 or less on 95% of the skin.
    - Report the lift and drag mesh errors.
+   - **Software:** none (done by hand).
+   - **Input:** `results/validation/onera_m6/summary.csv`; `results/friction_runs/checks.csv`.
+   - **Output:** Stage 1 passed or not; mesh errors to report.
+   - **Optimizes:** nothing (check against fixed limits).
 35. If a check fails and finer meshes come closer to the tunnel, use a finer mesh; otherwise check the settings. Repeat Stage 1 before Stage 2.
+   - **Software:** none (done by hand).
+   - **Input:** the failed check; the pressures on each mesh.
+   - **Output:** a new mesh level or corrected setting, logged; Stage 1 repeated.
+   - **Optimizes:** nothing (correction).
 
 ## Stage 2: Validate on the F-8 oblique-wing aircraft
 
@@ -105,15 +245,35 @@
    - Mach 1.40, 60° sweep: 0.06°, 1.99°, 4.06°;
    - Mach 1.20, 45° sweep: −0.04°, 2.00°, 3.85°;
    - Mach 0.80, 30° sweep: −1.92°, 0.11°, 2.33°.
+   - **Software:** Gmsh (`make_mesh.py`), SU2 (`run_case.py`).
+   - **Input:** run list; SU2 settings files; meshes; F-8 airfoils in `validation/f8_owra`.
+   - **Output:** `results/runs/<run ID>/` for each run (11 on the PC).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
 37. On AWS, type `sh aws/run_stage.sh 2`. SU2 flies, with a boundary layer, 1.99° at Mach 1.40, 2.00° at Mach 1.20 and 2.33° at Mach 0.80; then Mach 1.40 at 1.99° on the fine mesh without friction, and with boundary layers grown from the coarse, between and fine skins.
+   - **Software:** Gmsh (`make_mesh.py`, `make_friction_mesh.py`), SU2 (`run_case.py`), in Docker.
+   - **Input:** run list; SU2 settings files; meshes (7 AWS rows).
+   - **Output:** `results/runs/<run ID>/` for each run (7 on AWS).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
 38. Copy the AWS results to the PC and type `sh pc/run_stage.sh check 2`. `friction.py` adds friction drag to each low-resolution run, and `compare_f8.py` compares every run with the wind tunnel. Results are saved in `results/validation/f8_owra`.
+   - **Software:** `friction.py`, `compare_f8.py`, `friction_check.py`.
+   - **Input:** the 18 runs; `meshes/*.json`; `validation/f8_owra/wind_tunnel_points.csv`; `config/friction.json`.
+   - **Output:** `results/validation/f8_owra/comparison.csv` and `checks.csv`; `results/friction_runs/checks.csv`.
+   - **Optimizes:** least-squares fit error of the straight-line slopes.
 39. Confirm:
    - Both resolutions: lift agrees, and drag agrees at the same lift.
    - Low resolution: the lift slope differs from the tunnel's by no more than the lift mesh error, as a fraction.
    - Both resolutions: rolling is in the correct direction.
    - y+ as in Stage 1.
    - Report the pitching slope.
+   - **Software:** none (done by hand).
+   - **Input:** `results/validation/f8_owra/checks.csv`; `results/friction_runs/checks.csv`.
+   - **Output:** Stage 2 passed or not; pitching slope to report.
+   - **Optimizes:** nothing (check against fixed limits).
 40. If the low resolution fails and the high passes, compare the coarse, medium and fine runs and use a finer mesh if finer is better; otherwise go on to Stage 2B. If both fail, correct the shape, angle or reference values and repeat. If the high resolution fails and the low passes, check the boundary-layer mesh and settings, and do not continue.
+   - **Software:** none (done by hand).
+   - **Input:** the failed check; the coarse, medium and fine runs.
+   - **Output:** a finer mesh or corrected setup, logged; or go on to Stage 2B.
+   - **Optimizes:** nothing (correction).
 
 ## Stage 2B: Low against high resolution
 
@@ -122,20 +282,40 @@
    - the oblique aircraft at 0°, +2° and +4° at the same speeds, and −2° at Mach 1.40, medium mesh;
    - wings with aspect ratios 1 and 20 at 0°, +2° and +4°, Mach 1.40, medium mesh;
    - both aircraft at +2°, Mach 0.90 and 1.40, on the coarse and between meshes.
+   - **Software:** Gmsh (`make_mesh.py`), SU2 (`run_case.py`).
+   - **Input:** run list; SU2 settings files; meshes.
+   - **Output:** `results/runs/<run ID>/` for each run (57 on the PC).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
 42. On AWS, type `sh aws/run_stage.sh 2B`. SU2 flies both aircraft at +2°, Mach 0.90 and 1.40, on the fine mesh without friction (4 runs). Then, with a boundary layer, cheapest mesh first:
    - Mach 1.05, +2°, both aircraft (2 runs);
    - Mach 1.40, +4°, both aircraft (2 runs);
    - Mach 1.40, +2°, aspect ratios 1 and 20 (2 runs);
    - Mach 0.50, 0.80, 0.90, 1.20 and 1.40, +2°, both aircraft (10 runs);
    - Mach 1.40, +2°, both aircraft, boundary layers grown from the coarse, between and fine skins (6 runs).
+   - **Software:** Gmsh (`make_mesh.py`, `make_friction_mesh.py`), SU2 (`run_case.py`), in Docker.
+   - **Input:** run list; SU2 settings files; meshes (26 AWS rows).
+   - **Output:** `results/runs/<run ID>/` for each run (26 on AWS).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
 43. Copy the AWS results to the PC and type `sh pc/run_stage.sh check 2B`. `mesh_check.py` works out the mesh error of the medium mesh from the coarse, between, medium and fine meshes. `qualify.py` draws a smooth curve through the low-resolution angles, adds friction, and reads the drag at the same lift as each high-resolution run. Results are saved in `results/qualification`.
+   - **Software:** `mesh_check.py`, `friction_check.py`, `qualify.py`, `gate.py`.
+   - **Input:** the 83 runs; `meshes/*.json`; `config/friction.json`.
+   - **Output:** `results/qualification/mesh_error.csv` and `checks.csv`; `results/friction_runs/checks.csv`.
+   - **Optimizes:** least-squares fit error, inside `mesh_error.py`.
 44. Multiply the average time of the 57 PC runs by the number of runs in Stages 3 and 4. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs).
+   - **Software:** none (done by hand).
+   - **Input:** `minutes` in the `summary.json` of the 57 PC runs.
+   - **Output:** expected days for Stages 3 and 4; the list of removed runs, if any.
+   - **Optimizes:** nothing (30-day limit).
 45. Confirm (the low resolution qualifies only if all pass):
    - Four meshes finished for each resolution on both aircraft.
    - The oblique aircraft's drag error minus the original's: zero lies inside the sum of the drag uncertainties of both resolutions on both aircraft.
    - Drag at the same lift, low against high: agrees.
    - Lift at the same angle, low against high: agrees.
    - Every boundary-layer run: average y+ 1 or less, and 2 or less on 95% of the skin.
+   - **Software:** none (done by hand).
+   - **Input:** `results/qualification/mesh_error.csv` and `checks.csv`; `results/friction_runs/checks.csv`.
+   - **Output:** low resolution qualified or not.
+   - **Optimizes:** nothing (check against fixed limits).
 46. If a check fails:
    - Lift fails but drag at the same lift passes: report it and continue with a written reason.
    - A y+ rule fails: that run does not count; make the first layer thinner and repeat it.
@@ -144,28 +324,96 @@
    - Drag or the gap fails at Mach 1.05: fly Mach 0.95, 1.05 and 1.10 in Stage 4 at high resolution.
    - Drag or the gap fails at +4°: do not use +4° results; a wing that needs more than +2° for level flight gets no result.
    - Drag or the gap fails at aspect ratio 1 or 20: fly aspect ratio 5 or 13 at high resolution, and choose only wings between aspect ratios that passed.
+   - **Software:** none (done by hand).
+   - **Input:** the failed check.
+   - **Output:** the action for that speed, angle or aspect ratio.
+   - **Optimizes:** nothing (correction).
 47. To swap in high-resolution runs, type `python scripts/swap_speed.py` (prints the action, changes nothing), then `python scripts/swap_speed.py --accept` (writes `config/high_resolution.json` and `runs/planned/swap_runs.csv`). If aspect ratio 1 or 20 failed, type `sh pc/run_stage.sh 2BX` and `sh aws/run_stage.sh 2BX`, then `sh pc/run_stage.sh check 2BX`. If a speed failed, after Stage 3 copy `config` and `runs/planned` to AWS and type `sh aws/run_stage.sh 4H`, which repeats every Stage 4 condition at that speed at high resolution. Never mix the two resolutions at one speed; `aero_tables.py` refuses to make the tables while a swapped run is missing. The extra runs are in the run matrix, "Runs added only if a check fails".
+   - **Software:** `swap_speed.py`; then Gmsh and SU2.
+   - **Input:** `results/qualification/checks.csv`; run list.
+   - **Output:** `config/high_resolution.json`; `runs/planned/swap_runs.csv`; `results/runs/<run ID>/` for each run added.
+   - **Optimizes:** nothing (correction).
 
 ## Stage 3: Shape and choose the oblique wing
 
 48. This stage has 204 runs (204 PC, 0 AWS), all at low resolution. Gmsh (`shapes.py`, `wing_design.py`) removes the original wing from NASA's C608 file, 0.52 m from the centerline on each side.
+   - **Software:** Gmsh (`shapes.py`; the body comes from `c608_geometry.py`, step 6).
+   - **Input:** `geometry/c608_boomworkshop_v5_whole.stp`.
+   - **Output:** `geometry/c608_body_no_wing.step`.
+   - **Optimizes:** nothing (cuts at a fixed place).
 49. Gmsh builds each oblique wing with a wetted area of 92.4 m² (the same as the original wing), its pivot 20.68 m from the nose below the body, and a gap of 5% of the center chord, up to 0.20 m. Sweep 0° is straight across; the right side moves forward as the sweep grows. The pivot (%) is measured on the center chord from the back edge. Every wing has the same structural weight.
+   - **Software:** Gmsh (`shapes.py`, `wing_design.py`).
+   - **Input:** `geometry/c608_body_no_wing.step`; `config/design.json`; airfoil files; wing values of the run list row.
+   - **Output:** the oblique C608 shape, meshed as in step 20.
+   - **Optimizes:** nothing (fixed wetted area).
 50. Type `sh pc/run_stage.sh 3`. It does the next ten steps in order. Every wing flies −2°, 0°, +2° and +4°. The original C608 at Mach 1.40 from Stage 2B gives the balance point.
+   - **Software:** `pc/run_stage.sh`, `gate.py`.
+   - **Input:** Stage 2B check files; the original's four Mach 1.40 runs from Stage 2B.
+   - **Output:** steps 51 to 60 started in order.
+   - **Optimizes:** nothing (starts the steps).
 51. Starting from NASA's F-8 oblique wing at aspect ratio 10 and pivot 60%, change one part at a time at Mach 1.40 and 60° sweep. After each part, `pick_wing.py` keeps the option with the least drag. First the airfoil: NASA OW 70-10, 14% thick at the center and 12% outside (Kennelly et al., 1999, p. 3), already flown in Stage 2B, against NASA SC(2)-0714 thinned to 12% at the center, 10% halfway and 8% at the tips (Kennelly et al., 1990, pp. 13–15; Liu et al., 2026, Section 2): 4 runs.
+   - **Software:** Gmsh, SU2, `friction.py`, `control.py`, `pick_wing.py`.
+   - **Input:** the two airfoils; the Stage 2B runs of the starting wing.
+   - **Output:** `results/runs/<run ID>/` for each run; `results/stage3/shape_step1.csv`; `config/wing_shape.json`.
+   - **Optimizes:** least total drag at the lift for level flight, Mach 1.40 (choice: airfoil).
 52. Outline: straight taper with a break at 85% (Kennelly et al., 1999, p. 3), already flown, against an ellipse with a straight quarter-chord line (Graham et al., 1973, p. 4): 4 runs.
+   - **Software:** Gmsh, SU2, `friction.py`, `control.py`, `pick_wing.py`.
+   - **Input:** `config/wing_shape.json` from step 51; the two outlines.
+   - **Output:** `results/runs/<run ID>/` for each run; `results/stage3/shape_step2.csv`; `config/wing_shape.json` updated.
+   - **Optimizes:** least total drag at the lift for level flight, Mach 1.40 (choice: outline).
 53. Twist: both tips 2° nose-down (Kennelly et al., 1999, p. 3), already flown, against no twist (Kennelly et al., 1990, p. 4) and against −2° at the forward tip to +1° at the rear tip (Liu et al., 2026, Section 2): 8 runs.
+   - **Software:** Gmsh, SU2, `friction.py`, `control.py`, `pick_wing.py`.
+   - **Input:** `config/wing_shape.json` from step 52; the three twists.
+   - **Output:** `results/runs/<run ID>/` for each run; `results/stage3/shape_step3.csv`; `config/wing_shape.json` updated.
+   - **Optimizes:** least total drag at the lift for level flight, Mach 1.40 (choice: twist).
 54. Mounting angle: 0° (Graham et al., 1973, p. 8; Kennelly et al., 1999, p. 4), already flown, against 2° and 4° nose-up: 8 runs.
+   - **Software:** Gmsh, SU2, `friction.py`, `control.py`, `pick_wing.py`.
+   - **Input:** `config/wing_shape.json` from step 53; the three mounting angles.
+   - **Output:** `results/runs/<run ID>/` for each run; `results/stage3/shape_step4.csv`; `config/wing_shape.json` updated.
+   - **Optimizes:** least total drag at the lift for level flight, Mach 1.40 (choice: mounting angle).
 55. Pivot: fly the shaped wing with its pivot at 50% and 75% (8 runs); 60% is already flown (Graham et al., 1973; Kennelly et al., 1999). Use the pivot with the least drag for every later run.
+   - **Software:** Gmsh, SU2, `friction.py`, `control.py`, `pick_wing.py`.
+   - **Input:** `config/wing_shape.json` from step 54; the three pivots.
+   - **Output:** `results/runs/<run ID>/` for each run; `results/stage3/mounting_point.csv`; `config/mounting_point.json`.
+   - **Optimizes:** least total drag at the lift for level flight, Mach 1.40 (choice: pivot).
 56. Aspect ratio at Mach 1.40 and 60° sweep: 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 13, 14, 16, 18 and 20 (aspect ratio = wingspan² ÷ wing area at 0° sweep; 10 is already flown): 84 runs.
+   - **Software:** Gmsh (`make_mesh.py`), SU2 (`run_case.py`).
+   - **Input:** `config/wing_shape.json`; `config/mounting_point.json`; run list; SU2 settings file.
+   - **Output:** `results/runs/<run ID>/` for each run (84).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions); the choice is step 60.
 57. Aspect ratio at Mach 0.90 and 30° sweep: all 22 again (88 runs). `pick_wing.py` reports K in CD = CDmin + K × (CL − CL0)², fitted to the four angles (NASA Glenn Research Center, n.d.-a).
+   - **Software:** Gmsh (`make_mesh.py`), SU2 (`run_case.py`), `pick_wing.py`.
+   - **Input:** `config/wing_shape.json`; `config/mounting_point.json`; run list; SU2 settings file.
+   - **Output:** `results/runs/<run ID>/` for each run (88); K for each wing in `results/stage3/final_choice.csv`.
+   - **Optimizes:** least-squares fit error of the K curve; the choice is step 60.
 58. In every step, `friction.py` adds friction drag and `control.py` adds the drag of the control surfaces that stop rolling and pitching.
+   - **Software:** `friction.py`, `control.py` (called by `pick_wing.py`).
+   - **Input:** `summary.json` and `surface_flow.csv` of each run; `meshes/*.json`; `config/friction.json`, `control.json`.
+   - **Output:** friction drag and balance drag of each wing.
+   - **Optimizes:** smallest combined control-surface movement that stops rolling and pitching.
 59. `pick_wing.py` finds each wing's drag at the lift needed for level flight: lift coefficient = weight ÷ (0.7 × air pressure × Mach² × 74.32 m²).
+   - **Software:** `pick_wing.py`.
+   - **Input:** lift and total drag at the tested angles; weight from `config/mission.json`; air pressure at the altitude.
+   - **Output:** angle and drag at level flight in `results/stage3/*.csv`.
+   - **Optimizes:** nothing (reads the curve at one lift).
 60. `pick_wing.py` chooses the wing that can fly level inside the tested angles, can be balanced with 20° of control movement or less, and has the lowest drag at Mach 1.40. If wings are within 2% (Morrison & Hemsch, 2007, p. 55-14), the one with the least drag at Mach 0.90 wins. Any of the 22 aspect ratios may win. It saves `results/stage3/` (every wing of every step), `config/wing_shape.json`, `config/mounting_point.json` and `config/winning_wing.json`.
+   - **Software:** `pick_wing.py`.
+   - **Input:** every wing's drag at level flight, Mach 1.40 and 0.90; control movement needed.
+   - **Output:** `results/stage3/final_choice.csv`; `config/winning_wing.json`.
+   - **Optimizes:** least total drag at the lift for level flight, Mach 1.40; within 2%, least drag at Mach 0.90 (choice: aspect ratio).
 61. Remove from the choice, and report, any wing that cannot fly level or be balanced. If no wing can, `pick_wing.py` stops; read `results/stage3/` and report it.
+   - **Software:** `pick_wing.py`.
+   - **Input:** `results/stage3/*.csv` (columns `can_fly` and `problems`).
+   - **Output:** the list of removed wings, reported.
+   - **Optimizes:** nothing (check against fixed limits).
 
 ## Stage 4: Test both aircraft
 
 62. This stage has 165 runs (165 PC, 0 AWS), all at low resolution; 8 are copies of Stage 3 runs, so 157 fly. Type `sh pc/run_stage.sh 4`.
+   - **Software:** `pc/run_stage.sh`, `gate.py`.
+   - **Input:** run list; `config/wing_shape.json`, `mounting_point.json`, `winning_wing.json`.
+   - **Output:** steps 63 to 75 started, except those done by hand.
+   - **Optimizes:** nothing (starts the steps).
 63. SU2 flies both aircraft at −2°, 0°, +2° and +4° at every condition below: 36 runs of the original (24 of them from Stage 2B, at Mach 0.50, 0.80, 0.90, 1.05, 1.20 and 1.40) and 140 of the oblique aircraft with the chosen wing, which flies each sweep listed. Mach 0.40 flies last. Nothing faster than Mach 1.40 is flown (Berton et al., 2020; Castner et al., 2018).
    - Mach 0.40, 3,000 m: sweeps 0°, 15°, 30°.
    - Mach 0.50, 3,000 m: sweeps 0°, 15°, 30°.
@@ -174,39 +422,120 @@
    - Mach 0.95, 1.05 and 1.10, 11,000 m: sweeps 0°, 30°, 45°, 60°.
    - Mach 1.20, 13,700 m: sweeps 0°, 30°, 45°, 60°.
    - Mach 1.40, 16,215 m: sweeps 0°, 30°, 45°, 60°.
+   - **Software:** Gmsh (`make_mesh.py`), SU2 (`run_case.py`).
+   - **Input:** run list; SU2 settings files; meshes; the chosen wing.
+   - **Output:** `results/runs/<run ID>/` for each run.
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
 64. SU2 flies 12 sideslip cases (2°) at +2°: the original at all 9 Mach numbers; the oblique aircraft at Mach 0.50 and 0.90 with 30° sweep and at Mach 1.40 with 60° sweep.
-65. SU2 flies the original at Mach 1.40 and 0° a second time. `repeat_check.py` compares the two runs and saves `results/stage4/repeat_check.csv`. Confirm that they agree within 0.1% in lift and in drag; if not, find the cause and fly both again.
+   - **Software:** Gmsh (`make_mesh.py`), SU2 (`run_case.py`).
+   - **Input:** run list; SU2 settings files; meshes; the chosen wing.
+   - **Output:** `results/runs/<run ID>/` for each run (12).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
+65. SU2 flies the original at Mach 1.40 and 0° a second time.
+   - **Software:** SU2 (`run_case.py`).
+   - **Input:** the same mesh and settings as the first run.
+   - **Output:** `results/runs/<run ID>/` for each run (1 repeat).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
 66. If an aircraft needs more than +4° for level flight, add one run 2° further.
+   - **Software:** Gmsh (`make_mesh.py`), SU2 (`run_case.py`).
+   - **Input:** the lift needed for level flight; the +4° run.
+   - **Output:** `results/runs/<run ID>/` for each run added.
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
 67. Leave out any run that does not count, and list it in `results/aero/left_out.csv`. Report the Mach 0.40 runs, but do not use them for fuel.
+   - **Software:** `aero_tables.py`.
+   - **Input:** `status` in every `summary.json`.
+   - **Output:** `results/aero/left_out.csv`.
+   - **Optimizes:** nothing (check against fixed limits).
 
 ## Stage 4B: Balance and control
 
 68. Use the same balance point, control surfaces and limits for both aircraft: balance point where the original C608 balances by itself at Mach 1.40; two tail halves, ailerons with 25% of the chord and a rudder with 30%; 20° of movement and 60° per second. Control-surface effects come from Glauert (1927) below Mach 1 and Tucker (1948) above.
-69. `control.py` adds up the Stage 4 skin pressures to get rolling, pitching and yawing, then finds the smallest surface movements that cancel them and the drag they add.
-70. `control_design.py` designs the automatic control, a linear-quadratic regulator (LQR) with integral action, and tests the method on NASA's F-8 oblique-wing equations (Alag et al., 1986). Confirm that it is within 10% of NASA's published response.
+   - **Software:** `control.py`.
+   - **Input:** `config/control.json`, `design.json`, `mission.json`; the original's Mach 1.40 runs.
+   - **Output:** balance point used for both aircraft.
+   - **Optimizes:** nothing (fixed values).
+69. `control_design.py` designs the automatic control, a linear-quadratic regulator (LQR) with integral action, and tests the method on NASA's F-8 oblique-wing equations (Alag et al., 1986). Confirm that it is within 10% of NASA's published response.
+   - **Software:** `control_design.py`.
+   - **Input:** `validation/owra_control/nasa_tm_88269_table1.json`; `config/control.json`.
+   - **Output:** comparison with NASA's response, on the screen.
+   - **Optimizes:** smallest weighted sum of motion errors and control movement over time (LQR).
+70. `control.py` adds up the Stage 4 skin pressures to get rolling, pitching and yawing, then finds the smallest surface movements that cancel them and the drag they add.
+   - **Software:** `control.py`, `su2_output.py`.
+   - **Input:** `surface_flow.csv` and `summary.json` of the Stage 4 runs; their meshes; `config/control.json`.
+   - **Output:** turning effects, surface positions and balance drag, used in steps 71 and 74.
+   - **Optimizes:** smallest combined control-surface movement that stops the turning.
 71. `control.py` tests both aircraft at Mach 0.50, 0.90 and 1.40, and flies a 20° bank command and a 2° pitch command with the real surface limits for 15 seconds each. It saves `results/control`. Confirm:
    - gain margin 6 dB or more and phase margin 45° or more (MIL-F-9490D, as stated by Mansur et al., 2009; 6 dB also Nagaraja et al., 1998);
    - pitch damping 0.30 to 2.00; side-to-side damping 0.08 or more, damping × frequency 0.15 or more, frequency 0.4 rad/s or more; roll response time 1.4 s or less (MIL-F-8785C, Level 1, cruise: U.S. Department of Defense, 1980; Peahl et al., 1986; found conservative for supersonic transports by Cox & Jackson, 1997);
    - stable in 100 random cases with every estimate wrong by up to 20%, with at least 3 dB and 22.5° of margin;
    - balance uses 50% of any control's limit or less (stated assumption: no published share of control was found, including in Federal Aviation Administration, 2018);
    - during the 2° pitch command, bank changes by 5° or less (Kempel et al., 1988, pp. 10–11).
+   - **Software:** `control.py` (method of step 69).
+   - **Input:** Stage 4 runs at the three speeds, with their sideslip runs; `config/control.json`, `mission.json`, `design.json`.
+   - **Output:** `results/control/control_checks.csv`, `<case>_details.json`, `<case>_bank20.csv`, `<case>_pitch2.csv`.
+   - **Optimizes:** smallest weighted sum of motion errors and control movement over time (LQR).
 72. Record, with no pass rule, the largest change in sideways push at the centre of gravity (in g) during the 2° pitch command (pilots objected to it: Kempel et al., 1988).
+   - **Software:** `control.py`.
+   - **Input:** the 2° pitch command of step 71.
+   - **Output:** sideways push in `results/control/control_checks.csv` and `<case>_pitch2.csv`.
+   - **Optimizes:** nothing (recorded only).
 73. Mark any sweep that needs more than 20° of control movement `CANNOT BALANCE`; it is never chosen. Report any other failed control rule with the answer.
+   - **Software:** `aero_tables.py`; failed rules read by hand.
+   - **Input:** control movement needed at each sweep; `results/control/control_checks.csv`.
+   - **Output:** `CANNOT BALANCE` marks in `results/aero/sweep_choice.csv`; failed rules reported.
+   - **Optimizes:** nothing (check against fixed limits).
 74. `aero_tables.py` adds pressure drag (SU2), friction drag (formula) and balance drag, draws a curve through the 4 angles, and saves lift and drag tables by Mach number and angle of attack (`results/aero/Baseline.csv`, `Oblique.csv`). It then picks the sweep with the lowest drag at each Mach number, at the lift needed for level flight (`results/aero/sweep_choice.csv`).
+   - **Software:** `aero_tables.py`, `friction.py`, `control.py`.
+   - **Input:** all Stage 4 runs that count; `meshes/*.json`; `config/friction.json`, `mission.json`, `reference_values.json`.
+   - **Output:** `results/aero/Baseline.csv`, `Oblique.csv`, `all_points.csv`, `sweep_choice.csv`.
+   - **Optimizes:** least total drag at the lift for level flight, at each Mach number (choice: sweep).
+75. `repeat_check.py` compares the two runs of the original at Mach 1.40 and 0° (step 65) and saves `results/stage4/repeat_check.csv`. Confirm that they agree within 0.1% in lift and in drag; if not, find the cause and fly both again.
+   - **Software:** `repeat_check.py`.
+   - **Input:** `summary.json` of both runs.
+   - **Output:** `results/stage4/repeat_check.csv`.
+   - **Optimizes:** nothing (check against fixed limits).
 
 ## Stage 5: Check the chosen wing at high resolution
 
-75. This stage has 8 runs (4 PC, 4 AWS): the oblique C608 with the chosen wing at +2°, Mach 0.90 (30° sweep) and Mach 1.40 (60° sweep). Type `sh pc/run_stage.sh 5` (2 runs on the coarse mesh and 2 on the between mesh).
-76. Copy `config/wing_shape.json`, `config/mounting_point.json` and `config/winning_wing.json` to AWS. Type `sh aws/run_stage.sh 5` (2 runs on the fine mesh, then 2 with a boundary layer).
-77. Copy the AWS results to the PC and type `sh pc/run_stage.sh check 5`. Results are saved in `results/stage5` and `results/qualification`.
-78. Confirm that the drag, gap and lift checks of Stage 2B pass for the chosen wing, with its own low-resolution mesh error and the high-resolution mesh error of Stage 2B, and that y+ passes as in Stage 1.
-79. If a check fails, report it. Check the second-best wing of Stage 3 the same way, or fly Stage 4 again at high resolution. Stage 6 stays closed; going on needs a written reason, which is reported.
+76. This stage has 8 runs (4 PC, 4 AWS): the oblique C608 with the chosen wing at +2°, Mach 0.90 (30° sweep) and Mach 1.40 (60° sweep). Type `sh pc/run_stage.sh 5` (2 runs on the coarse mesh and 2 on the between mesh).
+   - **Software:** Gmsh (`make_mesh.py`), SU2 (`run_case.py`).
+   - **Input:** `config/wing_shape.json`, `mounting_point.json`, `winning_wing.json`; run list; SU2 settings file.
+   - **Output:** `results/runs/<run ID>/` for each run (4 on the PC).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
+77. Copy `config/wing_shape.json`, `config/mounting_point.json` and `config/winning_wing.json` to AWS. Type `sh aws/run_stage.sh 5` (2 runs on the fine mesh, then 2 with a boundary layer).
+   - **Software:** Gmsh (`make_mesh.py`, `make_friction_mesh.py`), SU2 (`run_case.py`), in Docker.
+   - **Input:** the three `config` files from the PC; run list; SU2 settings files.
+   - **Output:** `results/runs/<run ID>/` for each run (4 on AWS).
+   - **Optimizes:** nothing (solves the airflow at fixed conditions).
+78. Copy the AWS results to the PC and type `sh pc/run_stage.sh check 5`. Results are saved in `results/stage5` and `results/qualification`.
+   - **Software:** `mesh_check.py`, `friction_check.py`, `qualify.py`.
+   - **Input:** the 8 runs; the Stage 4 runs of the chosen wing; `meshes/*.json`; the Stage 2B mesh errors.
+   - **Output:** `results/stage5/mesh_error.csv`; `results/qualification/checks.csv`; `results/friction_runs/checks.csv`.
+   - **Optimizes:** least-squares fit error, inside `mesh_error.py`.
+79. Confirm that the drag, gap and lift checks of Stage 2B pass for the chosen wing, with its own low-resolution mesh error and the high-resolution mesh error of Stage 2B, and that y+ passes as in Stage 1.
+   - **Software:** none (done by hand).
+   - **Input:** the three files of step 78.
+   - **Output:** chosen wing accepted or not.
+   - **Optimizes:** nothing (check against fixed limits).
+80. If a check fails, report it. Check the second-best wing of Stage 3 the same way, or fly Stage 4 again at high resolution. Stage 6 stays closed; going on needs a written reason, which is reported.
+   - **Software:** none (done by hand).
+   - **Input:** the failed check; `results/stage3/final_choice.csv`.
+   - **Output:** the second-best wing checked, or Stage 4 flown again; reported.
+   - **Optimizes:** nothing (correction).
 
 ## Stage 6: Turn drag into fuel burned
 
-80. Set the aircraft in `config/mission.json`: starting weight 11,340 kg (Lockheed Martin, n.d.) including 200 kg of cargo; oblique version 250 kg heavier, for the pivot; fuel limit 3,946 kg.
-81. Set the engine, the same for both aircraft: the engine table of Stage 0, with the C608 intake keeping 98.5% of the pressure at Mach 0.9, 98% at Mach 1.08 and about 94% at Mach 1.40 (Castner et al., 2018; `config/engine.json`, `c608_intake`), sized so the original cruises at Mach 1.40 with 85% of full thrust.
-82. Set the flight path: 800 statute miles (1,287 km), without takeoff and landing. Rates are climb or descent rates.
+81. Set the aircraft in `config/mission.json`: starting weight 11,340 kg (Lockheed Martin, n.d.) including 200 kg of cargo; oblique version 250 kg heavier, for the pivot; fuel limit 3,946 kg.
+   - **Software:** none (done by hand).
+   - **Input:** the weights above.
+   - **Output:** `config/mission.json`.
+   - **Optimizes:** nothing (fixed values).
+82. Set the engine, the same for both aircraft: the engine table of Stage 0, with the C608 intake keeping 98.5% of the pressure at Mach 0.9, 98% at Mach 1.08 and about 94% at Mach 1.40 (Castner et al., 2018; `config/engine.json`, `c608_intake`), sized so the original cruises at Mach 1.40 with 85% of full thrust.
+   - **Software:** `engine_table.py` (intake), `fly.py` (engine size).
+   - **Input:** `results/engine/engine_table.csv`; `config/engine.json`, `mission.json`; `results/aero/Baseline.csv`.
+   - **Output:** one engine size for both aircraft (`engine_scale` in `missions.csv`).
+   - **Optimizes:** nothing (solves for 85% of full thrust).
+83. Set the flight path: 800 statute miles (1,287 km), without takeoff and landing. Rates are climb or descent rates.
    - Climb 1: Mach 0.50 to 0.80, 3,000 to 6,000 m, 12 m/s.
    - Climb 2: Mach 0.80 to 0.90, 6,000 to 11,000 m, 8 m/s.
    - Climb 3: Mach 0.90 to 1.20, 11,000 to 13,700 m, 8 m/s.
@@ -216,31 +545,83 @@
    - Descent 2: Mach 1.20 to 0.90, 13,700 to 11,000 m, 8 m/s.
    - Descent 3: Mach 0.90 to 0.80, 11,000 to 6,000 m, 8 m/s.
    - Descent 4: Mach 0.80 to 0.50, 6,000 to 3,000 m, 8 m/s.
-83. Type `sh pc/run_stage.sh 6`. RCAIDE (`fly.py`) flies both aircraft. At every point it finds the angle of attack where lift balances weight, reads the drag from the table, sets thrust equal to drag plus what climbing and speeding up need, reads the fuel flow from the engine table, and subtracts the fuel burned from the weight. It saves `results/mission/missions.csv` and one file for each flight.
-84. If full thrust is not enough at Mach 1.40, mark the aircraft `CANNOT REACH MACH 1.40` and fly it again at 1.35, 1.30 and so on, down to 0.90. Record the fastest cruise it could hold, how much more thrust Mach 1.40 needed, where it first ran short (leg, Mach, altitude), the share of the flight that was short, and the fuel of the slower flight. If only one aircraft reaches Mach 1.40, report that the comparison is not like-for-like.
-85. Fly the oblique version again with pivot weights of 0, 125, 375 and 500 kg.
-86. `check_mission.py` repeats the fuel calculation without RCAIDE and saves `results/mission/independent_checks.csv`. Confirm:
+   - **Software:** none (done by hand).
+   - **Input:** the flight path above.
+   - **Output:** `config/mission.json`.
+   - **Optimizes:** nothing (fixed flight path).
+84. Type `sh pc/run_stage.sh 6`. RCAIDE (`fly.py`) flies both aircraft. At every point it finds the angle of attack where lift balances weight, reads the drag from the table, sets thrust equal to drag plus what climbing and speeding up need, reads the fuel flow from the engine table, and subtracts the fuel burned from the weight. It saves `results/mission/missions.csv` and one file for each flight.
+   - **Software:** `engine_table.py`; RCAIDE in Docker (`fly.py`).
+   - **Input:** `results/aero/Baseline.csv`, `Oblique.csv`; `results/engine/engine_table.csv` (built again first); `config/mission.json`, `reference_values.json`.
+   - **Output:** `results/mission/missions.csv`; `results/mission/<flight>.csv`.
+   - **Optimizes:** nothing (solves lift = weight and thrust = drag plus climbing and speeding up).
+85. If full thrust is not enough at Mach 1.40, mark the aircraft `CANNOT REACH MACH 1.40` and fly it again at 1.35, 1.30 and so on, down to 0.90. Record the fastest cruise it could hold, how much more thrust Mach 1.40 needed, where it first ran short (leg, Mach, altitude), the share of the flight that was short, and the fuel of the slower flight. If only one aircraft reaches Mach 1.40, report that the comparison is not like-for-like.
+   - **Software:** RCAIDE (`fly.py`).
+   - **Input:** the speeds to try in `config/mission.json`; full thrust from the engine table.
+   - **Output:** speeds tried, thrust shortfall and `CANNOT REACH` mark in `results/mission/missions.csv`.
+   - **Optimizes:** fastest cruise that full thrust can hold, up to Mach 1.40.
+86. Fly the oblique version again with pivot weights of 0, 125, 375 and 500 kg.
+   - **Software:** RCAIDE (`fly.py`).
+   - **Input:** the same as step 84, with each pivot weight.
+   - **Output:** 4 more rows in `results/mission/missions.csv`; one file for each flight.
+   - **Optimizes:** nothing (one input changed at a time).
+87. `check_mission.py` repeats the fuel calculation without RCAIDE and saves `results/mission/independent_checks.csv`. Confirm:
    - thrust and fuel flow within 2% of the engine model run directly at points along the flight;
    - fuel added up over time within 0.5% of the weight lost;
    - air density and speed within 0.5% of the project's own atmosphere;
    - every flight is solved, stays inside the tested angles, and its thrust work equals drag work plus energy gained within 2%.
-87. If a check fails, find out whether the engine table or the flight is wrong, fix it and fly Stage 6 again before Stage 7.
+   - **Software:** `check_mission.py`, `engine_table.py`, `isa.py`.
+   - **Input:** `results/mission/missions.csv` and the flight files; `config/engine.json`.
+   - **Output:** `results/mission/independent_checks.csv`.
+   - **Optimizes:** nothing (check against fixed limits).
+88. If a check fails, find out whether the engine table or the flight is wrong, fix it and fly Stage 6 again before Stage 7.
+   - **Software:** none (done by hand).
+   - **Input:** the failed check.
+   - **Output:** a line in `docs/14_Change_Log.md`; Stage 6 repeated.
+   - **Optimizes:** nothing (correction).
 
 ## Stage 7: Uncertainty
 
-88. Type `sh pc/run_stage.sh 7`. The method is the law of propagation of uncertainty, one input at a time (Taylor & Kuyatt, 1994, section 5.1 and Appendix A, Eq. A-3): 17 flight cases, 26 flights.
-89. `measured_errors.py` turns the measured errors into one standard deviation each (8 inputs) and saves `config/measured_errors.json` and `results/stage7/error_sources.csv`:
+89. Type `sh pc/run_stage.sh 7`. The method is the law of propagation of uncertainty, one input at a time (Taylor & Kuyatt, 1994, section 5.1 and Appendix A, Eq. A-3): 17 flight cases, 26 flights.
+   - **Software:** `pc/run_stage.sh`, `gate.py`.
+   - **Input:** the check files of Stages 4, 5 and 6.
+   - **Output:** steps 90 to 92 started in order.
+   - **Optimizes:** nothing (starts the steps).
+90. `measured_errors.py` turns the measured errors into one standard deviation each (8 inputs) and saves `config/measured_errors.json` and `results/stage7/error_sources.csv`:
    - shared by both aircraft: engine fuel flow (1.8%: the Stage 0 engine table against MIT's), weight (4%: Horvath & Wells, 2018), F-8 lift error, and F-8 and low-against-high drag error;
    - separate for each aircraft: its lift error and its drag error (mesh error and low-against-high difference).
-90. `fly.py --sensitivity` flies both aircraft once with every input at its normal value, then moves each input by +1 and by −1 standard deviation with the others normal. A shared input re-flies both aircraft; an own input re-flies only that aircraft. It saves `results/mission/sensitivity.csv` and one file for each flight.
-91. `uncertainty.py` works out the fuel difference y = (oblique fuel − original fuel) ÷ original fuel × 100% from the normal flights; each input's share = (y at +1 − y at −1) ÷ 2; the combined uncertainty u_c = square root of the sum of the squared shares; and U = 2 × u_c. The 95% interval is y − U to y + U. It saves `results/mission/uncertainty_shares.csv` (with each input's rise and fall) and `results/mission/conclusion.json`.
-92. Report any input whose rise and fall differ a lot, and any nudged flight that changed either aircraft's cruise speed.
-93. Confirm that every flight flew normally; if one did not, give no conclusion and report which input caused it. Otherwise conclude:
+   - **Software:** `measured_errors.py`.
+   - **Input:** `results/qualification/mesh_error.csv` and `checks.csv`; `results/stage5/mesh_error.csv`; `results/validation/f8_owra/checks.csv` (engine and weight errors stay in `config/mission.json`).
+   - **Output:** `config/measured_errors.json`; `results/stage7/error_sources.csv`.
+   - **Optimizes:** nothing (combines measured errors).
+91. `fly.py --sensitivity` flies both aircraft once with every input at its normal value, then moves each input by +1 and by −1 standard deviation with the others normal. A shared input re-flies both aircraft; an own input re-flies only that aircraft. It saves `results/mission/sensitivity.csv` and one file for each flight.
+   - **Software:** RCAIDE in Docker (`fly.py`).
+   - **Input:** `config/measured_errors.json`, `mission.json`; `results/aero/Baseline.csv`, `Oblique.csv`; `results/engine/engine_table.csv`.
+   - **Output:** `results/mission/sensitivity.csv`; `results/mission/sens_<case>.csv`.
+   - **Optimizes:** nothing (one input changed at a time).
+92. `uncertainty.py` works out the fuel difference y = (oblique fuel − original fuel) ÷ original fuel × 100% from the normal flights; each input's share = (y at +1 − y at −1) ÷ 2; the combined uncertainty u_c = square root of the sum of the squared shares; and U = 2 × u_c. The 95% interval is y − U to y + U. It saves `results/mission/uncertainty_shares.csv` (with each input's rise and fall) and `results/mission/conclusion.json`.
+   - **Software:** `uncertainty.py`.
+   - **Input:** `results/mission/sensitivity.csv`.
+   - **Output:** `results/mission/uncertainty_shares.csv`; `results/mission/conclusion.json`.
+   - **Optimizes:** nothing (fixed formula).
+93. Report any input whose rise and fall differ a lot, and any nudged flight that changed either aircraft's cruise speed.
+   - **Software:** none (done by hand).
+   - **Input:** `results/mission/uncertainty_shares.csv`, `sensitivity.csv`.
+   - **Output:** inputs and flights to report.
+   - **Optimizes:** nothing (check against fixed limits).
+94. Confirm that every flight flew normally; if one did not, give no conclusion and report which input caused it. Otherwise conclude:
    - whole interval below zero: the oblique wing burns less fuel;
    - interval includes zero: no clear difference;
    - whole interval above zero: the oblique wing burns more fuel;
    - if the two aircraft cruise at different speeds, report that the comparison is not like-for-like.
-94. Upload all results (see "Kept for auditing"), and check that no AWS machine is still running.
+   - **Software:** `uncertainty.py`; read by hand.
+   - **Input:** `results/mission/conclusion.json`.
+   - **Output:** the conclusion of the study.
+   - **Optimizes:** nothing (check against fixed limits).
+95. Upload all results (see "Kept for auditing"), and check that no AWS machine is still running.
+   - **Software:** Git; AWS console.
+   - **Input:** `results`, `config`, `runs/planned`, `docs`.
+   - **Output:** the results on GitHub; no AWS machine running.
+   - **Optimizes:** nothing (saving).
 
 # Every variable recorded
 
@@ -250,7 +631,7 @@ The scripts save all of the following automatically, as plain text (CSV or JSON)
 
 1. **Changed on purpose (independent variables):** aircraft (original or oblique C608); Mach number (with its altitude); angle of attack; sideslip angle; oblique wing sweep, aspect ratio, pivot, airfoil, outline, twist and mounting angle; mesh level; resolution (low: Euler + friction formula; high: RANS); in Stage 6, the pivot weight; in Stage 7, each input error.
 2. **Measured (dependent variables):** the main answer is the fuel burned on the 800-mile flight by each aircraft, and the difference with its 95% interval. Everything else below is also measured.
-3. **Held fixed (controlled variables):** the mission (800 statute miles, 200 kg cargo, flight path and climb rates, takeoff and landing left out); the engine (never enlarged, no afterburner); the body, tails and intake (NASA's C608 shape); the start weight; the balance point, control surfaces and limits; the software versions and settings (Stage 0, rules S1 to S10); the mesh rules (M1 to M8); the finishing rules (F1 to F4); the air model (1976 U.S. Standard Atmosphere); the friction formula.
+3. **Held fixed (controlled variables):** the mission (800 statute miles, 200 kg cargo, flight path and climb rates, takeoff and landing left out); the engine (never enlarged, no afterburner); the body, tails and intake (NASA's C608 shape); the start weight; the balance point, control surfaces and limits; the software versions; the solver settings (step 23); the mesh settings (steps 20 to 22); the rules for when a run counts (step 24); the air model (1976 U.S. Standard Atmosphere); the friction formula.
 4. **Things that may vary by accident, and are recorded so their effect can be checked:** which computer ran it, its processor, cores and memory; threads and runs at the same time; date and time; software versions; the project's Git commit; the mesh's and settings file's SHA-256 fingerprints; the random seed of the control test.
 
 ## Every flow run: `results/runs/<run ID>/`
@@ -415,7 +796,7 @@ Numbered in the order the stages run. Rows 1 to 8 are the Stage 0B setup check, 
 
 1. SU2 8.6.0, settings files `config/su2_euler_template.cfg` and `config/su2_rans_template.cfg`: JST scheme (sensor values 0.5 and 0.02), weighted least-squares gradients, implicit Euler time steps, FGMRES linear solver with ILU (error 1e-6, at most 10 steps), multigrid with 3 levels (Euler) or none (RANS).
 2. Air: ideal gas, γ = 1.4, R = 287.05 J/(kg·K); viscosity by Sutherland's law (RANS only). The C608 flies in the 1976 U.S. Standard Atmosphere at the altitude shown.
-3. Mesh rules: "Settings for every mesh and flow run", rules M1 to M8. Each cell size there is multiplied by the size factor in the row.
+3. Mesh settings: steps 20 to 22. Each cell size there is multiplied by the size factor in the row.
 4. Wind-tunnel runs without friction (Euler) use standard sea-level air: without viscosity only the Mach number matters, so their air values are not the tunnel's.
 5. Every run saves the records in "Every variable recorded".
 6. The same rows, as a spreadsheet: `runs/planned/run_matrix_full.csv`.

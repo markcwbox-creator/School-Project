@@ -183,7 +183,7 @@ def every_run():
            "Numbered in the order the stages run. Rows 1 to 8 are the Stage 0B setup check, flown on each computer. Row 1 is the same run as row 10, and row 8 the same as Stage 1's boundary-layer run on the coarse skin: Stage 1 uses those results again instead of flying them twice. The run ID is the folder name in `results/runs`. Every value that differs between runs is in its row. These are the same for every run and are not repeated:",
            "", "1. SU2 8.6.0, settings files `config/su2_euler_template.cfg` and `config/su2_rans_template.cfg`: JST scheme (sensor values 0.5 and 0.02), weighted least-squares gradients, implicit Euler time steps, FGMRES linear solver with ILU (error 1e-6, at most 10 steps), multigrid with 3 levels (Euler) or none (RANS).",
            "2. Air: ideal gas, γ = 1.4, R = 287.05 J/(kg·K); viscosity by Sutherland's law (RANS only). The C608 flies in the 1976 U.S. Standard Atmosphere at the altitude shown.",
-           "3. Mesh rules: \"Settings for every mesh and flow run\", rules M1 to M8. Each cell size there is multiplied by the size factor in the row.",
+           "3. Mesh settings: steps 20 to 22. Each cell size there is multiplied by the size factor in the row.",
            "4. Wind-tunnel runs without friction (Euler) use standard sea-level air: without viscosity only the Mach number matters, so their air values are not the tunnel's.",
            "5. Every run saves the records in \"Every variable recorded\".", "6. The same rows, as a spreadsheet: `runs/planned/run_matrix_full.csv`.", "",
            "<!-- landscape start widths=" + ",".join(f"{w:g}" for _, _, w in HEAD) + " -->", "", "| " + " | ".join(h for h, _, _ in HEAD) + " |", "|" + "---|" * len(HEAD)]
