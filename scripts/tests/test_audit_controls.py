@@ -61,12 +61,11 @@ for c in csv.DictReader(open(ROOT / "docs/claims.csv", encoding="utf-8")):
 
 # ---- A13 launchers and stage descriptions
 r = subprocess.run([sys.executable, "-X", "utf8", "scripts/tests/test_launchers.py"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"); check("A13", "the launchers start every planned run", r.returncode == 0, r.stdout[-300:])
-for part in re.split(r"^## (?=Stage \d)", text("docs/12_Full_Procedure.md").split("# Full run matrix")[0], flags=re.M)[1:]:
-    part = re.split(r"^#{1,2} ", part, flags=re.M)[0]; parts = ("**Optimizing for:**", "**Software:**", "**Goes in:**", "**Runs:**", "**Saved:**", "**Used by:**", "\n1. ", "**Check", "**If a check fails:**")
-    lacks = [w for w in parts if w not in part]; where = [part.index(w) for w in parts if w in part]
-    loose = [l for l in part.split("\n", 1)[1].splitlines() if l.strip() and not re.match(r"\s*(\d+\.|-) ", l)]          # every line is a step or a list item: no explanation paragraphs
-    check("A13", f"{part.split(':')[0]} is numbered steps with hand-overs, checks and what to do on a failure, in order", not lacks and where == sorted(where) and not loose,
-          f"missing {lacks}" if lacks else "out of order" if where != sorted(where) else f"not a step: {(loose or [''])[0][:70]}")
+steps_text = text("docs/12_Full_Procedure.md").split("# Every variable recorded")[0]
+nums = [int(m) for m in re.findall(r"^(\d+)\. ", steps_text, re.M)]
+check("A13", f"the procedure is one chronological list: steps 1 to {len(nums)} numbered without a gap", nums == list(range(1, len(nums) + 1)) and len(nums) > 50)
+loose = [l for l in steps_text.splitlines()[1:] if l.strip() and not re.match(r"(#+ |\d+\. |\s+- )", l)]
+check("A13", "every line of the procedure is a heading, a numbered step or a list item inside a step", not loose, (loose or [""])[0][:80])
 steps_part = text("docs/12_Full_Procedure.md").split("# Full run matrix")[0]; boxes = [l for l in steps_part.splitlines() if l.lstrip().startswith("|")]
 check("A13", "the procedure has no tables outside the run matrix (steps are numbered lists)", not boxes, boxes[0][:80] if boxes else "")
 check("A13", "the procedure quotes no design-test result", not re.search(r"design test|rehears|\(measured ", text("docs/12_Full_Procedure.md").split("# Sources (APA 7)")[0], re.I))
@@ -130,7 +129,7 @@ plan = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", enc
 def group(stage): return "3" if re.fullmatch(r"3(A\d|T|P)?", stage) else stage
 counts = {}
 for r in plan: counts[group(r["first_needed"])] = counts.get(group(r["first_needed"]), 0) + 1
-stated = {re.findall(r"^## Stage (\w+):", proc[:m.start()], re.M)[-1] for m in re.finditer(r"\*\*Runs:\*\* \d+ \(\d+ PC, \d+ AWS\)", proc)}
+stated = {re.findall(r"^## Stage (\w+):", proc[:m.start()], re.M)[-1] for m in re.finditer(r"This stage has \d+ runs \(\d+ PC, \d+ AWS\)", proc)}
 for st in counts:
     check("A8", f"Stage {st} states its run count (runs, PC, AWS)", st in stated)
 pcs = [r for r in plan if r["computer"] == "PC"]; copies = sum(bool(r["copy"]) for r in pcs)
@@ -144,7 +143,7 @@ check("A8", f"total {total and total.group(1)} = {len(plan)} runs, Euler {total 
 before = proc; subprocess.run([sys.executable, "scripts/matrix_tables.py"], cwd=ROOT, capture_output=True); after = (ROOT / "docs/12_Full_Procedure.md").read_text(encoding="utf-8")
 if after != before: (ROOT / "docs/12_Full_Procedure.md").write_text(before, encoding="utf-8", newline="\n")
 check("A8", "the run matrices in the procedure are exactly the run list", after == before, "run scripts/matrix_tables.py")
-for m in re.finditer(r"\*\*Runs:\*\* (\d+) \((\d+) PC, (\d+) AWS\)", proc):
+for m in re.finditer(r"This stage has (\d+) runs \((\d+) PC, (\d+) AWS\)", proc):
     st = re.findall(r"^## Stage (\w+):", proc[:m.start()], re.M)[-1]; mine = [r["computer"] for r in plan if group(r["first_needed"]) == st]
     check("A8", f"Stage {st} text says {m[1]} runs, {m[2]} PC and {m[3]} AWS", (int(m[1]), int(m[2]), int(m[3])) == (len(mine), mine.count("PC"), mine.count("AWS")), f"run list: {len(mine)}, {mine.count('PC')}, {mine.count('AWS')}")
 
@@ -169,6 +168,7 @@ def year(e): m = re.search(r"\((n\.d\.|\d{4})", e); return m and m.group(1)
 for e in entries:
     author = e.split(" (")[0]; y = year(e); key = author.split(",")[0].rstrip(".")
     cited = re.search(re.escape(key) + r"[^()\n]{0,40}\(" + re.escape(y), body) or re.search(re.escape(key) + r"[^()\n]{0,40}\(\d{4}, " + re.escape(y), body)
+    cited = cited or re.search(r"\([^()]*" + re.escape(key) + r"[^();\n]{0,40}, " + re.escape(y), body)          # parenthetical form: (Name et al., year)
     check("A10", f"reference '{key} ({y})' is cited in the text", cited)
 for name, ys in re.findall(r"([A-Z][\w\-]+)(?: et al\.| & [A-Z][\w\-]+)? \(((?:n\.d\.(?:-[ab])?|\d{4})(?:, \d{4})?)\)", body):
     for y in ys.split(", "):
@@ -176,6 +176,12 @@ for name, ys in re.findall(r"([A-Z][\w\-]+)(?: et al\.| & [A-Z][\w\-]+)? \(((?:n
         ok = any((e.startswith(name) or name in e.split(" (")[0]) and year(e) == y for e in entries)
         if name in {"Stage", "Mach", "Table", "Figure", "Section", "Step"}: continue
         check("A10", f"citation '{name} ({y})' has a reference", ok)
+
+for group_ in re.findall(r"\(([^()]*\b(?:\d{4}|n\.d\.)[^()]*)\)", body):        # every parenthetical citation (Name, year; Name, year) has a reference
+    for c in group_.split("; "):
+        m = re.match(r"(?:[^:]*: )?(?:as stated by |also |found [^()]* by )?([A-Z][\w\-]+)[^,]*?, (\d{4}|n\.d\.)", c.strip())
+        if not m or m[1] in {"Stage", "Mach", "Table", "Figure", "Section", "Step", "MIL", "Level"}: continue
+        check("A10", f"citation '({m[1]}, {m[2]})' has a reference", any((e.startswith(m[1]) or m[1] in e.split(" (")[0]) and year(e) == m[2] for e in entries))
 
 # ---- A11 decision codes
 d16 = text("docs/16_Your_Decisions.md").split("## Already decided by you")[0]
