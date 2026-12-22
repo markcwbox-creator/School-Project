@@ -5,16 +5,16 @@ import csv, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wing_design
-import mesh_error
+import identity, mesh_error, run_list
 from make_mesh import mesh_name, with_winner
 
-ROOT = Path(__file__).resolve().parent.parent; plan = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8"))); STAGE = sys.argv[1] if len(sys.argv) > 1 else "5"
+ROOT = Path(__file__).resolve().parent.parent; plan = run_list.rows(("experiment_matrix",)); STAGE = sys.argv[1] if len(sys.argv) > 1 else "5"
 OUT = ROOT / ("results/qualification" if STAGE == "2B" else "results/stage5"); key = lambda r: (r["aircraft"], r["mach"], r["sweep_deg"], r["alpha_deg"], r["aspect_ratio"], r["pivot_pct"], r["wing"], r["mesh"]); found = {}
 if STAGE == "5" and not (ROOT / "config/winning_wing.json").exists(): sys.exit("Stage 3 has not picked a wing yet")
 for r in plan:
     if r["solver"] != "Euler" or r["note"].startswith("repeat") or float(r["beta_deg"] or 0) or r["stage"] in ("1", "2") or not wing_design.ready(r): continue
     r = with_winner(r); f = ROOT / "results/runs" / r["run_id"] / "summary.json"
-    if f.exists() and (s := json.loads(f.read_text()))["status"] == "CONVERGED" and s["mesh"] == mesh_name(r) + ".su2": found[key(r)] = (s, json.loads((ROOT / "meshes" / f"{mesh_name(r)}.json").read_text())["cells"])
+    if f.exists() and (s := json.loads(f.read_text()))["status"] == "CONVERGED" and s["mesh"] == mesh_name(r) + ".su2": found[key(r)] = (s, identity.mesh_facts(s)["cells"])
 MAIN = json.loads((ROOT / "config/experiment.json").read_text(encoding="utf-8"))["main_mesh"]; LEVELS = ["coarse", "between", "medium", "fine"]; out, missing = [], []
 for r in plan:
     if r["stage"] != STAGE or r["mesh"] != "fine" or r["solver"] != "Euler": continue

@@ -10,7 +10,7 @@ k = object.__new__(control.Condition)
 k.c = rng.uniform(-5, 5, (N, 3)); k.cg = np.zeros(3); k.alpha = np.radians([-2, 0, 2, 4])
 base = rng.normal(0, 0.01, (N, 3)); base[:, 1] += 0.004; slope = rng.normal(0, 0.05, (N, 3)); slope[:, 2] -= 0.3
 k.F = np.array([base + slope * a for a in k.alpha]); k.side = rng.normal(0, 0.02, (N, 3)); k.side[:, 1] -= 0.05
-k.V, k.rho = 413.0, 0.16; k.q = 0.5 * k.rho * k.V ** 2; k.aircraft, k.mesh = "Baseline", "made_up.su2"
+k.V, k.rho = 413.0, 0.16; k.q = 0.5 * k.rho * k.V ** 2; k.aircraft, k.mesh, k.summary = "Baseline", "made_up.su2", {}
 E = rng.normal(0, 0.02, (6, 5)); k.controls = lambda a: (E, None)
 k.balance = lambda a: dict(deflection=np.zeros(5), CL_change=0.0, CD_change=0.0, side_force=0.0, turning_before=np.zeros(3), largest_share=0.1)
 control.inertia = lambda *a: (10000.0, np.diag([2e5, 8e5, 9e5])); k.level = lambda m: (math.radians(1.5), 0.1, (0.0, 0.3))

@@ -11,6 +11,8 @@ import argparse, csv, hashlib, json, math, os, platform, re, shutil, subprocess,
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import identity, run_list
+from identity import sha
 from isa import isa
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,13 +20,6 @@ WIN = os.name == "nt"
 SU2 = Path(os.environ.get("SU2_CFD", ROOT / ("tools/SU2-omp/bin/SU2_CFD.exe" if WIN else "/opt/su2/bin/SU2_CFD")))
 REF = json.loads((ROOT / "config/reference_values.json").read_text(encoding="utf-8"))
 REF["Oblique"] = REF["Baseline"]               # both aircraft always use the same reference values
-
-
-def sha(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""): h.update(block)
-    return h.hexdigest()
 
 
 def peak_memory_gb(proc):
@@ -117,38 +112,48 @@ def project_version():
     except OSError: return dict(commit=None)
 
 
+def wanted_mesh(row, rows=None):
+    """Name of the mesh a run needs, and whether the file here is exactly that mesh: same shape, settings, scripts and Gmsh, checks passed, file unchanged (identity.py)."""
+    import make_mesh, make_friction_mesh as F; row = make_mesh.with_winner(row); name = make_mesh.mesh_name(row)
+    if row["solver"] != "RANS": return name, make_mesh.fingerprint(row)
+    skin = dict(row, solver="Euler", mesh=F.skin_level(row)); base = make_mesh.mesh_name(skin)
+    if not identity.current(base, make_mesh.fingerprint(skin)): return name, None                    # its skin mesh is missing or outdated, so it is too
+    return name, identity.friction_mesh(name, F.thinnest_layer(row, rows if rows is not None else run_list.rows()), identity.report(base)["su2_sha256"])
+
+
 def build_meshes(rows, args):
-    """Builds every mesh these runs need, once each, before any run starts."""
-    import wing_design; from make_mesh import mesh_name, with_winner
-    need, skin = {}, {}
+    """Builds every mesh these runs need, once each, before any run starts. A mesh made from anything else than today's settings is set aside and built again."""
+    import wing_design; from make_mesh import fingerprint, mesh_name, with_winner; from make_friction_mesh import skin_level
+    need, skin = {}, {}; good = lambda name, made: made is not None and identity.current(name, made)
     for r in rows:
         if r["mesh"] == "tutorial" or not wing_design.ready(r): continue
-        n = mesh_name(with_winner(r))
-        if (ROOT / "meshes" / f"{n}.su2").exists(): continue
+        n, made = wanted_mesh(r)
+        if good(n, made): continue
         if r["solver"] == "RANS":                                   # a friction mesh grows from the Euler mesh of the same shape, which must exist first
-            level = "coarse" if r["stage"] == "P" else r["mesh"].split("_", 1)[1] if r["mesh"].startswith("rans_") else json.loads((ROOT / "config/friction_mesh.json").read_text(encoding="utf-8"))["skin_from_mesh"]; base = mesh_name(with_winner(dict(r, mesh=level))); skin[n] = (r["run_id"], level, base)
-            if not (ROOT / "meshes" / f"{base}.su2").exists(): need.setdefault(base, (r["run_id"], level))
+            level = skin_level(r); shape = dict(with_winner(r), solver="Euler", mesh=level); base = mesh_name(shape); skin[n] = (r, level, base)
+            if not good(base, fingerprint(shape)): need.setdefault(base, (r["run_id"], level))
         else: need.setdefault(n, (r["run_id"], r["mesh"]))
-    def make(item):
-        name, (rid, level) = item; (ROOT / "meshes").mkdir(exist_ok=True)
-        with open(ROOT / "meshes" / f"{name}.log", "w") as log: bad = subprocess.run([sys.executable, str(ROOT / "scripts/make_mesh.py"), "--run", rid, "--mesh", level], stdout=log, stderr=subprocess.STDOUT).returncode
-        print("MESH FAILED ITS CHECKS" if bad else "mesh ready", name, flush=True)
     if args.dry_run: print(len(need) + len(skin), "meshes to build:", ", ".join([*need, *skin])); return
-    def make_friction(item):
-        name, (rid, level, base) = item
-        if not (ROOT / "meshes" / f"{base}.su2").exists(): print("MESH SKIPPED", name, "- it needs", base, "first", flush=True); return
-        with open(ROOT / "meshes" / f"{name}.log", "w") as log: bad = subprocess.run([sys.executable, str(ROOT / "scripts/make_friction_mesh.py"), "--run", rid, "--skin", level], stdout=log, stderr=subprocess.STDOUT).returncode
+    (ROOT / "meshes").mkdir(exist_ok=True)
+    def start(name, script, *more):
+        identity.set_aside(name)
+        with open(ROOT / "meshes" / f"{name}.log", "w") as log: bad = subprocess.run([sys.executable, str(ROOT / "scripts" / script), *more], stdout=log, stderr=subprocess.STDOUT).returncode
         print("MESH FAILED ITS CHECKS" if bad else "mesh ready", name, flush=True)
+    def make(item): name, (rid, level) = item; start(name, "make_mesh.py", "--run", rid, "--mesh", level)
+    def make_friction(item):
+        name, (r, level, base) = item
+        if wanted_mesh(r)[1] is None: print("MESH SKIPPED", name, "- it needs", base, "first", flush=True); return
+        start(name, "make_friction_mesh.py", "--run", r["run_id"], "--skin", level)
     with ThreadPoolExecutor(args.mesh_jobs or args.jobs) as pool: list(pool.map(make, need.items())); list(pool.map(make_friction, skin.items()))
 
 
-def same_run(row, text):
-    """A finished run with exactly the same settings and mesh. SU2 has no random part, so its result is copied instead of repeated. Repeats are always flown."""
+def same_run(row, text, mesh_sha):
+    """A finished run with exactly the same settings and the same mesh contents. SU2 has no random part, so its result is copied instead of repeated. Repeats are always flown."""
     if row["note"].startswith("repeat"): return None
     want = hashlib.sha256(text.encode()).hexdigest()
     for f in sorted((ROOT / "results/runs").glob("*/summary.json")):
         s = json.loads(f.read_text(encoding="utf-8")); cfg = f.parent / "run.cfg"
-        if s["status"] == "CONVERGED" and s["run_id"] != row["run_id"] and not s["input_row"]["note"].startswith("repeat") and cfg.exists() and hashlib.sha256(cfg.read_text(encoding="utf-8").encode()).hexdigest() == want: return f.parent
+        if s["status"] == "CONVERGED" and s.get("mesh_sha256") == mesh_sha and s["run_id"] != row["run_id"] and not s["input_row"]["note"].startswith("repeat") and cfg.exists() and hashlib.sha256(cfg.read_text(encoding="utf-8").encode()).hexdigest() == want: return f.parent
     return None
 
 
@@ -160,15 +165,20 @@ def run(row, args):
     if row["mesh"] == "tutorial":
         ok = (ROOT / "results/benchmark/onera_m6_tutorial/history.csv").exists(); print("SU2's own example is done in Stage 0 (results/benchmark):", "finished" if ok else "NOT DONE"); return ok
     mesh = ROOT / "meshes" / (mesh_name(row) + ".su2")
-    if not args.dry_run and not mesh.exists(): print("SKIPPED (its mesh failed the checks):", row["run_id"]); return False
+    if not args.dry_run:
+        name, made = wanted_mesh(row)
+        if made is None or not identity.current(name, made): print("SKIPPED (no mesh that passed its checks with today's settings):", row["run_id"]); return False
+    mesh_sha = sha(mesh) if mesh.exists() else None
     text, values, air = settings(row, os.path.relpath(mesh, out).replace("\\", "/"), args.iter)
-    if done.exists() and not args.iter and json.loads(done.read_text(encoding="utf-8"))["status"] == "CONVERGED" and (out / "run.cfg").exists() and (out / "run.cfg").read_text(encoding="utf-8") == text:      # finished with exactly these settings. An older wing choice or older limits are never reused
+    old = json.loads(done.read_text(encoding="utf-8")) if done.exists() else {}
+    if old and not args.iter and old["status"] == "CONVERGED" and mesh_sha and old.get("mesh_sha256") == mesh_sha and (out / "run.cfg").exists() and (out / "run.cfg").read_text(encoding="utf-8") == text:      # finished with exactly these settings on exactly this mesh. An older wing choice, older limits or an older mesh are never reused
         print("already finished:", row["run_id"]); return True
     if args.dry_run: print("would run", row["run_id"]); return True
-    if not args.iter and (twin := same_run(row, text)):
+    if not args.iter and (twin := same_run(row, text, mesh_sha)):
         if out.exists(): shutil.rmtree(out)
         shutil.copytree(twin, out); s = json.loads((out / "summary.json").read_text(encoding="utf-8")); s.update(run_id=row["run_id"], input_row=row, copied_from=twin.name)
         (out / "summary.json").write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8"); print("copied", row["run_id"], "from", twin.name, flush=True); return True
+    if out.exists(): shutil.rmtree(out)                                      # leftovers of a stopped or outdated run may never be mistaken for this one's
     out.mkdir(parents=True, exist_ok=True); (out / "run.cfg").write_text(text, encoding="utf-8")
     start = time.time(); began = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     with open(out / "run.log", "w") as log:
@@ -181,6 +191,7 @@ def run(row, args):
 
 
 def summarise(out, row, code, seconds, memory, mesh, args, more=None):
+    import su2_output; su2_output.save_triangles(mesh, out)                  # the run keeps its own skin triangles, so its pressures can be read on any computer
     log = (out / "run.log").read_text(errors="replace"); hist = out / "history.csv"; last = {}
     if hist.exists():
         rows = list(csv.reader(open(hist))); names = [n.strip().strip('"') for n in rows[0]]
@@ -215,12 +226,12 @@ def extra_records(out, row, last, steps, names, mesh, args, more):
         if q in names and tail:
             v = [float(r[names.index(q)]) for r in tail]; m = sum(v) / len(v)
             spread[q] = dict(steps=len(v), mean=m, min=min(v), max=max(v), standard_deviation=math.sqrt(sum((x - m) ** 2 for x in v) / len(v)))
-    m = json.loads((ROOT / "meshes" / (mesh.stem + ".json")).read_text(encoding="utf-8")) if (ROOT / "meshes" / (mesh.stem + ".json")).exists() else {}
+    m = identity.report(mesh.stem)
     files = {f.name: f.stat().st_size for f in sorted(out.iterdir()) if f.is_file()}
     try: numpy_version = md.version("numpy")
     except md.PackageNotFoundError: numpy_version = None
     return dict(more, final_step_values=last, last_steps_spread=spread,
-                mesh_cells=m.get("cells"), mesh_points=m.get("points"), mesh_level=row["mesh"], jobs_at_once=args.jobs, machine=machine(), project=project_version(),
+                mesh_report=m, mesh_cells=m.get("cells"), mesh_points=m.get("points"), mesh_level=row["mesh"], jobs_at_once=args.jobs, machine=machine(), project=project_version(),
                 versions=dict(su2=(re.search(r"Release (\d+\.\d+\.\d+)", (out / "run.log").read_text(errors="replace")) or [None, None])[1], python=platform.python_version(),
                               numpy=numpy_version), files_bytes=files)
 
@@ -229,7 +240,7 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("ids", nargs="*"); a.add_argument("--stage"); a.add_argument("--threads", type=int, default=8)
     a.add_argument("--jobs", type=int, default=1); a.add_argument("--mesh-jobs", type=int); a.add_argument("--mesh-level", help="only rows with this mesh, e.g. coarse")
     a.add_argument("--computer", choices=("PC", "AWS")); a.add_argument("--dry-run", action="store_true"); a.add_argument("--iter", type=int); args = a.parse_args()
-    table = [r for f in ("experiment_matrix", "pilot_runs", "swap_runs") if (ROOT / f"runs/planned/{f}.csv").exists() for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8"))]
+    table = run_list.rows()
     pick = [r for r in table if r["run_id"] in args.ids or (args.stage and (r["first_needed"] == args.stage or r["stage"] == args.stage))]
     missing = set(args.ids) - {r["run_id"] for r in pick}
     if missing: sys.exit(f"not in the run list: {sorted(missing)}")

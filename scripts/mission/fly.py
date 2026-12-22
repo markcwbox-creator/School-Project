@@ -17,7 +17,7 @@ import RCAIDE
 from RCAIDE.Library.Methods.Powertrain.Propulsors.Turbofan.Turbofan_Surrogate import Turbofan_Surrogate
 from RCAIDE.Library.Components.Powertrain import Converters as C
 from scipy.interpolate import RegularGridInterpolator
-from su2_table_aerodynamics import SU2TableAerodynamics, read_table
+from su2_table_aerodynamics import SU2TableAerodynamics
 from isa import isa
 
 ap = argparse.ArgumentParser(); ap.add_argument("study"); ap.add_argument("out"); ap.add_argument("--sensitivity", action="store_true"); ap.add_argument("--aero", default="results/aero")
@@ -35,12 +35,37 @@ def engine_deck(scale, fuel):
     return Turbofan_Surrogate().build(dataframe=deck)
 
 
+def read_tested(path):
+    """{Mach: (angles, CL, CD)}. Speeds may have been tested over different angles, for example where one more angle was added."""
+    t = pd.read_csv(path); return {float(m): tuple(g.sort_values("alpha_deg")[k].values.astype(float) for k in ("alpha_deg", "CL", "CD")) for m, g in t.groupby("mach")}
+
+
+def continued(x, a, v):
+    """Straight lines between the tested angles. Outside them the edge line goes on, only so that RCAIDE's search does not break: tested() refuses any final answer there."""
+    y = np.interp(x, a, v); lo, hi = x < a[0], x > a[-1]; y[lo] = v[0] + (x[lo] - a[0]) * (v[1] - v[0]) / (a[1] - a[0]); y[hi] = v[-1] + (x[hi] - a[-1]) * (v[-1] - v[-2]) / (a[-1] - a[-2]); return y
+
+
+def tested(data, mach, alpha):
+    """For every point of a flight: is the speed inside the tested speeds, and the angle inside the tested angles at the tested speeds on both sides of it?"""
+    M_ = np.array(sorted(data)); speed = (mach >= M_[0] - 1e-6) & (mach <= M_[-1] + 1e-6); angle = np.ones(len(mach), bool)
+    for i, (m, x) in enumerate(zip(mach, alpha)):
+        beside = [k for k in M_ if abs(k - m) < 1e-6] or [M_[M_ < m].max(initial=M_[0]), M_[M_ > m].min(initial=M_[-1])]; angle[i] = all(data[k][0][0] - 1e-6 <= x <= data[k][0][-1] + 1e-6 for k in beside)
+    return speed, angle
+
+
+def cannot_hold(table, top):
+    """The tested speeds that a flight up to Mach top needs, but at which this aircraft cannot fly level and balanced (aero_tables.py). Includes the next tested speed above top, because the table is read between the two."""
+    f = Path(table); s = pd.read_csv(f.with_name(f.stem + "_speeds.csv")).sort_values("mach"); slow = min(p["mach"] for p in M["climb"] + M["descent"]); above = s.mach[s.mach >= top - 1e-6]
+    if above.empty or not (s.mach <= slow + 1e-6).any(): raise SystemExit(f"{f.name}: no tested speed at or beyond Mach {top if above.empty else slow}")
+    need = s[(s.mach >= s.mach[s.mach <= slow + 1e-6].max() - 1e-6) & (s.mach <= above.min() + 1e-6)]; return [f"Mach {r.mach:g}: {r.status}" for r in need.itertuples() if r.status != "OK"]
+
+
 class Table(SU2TableAerodynamics):
     """The project's SU2 table, with lift and drag multipliers for the uncertainty study.
     While RCAIDE is still searching, its guesses may step outside the tested angles, and the edge is continued in a straight line so the
-    search does not break. A FINAL answer outside the tested range is never accepted: fly() marks it OUTSIDE_TESTED_ANGLES."""
+    search does not break. A FINAL answer outside the tested range is never accepted: fly() marks it OUTSIDE_TESTED_ANGLES or OUTSIDE_TESTED_SPEEDS."""
     def initialize(self, vehicle, **unused):
-        machs, self.alphas, CL, CD = read_table(self.table_file); o = dict(method="linear", bounds_error=False, fill_value=None)
+        data = read_tested(self.table_file); machs = sorted(data); self.alphas = np.unique(np.concatenate([data[m][0] for m in machs])); CL, CD = (np.array([continued(self.alphas, data[m][0], data[m][k]) for m in machs]) for k in (1, 2)); o = dict(method="linear", bounds_error=False, fill_value=None)
         self.lift_lookup, self.drag_lookup = RegularGridInterpolator((machs, self.alphas), CL, **o), RegularGridInterpolator((machs, self.alphas), CD, **o)
     def evaluate(self, segment, vehicle):
         super().evaluate(segment, vehicle); k = segment.state.conditions.aerodynamics.coefficients
@@ -88,6 +113,7 @@ LAST = {}                                                # cruise length that wo
 
 def fly(table, mass, deck, top, lift=1.0, drag=1.0, save=None):
     """One flight with a given cruise Mach. The cruise length is adjusted until the whole flight is 800 miles."""
+    if stuck := cannot_hold(table, top): return dict(flag="SPEED_NOT_FLYABLE", top_mach=top, not_flyable="; ".join(stuck))      # never read between speeds on both sides of a gap
     an = analyses(vehicle(mass, deck), table, lift, drag); up, down, height = schedule(top); goal = M["distance_statute_miles"]["value"] * MILE; cruise = LAST.get((str(table), top), 0.6 * goal)
     Seg = RCAIDE.Framework.Mission.Segments
     for _ in range(4):
@@ -122,8 +148,8 @@ def fly(table, mass, deck, top, lift=1.0, drag=1.0, save=None):
     P["flight_path_deg"] = np.degrees(np.arcsin(np.clip(P.climb_rate_m_s / P.speed_m_s, -1, 1))); P["full_thrust_N"] = np.where(P.throttle > 0, P.thrust_N / P.throttle.where(P.throttle > 0, 1), np.nan)
     P["fuel_per_thrust_kg_N_s"] = P.fuel_kg_s / P.thrust_N.where(P.thrust_N > 0); P["metres_per_kg_fuel"] = P.speed_m_s / P.fuel_kg_s.where(P.fuel_kg_s > 0)
     P["lift_factor"], P["drag_factor"] = lift, drag
-    angles = pd.read_csv(table).alpha_deg; low, high = angles.min(), angles.max()
-    flag = ("NOT_SOLVED" if not P.solved.all() or not np.isfinite(P[["CL", "CD", "thrust_N"]].values).all() else "OUTSIDE_TESTED_ANGLES" if P.alpha_deg.min() < low - 1e-6 or P.alpha_deg.max() > high + 1e-6
+    speed_ok, angle_ok = tested(read_tested(table), P.mach.values, P.alpha_deg.values)
+    flag = ("NOT_SOLVED" if not P.solved.all() or not np.isfinite(P[["CL", "CD", "thrust_N"]].values).all() else "OUTSIDE_TESTED_SPEEDS" if not speed_ok.all() else "OUTSIDE_TESTED_ANGLES" if not angle_ok.all()
             else "OVER_FUEL_CAPACITY" if P.mass_kg.iloc[0] - P.mass_kg.iloc[-1] > M["fuel_capacity_kg"]["value"]
             else "SPEED_LIMITED" if P.throttle.max() > 1.0 + 1e-6
             else "BELOW_ENGINE_TABLE" if (P.throttle < P.min_throttle - 1e-6).any() else "ENERGY_ERROR" if abs(energy_error) > 0.02 else "OK")
@@ -143,18 +169,19 @@ def fly(table, mass, deck, top, lift=1.0, drag=1.0, save=None):
 
 
 def best_flight(table, mass, deck, lift=1.0, drag=1.0, save=None):
-    """Tries Mach 1.40 first, then slower, and keeps the fastest flight the engine can hold without an afterburner."""
-    tried = []
+    """Tries Mach 1.40 first, then slower, and keeps the fastest flight the aircraft can hold: enough thrust without an afterburner, level and balanced at every speed on the way."""
+    tried, first = [], {}
     for top in M["cruise_speeds_to_try"]:
         try: r = fly(table, mass, deck, top, lift, drag, save)
         except Exception as x:
             r = dict(flag=f"CRASHED {type(x).__name__}", top_mach=top)
             if save: (OUT / f"{save}_error.txt").write_text(traceback.format_exc())
-        tried.append(f"M{top}: {r['flag']}" + (f" (needs {r['thrust_short_pct']}% more thrust, first at {r['first_short_leg']}, Mach {r['first_short_mach']}, {r['first_short_altitude_m']} m)" if "thrust_short_pct" in r else ""))
+        tried.append(f"M{top}: {r['flag']}" + (f" (needs {r['thrust_short_pct']}% more thrust, first at {r['first_short_leg']}, Mach {r['first_short_mach']}, {r['first_short_altitude_m']} m)" if "thrust_short_pct" in r else f" ({r['not_flyable']})" if "not_flyable" in r else ""))
+        if len(tried) == 1 and "not_flyable" in r: first = {f"at_M{top}_not_flyable": r["not_flyable"]}
         if len(tried) == 1 and "thrust_short_pct" in r: first = {f"at_M{top}_{k}": r[k] for k in r if k.startswith(("thrust_short", "first_short", "share_of"))}
-        if r["flag"] != "SPEED_LIMITED": break                 # only a lack of thrust may lead to a slower try; any other problem is reported as it is
+        if r["flag"] not in ("SPEED_LIMITED", "SPEED_NOT_FLYABLE"): break      # only a lack of thrust, or a speed the aircraft cannot hold level and balanced, may lead to a slower try; any other problem is reported as it is
     r["speed_limited"] = len(tried) > 1; r["tried"] = "; ".join(tried)
-    if r["speed_limited"]: r.update(first, cannot_reach=f"CANNOT REACH Mach {M['cruise_speeds_to_try'][0]}: fastest cruise flown Mach {r['top_mach']}")
+    if r["speed_limited"]: r.update(first, cannot_reach=f"CANNOT REACH Mach {M['cruise_speeds_to_try'][0]}: " + (f"fastest cruise flown Mach {r['top_mach']}" if r["flag"] == "OK" else f"no normal flight at any speed tried, down to Mach {r['top_mach']}"))
     return r
 
 

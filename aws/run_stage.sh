@@ -18,7 +18,7 @@ case "$S" in
   5) [ -f config/winning_wing.json ] || { echo "Copy config/wing_shape.json, config/mounting_point.json and config/winning_wing.json from the PC first. Stage 5 flies the wing that Stage 3 chose."; exit 1; }; high 5;;
   *) echo "Stage $S runs on the PC: sh pc/run_stage.sh $S"; exit 1;;
 esac
-echo "Now pack the results, copy them to the PC, and stop the machine:   tar -czf from_aws.tgz results meshes/*.json"
+echo "Now pack the results, copy them to the PC, and stop the machine:   sh aws/box.sh python scripts/pack_results.py"
 # STOP_WHEN_DONE=1 packs the results and shuts the machine down by itself, so it does not cost money while nobody is watching.
 # A stopped machine still keeps (and charges for) its disk until it is terminated in the AWS console.
-if [ "${STOP_WHEN_DONE:-0}" = 1 ]; then tar -czf from_aws.tgz results meshes/*.json && sudo shutdown -h +2; fi
+if [ "${STOP_WHEN_DONE:-0}" = 1 ]; then box python scripts/pack_results.py && sudo shutdown -h +2; fi

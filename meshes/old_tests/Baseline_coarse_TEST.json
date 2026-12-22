@@ -1,0 +1,101 @@
+{
+  "mesh": "Baseline_coarse_TEST",
+  "made_from": null,
+  "gmsh_version": "4.15.2",
+  "build_minutes": 44.9,
+  "wing_outline_lines": 323,
+  "wing_outline_m": 126.98,
+  "edge_rule_mm": 6.294,
+  "mean_chord_m": 6.42,
+  "semispan_m": 4.496,
+  "farfield_m": 642.0,
+  "knife_edges_m": 0,
+  "knife_edge_cell_mm": null,
+  "aircraft_skin_m2": 216.48598,
+  "size_factor": 1.4,
+  "cells": 3739942,
+  "target_cells": 1300000,
+  "off_target_pct": 187.688,
+  "skin_triangles": 720788,
+  "skin_area_m2": 229.53751,
+  "area_error_pct": -0.072,
+  "volume_m3": 32.339214,
+  "volume_error_pct": -0.136,
+  "worst_cell_quality": 0.0004,
+  "inverted_cells": 0,
+  "poor_cells_pct": 0.0176,
+  "faces": {
+    "BODY": 589,
+    "FARFIELD": 1,
+    "DUCT": 39,
+    "BYPASS_EXHAUST": 2,
+    "FAN_FACE": 1,
+    "ENGINE_EXHAUST": 1
+  },
+  "points": 815332,
+  "python_version": "3.13.13",
+  "inputs": {
+    "run_id": "2B_Baseline_M1.40_A+2_coarse",
+    "aircraft": "Baseline",
+    "mesh": "coarse",
+    "sweep_deg": "",
+    "aspect_ratio": "",
+    "pivot_pct": "",
+    "wing": "",
+    "note": ""
+  },
+  "cell_quality_minSICN": {
+    "min": 0.0004,
+    "1st_percentile": 0.5787,
+    "5th_percentile": 0.6814,
+    "median": 0.8689,
+    "mean": 0.8513,
+    "share_below_0.2_pct": 0.0535,
+    "share_below_0.3_pct": 0.085
+  },
+  "skin_edge_length_mm": {
+    "min": 0.067,
+    "5th_percentile": 5.7,
+    "median": 8.517,
+    "95th_percentile": 67.987,
+    "max": 216.385
+  },
+  "triangles_per_boundary": {
+    "BODY": 696643,
+    "FARFIELD": 1784,
+    "DUCT": 23788,
+    "BYPASS_EXHAUST": 118,
+    "FAN_FACE": 122,
+    "ENGINE_EXHAUST": 117
+  },
+  "reference_volume_m3": 32.38322,
+  "cad_skin_area_m2": 229.70327,
+  "gmsh_options": {
+    "Mesh.MeshSizeExtendFromBoundary": 1,
+    "Mesh.MeshSizeFromPoints": 0,
+    "Mesh.MeshSizeFromCurvature": 17.857142857142858,
+    "Mesh.MeshSizeMin": 0.006294400000000001,
+    "Mesh.MeshSizeMax": 179.76,
+    "Mesh.Algorithm": 6,
+    "Mesh.Algorithm3D": 1,
+    "Mesh.Optimize": 1,
+    "General.NumThreads": 1
+  },
+  "size_fields": {
+    "surface_m": 0.08,
+    "growth_per_m": 0.095,
+    "edge_growth_per_m": 0.18,
+    "curvature_cells_per_circle": 25,
+    "smallest_m": 0.008
+  },
+  "sideways_skin_imbalance_pct": 0.0,
+  "cell_count_note": "Reported, not judged: the size rules define the mesh family (AIAA CFD Drag Prediction Workshop, 2008, items 2e and 2h)",
+  "checks": {
+    "skin area within 0.5%": "PASS",
+    "volume within 0.5%": "PASS",
+    "no inverted cells": "PASS",
+    "under 0.1% poor cells": "PASS",
+    "skin faces left and right equally (0.1%)": "PASS"
+  },
+  "su2_sha256": "515490595c6e421aa150adeed547ba80007627be528713595b495da421af1830"
+}

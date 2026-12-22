@@ -10,7 +10,7 @@ import csv, json, math, re, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import mesh_error, overlap, su2_output
+import finished, identity, mesh_error, overlap, su2_output
 
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "results/validation/onera_m6"
 MACH, SPAN, ROOT_CHORD, TAPER, SWEEP = 0.8395, 1.1963, 0.8059, 0.562, math.tan(math.radians(30))
@@ -60,7 +60,7 @@ if __name__ == "__main__":
         lines.append([f"{level}: mean Cp error away from shock", round(mean, 4), "information", ""])
         lines.append([f"{level}: mean Cp error, every point", round(all_, 4), "information", ""])
         lines += [[f"{level}: station {k} mean Cp error away from shock", round(float(np.mean([abs(r[6]) for r in rows if r[0] == k and r[7] == "counted"])), 4), "information", ""] for k in range(1, 8)]
-    cell = lambda l: json.loads((ROOT / "meshes" / runs[l]["mesh"].replace(".su2", ".json")).read_text())["cells"]
+    cell = lambda l: identity.mesh_facts(runs[l])["cells"]
     for family, used in ((levels, "medium"), (friction, "rans")):
         if used not in family: lines.append([f"{used}: pressure overlap with the tunnel", "run not finished", "", "FAIL"]); continue
         U = overlap.per_point({l: cps[l] for l in family}, {l: cell(l) for l in family})
@@ -72,5 +72,6 @@ if __name__ == "__main__":
             share, info = mesh_error.lines(q, [runs[l][q] for l in family], family, [cell(l) for l in family], used, 1.0)
             lines += info[:-1] + [[f"{q} {used}-mesh error (95%), used as the uncertainty", f"{100 * share:.2f}%", "information", ""]]
     with open(OUT / "summary.csv", "w", newline="", encoding="utf-8") as fh: c = csv.writer(fh); c.writerow(["check", "value", "limit", "result"]); c.writerows(lines)
+    identity.record_inputs(OUT / "summary.csv", finished.summaries())
     for l in lines:
         if "station" not in l[0]: print(*l, sep=" | ")

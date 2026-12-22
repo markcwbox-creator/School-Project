@@ -1,10 +1,10 @@
 """Every planned run must get a mesh, and every friction mesh must have the Euler mesh it grows from. Lists them for a made-up wing choice, without building anything."""
 import csv, json, sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import make_mesh, run_case
-ROOT = run_case.ROOT; import wing_design; FAKE = {"winning_wing.json": dict(aspect_ratio="8", pivot_pct="75", wing="T.SC.F.2"), "mounting_point.json": dict(pivot_pct="75"), "wing_shape.json": dict(wing="T.SC.F.2")}; wing_design.load = lambda n: FAKE[n]; wing_design.ready = lambda r: True
-asked = []; run_case.subprocess.run = lambda cmd, **k: asked.append(cmd) or type("done", (), {"returncode": 0}); real = Path.exists; built = set()
-Path.exists = lambda f: f.name[:-4] in built if f.suffix == ".su2" and f.parent.name == "meshes" else True if f.name == "winning_wing.json" else real(f)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import identity, make_mesh, run_case
+ROOT = run_case.ROOT; import wing_design; FAKE = {"winning_wing.json": dict(aspect_ratio="8", pivot_pct="75", wing="T.SC.F.2"), "mounting_point.json": dict(pivot_pct="75"), "wing_shape.json": dict(wing="T.SC.F.2", steps={"1": "T.SC.W.0", "2": "T.SC.W.0", "3": "T.SC.F.0", "4": "T.SC.F.2"})}; wing_design.load = lambda n: FAKE[n]; wing_design.ready = lambda r: True
+asked = []; run_case.subprocess.run = lambda cmd, **k: asked.append(cmd) or type("done", (), {"returncode": 0}); built = set()
+identity.current = lambda name, made: name in built and made is not None; identity.set_aside = lambda name: None; identity.report = lambda name: {"su2_sha256": name}          # pretend: a mesh is there once it was asked for
 class A: dry_run, mesh_jobs, jobs = False, 1, 1
 real_open = open; run_case.open = lambda f, *a, **k: real_open("nul" if run_case.WIN else "/dev/null", "w") if str(f).endswith(".log") else real_open(f, *a, **k); bad = 0
 for stage in "1 2 2B 3A1 3A2 3A3 3A4 3P 3 3T 4 5".split():                # in the order of the procedure

@@ -36,7 +36,7 @@ Each program hands a file to the next. No number is copied by hand.
 4. **C1:** NASA's standard for models and simulations calls a comparison favorable only if the uncertainty ranges overlap, "at a minimum" (National Aeronautics and Space Administration, 2024, Appendix E.3.4). Decided by the student on 21 December (decision D9).
 5. **C2:** using the mesh error from one condition as a fraction at other conditions is an assumption, and is reported.
 6. **C3:** the F-8 report says "no formal analysis of the accuracy or precision" was made (Kennelly et al., 1999, p. 11). Using 0 makes the F-8 checks harder to pass, never easier.
-7. **Why a large mesh error cannot hide a problem:** it makes a comparison easier to pass, but the same mesh error goes into Stage 7 and widens the final fuel interval. A sloppy simulation ends as "no clear difference", not as a false answer.
+7. **Why a large mesh error cannot hide a problem:** it makes a comparison easier to pass, but the C608 mesh errors of both resolutions go into Stage 7 and widen the final fuel interval. A sloppy simulation ends as "no clear difference", not as a false answer.
 8. **Meaning of the mesh error (E1 to E5):** the exact answer should be inside result ± uncertainty in 95% of cases (Eça & Hoekstra, 2014).
 
 ## Stage 1 and Stage 2
@@ -51,10 +51,11 @@ Each program hands a file to the next. No number is copied by hand.
 2. **Why the gap is the most important rule:** the study compares the two aircraft.
 3. **Why comparing with a slower model is allowed:** NASA's simulation standard says the thing a model is compared with "can be the results obtained from a higher-fidelity" model (National Aeronautics and Space Administration, 2024, Appendix E.3.4).
 4. **What the low resolution is compared with.** No wind-tunnel drag of the C608 is used, so there are two links: the high resolution is compared with reality in Stages 1 and 2 (ONERA M6, F-8); the low resolution is compared with the high resolution on the C608 itself in Stage 2B.
-5. **Limit of this method:** it shows that the two resolutions agree on the C608. It does not prove that either one matches a real C608. The high resolution's own mesh error is measured at Mach 1.40 only, and used as a fraction elsewhere.
-6. **Failure at Mach 0.90 or 1.40:** the low resolution has failed for the whole study, because every wing is chosen at these speeds. **Lift fails but drag at the same lift passes:** fuel is hardly affected.
-7. **Never mixing resolutions at one speed:** otherwise a difference between the aircraft could be a difference between the methods.
-8. **Time check:** Mach 0.40 is removed first because no fuel result uses it.
+5. **Why the 6 mesh-test runs of the high resolution are not judged:** they are on other meshes than the study uses. They measure the high resolution's mesh error, which is then used to judge the other runs.
+6. **Limit of this method:** it shows that the two resolutions agree on the C608. It does not prove that either one matches a real C608. The high resolution's own mesh error is measured at Mach 1.40 only, and used as a fraction elsewhere.
+7. **Failure at Mach 0.90 or 1.40:** the low resolution has failed for the whole study, because every wing is chosen at these speeds. **Lift fails but drag at the same lift passes:** fuel is hardly affected.
+8. **Never mixing resolutions at one speed:** otherwise a difference between the aircraft could be a difference between the methods.
+9. **Time check:** Mach 0.40 is removed first because no fuel result uses it.
 
 ## Stage 3
 
@@ -87,7 +88,8 @@ Each program hands a file to the next. No number is copied by hand.
 ## Stage 6
 
 1. **No afterburner, and the engine is never made larger to rescue a flight** (decision D8).
-2. The intake loss comes from NASA's wind-tunnel measurement of the real C608 intake (Castner et al., 2018). The standard military formula is used only to check the engine model against NASA's and MIT's engines, which were not behind this intake.
+2. **Why the tables are never read across a speed the aircraft cannot hold:** the value between two speeds is a straight line between them. If the aircraft cannot fly level at a speed in between, that line describes a flight that is not possible.
+3. The intake loss comes from NASA's wind-tunnel measurement of the real C608 intake (Castner et al., 2018). The standard military formula is used only to check the engine model against NASA's and MIT's engines, which were not behind this intake.
 
 ## Stage 7
 
@@ -95,6 +97,12 @@ Each program hands a file to the next. No number is copied by hand.
 2. **Its limit:** it assumes the answer changes in a straight line with each error (Taylor & Kuyatt, 1994, section 5.4). The rise-and-fall list checks this; a change of cruise speed breaks the assumption.
 3. **Fuel flow 1.8%:** this study's engine table against MIT's published table (Stage 0). **Weight 4%:** NASA's weight method was within 4% of a real Boeing 737-200 (Horvath & Wells, 2018).
 4. The share of each input is its sensitivity coefficient × standard deviation (Eq. A-3); the coverage factor 2 gives about 95% (section 6.5).
+
+## Why every file carries a fingerprint
+
+1. A file name does not show what is in a file. A mesh, result or check made before a change can keep its old name and be used by mistake, and nothing would look wrong.
+2. So every mesh, run and check stores the SHA-256 of what it was made from. The scripts compare the contents, and an outdated file is refused.
+3. A missing or unusable run is reported as missing. It is never treated as an aircraft that cannot fly, and never filled in from its neighbours.
 
 ## Data recorded
 

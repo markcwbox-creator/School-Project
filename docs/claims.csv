@@ -1,11 +1,11 @@
 document,anchor,source,key,format,scale
-docs/15_Preliminary_Tests.md,| Coarse |,meshes/ONERA_coarse.json,cells,",",1
+docs/15_Preliminary_Tests.md,| Coarse |,meshes/old_tests/ONERA_coarse.json,cells,",",1
 docs/15_Preliminary_Tests.md,| Coarse |,results_pc/runs/1_ONERA_M0.84_A+3.06_coarse/summary.json,CL,.4f,1
 docs/15_Preliminary_Tests.md,| Coarse |,results_pc/runs/1_ONERA_M0.84_A+3.06_coarse/summary.json,CD,.5f,1
-docs/15_Preliminary_Tests.md,| Medium |,meshes/ONERA_medium.json,cells,",",1
+docs/15_Preliminary_Tests.md,| Medium |,meshes/old_tests/ONERA_medium.json,cells,",",1
 docs/15_Preliminary_Tests.md,| Medium |,results_pc/runs/1_ONERA_M0.84_A+3.06_medium/summary.json,CL,.4f,1
 docs/15_Preliminary_Tests.md,| Medium |,results_pc/runs/1_ONERA_M0.84_A+3.06_medium/summary.json,CD,.5f,1
-docs/15_Preliminary_Tests.md,| Fine |,meshes/ONERA_fine.json,cells,",",1
+docs/15_Preliminary_Tests.md,| Fine |,meshes/old_tests/ONERA_fine.json,cells,",",1
 docs/15_Preliminary_Tests.md,| Fine |,results_pc/runs/1_ONERA_M0.84_A+3.06_fine/summary.json,CL,.4f,1
 docs/15_Preliminary_Tests.md,| Fine |,results_pc/runs/1_ONERA_M0.84_A+3.06_fine/summary.json,CD,.5f,1
 docs/15_Preliminary_Tests.md,| Original | 0° |,results_pc/runs/P_Baseline_M1.40_A+0_coarse/summary.json,CL,.4f,1
@@ -16,13 +16,13 @@ docs/15_Preliminary_Tests.md,| Oblique | 0° |,results_pc/runs/P_Oblique_AR8_P50
 docs/15_Preliminary_Tests.md,| Oblique | 0° |,results_pc/runs/P_Oblique_AR8_P50_S60_M1.40_A+0_coarse/summary.json,CD,.5f,1
 docs/15_Preliminary_Tests.md,| Oblique | +2° |,results_pc/runs/P_Oblique_AR8_P50_S60_M1.40_A+2_coarse/summary.json,CL,.4f,1
 docs/15_Preliminary_Tests.md,| Oblique | +2° |,results_pc/runs/P_Oblique_AR8_P50_S60_M1.40_A+2_coarse/summary.json,CD,.5f,1
-docs/13_Before_You_Start.md,| ONERA coarse / medium / fine |,meshes/ONERA_coarse.json,cells,.2f,1e-6
-docs/13_Before_You_Start.md,| ONERA coarse / medium / fine |,meshes/ONERA_medium.json,cells,.2f,1e-6
-docs/13_Before_You_Start.md,| ONERA coarse / medium / fine |,meshes/ONERA_fine.json,cells,.2f,1e-6
+docs/13_Before_You_Start.md,| ONERA coarse / medium / fine |,meshes/old_tests/ONERA_coarse.json,cells,.2f,1e-6
+docs/13_Before_You_Start.md,| ONERA coarse / medium / fine |,meshes/old_tests/ONERA_medium.json,cells,.2f,1e-6
+docs/13_Before_You_Start.md,| ONERA coarse / medium / fine |,meshes/old_tests/ONERA_fine.json,cells,.2f,1e-6
 docs/13_Before_You_Start.md,| ONERA coarse / medium / fine |,results_pc/runs/1_ONERA_M0.84_A+3.06_coarse/summary.json,peak_memory_GB,.1f,1
 docs/13_Before_You_Start.md,| ONERA coarse / medium / fine |,results_pc/runs/1_ONERA_M0.84_A+3.06_medium/summary.json,peak_memory_GB,.1f,1
 docs/13_Before_You_Start.md,| ONERA coarse / medium / fine |,results_pc/runs/1_ONERA_M0.84_A+3.06_fine/summary.json,peak_memory_GB,.1f,1
-docs/13_Before_You_Start.md,| F-8 coarse |,meshes/F8_S60_coarse.json,cells,.2f,1e-6
+docs/13_Before_You_Start.md,| F-8 coarse |,meshes/old_tests/F8_S60_coarse.json,cells,.2f,1e-6
 docs/13_Before_You_Start.md,| F-8 coarse |,results_pc/runs/2_F8_S60_M1.40_A+1.99_coarse/summary.json,peak_memory_GB,.1f,1
-docs/13_Before_You_Start.md,| C608 oblique coarse |,meshes/Oblique_S60_AR8_P50_coarse.json,cells,.2f,1e-6
+docs/13_Before_You_Start.md,| C608 oblique coarse |,meshes/old_tests/Oblique_S60_AR8_P50_coarse.json,cells,.2f,1e-6
 docs/13_Before_You_Start.md,| C608 oblique coarse |,results_pc/runs/P_Oblique_AR8_P50_S60_M1.40_A+2_coarse/summary.json,peak_memory_GB,.1f,1

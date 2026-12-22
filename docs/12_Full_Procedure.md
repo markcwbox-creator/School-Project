@@ -61,15 +61,15 @@
    - **Input:** the project folder on each computer.
    - **Output:** two version codes, which must be the same.
    - **Optimizes:** nothing (check against fixed limits).
-11. From here on, start each stage on the PC with `sh pc/run_stage.sh STAGE` and on AWS with `sh aws/run_stage.sh STAGE`. Each computer runs only its own runs from the run list (Full run matrix). To restart a stopped stage, type the same command again: finished runs are skipped and a run stopped halfway starts over. `gate.py` blocks a PC stage until every check before it has passed. To go past a failed check, type `OVERRIDE="reason" sh pc/run_stage.sh STAGE`; the reason is saved in `results/gate_overrides.csv` and reported.
+11. From here on, start each stage on the PC with `sh pc/run_stage.sh STAGE` and on AWS with `sh aws/run_stage.sh STAGE`. Each computer runs only its own runs from the run list (Full run matrix). To restart a stopped stage, type the same command again: finished runs are skipped and a run stopped halfway starts over. `gate.py` blocks a PC stage until every check before it has passed, every check is newer than the runs it judged, and every earlier run still belongs to today's wing, mesh and settings. If a wing, mesh or setting changes, start the stages it touches again: only the outdated meshes and runs are made again. To go past a failed check, type `OVERRIDE="reason" sh pc/run_stage.sh STAGE`; the reason is saved in `results/gate_overrides.csv` and reported.
    - **Software:** `pc/run_stage.sh`, `aws/run_stage.sh`, `gate.py`.
    - **Input:** the stage name; the check files of earlier stages.
    - **Output:** the stage starts or is blocked; `results/gate_overrides.csv` if overridden.
    - **Optimizes:** nothing (check against fixed limits).
-12. Start an AWS stage only after the checks of the stage before it have passed on the PC. After each AWS stage, type `tar -czf from_aws.tgz results meshes/*.json` on AWS, copy the file into the project folder on the PC, type `tar -xzf from_aws.tgz` there, and stop the AWS machine. Then type `sh pc/run_stage.sh check STAGE` on the PC.
-   - **Software:** tar; a file copy.
-   - **Input:** `results` and `meshes/*.json` on AWS.
-   - **Output:** the same files on the PC, through `from_aws.tgz`.
+12. Start an AWS stage only after the checks of the stage before it have passed on the PC. After each AWS stage, type `sh aws/box.sh python scripts/pack_results.py` on AWS, copy the file `from_aws.tgz` into the project folder on the PC, type `tar -xzf from_aws.tgz` there, and stop the AWS machine. Then type `sh pc/run_stage.sh check STAGE` on the PC.
+   - **Software:** `pack_results.py`; tar; a file copy.
+   - **Input:** the runs in `results/runs` that the run list gives to AWS; AWS's setup runs, setup checks and mesh reports.
+   - **Output:** the same runs in `results/runs` on the PC, and AWS's setup runs and mesh reports in `results/aws_setup`, so no PC file is replaced.
    - **Optimizes:** nothing (copying).
 
 ## Stage 0: Install and test the software
@@ -103,7 +103,7 @@
    - **Input:** the output of steps 13 to 16.
    - **Output:** pass or fail of each check.
    - **Optimizes:** nothing (check against fixed limits).
-18. If any check fails, find the cause, log it and repeat Stage 0. Stage 0 does not lock the next stage, so read every line of its output before going on.
+18. If any check fails, find the cause, log it and repeat Stage 0. Stage 0B stays closed until every test of Stage 0 has passed.
    - **Software:** none (done by hand).
    - **Input:** the failed check.
    - **Output:** a line in `docs/14_Change_Log.md`; Stage 0 repeated.
@@ -134,8 +134,8 @@
    - **Input:** the skin of `meshes/<name>.su2` from step 20; run list row; `config/friction_mesh.json`.
    - **Output:** `meshes/<name>.su2`, `<name>.json`, `<name>.log` with boundary layers.
    - **Optimizes:** cell quality of the tetrahedra (Gmsh's Netgen optimizer).
-22. Use a mesh only if the skin area and enclosed volume are within 0.5% of the shape, no cell is inverted, fewer than 0.1% of cells have a Gmsh quality below 0.1, and (whole models) the skin faces left and right equally within 0.1%. Use a boundary-layer mesh only if the layers are missing on 1% of the skin or less, no tetrahedron is inverted, fewer than 0.1% are poor, and no layer is more than 1.25 times as thick as the one below (to 0.01). Each mesh saves `meshes/<name>.su2`, `<name>.json` and `<name>.log`.
-   - **Software:** `make_mesh.py`, `make_friction_mesh.py`.
+22. Use a mesh only if the skin area and enclosed volume are within 0.5% of the shape, no cell is inverted, fewer than 0.1% of cells have a Gmsh quality below 0.1, and (whole models) the skin faces left and right equally within 0.1%. Use a boundary-layer mesh only if the layers are missing on 1% of the skin or less, no tetrahedron is inverted, fewer than 0.1% are poor, and no layer is more than 1.25 times as thick as the one below (to 0.01). Each mesh saves `meshes/<name>.su2`, `<name>.json` and `<name>.log`. `identity.py` gives each mesh a fingerprint (SHA-256) of the shape files, mesh settings, scripts and Gmsh version it was made from, and one of the finished file. A mesh whose fingerprints no longer match is moved to `meshes/outdated` and built again.
+   - **Software:** `make_mesh.py`, `make_friction_mesh.py`, `identity.py`.
    - **Input:** the finished mesh; the shape's own area and volume.
    - **Output:** pass or fail of each check in `meshes/<name>.json`.
    - **Optimizes:** nothing (check against fixed limits).
@@ -296,15 +296,15 @@
    - **Input:** run list; SU2 settings files; meshes (26 AWS rows).
    - **Output:** `results/runs/<run ID>/` for each run (26 on AWS).
    - **Optimizes:** nothing (solves the airflow at fixed conditions).
-43. Copy the AWS results to the PC and type `sh pc/run_stage.sh check 2B`. `mesh_check.py` works out the mesh error of the medium mesh from the coarse, between, medium and fine meshes. `qualify.py` draws a smooth curve through the low-resolution angles, adds friction, and reads the drag at the same lift as each high-resolution run. Results are saved in `results/qualification`.
+43. Copy the AWS results to the PC and type `sh pc/run_stage.sh check 2B`. `mesh_check.py` works out the mesh error of the medium mesh from the coarse, between, medium and fine meshes. `qualify.py` draws a smooth curve through the low-resolution angles, adds friction, and reads the drag at the same lift as each high-resolution run. The 6 extra runs of the high-resolution mesh test are reported as information and not judged, because they measure the mesh error. Results are saved in `results/qualification`.
    - **Software:** `mesh_check.py`, `friction_check.py`, `qualify.py`, `gate.py`.
    - **Input:** the 83 runs; `meshes/*.json`; `config/friction.json`.
    - **Output:** `results/qualification/mesh_error.csv` and `checks.csv`; `results/friction_runs/checks.csv`.
    - **Optimizes:** least-squares fit error, inside `mesh_error.py`.
-44. Multiply the average time of the 57 PC runs by the number of runs in Stages 3 and 4. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs).
-   - **Software:** none (done by hand).
+44. Multiply the average time of the 57 PC runs by the number of runs in Stages 3 and 4. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs). To remove them, type `python scripts/run_list.py remove-mach-0.40 "reason"` or `python scripts/run_list.py remove-aspect-ratios "reason"`; no other runs can be removed.
+   - **Software:** `run_list.py`; the time is worked out by hand.
    - **Input:** `minutes` in the `summary.json` of the 57 PC runs.
-   - **Output:** expected days for Stages 3 and 4; the list of removed runs, if any.
+   - **Output:** expected days for Stages 3 and 4; the removed runs and the reason in `runs/planned/removed_runs.csv`, if any.
    - **Optimizes:** nothing (30-day limit).
 45. Confirm (the low resolution qualifies only if all pass):
    - Four meshes finished for each resolution on both aircraft.
@@ -436,15 +436,15 @@
    - **Input:** the same mesh and settings as the first run.
    - **Output:** `results/runs/<run ID>/` for each run (1 repeat).
    - **Optimizes:** nothing (solves the airflow at fixed conditions).
-66. If an aircraft needs more than +4° for level flight, add one run 2° further.
-   - **Software:** Gmsh (`make_mesh.py`), SU2 (`run_case.py`).
+66. If an aircraft needs more than +4° for level flight (`aero_tables.py` prints a note), add one run 2° further: type `python scripts/run_list.py add-angle RUN_ID "reason"` with the name of the +4° run, then `sh pc/run_stage.sh 4` again.
+   - **Software:** `run_list.py`, Gmsh (`make_mesh.py`), SU2 (`run_case.py`).
    - **Input:** the lift needed for level flight; the +4° run.
    - **Output:** `results/runs/<run ID>/` for each run added.
    - **Optimizes:** nothing (solves the airflow at fixed conditions).
-67. Leave out any run that does not count, and list it in `results/aero/left_out.csv`. Report the Mach 0.40 runs, but do not use them for fuel.
+67. `aero_tables.py` looks up every planned run of this stage. If one was never flown, or was flown with an older wing, mesh or settings, no tables are made: fly it. A run that was flown but does not count is left out and listed in `results/aero/left_out.csv`. A sweep with fewer than 3 usable angles, or whose left-out angle is the one needed for level flight, is marked `INCOMPLETE`: it is never chosen, and it is reported. If that leaves no sweep at a speed (other than Mach 0.40), no tables are made: repair the runs first. Report the Mach 0.40 runs, but do not use them for fuel.
    - **Software:** `aero_tables.py`.
-   - **Input:** `status` in every `summary.json`.
-   - **Output:** `results/aero/left_out.csv`.
+   - **Input:** run list; `summary.json` of every run.
+   - **Output:** `results/aero/left_out.csv`; `INCOMPLETE` marks in `results/aero/sweep_choice.csv`.
    - **Optimizes:** nothing (check against fixed limits).
 
 ## Stage 4B: Balance and control
@@ -484,10 +484,10 @@
    - **Input:** control movement needed at each sweep; `results/control/control_checks.csv`.
    - **Output:** `CANNOT BALANCE` marks in `results/aero/sweep_choice.csv`; failed rules reported.
    - **Optimizes:** nothing (check against fixed limits).
-74. `aero_tables.py` adds pressure drag (SU2), friction drag (formula) and balance drag, draws a curve through the 4 angles, and saves lift and drag tables by Mach number and angle of attack (`results/aero/Baseline.csv`, `Oblique.csv`). It then picks the sweep with the lowest drag at each Mach number, at the lift needed for level flight (`results/aero/sweep_choice.csv`).
+74. `aero_tables.py` adds pressure drag (SU2), friction drag (formula) and balance drag, draws a curve through the 4 angles, and saves lift and drag tables by Mach number and angle of attack (`results/aero/Baseline.csv`, `Oblique.csv`), and for each speed whether the aircraft can fly level and balanced there (`Baseline_speeds.csv`, `Oblique_speeds.csv`). It picks the sweep with the lowest drag at each Mach number, at the lift needed for level flight (`results/aero/sweep_choice.csv`).
    - **Software:** `aero_tables.py`, `friction.py`, `control.py`.
    - **Input:** all Stage 4 runs that count; `meshes/*.json`; `config/friction.json`, `mission.json`, `reference_values.json`.
-   - **Output:** `results/aero/Baseline.csv`, `Oblique.csv`, `all_points.csv`, `sweep_choice.csv`.
+   - **Output:** `results/aero/Baseline.csv`, `Oblique.csv`, `Baseline_speeds.csv`, `Oblique_speeds.csv`, `all_points.csv`, `sweep_choice.csv`.
    - **Optimizes:** least total drag at the lift for level flight, at each Mach number (choice: sweep).
 75. `repeat_check.py` compares the two runs of the original at Mach 1.40 and 0° (step 65) and saves `results/stage4/repeat_check.csv`. Confirm that they agree within 0.1% in lift and in drag; if not, find the cause and fly both again.
    - **Software:** `repeat_check.py`.
@@ -554,11 +554,11 @@
    - **Input:** `results/aero/Baseline.csv`, `Oblique.csv`; `results/engine/engine_table.csv` (built again first); `config/mission.json`, `reference_values.json`.
    - **Output:** `results/mission/missions.csv`; `results/mission/<flight>.csv`.
    - **Optimizes:** nothing (solves lift = weight and thrust = drag plus climbing and speeding up).
-85. If full thrust is not enough at Mach 1.40, mark the aircraft `CANNOT REACH MACH 1.40` and fly it again at 1.35, 1.30 and so on, down to 0.90. Record the fastest cruise it could hold, how much more thrust Mach 1.40 needed, where it first ran short (leg, Mach, altitude), the share of the flight that was short, and the fuel of the slower flight. If only one aircraft reaches Mach 1.40, report that the comparison is not like-for-like.
+85. Never fly through a speed at which the aircraft cannot fly level and balanced, and never read the tables across such a speed (`SPEED_NOT_FLYABLE`). If Mach 1.40 is not possible for that reason, or because full thrust is not enough, mark the aircraft `CANNOT REACH MACH 1.40` and fly it again at 1.35, 1.30 and so on, down to 0.90. Record the fastest cruise it could hold, the speeds it could not hold, how much more thrust Mach 1.40 needed, where it first ran short (leg, Mach, altitude), the share of the flight that was short, and the fuel of the slower flight. If only one aircraft reaches Mach 1.40, report that the comparison is not like-for-like.
    - **Software:** RCAIDE (`fly.py`).
-   - **Input:** the speeds to try in `config/mission.json`; full thrust from the engine table.
+   - **Input:** the speeds to try in `config/mission.json`; full thrust from the engine table; `results/aero/Baseline_speeds.csv`, `Oblique_speeds.csv`.
    - **Output:** speeds tried, thrust shortfall and `CANNOT REACH` mark in `results/mission/missions.csv`.
-   - **Optimizes:** fastest cruise that full thrust can hold, up to Mach 1.40.
+   - **Optimizes:** fastest cruise that the aircraft can hold with full thrust, up to Mach 1.40.
 86. Fly the oblique version again with pivot weights of 0, 125, 375 and 500 kg.
    - **Software:** RCAIDE (`fly.py`).
    - **Input:** the same as step 84, with each pivot weight.
@@ -568,7 +568,7 @@
    - thrust and fuel flow within 2% of the engine model run directly at points along the flight;
    - fuel added up over time within 0.5% of the weight lost;
    - air density and speed within 0.5% of the project's own atmosphere;
-   - every flight is solved, stays inside the tested angles, and its thrust work equals drag work plus energy gained within 2%.
+   - every flight is solved, stays inside the tested speeds and angles, and its thrust work equals drag work plus energy gained within 2%. A flight that the aircraft cannot fly (step 85, or more fuel than it can carry) is a result, not a failed check.
    - **Software:** `check_mission.py`, `engine_table.py`, `isa.py`.
    - **Input:** `results/mission/missions.csv` and the flight files; `config/engine.json`.
    - **Output:** `results/mission/independent_checks.csv`.
@@ -588,9 +588,9 @@
    - **Optimizes:** nothing (starts the steps).
 90. `measured_errors.py` turns the measured errors into one standard deviation each (8 inputs) and saves `config/measured_errors.json` and `results/stage7/error_sources.csv`:
    - shared by both aircraft: engine fuel flow (1.8%: the Stage 0 engine table against MIT's), weight (4%: Horvath & Wells, 2018), F-8 lift error, and F-8 and low-against-high drag error;
-   - separate for each aircraft: its lift error and its drag error (mesh error and low-against-high difference).
-   - **Software:** `measured_errors.py`.
-   - **Input:** `results/qualification/mesh_error.csv` and `checks.csv`; `results/stage5/mesh_error.csv`; `results/validation/f8_owra/checks.csv` (engine and weight errors stay in `config/mission.json`).
+   - separate for each aircraft: its lift error and its drag error. Lift: √[(low-resolution mesh error ÷ 2)² + (high-resolution mesh error ÷ 2)²]. Drag: the same, plus (½ of the difference between the two aircraft's low-against-high drag errors)² under the root. Each mesh error is the largest of the two aircraft; ÷ 2 turns a 95% range into one standard deviation.
+   - **Software:** `measured_errors.py`, `overlap.py`.
+   - **Input:** the high-resolution mesh-test runs of Stage 2B; `results/qualification/mesh_error.csv` and `checks.csv`; `results/stage5/mesh_error.csv`; `results/validation/f8_owra/checks.csv` (engine and weight errors stay in `config/mission.json`).
    - **Output:** `config/measured_errors.json`; `results/stage7/error_sources.csv`.
    - **Optimizes:** nothing (combines measured errors).
 91. `fly.py --sensitivity` flies both aircraft once with every input at its normal value, then moves each input by +1 and by −1 standard deviation with the others normal. A shared input re-flies both aircraft; an own input re-flies only that aircraft. It saves `results/mission/sensitivity.csv` and one file for each flight.
@@ -648,7 +648,7 @@ The scripts save all of the following automatically, as plain text (CSV or JSON)
    - SU2's finishing test values (the change in lift and in drag over the test window);
    - time per step and total time.
 4. **`surface_flow.csv`, one row for every skin point:** point number; x, y, z; density; momentum in x, y and z; energy. From these five values `su2_output.py` works out exactly the pressure, pressure coefficient, Mach number, speed and total pressure at every point.
-5. **`surface_flow.vtk`** (RANS runs only, plain text): the skin's triangles with skin friction and y+ at every skin point.
+5. **`surface_triangles.csv`:** the three points of every skin triangle, so the pressures can be added up on any computer without the mesh file. **`surface_flow.vtk`** (RANS runs only, plain text): the skin's triangles with skin friction and y+ at every skin point.
 6. **`restart_flow.dat`:** the whole flow at every mesh point (SU2's own file). SU2_SOL, part of the official SU2 download, turns it into readable files, so any value anywhere in the air can be found later without flying the run again.
 7. **`summary.json`:**
    - run ID; computer; status (`CONVERGED`, `NOT_CONVERGED`, `CRASHED`, `INTAKE_WRONG`, `NOT_SYMMETRIC`, `TEST_ONLY`); exit code; steps;
@@ -662,7 +662,7 @@ The scripts save all of the following automatically, as plain text (CSV or JSON)
    - the computer: operating system, processor, logical cores, memory, and on AWS the machine type;
    - software versions: SU2, Python, NumPy;
    - the project's Git commit, and any tracked file changed after it;
-   - the mesh file and its SHA-256, its cells, points and level; the settings file's SHA-256;
+   - the mesh file and its SHA-256, its cells, points and level, and a full copy of its mesh report; the settings file's SHA-256;
    - the size of every file the run wrote;
    - the full planned row (aircraft, stage, Mach, angles, sweep, aspect ratio, pivot, wing, mesh, solver, note);
    - C608 runs only: at the engine fan face, the Mach number, mean total pressure, unevenness and the flow through the face;
@@ -682,7 +682,8 @@ The scripts save all of the following automatically, as plain text (CSV or JSON)
    - left-right skin balance;
    - the size rules used: size factor, edge rule, mean chord, semispan, outer distance, wing outline lines and length, sharp edges and their cell size, every Gmsh setting and every size field;
    - for an oblique wing: its wing code, mounting angle, span, wetted area and outline area;
-   - pass or fail of each mesh check.
+   - pass or fail of each mesh check;
+   - `made_from`, the fingerprint of everything the mesh was made from, and `su2_sha256`, the fingerprint of the finished file.
 3. **Boundary-layer meshes** also record the skin they grew from; the number of layers; the planned and the thinnest first layer; the largest growth between layers; the share of points where the layers were squeezed or missing (knife edges); the numbers of prisms, pyramids and tetrahedra; the worst tetrahedron quality and the share of poor ones; and the worst viewing angle.
 4. **`<name>.log`:** everything Gmsh printed.
 
@@ -708,7 +709,7 @@ The scripts save all of the following automatically, as plain text (CSV or JSON)
    - `<case>_details.json`: mass; inertia; centre of gravity; angle of attack and lift for level flight; balance positions; the full equations (A and B); the control gains (K); every motion with and without control (frequency, damping, axis); the random-error cases and their seed; the sideways push;
    - `<case>_bank20.csv` and `<case>_pitch2.csv`: every 0.05 s of each command: time, speed, angle of attack, sideslip, bank, pitch, the three turning rates, every surface position, and (pitch command) the sideways push;
    - `results/aero/all_points.csv`: for every C608 run used: aircraft, Mach, sweep, angle, lift, drag (pressure, friction, wing friction, body friction, balance, total), side force, rolling, pitching and yawing, Reynolds number per metre, skin area, solver, mesh, largest surface share;
-   - `results/aero/Baseline.csv` and `Oblique.csv` (the lift and drag tables), `sweep_choice.csv` (for every Mach and sweep: lift needed, angle, drag, lift-to-drag ratio, largest surface share, `NO TRIM` or `CANNOT BALANCE`, and the chosen sweep) and `left_out.csv`.
+   - `results/aero/Baseline.csv` and `Oblique.csv` (the lift and drag tables), `sweep_choice.csv` (for every Mach and sweep: lift needed, angle, drag, lift-to-drag ratio, largest surface share, angles used and left out, `NO TRIM`, `CANNOT BALANCE` or `INCOMPLETE`, and the chosen sweep), `Baseline_speeds.csv` and `Oblique_speeds.csv` (whether each speed can be flown) and `left_out.csv`.
 10. **Stage 6:**
     - `results/mission/missions.csv`, one row for every flight: result flag; top Mach; fuel burned; minutes; miles; cruise altitude; highest throttle; lowest and highest angle; energy balance error; start and end mass; for every leg (4 climbs, cruise, 4 descents): fuel, minutes, kilometres, mean lift-to-drag ratio and mean throttle; cruise distance, mean fuel flow and mean angle; the lift and drag factors used; the engine scale; every speed tried and why it failed; when the engine falls short: by how much, where it starts (leg, Mach, altitude) and the share of the flight;
     - one file for every flight, and one for every speed tried, with every time point: leg; time; distance; altitude; Mach; speed; dynamic pressure; air temperature, pressure, density, speed of sound and Reynolds number per metre; angle of attack; pitch; climb rate; flight path angle; lift and drag coefficients and forces; lift-to-drag ratio; weight; mass; throttle; lowest allowed throttle; thrust; full thrust available; fuel flow; fuel per thrust; metres per kilogram of fuel; whether the solver converged;
@@ -722,10 +723,10 @@ The scripts save all of the following automatically, as plain text (CSV or JSON)
 
 ## Kept for auditing
 
-1. Every planned run: `runs/planned/` (`experiment_matrix.csv`, `pilot_runs.csv`, `run_matrix_full.csv`, and `swap_runs.csv` if made).
+1. Every planned run: `runs/planned/` (`experiment_matrix.csv`, `pilot_runs.csv`, `run_matrix_full.csv`, and, if made, `swap_runs.csv`, `added_runs.csv` and `removed_runs.csv` with the reasons).
 2. Every downloaded file with its source and SHA-256: `docs/downloads_log.csv`.
 3. Every change with its time and reason: `docs/14_Change_Log.md` and `docs/change_notes.csv`.
-4. The gate checks and any written reason to go past one: `results/gate_overrides.csv`.
+4. The gate checks and any written reason to go past one: `results/gate_overrides.csv`. Next to each check file, `<check file>.inputs.json` lists every result it judged with its SHA-256.
 5. All results go to GitHub. Files over 100 MB (meshes and restart files) go to the school Google Drive, each listed in the repository with its SHA-256.
 
 # Full run matrix

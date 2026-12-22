@@ -14,7 +14,7 @@ import csv, json, math, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import su2_output, control_design as D
+import finished, identity, su2_output, control_design as D
 from isa import isa
 
 ROOT = D.ROOT; CFG = D.CFG; load = lambda p: json.loads((ROOT / p).read_text(encoding="utf-8"))
@@ -24,10 +24,11 @@ SURFACES = ("tail_left", "tail_right", "aileron_left", "aileron_right", "rudder"
 _solid = {}
 
 
-def shape_inertia(mesh):
+def shape_inertia(s):
     """Centre and turning inertia of the whole skin, per kilogram, as if the weight were spread evenly inside it."""
+    mesh = s["mesh_sha256"]
     if mesh in _solid: return _solid[mesh]
-    lines = (ROOT / "meshes" / mesh).read_text().split("\n"); k = next(i for i, l in enumerate(lines) if l.startswith("NPOIN=")); n = int(lines[k].split("=")[1].split()[0])
+    lines = identity.flown_mesh(s).read_text().split("\n"); k = next(i for i, l in enumerate(lines) if l.startswith("NPOIN=")); n = int(lines[k].split("=")[1].split()[0])
     P = np.array([l.split()[:3] for l in lines[k + 1:k + 1 + n]], float); tri = []
     for i, l in enumerate(lines):
         if l.startswith("MARKER_TAG=") and "FARFIELD" not in l: m = int(lines[i + 1].split("=")[1]); tri += [x.split()[1:4] for x in lines[i + 2:i + 2 + m]]
@@ -36,11 +37,11 @@ def shape_inertia(mesh):
     C = C / 20 / V * np.outer(FLIP, FLIP); _solid[mesh] = (c, np.trace(C) * np.eye(3) - C, abs(V)); return _solid[mesh]
 
 
-def inertia(aircraft, mesh, cg):
+def inertia(aircraft, s, cg):
     """Mass and inertia tensor (flight-mechanics axes). The pivot's extra weight is a point at the pivot."""
-    c, per_kg, _ = shape_inertia(mesh); m = MIS["start_mass_kg"]["value"]; I = m * per_kg
+    c, per_kg, _ = shape_inertia(s); m = MIS["start_mass_kg"]["value"]; I = m * per_kg
     if aircraft == "Oblique":
-        e = MIS["extra_pivot_mass_kg"]["value"]; h = load("meshes/" + mesh.replace(".su2", ".json"))["wing_height_m"]; r = (np.array([DES["oblique_wing"]["pivot_station_m_from_nose"], 0, h]) - cg) * FLIP; I = I + e * (r @ r * np.eye(3) - np.outer(r, r)); m += e
+        e = MIS["extra_pivot_mass_kg"]["value"]; h = identity.mesh_facts(s)["wing_height_m"]; r = (np.array([DES["oblique_wing"]["pivot_station_m_from_nose"], 0, h]) - cg) * FLIP; I = I + e * (r @ r * np.eye(3) - np.outer(r, r)); m += e
     return m, I
 
 
@@ -54,7 +55,7 @@ class Condition:
     """One aircraft at one speed and sweep. folders = runs at different angles of attack; side = the run with air from the side."""
     def __init__(self, folders, side=None, fin_from=None):
         runs = sorted((su2_output.read(f) for f in folders), key=lambda d: float(d["s"]["input_row"]["alpha_deg"])); r = runs[0]["s"]["input_row"]; assert len(runs) > 1, "balance needs at least two angles"
-        self.aircraft, self.mach, self.sweep, self.mesh = r["aircraft"], float(r["mach"]), math.radians(float(r["sweep_deg"] or 0)), runs[0]["s"]["mesh"]; self.row = r
+        self.aircraft, self.mach, self.sweep, self.mesh = r["aircraft"], float(r["mach"]), math.radians(float(r["sweep_deg"] or 0)), runs[0]["s"]["mesh"]; self.row, self.summary = r, runs[0]["s"]; self.facts = identity.mesh_facts(self.summary) if r["aircraft"] == "Oblique" else {}
         assert all(d["s"]["mesh_sha256"] == runs[0]["s"]["mesh_sha256"] for d in runs), "the runs use different meshes"
         self.alpha = np.radians([float(d["s"]["input_row"]["alpha_deg"]) for d in runs]); self.F = np.array([d["force"] for d in runs]); X = runs[0]["P"][runs[0]["tri"]["BODY"]]; self.c = X.mean(1)
         self.slope = np.gradient(self.F, self.alpha, axis=0); self.T, self.p, self.rho, self.a, _ = isa(REF["_altitude_m"][f"{self.mach:.2f}"]); self.V = self.mach * self.a; self.q = 0.5 * self.rho * self.V ** 2
@@ -74,7 +75,7 @@ class Condition:
         a = s["aileron"]; right = "right" in name
         if self.aircraft == "Baseline": out, half, near = y, 4.496, (x > 12.3) & (x < 25.5)
         else:
-            g = load("meshes/" + self.mesh.replace(".su2", ".json")); dx = x - DES["oblique_wing"]["pivot_station_m_from_nose"]; out = -dx * math.sin(self.sweep) + y * math.cos(self.sweep); across = dx * math.cos(self.sweep) + y * math.sin(self.sweep)
+            g = self.facts; dx = x - DES["oblique_wing"]["pivot_station_m_from_nose"]; out = -dx * math.sin(self.sweep) + y * math.cos(self.sweep); across = dx * math.cos(self.sweep) + y * math.sin(self.sweep)
             half, near = g["span_m"] / 2, (abs(y) > 0.65) & (abs(across) < g["root_chord_m"]) & (z < g["wing_height_m"] - dx * math.tan(math.radians(g.get("mount_deg", 0))) + 0.75 + abs(out) * 0.02)
         t = s["tail"]; tail = (x > t["x_min_m"]) & (abs(y) < 2.35) & (z > t["z_min_m"] - 0.05)          # a long swept wing passes under the tail, which must not be counted as aileron
         out = out if right else -out; return near & ~tail & (out > a["from"] * half) & (out < a["to"] * half)
@@ -122,7 +123,7 @@ def balanced_rows(rows, fin_from=None, cg=None):
 
 def centre_of_gravity(original):
     """The point where the original C608 balances by itself at Mach 1.4 cruise. Height: the middle of its volume."""
-    c = CFG["centre_of_gravity"]["x_m"]; z = float(shape_inertia(original.mesh)[0][2])
+    c = CFG["centre_of_gravity"]["x_m"]; z = float(shape_inertia(original.summary)[0][2])
     if c != "auto": return np.array([float(c), 0.0, z])
     need = MIS["start_mass_kg"]["value"] * G / (original.q * S); L = [F[:, 2].sum() * math.cos(a) - F[:, 0].sum() * math.sin(a) for F, a in zip(original.F, original.alpha)]; assert min(L) <= need <= max(L), "cruise lift is outside the tested angles"
     F, _ = original.at(float(np.interp(need, L, original.alpha))); x, _, h = original.c.T; return np.array([float((F[:, 2] * x - F[:, 0] * (h - z)).sum() / F[:, 2].sum()), 0.0, z])
@@ -163,7 +164,7 @@ def fly_limited(motion, x0, d0, K, which, size, seconds=15, dt=0.005):
 def check(k, case):
     """Designs the controller for one condition and tests every rule. Returns rows for the report."""
     out = []; add = lambda what, v, rule, ok: out.append(dict(case=case, metric=what, value=v, rule=rule, result="" if ok is None else "PASS" if ok else "FAIL")); deg = math.degrees
-    mass, I = inertia(k.aircraft, k.mesh, k.cg); alpha0, need, span = k.level(mass)
+    mass, I = inertia(k.aircraft, k.summary, k.cg); alpha0, need, span = k.level(mass)
     if alpha0 is None: add("level flight", f"needs lift {need:.3f}; balanced range {span[0]:.3f} to {span[1]:.3f}", "inside the tested angles", False); return out, None, dict(case=case, level_flight=False)
     b = k.balance(alpha0); motion, A, B, x0, d0 = equations(k, mass, I, alpha0); length = 28.613
     eig = lambda M: [[float(z.real), float(z.imag)] for z in np.linalg.eigvals(M)]
@@ -229,5 +230,6 @@ if __name__ == "__main__":
                 np.savetxt(out / f"{name}_{n}.csv", np.column_stack(cols), delimiter=",", fmt="%.6g", comments="", header="time_s,speed_m_s,alpha_deg,sideslip_deg,bank_deg,pitch_deg,roll_rate_deg_s,pitch_rate_deg_s,yaw_rate_deg_s," + ",".join(f"{s}_deg" for s in SURFACES) + (",side_push_g" if ny else ""))
     if rows:
         with open(out / "control_checks.csv", "w", newline="", encoding="utf-8") as f: w = csv.DictWriter(f, list(rows[0])); w.writeheader(); w.writerows(rows)
+        if not pilot: identity.record_inputs(out / "control_checks.csv", finished.summaries())
         for r in rows: print(*r.values(), sep=" | ")
     if missing: sys.exit("not finished yet: " + ", ".join(missing))

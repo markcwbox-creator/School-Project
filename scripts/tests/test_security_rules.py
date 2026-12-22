@@ -86,6 +86,9 @@ def check_s2():
         if not p.exists():
             if rel.startswith("tools/"):   # local-only installers, not in git; checked where present
                 continue
+            if "not uploaded" in row["licence_or_status"].lower():   # read for the study, but its licence does not let us put it on GitHub, so another computer does not have it
+                print(f"NOTE S2 not on this computer, because it may not be republished: {rel}")
+                continue
             problems.append(f"S2 logged file missing: {rel}")
             continue
         if not row.get("source_url", "").startswith("https://"):

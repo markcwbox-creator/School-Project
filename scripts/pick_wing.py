@@ -8,7 +8,7 @@ import csv, json, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import aero_tables as A, control, swap_speed, wing_design
+import aero_tables as A, control, finished, identity, run_list, swap_speed, wing_design
 from isa import isa
 
 ROOT = A.ROOT; RULE = A.load("config/experiment.json")["wing_choice"]; SHAPE_STAGES = ("3A1", "3A2", "3A3", "3A4")
@@ -18,18 +18,17 @@ wing_of = lambda r: (r["wing"], float(r["aspect_ratio"]), float(r["pivot_pct"]))
 def designs(stages):
     """Every design flown in these stages: {wing: {Mach: [runs]}}, and the problems found. A run that was never started stops the choice."""
     out, trouble, missing = {}, {}, []
-    for r in csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")):
+    for r in run_list.rows(("experiment_matrix",)):
         if r["stage"] not in stages or float(r["alpha_deg"]) > (swap_speed.settings()["largest_angle"] or 99): continue
-        r = wing_design.resolve(r); f = ROOT / "results/runs" / r["run_id"] / "summary.json"; w = wing_of(r); out.setdefault(w, {}); mesh = ROOT / "meshes" / f"{__import__('make_mesh').mesh_name(r)}.json"
-        if not f.exists():
-            if mesh.exists() and not mesh.with_suffix(".su2").exists(): trouble.setdefault(w, []).append("mesh failed"); continue
-            missing.append(r["run_id"]); continue
-        s = json.loads(f.read_text()); m, sw = float(r["mach"]), float(r["sweep_deg"])
+        if not wing_design.ready(r): sys.exit(f"{r['run_id']} waits for an earlier choice of Stage 3")
+        s, folder, problem = finished.look_up(r); r = wing_design.resolve(r); w = wing_of(r); out.setdefault(w, {})
+        if problem == "MESH FAILED ITS CHECKS": trouble.setdefault(w, []).append("mesh failed"); continue
+        if problem: missing.append(f"{r['run_id']} ({problem})"); continue
+        m, sw = float(r["mach"]), float(r["sweep_deg"])
         if s["status"] != "CONVERGED": trouble.setdefault(w, []).append(f"M{m:g} {r['alpha_deg']} deg {s['status']}"); continue
-        if wing_of(s["input_row"]) != w: missing.append(r["run_id"] + " (flown with an older wing choice)"); continue
-        T, p, rho, a, mu = isa(A.REF["_altitude_m"][f"{m:.2f}"]); skin = json.loads((ROOT / "meshes" / s["mesh"].replace(".su2", ".json")).read_text())["aircraft_skin_m2"]
+        T, p, rho, a, mu = isa(A.REF["_altitude_m"][f"{m:.2f}"]); skin = identity.mesh_facts(s)["aircraft_skin_m2"]
         cf = A.friction.drag_coefficient(A.parts_for("Oblique", r, skin), m, T, rho * m * a / mu, A.AREA, sw)
-        out[w].setdefault(m, []).append(dict(alpha_deg=float(r["alpha_deg"]), CL=s["CL"], CD_euler=s["CD"], CD_friction=cf, beta=0, folder=f.parent))
+        out[w].setdefault(m, []).append(dict(alpha_deg=float(r["alpha_deg"]), CL=s["CL"], CD_euler=s["CD"], CD_friction=cf, beta=0, folder=folder))
     if missing: sys.exit("Cannot choose yet. These runs are missing:\n  " + "\n  ".join(missing))
     return out, trouble
 
@@ -60,6 +59,11 @@ def save(name, table):
     ok = [t for t in table if t["can_fly"]]; assert ok, f"no design can fly level and balanced. Read results/stage3/{name}.csv"; return ok
 
 
+def forget(*names):
+    """A new choice makes every later choice invalid. These small files are made again by the next steps."""
+    for n in names: (ROOT / "config" / n).unlink(missing_ok=True)
+
+
 def write(name, **what): (ROOT / "config" / name).write_text(json.dumps(what, indent=2) + "\n", encoding="utf-8"); print("saved", name, what)
 
 
@@ -67,11 +71,12 @@ if __name__ == "__main__":
     step = sys.argv[1]; cg = control.centre_of_gravity(control.Condition([ROOT / "results/runs" / f"4_Baseline_M1.40_A{a:+g}_{A.MAIN}" for a in (-2, 0, 2, 4)]))
     if step.startswith("shape"):
         n = int(step[5:]); ok = save(f"shape_step{n}", judge(*designs(SHAPE_STAGES[:n]), [1.4], cg))
-        write("wing_shape.json", wing=ok[0]["wing"], after_step=n, _from=f"results/stage3/shape_step{n}.csv")
+        steps = {k: v for k, v in (A.load("config/wing_shape.json").get("steps", {}) if n > 1 else {}).items() if int(k) < n}; assert len(steps) == n - 1, f"choose shape step {n - 1} first"
+        forget("mounting_point.json", "winning_wing.json"); write("wing_shape.json", wing=ok[0]["wing"], after_step=n, steps={**steps, str(n): ok[0]["wing"]}, _from=f"results/stage3/shape_step{n}.csv")
     elif step == "mount":
         best = A.load("config/wing_shape.json")["wing"]; ok = [t for t in save("mounting_point", judge(*designs(SHAPE_STAGES + ("3P",)), [1.4], cg)) if t["wing"] == best]; assert ok, "the shaped wing cannot fly at any mounting point"
-        write("mounting_point.json", pivot_pct=f"{ok[0]['pivot_pct']:g}", _from="results/stage3/mounting_point.csv")
+        forget("winning_wing.json"); write("mounting_point.json", pivot_pct=f"{ok[0]['pivot_pct']:g}", _from="results/stage3/mounting_point.csv")
     else:
         found, trouble = designs(SHAPE_STAGES + ("3", "3T", "3P")); found = {w: d for w, d in found.items() if 0.9 in d}; low, high = swap_speed.allowed_aspect_ratios(*RULE["aspect_ratio_range_that_may_win"])
         ok = [t for t in save("final_choice", judge(found, trouble, [1.4, 0.9], cg)) if low <= t["aspect_ratio"] <= high]; assert ok, "no wing inside the allowed aspect ratios can fly"; least = ok[0]["CD_M1.40"]; close = [t for t in ok if t["CD_M1.40"] <= 1.02 * least]; win = min(close, key=lambda t: t["CD_M0.90"])
-        write("winning_wing.json", aspect_ratio=f"{win['aspect_ratio']:g}", pivot_pct=f"{win['pivot_pct']:g}", wing=win["wing"], _from="results/stage3/final_choice.csv", _designs_within_2_percent=len(close))
+        write("winning_wing.json", aspect_ratio=f"{win['aspect_ratio']:g}", pivot_pct=f"{win['pivot_pct']:g}", wing=win["wing"], _from="results/stage3/final_choice.csv", _designs_within_2_percent=len(close)); identity.record_inputs(ROOT / "results/stage3/final_choice.csv", finished.summaries((*SHAPE_STAGES, "3P", "3", "3T")))

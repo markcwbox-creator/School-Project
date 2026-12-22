@@ -205,3 +205,4 @@ if __name__ == "__main__":
     with open(out / "engine_checks.csv", "w", newline="", encoding="utf-8") as fh: c = csv.writer(fh); c.writerow(["check", "this table", "published", "fraction difference", "result"]); c.writerows(report)
     print(len(rows), "points solved,", len(bad), "unsolved")
     for r in report: print(*r, sep=" | ")
+    if any(r[-1] == "FAIL" for r in report): sys.exit("ENGINE TABLE: FAIL. No flight may use it")

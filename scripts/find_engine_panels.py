@@ -1,4 +1,4 @@
-"""Finds which panels of NASA's C608 are inside the engine. Run once; the answer is saved in config/engine_panels.json.   Needs meshes/Baseline_coarse.su2.
+"""Finds which panels of NASA's C608 are inside the engine. Run once; the answer is saved in config/engine_panels.json.   Needs meshes/old_tests/Baseline_coarse.su2.
 
 Nozzle: every panel within 0.456 m of the engine's axis is inside the outer shroud.
 Intake: a panel is inside if the air in front of it runs into another wall within 1 m. The air side comes from the mesh, whose triangles all
@@ -10,7 +10,7 @@ from scipy.spatial import cKDTree
 import shapes
 from make_friction_mesh import ROOT, read_skin, volume6
 
-P, T = read_skin(ROOT / "meshes/Baseline_coarse.su2"); tri = np.vstack([v for k, v in T.items() if k != "FARFIELD"])
+P, T = read_skin(ROOT / "meshes/old_tests/Baseline_coarse.su2"); tri = np.vstack([v for k, v in T.items() if k != "FARFIELD"])
 if volume6(P, tri) < 0: tri = tri[:, ::-1]
 V = P[tri]; mid = V.mean(1); N = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]); N /= np.linalg.norm(N, axis=1)[:, None]; tree = cKDTree(mid); near = V[(mid[:, 0] > 20) & (mid[:, 0] < 25)]
 

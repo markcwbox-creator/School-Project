@@ -8,7 +8,7 @@ import csv, json, math, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import friction, overlap
+import finished, friction, identity, overlap
 
 ROOT = Path(__file__).resolve().parent.parent; OUT = ROOT / "results/validation/f8_owra"; OUT.mkdir(parents=True, exist_ok=True)
 REF = json.loads((ROOT / "config/reference_values.json").read_text(encoding="utf-8"))["F8"]; FR = json.loads((ROOT / "config/friction.json").read_text(encoding="utf-8"))["F8"]
@@ -26,7 +26,7 @@ for f in sorted((ROOT / "results/runs").glob("2_F8*/summary.json")):
     if s["status"] != "CONVERGED": rows.append(dict(run_id=s["run_id"], status=s["status"])); continue
     T, re = air(m); cf = 0.0                                     # a friction (RANS) run already contains friction
     if r["solver"] == "Euler":
-        mesh = json.loads((ROOT / "meshes" / s["mesh"].replace(".su2", ".json")).read_text()); parts = [dict(p) for p in FR]; parts[1]["skin_m2"] = mesh["aircraft_skin_m2"] - parts[0]["skin_m2"]; cf = friction.drag_coefficient(parts, m, T, re, REF["area_m2"], sw)
+        mesh = identity.mesh_facts(s); parts = [dict(p) for p in FR]; parts[1]["skin_m2"] = mesh["aircraft_skin_m2"] - parts[0]["skin_m2"]; cf = friction.drag_coefficient(parts, m, T, re, REF["area_m2"], sw)
     t = sorted((x for x in tunnel if x["mach"] == m and x["sweep_deg"] == sw), key=lambda x: x["alpha_deg"]); near = min(t, key=lambda x: abs(x["alpha_deg"] - a))
     upto = t[:1 + max(i for i in range(len(t)) if t[i]["alpha_deg"] <= 6.1)]; CD = s["CD"] + cf
     # SU2's x axis points backwards, so roll changes sign; SU2 divides by chord, the report by span
@@ -50,5 +50,6 @@ if rows:
     keys = list(dict.fromkeys(k for r in rows for k in r))
     with open(OUT / "comparison.csv", "w", newline="", encoding="utf-8") as f: w = csv.DictWriter(f, keys); w.writeheader(); w.writerows(rows)
     with open(OUT / "checks.csv", "w", newline="", encoding="utf-8") as f: csv.writer(f).writerows([["case", "check", "value", "result"]] + [[*c[:3], "" if c[3] is None else "PASS" if c[3] else "FAIL"] for c in checks])
+    identity.record_inputs(OUT / "checks.csv", finished.summaries())
 for c in checks: print(*c[:3], "information" if c[3] is None else "PASS" if c[3] else "FAIL", sep=" | ")
 print(sum(r["status"] == "CONVERGED" for r in rows), "of", sum(r["stage"] == "2" for r in csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8"))), "planned F-8 runs compared")

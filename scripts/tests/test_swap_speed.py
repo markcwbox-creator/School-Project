@@ -2,7 +2,7 @@
 import csv, json, shutil, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "scripts"))
-import swap_speed as S, aero_tables as A
+import finished, run_list, swap_speed as S, aero_tables as A, wing_design
 bad = 0; tmp = Path(tempfile.mkdtemp(prefix="swap_test_")); plan = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8"))); high = [r for r in plan if r["stage"] == "2B" and r["solver"] == "RANS"]
 
 
@@ -11,7 +11,8 @@ def fail(mach, alpha=2, ar=None, what="drag at the same lift, low against high")
     r = next(r for r in high if float(r["mach"]) == mach and float(r["alpha_deg"]) == alpha and r["aircraft"] == "Oblique" and (ar is None or float(r["aspect_ratio"]) == ar) and (ar or r["aspect_ratio"] == "10")); return dict(run=r["run_id"], group=r["note"], check=what, value="+30%", limit="10%", result="FAIL")
 
 
-S.CFG, S.RUNS = tmp / "high.json", tmp / "swap.csv"
+S.CFG, S.RUNS = tmp / "high.json", tmp / "swap_runs.csv"; run_list.FOLDER = tmp; shutil.copyfile(ROOT / "runs/planned/experiment_matrix.csv", tmp / "experiment_matrix.csv")
+wing_design.ready = lambda r: True; wing_design.resolve = lambda r: dict(r, aspect_ratio="10", pivot_pct="60", wing="T.OW.W.0") if r["aspect_ratio"] == "WIN" else r; finished.outdated = lambda *a: ""          # whether a result is up to date is tested in test_silent_failures.py
 check("a pass changes nothing", S.decide([dict(fail(1.2), result="PASS")])["speeds"] == set())
 for m in (0.9, 1.4): check(f"a failure at Mach {m} in regular flight stops the study", bool(S.decide([fail(m)])["stop"]))
 check("Mach 1.20 swaps Mach 1.20 only", S.decide([fail(1.2)])["speeds"] == {1.2})
@@ -28,9 +29,9 @@ S.CFG.write_text(json.dumps(dict(speeds=[1.2], largest_angle=None, aspect_ratios
 check("aspect ratios above 13 can no longer win", S.allowed_aspect_ratios(0.5, 20) == (0.5, 13))
 with open(S.RUNS, "w", newline="") as h: w = csv.DictWriter(h, list(plan[0])); w.writeheader(); w.writerows(runs)
 folder = tmp / "runs"
-def put(r, cd): d = folder / r["run_id"]; d.mkdir(parents=True); (d / "summary.json").write_text(json.dumps(dict(run_id=r["run_id"], status="CONVERGED", CL=0.1, CD=cd, mesh="x.su2", aircraft_skin_m2=300.0, input_row=dict(r, aspect_ratio=r["aspect_ratio"] if r["aspect_ratio"] not in ("WIN", "BEST") else "10"))))
+def put(r, cd): d = folder / r["run_id"]; d.mkdir(parents=True); (d / "summary.json").write_text(json.dumps(dict(run_id=r["run_id"], status="CONVERGED", CL=0.1, CD=cd, mesh="x.su2", mesh_report=dict(aircraft_skin_m2=300.0), input_row=dict(r, aspect_ratio=r["aspect_ratio"] if r["aspect_ratio"] not in ("WIN", "BEST") else "10"))))
 for r in plan:
-    if r["stage"] == "4" and r["mach"] in ("1.2", "0.8") and not r["note"]: put(r, 0.02)
+    if r["stage"] == "4" and not r["note"]: put(r, 0.02)
 for r in four[:-1]: put(r, 0.05)
 try: A.collect(folder); check("tables refuse to be made while one swapped run is missing", False)
 except SystemExit as e: check("tables refuse to be made while one swapped run is missing", four[-1]["run_id"] in str(e))

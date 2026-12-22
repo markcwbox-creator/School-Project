@@ -21,13 +21,14 @@ if [ "$S" = check ]; then
 fi
 python scripts/gate.py "$S"                          # no stage starts until everything before it has passed
 case "$S" in
-  0) python scripts/mesh_error.py; python scripts/friction.py; python scripts/engine_table.py; python scripts/su2_example.py "$T"; sh scripts/mission/first_test.sh;;
+  0) rm -f results/stage0_checks.csv; python scripts/mesh_error.py; python scripts/friction.py; python scripts/engine_table.py; python scripts/su2_example.py "$T"; sh scripts/mission/first_test.sh
+     printf 'check,value,result\nall Stage 0 tests finished without a failure,%s,PASS\n' "$(date '+%Y-%m-%d %H:%M')" > results/stage0_checks.csv;;      # only reached if every test above passed
   0B) python scripts/run_case.py 1_ONERA_M0.84_A+3.06_coarse --threads "$T"; python scripts/run_case.py --stage P --threads "$T"; python scripts/verify_setup.py --pc;;
   1) steps 1 tutorial coarse between medium fine extrafine;;
   2) steps 2 coarse between medium;;
   2B|2BX) cfd "$S";;
   3) for n in 1 2 3 4; do cfd "3A$n"; python scripts/pick_wing.py "shape$n"; done; cfd 3P; python scripts/pick_wing.py mount; cfd 3; cfd 3T; python scripts/pick_wing.py final;;
-  4) cfd 4; python scripts/control_design.py; python scripts/control.py || true; python scripts/aero_tables.py; python scripts/repeat_check.py;;
+  4) cfd 4; python scripts/control_design.py; python scripts/control.py; python scripts/aero_tables.py; python scripts/repeat_check.py;;
   5) cfd 5;;
   6) python scripts/engine_table.py; sh scripts/mission/box.sh fly.py results/mission; python scripts/check_mission.py results/mission;;
   7) python scripts/measured_errors.py; sh scripts/mission/box.sh fly.py results/mission --sensitivity > results/sensitivity.log 2>&1; python scripts/uncertainty.py results/mission;;

@@ -11,7 +11,13 @@ These were written for this study with help from Claude, an AI assistant. All ar
 | `run_case.py` | Fills in SU2's settings, starts it, and decides whether a run counts |
 | `get_files.py` | Downloads the data files and checks their fingerprints |
 | `su2_example.py` | Runs SU2's own example |
-| `gate.py` | Stops a stage until the validation before it has passed |
+| `gate.py` | Stops a stage until the validation before it has passed, and is newer than the runs it judged |
+| `identity.py` | Fingerprints that tie every mesh, run and check to the contents of the files it came from |
+| `run_list.py` | The one list of runs the study must have; removes or adds runs with a reason |
+| `finished.py` | Decides whether a finished run still belongs to today's wing, mesh and settings |
+| `pack_results.py` | Packs AWS's results so that they cannot overwrite the PC's |
+| `tests/rehearsal.py`, `tests/make_fake_study.py` | Rehearse the whole study with made-up runs in a throwaway folder |
+| `tests/test_silent_failures.py` | Damages a rehearsal on purpose and checks that every damage is noticed |
 | `verify_setup.py` | Writes the Stage 0B pass or fail list |
 | `qualify.py` | Compares low with high resolution on the C608 (Stages 2B and 5) |
 | `matrix_tables.py` | Writes the run matrices into the procedure from the run list |

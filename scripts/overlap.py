@@ -11,13 +11,13 @@ used as a fraction of the value at every other condition of the same aircraft an
 procedure). U_D of a wind tunnel is the accuracy its report states (config/validation_uncertainty.json); if a report states
 none, U_D = 0, which makes the check harder to pass, never easier.
 
-A large U_S makes a check easier to pass, but it does not hide anything: the same U_S goes into the fuel uncertainty of
-Stage 7, where it widens the final interval.
+A large mesh error makes a check easier to pass, but it does not hide anything: the C608 mesh errors of BOTH resolutions go
+into the fuel uncertainty of Stage 7 (measured_errors.py), where they widen the final interval.
 """
 import json
 from pathlib import Path
 import numpy as np
-import mesh_error
+import identity, mesh_error
 
 ROOT = Path(__file__).resolve().parent.parent
 TUNNEL = json.loads((ROOT / "config/validation_uncertainty.json").read_text(encoding="utf-8"))
@@ -36,15 +36,16 @@ def text(S, U_S, D, U_D):
 
 def mesh_fraction(aircraft, solver, quantities=("CL", "CD"), stages=None):
     """Mesh error (95%) of one aircraft and resolution, as a fraction of the value on the mesh that resolution uses.
+    stages = only runs that belong to these stages or are first needed there (the original's medium-mesh runs of Stage 2B are listed as Stage 4 runs).
     Looks for a condition flown on 4 or more meshes of the family. If several exist, the largest fraction is kept.
     Returns {quantity: fraction}, or None if the mesh test is not finished."""
     groups = {}
     for f in sorted((ROOT / "results/runs").glob("*/summary.json")):
         s = json.loads(f.read_text(encoding="utf-8")); r = s["input_row"]
         if r["aircraft"] != aircraft or r["solver"] != solver or r["mesh"] not in LEVELS[solver] or s["status"] != "CONVERGED": continue
-        if float(r.get("beta_deg") or 0) or r["note"].startswith("repeat") or (stages and r["stage"] not in stages): continue
+        if float(r.get("beta_deg") or 0) or r["note"].startswith("repeat") or (stages and not {r["stage"], r.get("first_needed")} & set(stages)): continue
         cond = tuple(str(r.get(k, "")) for k in ("mach", "sweep_deg", "alpha_deg", "aspect_ratio", "pivot_pct", "wing"))
-        cells = json.loads((ROOT / "meshes" / s["mesh"].replace(".su2", ".json")).read_text(encoding="utf-8"))["cells"]
+        cells = identity.mesh_facts(s)["cells"]
         groups.setdefault(cond, {})[r["mesh"]] = (s, cells)
     best = None
     for runs in groups.values():

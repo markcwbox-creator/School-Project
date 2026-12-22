@@ -15,6 +15,7 @@ import gmsh
 import numpy as np
 from scipy.spatial import cKDTree
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import identity, run_list
 from make_mesh import mesh_name, with_winner
 
 ROOT = Path(__file__).resolve().parent.parent; C = json.loads((ROOT / "config/friction_mesh.json").read_text(encoding="utf-8"))
@@ -86,6 +87,8 @@ def crossings(S, tri, E):
 def build(row, first, skin_level, out_name):
     base = dict(row, mesh=skin_level); src = ROOT / "meshes" / (mesh_name(base) + ".su2")
     if not src.exists(): sys.exit(f"build the Euler mesh first: {src.name}")
+    skin_report = identity.report(src.stem)
+    if skin_report.get("su2_sha256") != identity.sha(src): sys.exit(f"{src.name} does not belong to its report. Build it again")
     P, T = read_skin(src)
     if "SYMMETRY" in T: P, T = whole(P, T)
     walls = [k for k in T if k != "FARFIELD"]; tri = np.vstack([T[k] for k in walls]); ids = np.unique(tri); new = np.full(len(P), -1); new[ids] = np.arange(len(ids)); X = P[ids]; tri = new[tri]; far_ids = np.unique(T["FARFIELD"])
@@ -139,11 +142,12 @@ def build(row, first, skin_level, out_name):
     solid = {k: np.vstack(v) for k, v in solid.items()}; cells = sum(len(v) for v in solid.values()); spots = np.vstack([X + D * h[:, k:k + 1] for k in range(layers)] + [xyz]); used = np.zeros(len(spots), bool)
     for v in solid.values(): used[v.ravel()] = True
     final = np.cumsum(used) - 1; total = int(used.sum())
-    report = dict(mesh=out_name, skin_from=src.name, layers=layers, first_layer_m=first, thinnest_first_layer_m=float(f1[~flat].min()), squeezed_points_pct=round(100 * float((H < 0.5 * np.minimum(full, want * g / (g - 1))).mean()), 2), worst_growth=round(float(growth[~flat].max()), 3),
+    carried = {k: skin_report[k] for k in ("aircraft_skin_m2", "wing", "mount_deg", "span_m", "wing_wetted_area_m2", "wing_outline_area_m2", "wing_volume_m3", "root_chord_m", "wing_height_m") if k in skin_report}      # facts about the shape, needed to find the control surfaces
+    report = dict(**carried, mesh=out_name, made_from=identity.friction_mesh(out_name, first, skin_report["su2_sha256"]), skin_from=src.name, skin_sha256=skin_report["su2_sha256"], skin_made_from=skin_report.get("made_from"), layers=layers, first_layer_m=first, thinnest_first_layer_m=float(f1[~flat].min()), squeezed_points_pct=round(100 * float((H < 0.5 * np.minimum(full, want * g / (g - 1))).mean()), 2), worst_growth=round(float(growth[~flat].max()), 3),
                   prisms=len(solid[13]), pyramids=len(solid[14]), tetrahedra=len(solid[10]), cells=cells, points=total, worst_tetra_quality=round(float(q.min()), 5), poor_tetra_pct=round(float((q < 0.1).mean() * 100), 4), knife_edge_points_pct=round(100 * float(flat.mean()), 3), worst_view_angle_deg=round(math.degrees(math.acos(max(-1, seen.min()))), 1))
     checks = {"no folded prisms": True, "layers missing on 1% of the skin or less": bool(flat.mean() <= 0.01), "no inverted tetrahedra": bool((q > 0).all()), "under 0.1% poor tetrahedra": report["poor_tetra_pct"] < 0.1, f"layers grow by {g:g} or less": report["worst_growth"] <= g + 0.01}; report["checks"] = {k: "PASS" if v else "FAIL" for k, v in checks.items()}
-    print(json.dumps(report, indent=2)); (ROOT / f"meshes/{out_name}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    if not all(checks.values()): return False
+    print(json.dumps(report, indent=2)); save = lambda: (ROOT / f"meshes/{out_name}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if not all(checks.values()): save(); return False
     part = ROOT / f"meshes/{out_name}.part.su2"
     with open(part, "w") as f:
         f.write(f"NDIME= 3\nNELEM= {cells}\n")
@@ -151,7 +155,7 @@ def build(row, first, skin_level, out_name):
         f.write(f"NPOIN= {total}\n"); np.savetxt(f, spots[used], fmt="%.16g"); f.write(f"NMARK= {len(T)}\n"); at = 0
         for w in walls: t = tri[at:at + len(T[w])]; at += len(t); f.write(f"MARKER_TAG= {w}\nMARKER_ELEMS= {len(t)}\n"); np.savetxt(f, np.column_stack([np.full(len(t), 5), final[t]]), fmt="%d")
         t = final[farnew[T["FARFIELD"]] + inner + n]; f.write(f"MARKER_TAG= FARFIELD\nMARKER_ELEMS= {len(t)}\n"); np.savetxt(f, np.column_stack([np.full(len(t), 5), t]), fmt="%d")
-    part.replace(ROOT / f"meshes/{out_name}.su2"); return True
+    report["su2_sha256"] = identity.sha(part); part.replace(ROOT / f"meshes/{out_name}.su2"); save(); return True
 
 
 def first_layer(row):
@@ -161,8 +165,16 @@ def first_layer(row):
     return C["y_plus_target"] * nu / (V * math.sqrt(1.3 * cf / 2))          # 1.3: friction is higher than average near the front
 
 
+def skin_level(row): return "coarse" if row["stage"] == "P" else row["mesh"].split("_", 1)[1] if row["mesh"].startswith("rans_") else C["skin_from_mesh"]
+
+
+def thinnest_layer(row, rows):
+    """Runs at different speeds can share a mesh: the strictest one sets the first layer."""
+    import wing_design; row = with_winner(row); same = (with_winner(r) for r in rows if r["solver"] == "RANS" and r["stage"] == row["stage"] and r["aircraft"] == row["aircraft"] and wing_design.ready(r))
+    return min(first_layer(q) for q in same if mesh_name(q) == mesh_name(row))
+
+
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("--run", required=True); a.add_argument("--skin"); args = a.parse_args()
-    rows = {r["run_id"]: r for f in ("experiment_matrix", "pilot_runs", "swap_runs") if (ROOT / f"runs/planned/{f}.csv").exists() for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8"))}; row = with_winner(rows[args.run]); level = args.skin or ("coarse" if row["stage"] == "P" else row["mesh"].split("_", 1)[1] if row["mesh"].startswith("rans_") else C["skin_from_mesh"])
-    thinnest = min(first_layer(q) for q in map(with_winner, (r for r in rows.values() if r["solver"] == "RANS" and r["stage"] == row["stage"] and r["aircraft"] == row["aircraft"])) if mesh_name(q) == mesh_name(row))      # runs at different speeds can share a mesh: use the strictest
-    sys.exit(0 if build(row, thinnest, level, mesh_name(row)) else 1)
+    rows = {r["run_id"]: r for r in run_list.rows()}; row = with_winner(rows[args.run])
+    sys.exit(0 if build(row, thinnest_layer(row, rows.values()), args.skin or skin_level(row), mesh_name(row)) else 1)

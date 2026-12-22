@@ -12,7 +12,7 @@ from pathlib import Path
 import gmsh
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import shapes, wing_design
+import identity, run_list, shapes, wing_design
 
 ROOT = Path(__file__).resolve().parent.parent
 occ = gmsh.model.occ
@@ -33,6 +33,11 @@ def mesh_name(row):
     if row["aircraft"] == "Oblique": parts += [f"AR{row['aspect_ratio']}", f"P{row['pivot_pct']}", row.get("wing") or wing_design.START]
     if "above_body" in row["note"]: parts.append("above")
     return "_".join(parts + [row["mesh"]])
+
+
+def fingerprint(row):
+    """One fingerprint of everything this row's friction-free mesh is made from (identity.py)."""
+    row = with_winner(row); return identity.euler_mesh(mesh_name(row), row, LEVEL[row["mesh"]])
 
 
 def points():
@@ -84,7 +89,7 @@ def wing_outline(wing, skin, sharp, sideways=0.5):
 
 
 def build(row, test_factor=None, knife=None):
-    make, key = SHAPE[row["aircraft"]]; level = row["mesh"]
+    make, key = SHAPE[row["aircraft"]]; level = row["mesh"]; made_from = None if test_factor or knife else fingerprint(row)      # taken before the build. A test mesh has none, so no run can use it
     started = time.time(); gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0); gmsh.option.setString("Geometry.OCCTargetUnit", "M")
     number = lambda k: float(row[k]) if row[k] != "" else 0.0
     body = make(sweep=number("sweep_deg"), aspect_ratio=number("aspect_ratio"), pivot_pct=number("pivot_pct"), wing=row.get("wing") or wing_design.START,
@@ -158,7 +163,7 @@ def build(row, test_factor=None, knife=None):
     pct = lambda a, b: round((a / b - 1) * 100, 3)
     name = mesh_name(row) + ("_TEST" if test_factor else "")
     own = [t for t in skin if t not in special]             # skin that counts as the aircraft (no duct or engine faces)
-    report = dict(mesh=name, gmsh_version=gmsh.__version__, build_minutes=round((time.time() - started) / 60, 1), wing_outline_lines=len(outline), wing_outline_m=round(sum(occ.getMass(1, c) for c in outline), 2), edge_rule_mm=round(1000 * f * rule, 3), mean_chord_m=round(chord, 4), semispan_m=round(semi, 4), farfield_m=round(far_r, 1), knife_edges_m=round(sum(occ.getMass(1, c) for c in sharp), 3), knife_edge_cell_mm=round(1000 * f * knife, 3) if knife else None, aircraft_skin_m2=round(sum(occ.getMass(2, t) for t in own), 5), size_factor=round(f, 4), cells=n, target_cells=int(target), off_target_pct=pct(n, target), skin_triangles=len(q),
+    report = dict(mesh=name, made_from=made_from, gmsh_version=gmsh.__version__, build_minutes=round((time.time() - started) / 60, 1), wing_outline_lines=len(outline), wing_outline_m=round(sum(occ.getMass(1, c) for c in outline), 2), edge_rule_mm=round(1000 * f * rule, 3), mean_chord_m=round(chord, 4), semispan_m=round(semi, 4), farfield_m=round(far_r, 1), knife_edges_m=round(sum(occ.getMass(1, c) for c in sharp), 3), knife_edge_cell_mm=round(1000 * f * knife, 3) if knife else None, aircraft_skin_m2=round(sum(occ.getMass(2, t) for t in own), 5), size_factor=round(f, 4), cells=n, target_cells=int(target), off_target_pct=pct(n, target), skin_triangles=len(q),
                   skin_area_m2=round(area, 5), area_error_pct=pct(area, cad_area), volume_m3=round(volume, 6), volume_error_pct=pct(volume, reference),
                   worst_cell_quality=round(float(quality.min()), 4), inverted_cells=int((quality <= 0).sum()),
                   poor_cells_pct=round(float((quality < 0.1).mean() * 100), 4), faces={k: len(v) for k, v in groups.items() if v}, **body.get("info", {}))
@@ -180,14 +185,14 @@ def build(row, test_factor=None, knife=None):
     report["checks"] = {k: "PASS" if v else "FAIL" for k, v in checks.items()}
     print(json.dumps(report, indent=2)); (ROOT / "meshes").mkdir(exist_ok=True)
     good = all(checks.values()) if not test_factor else report["inverted_cells"] == 0
-    (ROOT / f"meshes/{name}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if good:
-        gmsh.option.setNumber("Mesh.SaveAll", 0); tmp = ROOT / f"meshes/{name}.part.su2"; gmsh.write(str(tmp)); tmp.replace(ROOT / f"meshes/{name}.su2")     # a half-written mesh can never be used
+        gmsh.option.setNumber("Mesh.SaveAll", 0); tmp = ROOT / f"meshes/{name}.part.su2"; gmsh.write(str(tmp)); report["su2_sha256"] = identity.sha(tmp); tmp.replace(ROOT / f"meshes/{name}.su2")     # a half-written mesh can never be used
+    (ROOT / f"meshes/{name}.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")      # written last: a build that was stopped leaves no valid report
     gmsh.finalize()
     return good
 
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("--run", required=True); a.add_argument("--mesh", help="coarse, medium or fine: overrides the level in the run list"); a.add_argument("--size-factor", type=float); a.add_argument("--knife", type=float, help="test only: cell size at sharp back edges in metres, medium mesh"); args = a.parse_args()
-    rows = {r["run_id"]: r for f in ("experiment_matrix", "pilot_runs", "swap_runs") if (ROOT / f"runs/planned/{f}.csv").exists() for r in csv.DictReader(open(ROOT / f"runs/planned/{f}.csv", encoding="utf-8"))}
+    rows = {r["run_id"]: r for r in run_list.rows()}
     sys.exit(0 if build(with_winner(dict(rows[args.run], mesh=args.mesh or rows[args.run]["mesh"])), args.size_factor, args.knife) else 1)

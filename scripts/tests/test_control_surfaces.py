@@ -16,8 +16,8 @@ for ar, sw in todo:
         for k, v in {"Mesh.MeshSizeMax": 0.12, "Mesh.MeshSizeFromCurvature": 8, "Mesh.MeshSizeMin": 0.03, "General.NumThreads": 1}.items(): gmsh.option.setNumber(k, v)
         gmsh.model.mesh.generate(2); ids, xyz, _ = gmsh.model.mesh.getNodes(); P = np.zeros((int(ids.max()) + 1, 3)); P[ids.astype(int)] = xyz.reshape(-1, 3)
         T = P[np.vstack([gmsh.model.mesh.getElements(2, t)[2][0].reshape(-1, 3).astype(int) for t in skin])]; area = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1) / 2
-        k = object.__new__(control.Condition); k.c, k.aircraft, k.sweep, k.mesh = T.mean(1), "Oblique", math.radians(sw), "x.su2"; real = control.load; control.load = lambda f: b["info"] if f.startswith("meshes/") else real(f)
-        found = {n: float(area[k.part(n)].sum()) for n in (*control.SURFACES[:4], "fin")}; control.load = real
+        k = object.__new__(control.Condition); k.c, k.aircraft, k.sweep, k.facts = T.mean(1), "Oblique", math.radians(sw), b["info"]
+        found = {n: float(area[k.part(n)].sum()) for n in (*control.SURFACES[:4], "fin")}
         for n, v in found.items():
             other = found.get(n.replace("left", "#").replace("right", "left").replace("#", "right"), v); rows.append([ar, sw, n, round(v, 3), round(other, 3), "PASS" if v > 0.1 and abs(v / max(other, 1e-9) - 1) <= (0.02 if ar >= 5 else 0.15) else "FAIL"])
     except Exception as e: rows.append([ar, sw, "shape", "", "", f"FAIL {type(e).__name__}: {str(e)[:120]}"])

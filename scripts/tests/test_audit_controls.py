@@ -81,7 +81,7 @@ check("A13", "the procedure quotes no design-test result", not re.search(r"desig
 # ---- A2 / A3 mesh-error method
 check("A2", "Stages 1, 2B and 5 all use mesh_error.py", all("mesh_error" in text(f"scripts/{f}") for f in ("compare_onera.py", "mesh_check.py")) and "def gci" not in text("scripts/compare_onera.py"))
 import mesh_error
-LV = ["coarse", "between", "medium", "fine"]; runs = [json.loads(text(f"results_pc/runs/1_ONERA_M0.84_A+3.06_{l}/summary.json")) for l in LV]; cells = [json.loads(text(f"meshes/ONERA_{l}.json"))["cells"] for l in LV]
+LV = ["coarse", "between", "medium", "fine"]; runs = [json.loads(text(f"results_pc/runs/1_ONERA_M0.84_A+3.06_{l}/summary.json")) for l in LV]; cells = [json.loads(text(f"meshes/old_tests/ONERA_{l}.json"))["cells"] for l in LV]
 saved = {r["check"]: r["value"] for r in csv.DictReader(open(ROOT / "results_pc/validation/onera_m6/summary.csv", encoding="utf-8"))}
 for q in ("CL", "CD"):
     got = f"{100 * mesh_error.lines(q, [r[q] for r in runs], LV, cells, 'fine', 0.02)[0]:.2f}%"
@@ -198,7 +198,7 @@ check("A11", f"codes highlighted in the procedure {sorted(in12, key=lambda x: in
 check("A11", "every open code in document 16 is used in the procedure", open16 <= in12, f"not used: {sorted(open16 - in12)}")
 
 # ---- A12 mesh counts
-for f in sorted((ROOT / "meshes").glob("*.json")):
+for f in sorted((ROOT / "meshes").rglob("*.json")):
     m = json.loads(f.read_text())
     if m.get("target_cells"): check("A12", f"{f.name}: report gives the real count ({m['cells']:,}) and its gap from the target ({m.get('off_target_pct')}%)", "off_target_pct" in m)
 check("A12", "the procedure's mesh table says its counts are targets", all(f"Target: {k}" in proc for k in ("coarse", "between", "medium", "fine", "extra-fine")))

@@ -1,12 +1,12 @@
 """Stage 0B: does the setup make sense on THIS computer? Run it on the PC and on AWS before any real run there.
 
-Reads the 7 verification runs (runs/planned/pilot_runs.csv) and the small tests. Writes results/verification/pc.csv or aws.csv.
+Reads the 8 verification runs (7 in runs/planned/pilot_runs.csv and the coarse ONERA wing) and the small tests. Writes results/verification/pc.csv or aws.csv.
 Each rule is something that must be true if the setup is right, whichever aircraft turns out better."""
 import csv, json, math, platform, subprocess, sys
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import su2_output
+import finished, identity, su2_output
 
 NAME = "pc" if "--pc" in sys.argv else "aws"; ROOT = su2_output.ROOT; RUNS = ROOT / "results/runs"; out = []
 ONE = "ONERA coarse lift and drag"; TOL = 0.005
@@ -23,6 +23,7 @@ def compare():
         row = ["both computers", ONE, f"PC {a:.6f}, {b:.6f}; AWS {c:.6f}, {d:.6f}", "the same within 0.5%", "PASS" if ok else "FAIL"]
     else: row = ["both computers", ONE, f"missing from: {', '.join(w for w in ('pc', 'aws') if not got.get(w))}", "the same within 0.5%", "NOT DONE"]
     with open(ROOT / "results/verification/both.csv", "w", newline="", encoding="utf-8") as fh: csv.writer(fh).writerows([["group", "check", "value", "rule", "result"], row])
+    identity.record_inputs(ROOT / "results/verification/both.csv", [f for who in ("pc", "aws") if (f := ROOT / f"results/verification/{who}.csv").exists()])
     print(*row, sep=" | "); sys.exit(0 if row[4] == "PASS" else 1)
 
 
@@ -45,7 +46,7 @@ ids = [r["run_id"] for r in csv.DictReader(open(ROOT / "runs/planned/pilot_runs.
 for i, s in done.items():
     add("run finished", i, s["status"] if s else "", "CONVERGED", s and s["status"] == "CONVERGED" if s else None)
     if not s: continue
-    m = load(ROOT / "meshes" / s["mesh"].replace(".su2", ".json")); bad = [k for k, v in m["checks"].items() if v != "PASS"]; add("mesh", i, ", ".join(bad) or "all checks pass", "all pass", not bad)
+    m = identity.mesh_facts(s); bad = [k for k, v in m["checks"].items() if v != "PASS"]; add("mesh", i, ", ".join(bad) or "all checks pass", "all pass", not bad)
     r = s["input_row"]
     if "fan_face" in s: add("engine", f"{i}: Mach at the fan face", s["fan_face"]["fan_face_mach"], "0.40 within 0.05", abs(s["fan_face"]["fan_face_mach"] - 0.40) <= 0.05)
     if r["aircraft"] in ("Baseline", "ONERA") and not float(r["beta_deg"] or 0): add("symmetry", f"{i}: side force on a symmetric shape, as a share of lift", f"{100 * abs(s['CY'] / s['CL']):.2f}%", "1% or less", abs(s["CY"] / s["CL"]) <= 0.01)
@@ -65,5 +66,6 @@ t = [(i, s) for i, s in done.items() if s]
 if t: i, s = max(t, key=lambda x: x[1]["peak_memory_GB"]); add("size", f"largest memory: {i}", f"{s['peak_memory_GB']} GB, {s['minutes']} min on {s['threads']} threads", "recorded", True)
 (ROOT / "results/verification").mkdir(parents=True, exist_ok=True)
 with open(ROOT / f"results/verification/{NAME}.csv", "w", newline="", encoding="utf-8") as fh: csv.writer(fh).writerows([["group", "check", "value", "rule", "result"]] + out)
+identity.record_inputs(ROOT / f"results/verification/{NAME}.csv", finished.summaries(("P",)))
 for o in out: print(*o, sep=" | ")
 n = {k: sum(o[4] == k for o in out) for k in ("PASS", "FAIL", "NOT DONE")}; print(n, "Do not start Stage 1 until everything passes" if n["FAIL"] + n["NOT DONE"] else "SETUP VERIFIED"); sys.exit(0 if not n["FAIL"] + n["NOT DONE"] else 1)

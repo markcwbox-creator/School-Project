@@ -47,9 +47,9 @@ The PC does the low resolution: every friction-free run on the coarse, between a
    sh aws/run_stage.sh 1
    ```
    The AWS stages are 0, 0B, 1, 2, 2B and 5. Stage 5 needs the files `config/wing_shape.json`, `config/mounting_point.json` and `config/winning_wing.json` from the PC first. To keep a stage running after you disconnect, start it inside `tmux`.
-6. Pack the results, copy the file to the project folder on the PC, and unpack it there (`tar -xzf from_aws.tgz`). Then run the check for that stage on the PC (`sh pc/run_stage.sh check 1`, and so on).
+6. Pack the results (only AWS's own runs, so nothing on the PC is overwritten), copy the file to the project folder on the PC, and unpack it there (`tar -xzf from_aws.tgz`). Then run the check for that stage on the PC (`sh pc/run_stage.sh check 1`, and so on).
    ```
-   tar -czf from_aws.tgz results meshes/*.json
+   sh aws/box.sh python scripts/pack_results.py
    ```
    - To save money while a long stage runs unattended: `STOP_WHEN_DONE=1 sh aws/run_stage.sh 2B`. It packs the results and shuts the machine down by itself. Start the machine again to copy `from_aws.tgz`.
 7. **Terminate the machine.** Then check the console to make sure nothing is still running.
