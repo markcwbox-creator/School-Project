@@ -8,6 +8,7 @@ Tests whether an oblique wing makes NASA's C608 (the X-59 design) burn measurabl
 | File | What it is |
 |---|---|
 | [docs/12_Full_Procedure.md](docs/12_Full_Procedure.md) | **The procedure**, ready to paste, with the full run matrix and sources ([web page](docs/print/Full_Procedure.html), [PDF](docs/print/Full_Procedure.pdf)) |
+| [docs/17_Reasons_Behind_the_Procedure.md](docs/17_Reasons_Behind_the_Procedure.md) | Reasons and explanations taken out of the procedure, for the paper |
 | [docs/16_Your_Decisions.md](docs/16_Your_Decisions.md) | Choices that are still open |
 | [docs/18_Evidence.md](docs/18_Evidence.md) | Page, paragraph and quote behind each cited number |
 | [docs/07_Materials_List.md](docs/07_Materials_List.md) | **Materials**, ready to paste ([web page](docs/print/Materials.html)) |

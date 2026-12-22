@@ -21,7 +21,7 @@ The PC does the low resolution: every friction-free run on the coarse, between a
 | Disk | 200 GB | Meshes and saved results |
 | System | Amazon Linux 2023 or Ubuntu, 64-bit x86 | |
 
-**How much:** 41 runs in the current plan (document 12, "The stages, in order"): 34 friction runs (12 of them are the mesh test of the high resolution, D15) and 7 friction-free runs on fine meshes. The friction meshes grown from the fine skin have never been built, so their memory and time are not known. More only if Stage 2B fails somewhere (see "Swap" below). Their time on AWS is not measured yet. Check AWS's price page for today's prices.
+**How much:** 41 runs in the current plan (document 12, Full run matrix, "Runs per stage and computer"): 34 friction runs (12 of them are the mesh test of the high resolution, D15) and 7 friction-free runs on fine meshes. The friction meshes grown from the fine skin have never been built, so their memory and time are not known. More only if Stage 2B fails somewhere (see "Swap" below). Their time on AWS is not measured yet. Check AWS's price page for today's prices.
 
 **Warning:** the mesh rule is not final (decision D16 in [docs/16_Your_Decisions.md](../docs/16_Your_Decisions.md)). Sizes and memory above may change.
 

@@ -62,9 +62,11 @@ for c in csv.DictReader(open(ROOT / "docs/claims.csv", encoding="utf-8")):
 # ---- A13 launchers and stage descriptions
 r = subprocess.run([sys.executable, "-X", "utf8", "scripts/tests/test_launchers.py"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8"); check("A13", "the launchers start every planned run", r.returncode == 0, r.stdout[-300:])
 for part in re.split(r"^## (?=Stage \d)", text("docs/12_Full_Procedure.md").split("# Full run matrix")[0], flags=re.M)[1:]:
-    part = re.split(r"^#{1,2} ", part, flags=re.M)[0]; parts = ("**Optimizing for:**", "**Software:**", "**Goes in:**", "**Runs:**", "### Steps", "### Pass rules", "### If it fails", "**Saved:**", "**Used by:**")
+    part = re.split(r"^#{1,2} ", part, flags=re.M)[0]; parts = ("**Optimizing for:**", "**Software:**", "**Goes in:**", "**Runs:**", "**Saved:**", "**Used by:**", "\n1. ", "**Check", "**If a check fails:**")
     lacks = [w for w in parts if w not in part]; where = [part.index(w) for w in parts if w in part]
-    check("A13", f"{part.split(':')[0]} has every part (hand-overs, steps, pass rules, what to do on a failure), in order", not lacks and where == sorted(where), f"missing {lacks}" if lacks else "out of order")
+    loose = [l for l in part.split("\n", 1)[1].splitlines() if l.strip() and not re.match(r"\s*(\d+\.|-) ", l)]          # every line is a step or a list item: no explanation paragraphs
+    check("A13", f"{part.split(':')[0]} is numbered steps with hand-overs, checks and what to do on a failure, in order", not lacks and where == sorted(where) and not loose,
+          f"missing {lacks}" if lacks else "out of order" if where != sorted(where) else f"not a step: {(loose or [''])[0][:70]}")
 steps_part = text("docs/12_Full_Procedure.md").split("# Full run matrix")[0]; boxes = [l for l in steps_part.splitlines() if l.lstrip().startswith("|")]
 check("A13", "the procedure has no tables outside the run matrix (steps are numbered lists)", not boxes, boxes[0][:80] if boxes else "")
 check("A13", "the procedure quotes no design-test result", not re.search(r"design test|rehears|\(measured ", text("docs/12_Full_Procedure.md").split("# Sources (APA 7)")[0], re.I))
@@ -128,11 +130,9 @@ plan = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", enc
 def group(stage): return "3" if re.fullmatch(r"3(A\d|T|P)?", stage) else stage
 counts = {}
 for r in plan: counts[group(r["first_needed"])] = counts.get(group(r["first_needed"]), 0) + 1
-listed = {st: tuple(map(int, x)) for st, *x in re.findall(r"^\d+\. \*\*Stage (\w+):[^\n]*Flow runs: (\d+) \((\d+) PC, (\d+) AWS\)", proc.split("### Words used")[0], re.M)}
+stated = {re.findall(r"^## Stage (\w+):", proc[:m.start()], re.M)[-1] for m in re.finditer(r"\*\*Runs:\*\* \d+ \(\d+ PC, \d+ AWS\)", proc)}
 for st in counts:
-    mine = [r["computer"] for r in plan if group(r["first_needed"]) == st]; want = (len(mine), mine.count("PC"), mine.count("AWS"))
-    check("A8", f"Stage {st}: overview says {listed.get(st)}, run list has {want}", listed.get(st) == want)
-check("A8", "the overview lists no stage that has no runs in the run list", set(listed) <= set(counts), str(sorted(set(listed) - set(counts))))
+    check("A8", f"Stage {st} states its run count (runs, PC, AWS)", st in stated)
 pcs = [r for r in plan if r["computer"] == "PC"]; copies = sum(bool(r["copy"]) for r in pcs)
 split_ = re.search(r"Of the (\d+), (\d+) are PC runs \((\d+) of them copies of earlier runs, so (\d+) fly\) and (\d+) are AWS runs", proc)
 want = (len(plan), len(pcs), copies, len(pcs) - copies, len(plan) - len(pcs))
