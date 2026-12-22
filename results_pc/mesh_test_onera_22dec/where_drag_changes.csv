@@ -1,0 +1,10 @@
+DESIGN TEST not study data: change of drag from the coarse to the fine mesh in counts (1 count = 0.0001)
+part_of_wing,upper_side,lower_side
+front 2% of the chord,-3.74,-2.03
+2% to 10%,-3.32,-1.69
+10% to 30%,-0.35,-0.34
+30% to 70%,1.07,-0.24
+70% to 95%,-1.60,0.24
+back 5%,1.34,0.54
+wing tip (both sides),-0.09,
+total,-10.2,
