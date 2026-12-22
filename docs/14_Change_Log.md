@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-22 12:58 | source search | Searched for a published limit on mesh error. No general limit was found in the documents read. NASA-STD-7009B (Table 8) leaves the error limit to each project. 20 downloads logged; none kept. No rule was changed | The project owner first chose a 10% cap, then asked for a published limit before any cap is added | none: no study run has been flown |
 | 2026-12-22 02:37 | test | Whole-study rehearsal with made-up flow runs: Stage 0 to 7 finished. All 28 checks of test_silent_failures.py passed on it. One real coarse ONERA run flown with the new scripts finished normally | Proof for the fixes above | none: made-up numbers and design tests |
 | 2026-12-22 02:37 | test | Design test: one coarse mesh of the original C608 was built in 46 minutes and passed every mesh check. It has 3.74 million cells, against a target of 1.3 million. A first try stopped after less than 20 minutes for an unknown reason | Asked for by the project owner. The cell targets, run times and memory for the C608 need a decision | none: not study data |
 | 2026-12-22 02:10 | error | Stage 6 could never pass: its check without RCAIDE used the engine with the standard intake, while the flights use the engine behind the C608's own intake. Both now use the C608's | Found by the rehearsal | none: no study run has been flown |
@@ -194,6 +195,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-22 02:37:36 | [392f73e](https://github.com/markcwbox-creator/School-Project/commit/392f73ef380cfa66bd7bf5ffdfcd7f0e29df1d063f79b4e945a4584a437f16ae) | Fix the silent failures found by the forensic audit, and rehearse the whole study | 69 files, 1248 insertions, 454 deletions |
 | 2026-12-22 00:56:46 | [92ea2f4](https://github.com/markcwbox-creator/School-Project/commit/92ea2f4e54fb55d5a8e822bd2a8e18c9730c03f8e6e93f647ab4188ae1b7a7d3) | Materials: remove run-time estimate that came from design tests | 5 files, 5 insertions, 2 deletions |
 | 2026-12-22 00:34:11 | [93b0688](https://github.com/markcwbox-creator/School-Project/commit/93b0688f781fee0f169bd23853b6f69c9a3466a0dba570831b3fd5110947ff46) | Procedure: every step states its software, input, output and what it optimizes | 7 files, 438 insertions, 40 deletions |
 | 2026-12-21 22:02:09 | [bd6478e](https://github.com/markcwbox-creator/School-Project/commit/bd6478e966fc07d1e9ba96dc67b54b4e3d9ef189a066edd56f43cbd6de88e0f4) | Procedure as one chronological numbered list (steps 1-94) | 6 files, 200 insertions, 442 deletions |
