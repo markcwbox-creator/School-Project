@@ -47,7 +47,7 @@ def skin(craft):
             v, c0 = points_of("1_ONERA_M0.84_A+3.06_coarse"); row = {int(i): j for j, i in enumerate(v[:, 0])}; T = np.vectorize(row.__getitem__)(su2_output.mesh_triangles(KEEP / "ONERA_coarse.su2")["BODY"]); X, c2 = v[:, 1:4], c0
         else:
             gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0); gmsh.option.setString("Geometry.OCCTargetUnit", "M"); b = shapes.c608_baseline() if craft == "Baseline" else shapes.c608_oblique(sweep=60, aspect_ratio=8, pivot_pct=50, wing=wing_design.START); gmsh.model.occ.synchronize(); facts = b.get("info", {})
-            for k, x in {"Mesh.MeshSizeMax": 0.3, "Mesh.MeshSizeFromCurvature": 8, "Mesh.MeshSizeMin": 0.05, "General.NumThreads": 4}.items(): gmsh.option.setNumber(k, x)
+            for k, x in {"Mesh.MeshSizeMax": 0.3, "Mesh.MeshSizeFromCurvature": 8, "Mesh.MeshSizeMin": 0.05, "General.NumThreads": 1}.items(): gmsh.option.setNumber(k, x)          # one thread: the "PC" and the "AWS machine" must get exactly the same skin
             gmsh.model.mesh.generate(2); ids, xyz, _ = gmsh.model.mesh.getNodes(); Q = np.zeros((int(ids.max()) + 1, 3)); Q[ids.astype(int)] = xyz.reshape(-1, 3); faces = gmsh.model.getBoundary(b["solid"], oriented=True); T = []
             for _, t in faces: e = gmsh.model.mesh.getElements(2, abs(t))[2][0].reshape(-1, 3).astype(int); T.append(e if t > 0 else e[:, ::-1])
             gmsh.finalize(); T = np.vstack(T); used = np.unique(T); new = np.zeros(len(Q), int); new[used] = np.arange(len(used)); X, T = Q[used], new[T]; c = []
