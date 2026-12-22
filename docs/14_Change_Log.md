@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-22 00:56 | change | Materials list: removed the run-time estimate of 30 to 49 days | It came from design tests with an older mesh rule, and design tests are not part of the paper | none |
 | 2026-12-22 00:32 | change | Audit test: every step must have its software, input, output and optimizes line, and every file named in those lines must be in the project or written by a script | Keep the new lines true if a script changes | none |
 | 2026-12-22 00:32 | error | The run-matrix notes and the held-fixed list still named rule lists (M1 to M8, F1 to F4, S1 to S10) that are no longer in the procedure. They now point to steps 20 to 24 | Left over from the rewrite into one list | none |
 | 2026-12-22 00:32 | error | Two Stage 4 items in the procedure were not in the order pc/run_stage.sh does them: control_design.py runs before control.py, and repeat_check.py runs last. Fixed; the repeat check is now its own step 75 | Claude's ordering mistake when the list was made chronological. Found while matching each step to the launcher | none, no run or script changed |
@@ -176,6 +177,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-22 00:34:11 | [93b0688](https://github.com/markcwbox-creator/School-Project/commit/93b0688f781fee0f169bd23853b6f69c9a3466a0dba570831b3fd5110947ff46) | Procedure: every step states its software, input, output and what it optimizes | 7 files, 438 insertions, 40 deletions |
 | 2026-12-21 22:02:09 | [bd6478e](https://github.com/markcwbox-creator/School-Project/commit/bd6478e966fc07d1e9ba96dc67b54b4e3d9ef189a066edd56f43cbd6de88e0f4) | Procedure as one chronological numbered list (steps 1-94) | 6 files, 200 insertions, 442 deletions |
 | 2026-12-21 21:50:08 | [7cbc6d5](https://github.com/markcwbox-creator/School-Project/commit/7cbc6d557c515bed658f6ae72b0d73f391b5d68062d951915ea0b7100f09b19d) | Procedure is steps only; reasons moved to document 17 | 11 files, 460 insertions, 681 deletions |
 | 2026-12-21 20:58:29 | [13cf1b5](https://github.com/markcwbox-creator/School-Project/commit/13cf1b5fdf23ad508209b200b2ba8751c9b8d6540e9a6b39e687dea1940a6750) | Procedure as numbered steps; every detail in each run-matrix row; more data saved | 28 files, 2356 insertions, 1524 deletions |
