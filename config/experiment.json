@@ -315,7 +315,7 @@
         60
       ]
     ],
-    "_pass_rule": "D9, decided 21 December: NASA-STD-7009B overlap of uncertainty ranges, see scripts/overlap.py. The old percentage limits (drag 10%, lift 0.03, gap 5%) had no source and are gone"
+    "_pass_rule": "D9, decided 21 December: NASA-STD-7009B overlap of uncertainty ranges, see scripts/overlap.py. The old percentage limits (drag 10%, lift 0.03, gap 5%) had no source and are gone. Added 22 December: the mesh error of drag may be 3% at most, see config/validation_uncertainty.json"
   },
   "_between_why": "Cell sizes x 1.2, between coarse (x 1.4) and medium (x 1). The mesh-error method of Eca and Hoekstra (2014) needs 4 or more meshes.",
   "_repeat_why": "D10 decided by the user on 2026-12-20: SU2 gives the same answer every time, so 2 runs of one condition are enough"

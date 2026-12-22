@@ -70,7 +70,8 @@ if __name__ == "__main__":
         lines.append([f"{used}: median pressure mesh error of those points", round(float(np.median(U[counted])), 4), "information", ""])
         for q in ("CL", "CD"):
             share, info = mesh_error.lines(q, [runs[l][q] for l in family], family, [cell(l) for l in family], used, 1.0)
-            lines += info[:-1] + [[f"{q} {used}-mesh error (95%), used as the uncertainty", f"{100 * share:.2f}%", "information", ""]]
+            value, limit, ok = overlap.cap_check(share); capped = q == "CD"          # D9: only drag has a cap, because drag decides the fuel
+            lines += info[:-1] + [[f"{q} {used}-mesh error (95%), used as the uncertainty", value, limit if capped else "information", ("PASS" if ok else "FAIL") if capped else ""]]
     with open(OUT / "summary.csv", "w", newline="", encoding="utf-8") as fh: c = csv.writer(fh); c.writerow(["check", "value", "limit", "result"]); c.writerows(lines)
     identity.record_inputs(OUT / "summary.csv", finished.summaries())
     for l in lines:

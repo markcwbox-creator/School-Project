@@ -26,6 +26,7 @@ def decide(rows):
     act = dict(stop=[], speeds=set(), largest_angle=None, aspect_ratios=set(), reason_needed=[])
     for r in rows:
         if r["result"] != "FAIL" or not r["run"].startswith("2B"): continue
+        if r.get("group") == "mesh cap": act["stop"].append(f"{r['check']} = {r['value']}, limit {r['limit']}. Use a finer mesh"); continue
         m, a, ar = facts(r["run"]); extra = r["run"].startswith("2BX_"); text = f"{r['run']}: {r['check']} = {r['value']}, limit {r['limit']}"
         if not r["check"].startswith(("drag", "gap")): act["reason_needed" if r["check"].startswith("lift at") else "stop"].append(text)
         elif ar in NEXT_AR and not extra: act["aspect_ratios"].add(ar)

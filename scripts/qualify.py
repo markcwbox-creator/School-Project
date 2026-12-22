@@ -6,6 +6,7 @@
 The low-resolution drag at the wanted lift is read from the same smooth curve the mission uses (aero_tables.py), never outside the tested angles.
 Pass rule (D9): NASA-STD-7009B overlap (overlap.py). Each resolution's range is its mesh error, measured on the same aircraft (Stage 2B mesh tests),
 used as a fraction of the value. The gap passes if zero lies inside the sum of both aircraft's ranges.
+Cap (D9): the mesh error of drag of each aircraft and resolution must be 3% or less (config/validation_uncertainty.json). A swap cannot repair that.
 Writes results/qualification/checks.csv."""
 import csv, json, math, sys
 from pathlib import Path
@@ -30,6 +31,13 @@ done = {s["run_id"] for s in high}; error = {}
 
 
 def add(run, group, what, value, limit, ok): rows.append([run, group, what, value, limit, "information" if group == "mesh test" else "PASS" if ok else "FAIL"])      # a run of the mesh test measures the mesh error. It is on another mesh than the study uses, so it is reported, not judged
+
+
+def cap(run, craft, solver, fraction): value, limit, ok = overlap.cap_check(fraction and fraction["CD"]); rows.append([run, "mesh cap", f"mesh error of drag (95%), {craft}, {'low' if solver == 'Euler' else 'high'} resolution", value, limit, "PASS" if ok else "FAIL"])
+
+
+for (craft, solver), u in U.items(): cap(f"2B_mesh_error_{craft}_{solver}", craft, solver, u)
+if (sys.argv[1] if len(sys.argv) > 1 else "2B") == "5": cap("5_mesh_error_chosen_wing_Euler", "chosen wing", "Euler", CHOSEN)
 
 
 def low_range(r): return CHOSEN if r["stage"] == "5" else U[(r["aircraft"], "Euler")]              # the chosen wing has its own low-resolution mesh test (Stage 5)

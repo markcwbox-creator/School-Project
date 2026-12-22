@@ -218,7 +218,7 @@
    - **Input:** the same result on 4 or more meshes; their cell counts.
    - **Output:** mesh error (95%), observed order p and safety factor F.
    - **Optimizes:** least-squares fit error (smallest s).
-33. `overlap.py` makes every comparison of the study (Stages 1, 2, 2B and 5) with one rule: favorable only if |simulated value − compared value| ≤ uncertainty of the simulation + uncertainty of the compared value (National Aeronautics and Space Administration, 2024, Appendix E.3.4). The simulation's uncertainty is its mesh error, measured once for each aircraft and resolution and used as a fraction at other conditions. A wind tunnel's uncertainty is the accuracy its report states (`config/validation_uncertainty.json`): ONERA M6 pressure ±0.02 at Mach 0.84 (Schmitt & Charpin, 1979, section 6.1.1); F-8 0, because its report states none (Kennelly et al., 1999, p. 11).
+33. `overlap.py` makes every comparison of the study (Stages 1, 2, 2B and 5) with one rule: favorable only if |simulated value − compared value| ≤ uncertainty of the simulation + uncertainty of the compared value (National Aeronautics and Space Administration, 2024, Appendix E.3.4). The simulation's uncertainty is its mesh error, measured once for each aircraft and resolution and used as a fraction at other conditions. A wind tunnel's uncertainty is the accuracy its report states (`config/validation_uncertainty.json`): ONERA M6 pressure ±0.02 at Mach 0.84 (Schmitt & Charpin, 1979, section 6.1.1); F-8 0, because its report states none (Kennelly et al., 1999, p. 11). In addition, the mesh error (95%) of drag must be 3% or less, for every aircraft and both resolutions, on the mesh that resolution uses. The 3% is this study's own limit, set before any run: NASA's standard leaves such limits to the project (National Aeronautics and Space Administration, 2024, Table 8), and the closest published criterion, drag within 1% of the value on an endlessly fine mesh, was used for simple bodies with a cheaper method (Knill et al., 1996, p. 5).
    - **Software:** `overlap.py`.
    - **Input:** simulated value and its mesh error; compared value and its uncertainty; `config/validation_uncertainty.json`.
    - **Output:** favorable or not, for each comparison.
@@ -228,12 +228,12 @@
    - High resolution: the same, with the mesh error from the four boundary-layer meshes (Diskin et al., 2015).
    - Low-resolution drag plus friction agrees with high-resolution drag, and so do their lifts.
    - Every boundary-layer run: average y+ 1 or less, and 2 or less on 95% of the skin.
-   - Report the lift and drag mesh errors.
+   - The drag mesh error of each resolution is 3% or less. Report the lift mesh errors.
    - **Software:** none (done by hand).
    - **Input:** `results/validation/onera_m6/summary.csv`; `results/friction_runs/checks.csv`.
    - **Output:** Stage 1 passed or not; mesh errors to report.
    - **Optimizes:** nothing (check against fixed limits).
-35. If a check fails and finer meshes come closer to the tunnel, use a finer mesh; otherwise check the settings. Repeat Stage 1 before Stage 2.
+35. If a check fails and finer meshes come closer to the tunnel, or a drag mesh error is above 3%, use a finer mesh; otherwise check the settings. Repeat Stage 1 before Stage 2.
    - **Software:** none (done by hand).
    - **Input:** the failed check; the pressures on each mesh.
    - **Output:** a new mesh level or corrected setting, logged; Stage 1 repeated.
@@ -261,6 +261,7 @@
    - **Optimizes:** least-squares fit error of the straight-line slopes.
 39. Confirm:
    - Both resolutions: lift agrees, and drag agrees at the same lift.
+   - The drag mesh error of each resolution is 3% or less.
    - Low resolution: the lift slope differs from the tunnel's by no more than the lift mesh error, as a fraction.
    - Both resolutions: rolling is in the correct direction.
    - y+ as in Stage 1.
@@ -269,7 +270,7 @@
    - **Input:** `results/validation/f8_owra/checks.csv`; `results/friction_runs/checks.csv`.
    - **Output:** Stage 2 passed or not; pitching slope to report.
    - **Optimizes:** nothing (check against fixed limits).
-40. If the low resolution fails and the high passes, compare the coarse, medium and fine runs and use a finer mesh if finer is better; otherwise go on to Stage 2B. If both fail, correct the shape, angle or reference values and repeat. If the high resolution fails and the low passes, check the boundary-layer mesh and settings, and do not continue.
+40. If a drag mesh error is above 3%, use a finer mesh and repeat the stage. If the low resolution fails and the high passes, compare the coarse, medium and fine runs and use a finer mesh if finer is better; otherwise go on to Stage 2B. If both fail, correct the shape, angle or reference values and repeat. If the high resolution fails and the low passes, check the boundary-layer mesh and settings, and do not continue.
    - **Software:** none (done by hand).
    - **Input:** the failed check; the coarse, medium and fine runs.
    - **Output:** a finer mesh or corrected setup, logged; or go on to Stage 2B.
@@ -307,7 +308,7 @@
    - **Output:** expected days for Stages 3 and 4; the removed runs and the reason in `runs/planned/removed_runs.csv`, if any.
    - **Optimizes:** nothing (30-day limit).
 45. Confirm (the low resolution qualifies only if all pass):
-   - Four meshes finished for each resolution on both aircraft.
+   - Four meshes finished for each resolution on both aircraft, and each drag mesh error 3% or less.
    - The oblique aircraft's drag error minus the original's: zero lies inside the sum of the drag uncertainties of both resolutions on both aircraft.
    - Drag at the same lift, low against high: agrees.
    - Lift at the same angle, low against high: agrees.
@@ -318,6 +319,7 @@
    - **Optimizes:** nothing (check against fixed limits).
 46. If a check fails:
    - Lift fails but drag at the same lift passes: report it and continue with a written reason.
+   - A drag mesh error is above 3%: stop. Use a finer mesh for that resolution and repeat Stage 2B. High resolution cannot take over for this.
    - A y+ rule fails: that run does not count; make the first layer thinner and repeat it.
    - Drag or the gap fails at Mach 0.90 or 1.40: stop. Do not start Stage 3. Find the cause, or fly Stages 3 and 4 at high resolution.
    - Drag or the gap fails at Mach 0.50, 0.80 or 1.20: fly that speed in Stage 4 at high resolution.
@@ -512,7 +514,7 @@
    - **Input:** the 8 runs; the Stage 4 runs of the chosen wing; `meshes/*.json`; the Stage 2B mesh errors.
    - **Output:** `results/stage5/mesh_error.csv`; `results/qualification/checks.csv`; `results/friction_runs/checks.csv`.
    - **Optimizes:** least-squares fit error, inside `mesh_error.py`.
-79. Confirm that the drag, gap and lift checks of Stage 2B pass for the chosen wing, with its own low-resolution mesh error and the high-resolution mesh error of Stage 2B, and that y+ passes as in Stage 1.
+79. Confirm that the drag, gap and lift checks of Stage 2B pass for the chosen wing, with its own low-resolution mesh error (drag 3% or less) and the high-resolution mesh error of Stage 2B, and that y+ passes as in Stage 1.
    - **Software:** none (done by hand).
    - **Input:** the three files of step 78.
    - **Output:** chosen wing accepted or not.
@@ -1359,6 +1361,8 @@ Kennelly, R. A., Jr., Carmichael, R. L., Smith, S. C., Strong, J. M., & Kroo, I.
 
 Kennelly, R. A., Jr., Kroo, I. M., Strong, J. M., & Carmichael, R. L. (1990). *Transonic wind tunnel test of a 14 percent thick oblique wing* (NASA TM-102230). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19920022969
 
+
+Knill, D. L., Balabanov, V., Golovidov, O., Grossman, B., Mason, W. H., Haftka, R. T., & Watson, L. T. (1996). *Accuracy of aerodynamic predictions and its effects on supersonic transport design* (MAD Report 96-12-01). Virginia Polytechnic Institute and State University. https://archive.aoe.vt.edu/mason/Mason_f/MAD961201.pdf
 
 Koenig, R. W., & Fishbach, L. H. (1972). *GENENG: A program for calculating design and off-design performance for turbojet and turbofan engines* (NASA TN D-6552). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19720011133
 

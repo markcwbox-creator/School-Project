@@ -21,6 +21,7 @@ def air(m):
 
 assert abs(air(1.4)[1] * 0.3048 / 3.3e6 - 1) < 0.03, "tunnel air does not match the report"
 rows, checks = [], []; UD = overlap.TUNNEL["F8_OWRA"]; US = {k: overlap.mesh_fraction("F8", k) for k in ("Euler", "RANS")}       # US: None until the mesh test of that resolution has finished
+for k, u in US.items(): value, limit, ok = overlap.cap_check(u and u["CD"]); checks.append((f"F-8 mesh test, {k}", f"mesh error of drag (95%): {limit}", value, ok))
 for f in sorted((ROOT / "results/runs").glob("2_F8*/summary.json")):
     s = json.loads(f.read_text()); r = s["input_row"]; m, sw, a = float(r["mach"]), float(r["sweep_deg"]), float(r["alpha_deg"])
     if s["status"] != "CONVERGED": rows.append(dict(run_id=s["run_id"], status=s["status"])); continue

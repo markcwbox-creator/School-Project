@@ -11,8 +11,9 @@ used as a fraction of the value at every other condition of the same aircraft an
 procedure). U_D of a wind tunnel is the accuracy its report states (config/validation_uncertainty.json); if a report states
 none, U_D = 0, which makes the check harder to pass, never easier.
 
-A large mesh error makes a check easier to pass, but it does not hide anything: the C608 mesh errors of BOTH resolutions go
-into the fuel uncertainty of Stage 7 (measured_errors.py), where they widen the final interval.
+A large mesh error makes a check easier to pass. Two things prevent that from helping a poor simulation: the mesh error of drag
+may not be larger than the cap below (3%, decided 22 December), and the C608 mesh errors of BOTH resolutions go into the fuel
+uncertainty of Stage 7 (measured_errors.py), where they widen the final interval.
 """
 import json
 from pathlib import Path
@@ -23,6 +24,14 @@ ROOT = Path(__file__).resolve().parent.parent
 TUNNEL = json.loads((ROOT / "config/validation_uncertainty.json").read_text(encoding="utf-8"))
 LEVELS = {"Euler": ["coarse", "between", "medium", "fine", "extrafine"], "RANS": ["rans_coarse", "rans_between", "rans", "rans_fine"]}
 USED = {"Euler": "medium", "RANS": "rans"}                       # the mesh each resolution really uses
+
+
+CAP = TUNNEL["mesh_error_cap"]["CD"]                              # largest allowed mesh error of drag, as a fraction
+
+
+def cap_check(fraction):
+    """[value, limit, passed] for the mesh error of drag. An unfinished mesh test, or a number that is not a number, never passes."""
+    return ["not finished" if fraction is None else f"{100 * fraction:.2f}%", f"{100 * CAP:g}% or less", fraction is not None and bool(fraction <= CAP)]
 
 
 def agree(S, U_S, D, U_D):
