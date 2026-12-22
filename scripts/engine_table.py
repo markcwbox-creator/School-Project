@@ -185,8 +185,8 @@ if __name__ == "__main__":
                 if v is not None: r, new = operate(engine, m, T, p, top * w, v)
                 if r is None: r, new = reach(engine, m, T, p, top * w)
                 if r is None or r["thrust"] <= 0: bad.append([alt, m, w]); v = None; continue
-                v = new; rows.append([alt, m, w, round(r["thrust"], 2), round(r["fuel"], 6), round(top * w, 1)])
-    for name, head, data in (("engine_table.csv", ["altitude_m", "mach", "power", "thrust_N", "fuel_flow_kg_s", "burner_K"], rows), ("engine_table_unsolved.csv", ["altitude_m", "mach", "power"], bad)):
+                v = new; rows.append([alt, m, w, round(r["thrust"], 2), round(r["fuel"], 6), round(top * w, 1)] + [round(float(r[k]), 5) for k in ("T2", "T3", "T41", "npr", "er", "opr", "bpr", "fpr", "air")])      # the last nine are extra records, not used by the flights
+    for name, head, data in (("engine_table.csv", ["altitude_m", "mach", "power", "thrust_N", "fuel_flow_kg_s", "burner_K", "intake_total_K", "compressor_exit_K", "turbine_inlet_K", "nozzle_pressure_ratio", "bypass_to_core_pressure_ratio", "overall_pressure_ratio", "bypass_ratio", "fan_pressure_ratio", "airflow_kg_s"], rows), ("engine_table_unsolved.csv", ["altitude_m", "mach", "power"], bad)):
         with open(out / name, "w", newline="", encoding="utf-8") as fh: c = csv.writer(fh); c.writerow(head); c.writerows(data)
     INTAKE["which"] = "standard"                                  # the MIT check compares engines with the same standard intake
     # MIT's table stops at Mach 0.5. Compare fuel per thrust at the same fraction of full thrust.

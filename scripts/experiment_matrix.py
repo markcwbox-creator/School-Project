@@ -102,7 +102,7 @@ assert len({r["run_id"] for r in rows}) == len(rows), "duplicate run id"
 main_rows, rows = rows, []                  # setup checks: a few coarse runs that only prove the scripts work. Not part of the experiment
 for a, beta in ((0, 0), (2, 0), (2, 2)):
     c608("P", "Baseline", "Euler", "coarse", 1.40, "", a, beta=beta); c608("P", "Oblique", "Euler", "coarse", 1.40, 60, a, ar=8, pivot=50, beta=beta, wing=START)
-add("P", "ONERA", "ONERA_M6", "RANS", "rans", o["mach"], "", o["alpha_deg"]); write("pilot_runs.csv"); rows = main_rows
+add("P", "ONERA", "ONERA_M6", "RANS", "rans_coarse", o["mach"], "", o["alpha_deg"]); write("pilot_runs.csv"); rows = main_rows      # coarse skin, like Stage 1's rans_coarse run (the name "rans" is the medium skin)
 
 if __name__ == "__main__":
     sp = E["measured_speed"]; (s0, s1), (n0, n1) = sp["seconds_per_step_per_million_cells"], sp["steps"]; new = [r for r in rows if not r["copy"]]; real = sp["cells_millions_for_time"]

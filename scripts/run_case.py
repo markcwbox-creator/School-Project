@@ -65,6 +65,58 @@ def air_for(row):
     return k["reynolds_per_m"] * friction.viscosity(t) / V * 287.05 * t, t
 
 
+def settings(row, mesh_path, iterations=None):
+    """Every value written into one run's settings file, the file itself, and the air it flies in. Also used by matrix_tables.py, so the run matrix shows the same numbers."""
+    ref, mach = dict(REF[row["aircraft"]]), float(row["mach"])
+    p, t = air_for(row); rans = row["solver"] == "RANS"
+    if rans and ref["half"]: ref["half"] = False; ref["area_m2"] *= 2          # friction meshes always hold the whole wing
+    ref.update(_p=p, _t=t)
+    extra = (["MARKER_SYM= ( SYMMETRY )"] if ref["half"] else []) + [engine_markers(mach, ref)]
+    text = (ROOT / f"config/su2_{row['solver'].lower()}_template.cfg").read_text(encoding="utf-8")
+    values = dict(MACH=mach, AOA=row["alpha_deg"], BETA=row.get("beta_deg") or 0, P_PA=p, T_K=t, XREF=ref["x"], ZREF=ref["z"], CREF=ref["chord_m"],
+                     SREF=ref["area_m2"], WALLS=", ".join(f"{w.strip()}, 0.0" for w in ref.get("walls", "BODY").split(",")) if rans else ref.get("walls", "BODY"), PLOT="BODY, FAN_FACE" if "engine" in ref else "BODY", EXTRA_MARKERS="\n".join(x for x in extra if x), CFL=5.0 if rans else ref.get("cfl", 25.0), CFL_MAX=100.0 if rans else ref.get("cfl_max", "1e10"), CAUCHY=ref.get("cauchy_steps", 100), STOP_ON=ref.get("stop_on", "REL_RMS_DENSITY, LIFT, DRAG"),
+                     ITER=iterations or (20000 if rans else 3000), MESH=mesh_path)
+    for k, v in values.items(): text = text.replace("{" + k + "}", str(v))
+    assert not re.search(r"\{[A-Z_]+\}", text), "a blank in the settings file was not filled"
+    return text, values, freestream(row, p, t, ref)
+
+
+def freestream(row, p, t, ref):
+    """The undisturbed air of a run, worked out from its pressure and temperature (R = 287.05 J/kg/K, Sutherland's viscosity). Recorded, not used to steer the run."""
+    import friction
+    mach = float(row["mach"]); rho = p / (287.05 * t); a = math.sqrt(1.4 * 287.05 * t); V = mach * a; mu = friction.viscosity(t)
+    alt = REF["_altitude_m"].get(f"{mach:.2f}") if REF[row["aircraft"]]["air"] == "standard" else None
+    return dict(altitude_m=alt, pressure_Pa=round(p, 3), temperature_K=round(t, 4), density_kg_m3=round(rho, 6), speed_of_sound_m_s=round(a, 4), speed_m_s=round(V, 4),
+                dynamic_pressure_Pa=round(0.5 * rho * V * V, 3), viscosity_Pa_s=mu, reynolds_per_m=round(rho * V / mu, 1), reynolds_reference_length=round(rho * V / mu * float(ref["chord_m"]), 1),
+                total_pressure_Pa=round(p * (1 + 0.2 * mach * mach) ** 3.5, 3), total_temperature_K=round(t * (1 + 0.2 * mach * mach), 4),
+                reference_area_m2=ref["area_m2"], reference_length_m=ref["chord_m"], moment_point_m=[ref["x"], 0.0, ref["z"]], half_model=bool(ref["half"]))
+
+
+def machine():
+    """The computer a run used: system, processor, cores and memory. No user or computer names are recorded."""
+    info = dict(system=platform.platform(), logical_cores=os.cpu_count(), python=platform.python_version())
+    try:
+        if WIN:
+            import winreg, ctypes
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k: info["processor"] = winreg.QueryValueEx(k, "ProcessorNameString")[0].strip()
+            class M(ctypes.Structure): _fields_ = [("len", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(n, ctypes.c_ulonglong) for n in ("total", "free", "pt", "pf", "vt", "vf", "ve")]
+            m = M(); m.len = ctypes.sizeof(M); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); info["memory_GB"] = round(m.total / 1e9, 2)
+        else:
+            info["processor"] = next((l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), "")
+            info["memory_GB"] = round(next(int(l.split()[1]) for l in open("/proc/meminfo") if l.startswith("MemTotal")) / 1e6, 2)
+            kind = Path("/sys/devices/virtual/dmi/id/product_name")
+            if kind.exists(): info["machine_type"] = kind.read_text().strip()          # on AWS this is the instance type, e.g. c7i.16xlarge
+    except Exception as e: info["details_missing"] = type(e).__name__
+    return info
+
+
+def project_version():
+    """Which version of this project's scripts and settings made the run (git commit), and whether any tracked file was changed after it."""
+    git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.rstrip()
+    try: return dict(commit=git("rev-parse", "HEAD"), changed_tracked_files=git("status", "--porcelain", "--untracked-files=no").splitlines())
+    except OSError: return dict(commit=None)
+
+
 def build_meshes(rows, args):
     """Builds every mesh these runs need, once each, before any run starts."""
     import wing_design; from make_mesh import mesh_name, with_winner
@@ -109,17 +161,7 @@ def run(row, args):
         ok = (ROOT / "results/benchmark/onera_m6_tutorial/history.csv").exists(); print("SU2's own example is done in Stage 0 (results/benchmark):", "finished" if ok else "NOT DONE"); return ok
     mesh = ROOT / "meshes" / (mesh_name(row) + ".su2")
     if not args.dry_run and not mesh.exists(): print("SKIPPED (its mesh failed the checks):", row["run_id"]); return False
-    ref, mach = dict(REF[row["aircraft"]]), float(row["mach"])
-    p, t = air_for(row); rans = row["solver"] == "RANS"
-    if rans and ref["half"]: ref["half"] = False; ref["area_m2"] *= 2          # friction meshes always hold the whole wing
-    ref.update(_p=p, _t=t)
-    extra = (["MARKER_SYM= ( SYMMETRY )"] if ref["half"] else []) + [engine_markers(mach, ref)]
-    text = (ROOT / f"config/su2_{row['solver'].lower()}_template.cfg").read_text(encoding="utf-8")
-    for k, v in dict(MACH=mach, AOA=row["alpha_deg"], BETA=row.get("beta_deg") or 0, P_PA=p, T_K=t, XREF=ref["x"], ZREF=ref["z"], CREF=ref["chord_m"],
-                     SREF=ref["area_m2"], WALLS=", ".join(f"{w.strip()}, 0.0" for w in ref.get("walls", "BODY").split(",")) if rans else ref.get("walls", "BODY"), PLOT="BODY, FAN_FACE" if "engine" in ref else "BODY", EXTRA_MARKERS="\n".join(x for x in extra if x), CFL=5.0 if rans else ref.get("cfl", 25.0), CFL_MAX=100.0 if rans else ref.get("cfl_max", "1e10"), CAUCHY=ref.get("cauchy_steps", 100), STOP_ON=ref.get("stop_on", "REL_RMS_DENSITY, LIFT, DRAG"),
-                     ITER=args.iter or (20000 if rans else 3000), MESH=os.path.relpath(mesh, out).replace("\\", "/")).items():
-        text = text.replace("{" + k + "}", str(v))
-    assert not re.search(r"\{[A-Z_]+\}", text), "a blank in the settings file was not filled"
+    text, values, air = settings(row, os.path.relpath(mesh, out).replace("\\", "/"), args.iter)
     if done.exists() and not args.iter and json.loads(done.read_text(encoding="utf-8"))["status"] == "CONVERGED" and (out / "run.cfg").exists() and (out / "run.cfg").read_text(encoding="utf-8") == text:      # finished with exactly these settings. An older wing choice or older limits are never reused
         print("already finished:", row["run_id"]); return True
     if args.dry_run: print("would run", row["run_id"]); return True
@@ -128,20 +170,21 @@ def run(row, args):
         shutil.copytree(twin, out); s = json.loads((out / "summary.json").read_text(encoding="utf-8")); s.update(run_id=row["run_id"], input_row=row, copied_from=twin.name)
         (out / "summary.json").write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8"); print("copied", row["run_id"], "from", twin.name, flush=True); return True
     out.mkdir(parents=True, exist_ok=True); (out / "run.cfg").write_text(text, encoding="utf-8")
-    start = time.time()
+    start = time.time(); began = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     with open(out / "run.log", "w") as log:
         proc = subprocess.Popen([str(SU2), "-t", str(args.threads), "run.cfg"], cwd=out, stdout=log, stderr=subprocess.STDOUT, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS if WIN else 0)      # other programs go first, so the PC stays usable
         if WIN: code = proc.wait()
         else: _, state, proc.usage = os.wait4(proc.pid, 0); code = proc.returncode = os.waitstatus_to_exitcode(state)   # also gives this run's own peak memory
-    s = summarise(out, row, code, time.time() - start, peak_memory_gb(proc), mesh, args)
+    s = summarise(out, row, code, time.time() - start, peak_memory_gb(proc), mesh, args, dict(started_utc=began, finished_utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), settings={k: v for k, v in values.items() if k not in ("MESH", "EXTRA_MARKERS")}, freestream=air))
     print(f"{s['status']:14s} {row['run_id']}  CL {s.get('CL')}  CD {s.get('CD')}  {s['minutes']} min  {s['peak_memory_GB']} GB", flush=True)
     return s["status"] == "CONVERGED"
 
 
-def summarise(out, row, code, seconds, memory, mesh, args):
+def summarise(out, row, code, seconds, memory, mesh, args, more=None):
     log = (out / "run.log").read_text(errors="replace"); hist = out / "history.csv"; last = {}
     if hist.exists():
         rows = list(csv.reader(open(hist))); names = [n.strip().strip('"') for n in rows[0]]
+        names = [n if names[:i].count(n) == 0 else f"{n}_{names[:i].count(n) + 1}" for i, n in enumerate(names)]      # SU2 names two time columns alike
         if len(rows) > 1: last = {n: float(v) for n, v in zip(names, rows[-1])}
     peak = max((float(r[names.index("rms[Rho]")]) for r in rows[1:]), default=0.0) if last else 0.0; fall = peak - last.get("rms[Rho]", peak)
     enough = fall >= (4.0 if row["solver"] == "RANS" else REF[row["aircraft"]].get("density_orders_below_peak", 0.0))        # the C608's own rule; other cases use SU2's 6-orders test
@@ -150,8 +193,9 @@ def summarise(out, row, code, seconds, memory, mesh, args):
     s = dict(run_id=row["run_id"], computer=platform.system(), status=status, exit_code=code, steps=int(last.get("Inner_Iter", -1)) + 1,
              density_error_drop=last.get("relrms[Rho]"), density_error_below_peak=round(fall, 3), CL=last.get("CL"), CD=last.get("CD"), CY=last.get("CSF"),
              C_roll=last.get("CMx"), Cm=last.get("CMy"), C_yaw=last.get("CMz"), minutes=round(seconds / 60, 2),
-             threads=args.threads, peak_memory_GB=round(memory, 2), su2_version=(re.search(r"SU2 v(\d+\.\d+\.\d+)", log) or [None, None])[1], python_version=platform.python_version(), mesh=mesh.name, mesh_sha256=sha(mesh),
+             threads=args.threads, peak_memory_GB=round(memory, 2), su2_version=(re.search(r"Release (\d+\.\d+\.\d+)", log) or [None, None])[1], python_version=platform.python_version(), mesh=mesh.name, mesh_sha256=sha(mesh),
              config_sha256=sha(out / "run.cfg"), input_row=row)
+    s.update(extra_records(out, row, last, rows[1:] if last else [], names if last else [], mesh, args, more or {})); s["seconds_per_step"] = round(seconds / s["steps"], 4) if s["steps"] > 0 else None
     (out / "summary.json").write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8")
     if "engine" in REF[row["aircraft"]] and code == 0 and (out / "surface_flow.csv").exists():      # is the engine intake really working?
         from intake_check import fan_face
@@ -160,6 +204,25 @@ def summarise(out, row, code, seconds, memory, mesh, args):
         if status == "CONVERGED" and row["aircraft"] == "Baseline" and not float(row.get("beta_deg") or 0) and abs(s["CY"]) > 0.01 * max(abs(s["CL"]), 0.02): s["status"] = "NOT_SYMMETRIC"      # a symmetric aircraft in straight air cannot be pushed sideways
         (out / "summary.json").write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8")
     return s
+
+
+def extra_records(out, row, last, steps, names, mesh, args, more):
+    """Everything else that may be useful later. Not used by any pass rule."""
+    import importlib.metadata as md
+    window = int(REF[row["aircraft"]].get("cauchy_steps", 100)) if row["solver"] == "Euler" else 500; tail = steps[-window:]
+    spread = {}
+    for q in ("CL", "CD", "CSF", "CMx", "CMy", "CMz"):
+        if q in names and tail:
+            v = [float(r[names.index(q)]) for r in tail]; m = sum(v) / len(v)
+            spread[q] = dict(steps=len(v), mean=m, min=min(v), max=max(v), standard_deviation=math.sqrt(sum((x - m) ** 2 for x in v) / len(v)))
+    m = json.loads((ROOT / "meshes" / (mesh.stem + ".json")).read_text(encoding="utf-8")) if (ROOT / "meshes" / (mesh.stem + ".json")).exists() else {}
+    files = {f.name: f.stat().st_size for f in sorted(out.iterdir()) if f.is_file()}
+    try: numpy_version = md.version("numpy")
+    except md.PackageNotFoundError: numpy_version = None
+    return dict(more, final_step_values=last, last_steps_spread=spread,
+                mesh_cells=m.get("cells"), mesh_points=m.get("points"), mesh_level=row["mesh"], jobs_at_once=args.jobs, machine=machine(), project=project_version(),
+                versions=dict(su2=(re.search(r"Release (\d+\.\d+\.\d+)", (out / "run.log").read_text(errors="replace")) or [None, None])[1], python=platform.python_version(),
+                              numpy=numpy_version), files_bytes=files)
 
 
 if __name__ == "__main__":

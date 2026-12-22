@@ -164,8 +164,13 @@ def check(k, case):
     """Designs the controller for one condition and tests every rule. Returns rows for the report."""
     out = []; add = lambda what, v, rule, ok: out.append(dict(case=case, metric=what, value=v, rule=rule, result="" if ok is None else "PASS" if ok else "FAIL")); deg = math.degrees
     mass, I = inertia(k.aircraft, k.mesh, k.cg); alpha0, need, span = k.level(mass)
-    if alpha0 is None: add("level flight", f"needs lift {need:.3f}; balanced range {span[0]:.3f} to {span[1]:.3f}", "inside the tested angles", False); return out, None
+    if alpha0 is None: add("level flight", f"needs lift {need:.3f}; balanced range {span[0]:.3f} to {span[1]:.3f}", "inside the tested angles", False); return out, None, dict(case=case, level_flight=False)
     b = k.balance(alpha0); motion, A, B, x0, d0 = equations(k, mass, I, alpha0); length = 28.613
+    eig = lambda M: [[float(z.real), float(z.imag)] for z in np.linalg.eigvals(M)]
+    details = dict(case=case, level_flight=True, states="speed m/s, angle of attack, sideslip, bank, pitch (rad), roll, pitch, yaw rate (rad/s)", surfaces=list(SURFACES), mass_kg=float(mass), inertia_kg_m2=np.asarray(I).tolist(),
+                   centre_of_gravity_m=np.asarray(k.cg).tolist(), alpha_level_deg=math.degrees(alpha0), lift_needed=float(need), balance_deflections_deg=np.degrees(d0).tolist(), balanced_state=x0.tolist(),
+                   balance=dict(CL_change=b["CL_change"], CD_change=b["CD_change"], side_force=b["side_force"], turning_before=np.asarray(b["turning_before"]).tolist(), largest_share=b["largest_share"]),
+                   A=A.tolist(), B=B.tolist(), eigenvalues_without_control=eig(A), modes_without_control=D.modes(A))
     for n, v in zip(("rolling", "pitching", "yawing"), b["turning_before"]): add(f"{n} effect before balancing (coefficient, body length)", round(float(v / length), 5), "reported", None)
     add("angle of attack for level flight (deg)", round(deg(alpha0), 2), "reported", None); add("surface positions: " + ", ".join(SURFACES) + " (deg)", " ".join(f"{deg(v):+.2f}" for v in d0), "reported", None)
     add("bank needed to cancel side force (deg)", round(deg(x0[3]), 2), "reported", None); add("largest balance deflection, share of limit", f"{100 * b['largest_share']:.0f}%", f"{100 * RULE['trim_share_of_limit_max']:g}% or less", b["largest_share"] <= RULE["trim_share_of_limit_max"]); add("drag added by balancing (coefficient)", round(b["CD_change"], 6), "reported", None)
@@ -173,14 +178,16 @@ def check(k, case):
     if k.side is not None: s = k.total(k.side); add("weathercock stability (+ is stable)", round(float(s[5] / length), 4), "reported", None); add("natural roll against sideslip (- is stable)", round(float(s[3] / length), 4), "reported", None)
     free = max(m["real"] for m in D.modes(A)); add("without control: fastest growing motion doubles in (s)", "stable" if free <= 0 else round(math.log(2) / free, 2), "reported", None)
     K = D.gains(A, B); m = D.modes(A, K, B); top = np.linalg.eigvals(D.closed(A, B, K)).real.max(); add("with control: stable", bool(top < 0), "yes", top < 0)
+    details.update(K=np.asarray(K).tolist(), eigenvalues_with_control=eig(D.closed(A, B, K)), modes_with_control=m)
     pit = [q["damping"] for q in m if q["axis"] == "pitch" and q["oscillates"]]; lo, hi = RULE["pitch_damping"]; add("pitch motion damping", round(min(pit), 2) if pit else "does not oscillate", f"{lo} to {hi}", not pit or min(pit) >= lo)
     sid = [q for q in m if q["axis"] != "pitch" and q["oscillates"]]; w = min(sid, key=lambda q: q["damping"]) if sid else None
     add("side motion: damping, damping x frequency, frequency", f"{w['damping']:.2f}, {w['damping'] * w['frequency']:.2f}, {w['frequency']:.2f}" if w else "does not oscillate", "at least 0.08, 0.15, 0.4", not w or (w["damping"] >= 0.08 and w["damping"] * w["frequency"] >= 0.15 and w["frequency"] >= 0.4))
     _, pr, br = None, None, None; size = math.radians(1); c, pr, br = D.coupling(A, B, K, size); t63 = float(np.argmax(br[:, 3] > 0.63 * size) * 0.002); add("time to reach 63% of a new bank angle (s)", round(t63, 2), f"{RULE['roll_time_constant_max_s']} or less", 0 < t63 <= RULE["roll_time_constant_max_s"])
-    gm, pm = D.margins(A, B, K); add("gain margin (dB)", round(gm, 1), f"{RULE['gain_margin_db']} or more", gm >= RULE["gain_margin_db"]); add("phase margin (deg)", round(pm, 1), f"{RULE['phase_margin_deg']} or more", pm >= RULE["phase_margin_deg"])
+    gm, pm = D.margins(A, B, K); details.update(gain_margin_db=float(gm), phase_margin_deg=float(pm), time_to_63pct_bank_s=t63, coupling={a: float(v) for a, v in c.items()}); add("gain margin (dB)", round(gm, 1), f"{RULE['gain_margin_db']} or more", gm >= RULE["gain_margin_db"]); add("phase margin (deg)", round(pm, 1), f"{RULE['phase_margin_deg']} or more", pm >= RULE["phase_margin_deg"])
     rng = np.random.default_rng(20261218); worst = [1e9, 1e9]; stable = 0; N = 100; u = RULE["uncertainty"]
     for _ in range(N):
         _, Aw, Bw, _, _ = equations(k, mass, I, alpha0, 1 + u * rng.uniform(-1, 1, (6, 10))); ok = np.linalg.eigvals(D.closed(Aw, Bw, K)).real.max() < 0; stable += ok; g = D.margins(Aw, Bw, K) if ok else (0, 0); worst = [min(a, x) for a, x in zip(worst, g)]
+    details.update(random_cases=dict(seed=20261218, cases=N, wrong_by_up_to=u, stable=int(stable), smallest_gain_margin_db=float(worst[0]), smallest_phase_margin_deg=float(worst[1])))
     add(f"estimates wrong by up to {100 * u:g}%: stable cases", f"{stable} of {N}", "all", stable == N); add("the same: smallest gain margin (dB), phase margin (deg)", f"{worst[0]:.1f}, {worst[1]:.1f}", f"{RULE['uncertain_gain_margin_db']}, {RULE['uncertain_phase_margin_deg']} or more", worst[0] >= RULE["uncertain_gain_margin_db"] and worst[1] >= RULE["uncertain_phase_margin_deg"])
     for a, n in (("bank_from_pitch", "bank change caused by a pitch command"), ("pitch_from_bank", "pitch change caused by a bank command")): add(n, f"{100 * c[a]:.1f}%", "reported", None)   # D12: the limit is on the full test below
     for a, n in (("sideslip_from_pitch", "sideslip caused by a pitch command"), ("sideslip_from_bank", "sideslip caused by a bank command")): add(n, f"{100 * c[a]:.1f}%", "reported", None)
@@ -190,8 +197,9 @@ def check(k, case):
         if n == "pitch2":                               # D12: pitch-to-bank, 5 degrees or less (Kempel et al., 1988, pp. 10-11)
             b = deg(np.abs(X[:, 4] - x0[3]).max()); top = RULE["bank_change_in_pitch_test_max_deg"]; add(f"the same: largest bank change during the {s} deg pitch command (deg)", round(b, 2), f"{top} or less", b <= top)
             ny = [motion.side_push(r[1:9], r[9:] - d0) for r in X]; ny0 = motion.side_push(x0, np.zeros(5))   # reported only: no published limit found
+            details["side_push_g_every_10th_point"] = [float(v) for v in ny[::10]]; details["side_push_balanced_g"] = float(ny0)
             add(f"the same: largest change in sideways push felt during the {s} deg pitch command (g)", round(max(abs(v - ny0) for v in ny), 4), "reported (pilots objected to it: Kempel et al., 1988)", None)
-    return out, fl
+    return out, fl, details
 
 
 def find(craft, mach, sweep, stage, mesh):
@@ -213,8 +221,12 @@ if __name__ == "__main__":
         for craft in ("Baseline", "Oblique"):
             case = f"{'Original' if craft == 'Baseline' else 'Oblique'} Mach {point['mach']:.2f}" + (f" sweep {point['sweep_deg']}" if craft == "Oblique" else ""); runs, side = find(craft, point["mach"], point["sweep_deg"], stage, mesh)
             if len(runs) < 2 or not side: missing.append(case); continue
-            k = Condition(runs.values(), side); k.cg = cg; r, fl = check(k, case); rows += r
-            for n, X in (fl or {}).items(): np.savetxt(out / f"{case.replace(' ', '_')}_{n}.csv", np.column_stack([X[::10, 0], X[::10, 1], np.degrees(X[::10, 2:])]), delimiter=",", fmt="%.5g", comments="", header="time_s,speed_m_s,alpha,sideslip,bank,pitch,roll_rate,pitch_rate,yaw_rate," + ",".join(SURFACES))
+            k = Condition(runs.values(), side); k.cg = cg; r, fl, details = check(k, case); rows += r; name = case.replace(' ', '_')
+            details["runs_used"] = sorted(str(f.name) for f in [*runs.values(), side])
+            (out / f"{name}_details.json").write_text(json.dumps(details, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)) + "\n", encoding="utf-8")      # everything needed to redo or extend the control analysis later
+            for n, X in (fl or {}).items():
+                ny = details.get("side_push_g_every_10th_point") if n == "pitch2" else None; cols = [X[::10, 0], X[::10, 1], np.degrees(X[::10, 2:])] + ([np.array(ny)] if ny else [])
+                np.savetxt(out / f"{name}_{n}.csv", np.column_stack(cols), delimiter=",", fmt="%.6g", comments="", header="time_s,speed_m_s,alpha_deg,sideslip_deg,bank_deg,pitch_deg,roll_rate_deg_s,pitch_rate_deg_s,yaw_rate_deg_s," + ",".join(f"{s}_deg" for s in SURFACES) + (",side_push_g" if ny else ""))
     if rows:
         with open(out / "control_checks.csv", "w", newline="", encoding="utf-8") as f: w = csv.DictWriter(f, list(rows[0])); w.writeheader(); w.writerows(rows)
         for r in rows: print(*r.values(), sep=" | ")

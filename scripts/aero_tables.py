@@ -47,7 +47,10 @@ def collect(folder):
         if r["solver"] == "RANS": cf = 0.0                                  # friction is already inside SU2's drag
         if r["solver"] != "RANS": skin = s.get("aircraft_skin_m2") or json.loads((ROOT / "meshes" / s["mesh"].replace(".su2", ".json")).read_text())["aircraft_skin_m2"]
         if r["solver"] != "RANS": cf = friction.drag_coefficient(parts_for(r["aircraft"], r, skin), m, T, rho * m * a / mu, AREA, sweep if r["aircraft"] == "Oblique" else 0)
-        rows.append(dict(aircraft=r["aircraft"], mach=m, sweep_deg=sweep, alpha_deg=float(r["alpha_deg"]), CL=s["CL"], CD_euler=s["CD"], CD_friction=round(cf, 7), CD=s["CD"] + cf, run_id=s["run_id"], beta=float(r.get("beta_deg") or 0), folder=f.parent, fake=r["note"] == "FAKE"))
+        parts = {} if r["solver"] == "RANS" else {f"CD_friction_{q['part'].split(',')[0].replace(' ', '_')}": round(friction.drag_coefficient([q], m, T, rho * m * a / mu, AREA, sweep if r["aircraft"] == "Oblique" else 0), 7)
+                                                 for q in parts_for(r["aircraft"], r, skin)}          # extra record: friction of the wing and of the rest, separately
+        rows.append(dict(aircraft=r["aircraft"], mach=m, sweep_deg=sweep, alpha_deg=float(r["alpha_deg"]), CL=s["CL"], CD_euler=s["CD"], CD_friction=round(cf, 7), CD=s["CD"] + cf, run_id=s["run_id"], beta=float(r.get("beta_deg") or 0), folder=f.parent, fake=r["note"] == "FAKE",
+                         CY=s.get("CY"), C_roll=s.get("C_roll"), Cm=s.get("Cm"), C_yaw=s.get("C_yaw"), reynolds_per_m=round(rho * m * a / mu, 1), skin_m2=skin if r["solver"] != "RANS" else None, solver=r["solver"], mesh=r["mesh"], **parts))
     if high:
         want = {r["run_id"] for r in csv.DictReader(open(swap_speed.RUNS, encoding="utf-8")) if r["stage"] == "4H" and not (swap["largest_angle"] and float(r["alpha_deg"]) > swap["largest_angle"])}; lost = sorted(want - {r["run_id"] for r in rows})
         if lost: sys.exit("These high-resolution runs are missing or did not finish. Run sh aws/run_stage.sh 4H and copy the results:\n  " + "\n  ".join(lost))
@@ -83,7 +86,7 @@ def share_at(rows, alpha):
 
 
 def save(path, rows, names=None):
-    with open(path, "w", newline="", encoding="utf-8") as f: w = csv.DictWriter(f, names or list(rows[0])); w.writeheader(); w.writerows(rows)
+    with open(path, "w", newline="", encoding="utf-8") as f: w = csv.DictWriter(f, names or list(dict.fromkeys(k for r in rows for k in r))); w.writeheader(); w.writerows(rows)      # every column any row has
 
 
 if __name__ == "__main__":

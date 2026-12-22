@@ -111,22 +111,35 @@ def fly(table, mass, deck, top, lift=1.0, drag=1.0, save=None):
         c = s.state.conditions; col = lambda a: np.array(a, float)[:, 0]
         q = dict(leg=[s.tag] * len(c.freestream.mach_number), time_s=col(c.frames.inertial.time), distance_km=np.array(c.frames.inertial.position_vector)[:, 0] / 1000, altitude_m=col(c.freestream.altitude), mach=col(c.freestream.mach_number),
                  alpha_deg=np.degrees(col(c.aerodynamics.angles.alpha)), CL=col(c.aerodynamics.coefficients.lift.total), CD=col(c.aerodynamics.coefficients.drag.total), mass_kg=col(c.weights.vehicle.mass),
-                 throttle=col(c.energy.propulsors["engine"].throttle), thrust_N=np.array(c.energy.propulsors["engine"].thrust)[:, 0], fuel_kg_s=col(c.weights.vehicle.mass_rate), speed_m_s=col(c.freestream.velocity), q_Pa=col(c.freestream.dynamic_pressure))
+                 throttle=col(c.energy.propulsors["engine"].throttle), thrust_N=np.array(c.energy.propulsors["engine"].thrust)[:, 0], fuel_kg_s=col(c.weights.vehicle.mass_rate), speed_m_s=col(c.freestream.velocity), q_Pa=col(c.freestream.dynamic_pressure),
+                 temperature_K=col(c.freestream.temperature), pressure_Pa=col(c.freestream.pressure), density_kg_m3=col(c.freestream.density), speed_of_sound_m_s=col(c.freestream.speed_of_sound),
+                 reynolds_per_m=col(c.freestream.reynolds_number), climb_rate_m_s=-np.array(c.frames.inertial.velocity_vector, float)[:, 2], pitch_deg=np.degrees(np.array(c.frames.body.inertial_rotations, float)[:, 1]))
         q["min_throttle"] = lowest_power(np.column_stack([np.clip(q["altitude_m"], 0, 17000), q["mach"]])); q["solved"] = [s.state.numerics.mission_solver.converged is True] * len(q["mach"]); pts.append(pd.DataFrame(q))
         D = pts[-1]; F, V, t = D.thrust_N * np.cos(np.radians(D.alpha_deg)), D.speed_m_s, D.time_s; gain = np.gradient(G * D.altitude_m + V ** 2 / 2, t)
         work.append((np.trapezoid(F * V, t), np.trapezoid(D.CD * D.q_Pa * S_REF * V, t), np.trapezoid(D.mass_kg * gain, t)))
     P = pd.concat(pts); W = np.array(work).sum(0); energy_error = (W[0] - W[1] - W[2]) / W[0]
+    P["L_over_D"] = P.CL / P.CD; P["lift_N"] = P.CL * P.q_Pa * S_REF; P["drag_N"] = P.CD * P.q_Pa * S_REF; P["weight_N"] = P.mass_kg * G      # extra records, not judged
+    P["flight_path_deg"] = np.degrees(np.arcsin(np.clip(P.climb_rate_m_s / P.speed_m_s, -1, 1))); P["full_thrust_N"] = np.where(P.throttle > 0, P.thrust_N / P.throttle.where(P.throttle > 0, 1), np.nan)
+    P["fuel_per_thrust_kg_N_s"] = P.fuel_kg_s / P.thrust_N.where(P.thrust_N > 0); P["metres_per_kg_fuel"] = P.speed_m_s / P.fuel_kg_s.where(P.fuel_kg_s > 0)
+    P["lift_factor"], P["drag_factor"] = lift, drag
     angles = pd.read_csv(table).alpha_deg; low, high = angles.min(), angles.max()
     flag = ("NOT_SOLVED" if not P.solved.all() or not np.isfinite(P[["CL", "CD", "thrust_N"]].values).all() else "OUTSIDE_TESTED_ANGLES" if P.alpha_deg.min() < low - 1e-6 or P.alpha_deg.max() > high + 1e-6
             else "OVER_FUEL_CAPACITY" if P.mass_kg.iloc[0] - P.mass_kg.iloc[-1] > M["fuel_capacity_kg"]["value"]
             else "SPEED_LIMITED" if P.throttle.max() > 1.0 + 1e-6
             else "BELOW_ENGINE_TABLE" if (P.throttle < P.min_throttle - 1e-6).any() else "ENERGY_ERROR" if abs(energy_error) > 0.02 else "OK")
-    if save: P.to_csv(OUT / f"{save}.csv", index=False)
+    if save: P.to_csv(OUT / f"{save}.csv", index=False); P.to_csv(OUT / f"{save}_M{top:.2f}.csv", index=False)      # the second copy keeps every speed tried
+    legs = {}
+    for name, L in P.groupby("leg", sort=False):
+        legs.update({f"fuel_kg_{name}": float(L.mass_kg.iloc[0] - L.mass_kg.iloc[-1]), f"minutes_{name}": float(L.time_s.iloc[-1] - L.time_s.iloc[0]) / 60, f"km_{name}": float(L.distance_km.iloc[-1] - L.distance_km.iloc[0]),
+                     f"mean_L_over_D_{name}": float(L.L_over_D.mean()), f"mean_throttle_{name}": float(L.throttle.mean())})
+    C = P[P.leg == "cruise"]
+    legs.update(start_mass_kg=float(P.mass_kg.iloc[0]), end_mass_kg=float(P.mass_kg.iloc[-1]), cruise_km=float(C.distance_km.iloc[-1] - C.distance_km.iloc[0]) if len(C) else None,
+                cruise_mean_fuel_kg_s=float(C.fuel_kg_s.mean()) if len(C) else None, cruise_mean_alpha_deg=float(C.alpha_deg.mean()) if len(C) else None, lift_factor=lift, drag_factor=drag, points=len(P))
     over = P[P.throttle > 1.0 + 1e-6]                                   # where the engine would need more than full thrust (D8: reported, never enlarged)
     short = dict(thrust_short_pct=round(100 * (float(P.throttle.max()) - 1), 2), first_short_leg=over.leg.iloc[0], first_short_mach=round(float(over.mach.iloc[0]), 3),
                  first_short_altitude_m=round(float(over.altitude_m.iloc[0])), share_of_flight_short_pct=round(100 * len(over) / len(P), 1)) if len(over) else {}
     return dict(**short, flag=flag, top_mach=top, fuel_kg=float(P.mass_kg.iloc[0] - P.mass_kg.iloc[-1]), minutes=float(P.time_s.iloc[-1] - P.time_s.iloc[0]) / 60, distance_miles=x / MILE, cruise_altitude_m=height, max_throttle=float(P.throttle.max()),
-                min_alpha=float(P.alpha_deg.min()), max_alpha=float(P.alpha_deg.max()), energy_error=float(energy_error))
+                min_alpha=float(P.alpha_deg.min()), max_alpha=float(P.alpha_deg.max()), energy_error=float(energy_error), **legs)
 
 
 def best_flight(table, mass, deck, lift=1.0, drag=1.0, save=None):
@@ -179,8 +192,8 @@ if __name__ == "__main__":
         def flight(craft, name=None, sign=0):
             x = {k: 1.0 for k in ("fuel_flow", "mass", "lift", "drag")}
             if name: x[name.rsplit("_", 1)[0]] += sign * u[name]          # "fuel_flow_shared" moves "fuel_flow"
-            r = best_flight(tables[craft], m0 * x["mass"] + (pivot["value"] if craft == "Oblique" else 0), engine_deck(scale, x["fuel_flow"]), x["lift"], x["drag"])
-            return {f"{craft}_{key}": r.get(key) for key in ("flag", "fuel_kg", "top_mach", "minutes")}
+            r = best_flight(tables[craft], m0 * x["mass"] + (pivot["value"] if craft == "Oblique" else 0), engine_deck(scale, x["fuel_flow"]), x["lift"], x["drag"], save=f"sens_{craft}_{name or 'none'}_{'+' if sign > 0 else '-' if sign < 0 else '0'}")
+            return {f"{craft}_{key}": r.get(key) for key in ("flag", "fuel_kg", "top_mach", "minutes")} | {f"{craft}_details_{key}": v for key, v in r.items() if key not in ("flag", "fuel_kg", "top_mach", "minutes")}
 
         normal = {**flight("Baseline"), **flight("Oblique")}; rows = [dict(input="none", aircraft_moved="none", sign=0, standard_deviation=0, errors_used=kind, **normal)]; print(rows[-1], flush=True)
         for name, crafts in INPUTS:

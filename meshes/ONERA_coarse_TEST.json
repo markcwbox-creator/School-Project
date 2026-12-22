@@ -1,5 +1,9 @@
 {
   "mesh": "ONERA_coarse_TEST",
+  "gmsh_version": "4.15.2",
+  "build_minutes": 2.0,
+  "wing_outline_lines": 6,
+  "wing_outline_m": 4.26,
   "edge_rule_mm": 0.904,
   "mean_chord_m": 0.6461,
   "semispan_m": 1.1963,
@@ -8,15 +12,15 @@
   "knife_edge_cell_mm": null,
   "aircraft_skin_m2": 1.55788,
   "size_factor": 1.4,
-  "cells": 885520,
+  "cells": 760764,
   "target_cells": 200000,
-  "off_target_pct": 342.76,
-  "skin_triangles": 106902,
-  "skin_area_m2": 1.55776,
-  "area_error_pct": -0.007,
-  "volume_m3": 0.033773,
-  "volume_error_pct": -0.04,
-  "worst_cell_quality": 0.2148,
+  "off_target_pct": 280.382,
+  "skin_triangles": 88114,
+  "skin_area_m2": 1.55706,
+  "area_error_pct": -0.052,
+  "volume_m3": 0.033751,
+  "volume_error_pct": -0.091,
+  "worst_cell_quality": 0.1943,
   "inverted_cells": 0,
   "poor_cells_pct": 0.0,
   "faces": {
@@ -24,7 +28,60 @@
     "FARFIELD": 1,
     "SYMMETRY": 1
   },
-  "sideways_skin_imbalance_pct": 55.2466,
+  "points": 150830,
+  "python_version": "3.13.13",
+  "inputs": {
+    "run_id": "1_ONERA_M0.84_A+3.06_coarse",
+    "aircraft": "ONERA",
+    "mesh": "coarse",
+    "sweep_deg": "",
+    "aspect_ratio": "",
+    "pivot_pct": "",
+    "wing": "",
+    "note": ""
+  },
+  "cell_quality_minSICN": {
+    "min": 0.1943,
+    "1st_percentile": 0.4162,
+    "5th_percentile": 0.5351,
+    "median": 0.8335,
+    "mean": 0.8041,
+    "share_below_0.2_pct": 0.0001,
+    "share_below_0.3_pct": 0.0018
+  },
+  "skin_edge_length_mm": {
+    "min": 0.266,
+    "5th_percentile": 0.929,
+    "median": 1.847,
+    "95th_percentile": 16.84,
+    "max": 26.318
+  },
+  "triangles_per_boundary": {
+    "BODY": 88114,
+    "FARFIELD": 256,
+    "SYMMETRY": 22272
+  },
+  "reference_volume_m3": 0.033782,
+  "cad_skin_area_m2": 1.55788,
+  "gmsh_options": {
+    "Mesh.MeshSizeExtendFromBoundary": 0,
+    "Mesh.MeshSizeFromPoints": 0,
+    "Mesh.MeshSizeFromCurvature": 0,
+    "Mesh.MeshSizeMin": 0,
+    "Mesh.MeshSizeMax": 18.089959999999998,
+    "Mesh.Algorithm": 5,
+    "Mesh.Algorithm3D": 1,
+    "Mesh.Optimize": 1,
+    "General.NumThreads": 1
+  },
+  "size_fields": {
+    "surface_m": 0.011846729999999998,
+    "growth_per_m": 0.18,
+    "edge_growth_per_m": 0.18,
+    "curvature_cells_per_circle": null,
+    "smallest_m": null
+  },
+  "sideways_skin_imbalance_pct": 55.2522,
   "cell_count_note": "Reported, not judged: the size rules define the mesh family (AIAA CFD Drag Prediction Workshop, 2008, items 2e and 2h)",
   "checks": {
     "skin area within 0.5%": "PASS",

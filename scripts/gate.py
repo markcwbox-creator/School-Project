@@ -10,7 +10,7 @@ import swap_speed
 
 ROOT = Path(__file__).resolve().parent.parent; R = ROOT / "results"
 PC = [("Stage 0B, setup of the PC", "verification/pc.csv", "")]
-AWS = [("Stage 0B, setup of AWS", "verification/aws.csv", "")]
+AWS = [("Stage 0B, setup of AWS", "verification/aws.csv", ""), ("Stage 0B, PC and AWS give the same answer", "verification/both.csv", "")]
 ONERA = [("Stage 1, ONERA M6 wing", "validation/onera_m6/summary.csv", ""), ("Stage 1, high resolution", "friction_runs/checks.csv", "1_")]
 F8 = [("Stage 2, F-8 aircraft", "validation/f8_owra/checks.csv", ""), ("Stage 2, high resolution", "friction_runs/checks.csv", "2_")]
 LOW = [("Stage 2B, low against high", "qualification/checks.csv", "2B_"), ("Stage 2B, high resolution", "friction_runs/checks.csv", "2B_")]

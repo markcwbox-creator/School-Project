@@ -21,7 +21,7 @@ The PC does the low resolution: every friction-free run on the coarse, between a
 | Disk | 200 GB | Meshes and saved results |
 | System | Amazon Linux 2023 or Ubuntu, 64-bit x86 | |
 
-**How much:** 41 runs in the current plan (document 12, "Summary of stages"): 34 friction runs (12 of them are the mesh test of the high resolution, D15) and 7 friction-free runs on fine meshes. The friction meshes grown from the fine skin have never been built, so their memory and time are not known. More only if Stage 2B fails somewhere (see "Swap" below). Their time on AWS is not measured yet. Check AWS's price page for today's prices.
+**How much:** 41 runs in the current plan (document 12, "The stages, in order"): 34 friction runs (12 of them are the mesh test of the high resolution, D15) and 7 friction-free runs on fine meshes. The friction meshes grown from the fine skin have never been built, so their memory and time are not known. More only if Stage 2B fails somewhere (see "Swap" below). Their time on AWS is not measured yet. Check AWS's price page for today's prices.
 
 **Warning:** the mesh rule is not final (decision D16 in [docs/16_Your_Decisions.md](../docs/16_Your_Decisions.md)). Sizes and memory above may change.
 
@@ -37,26 +37,22 @@ The PC does the low resolution: every friction-free run on the coarse, between a
    ```
    git clone https://github.com/markcwbox-creator/School-Project.git && cd School-Project && sh aws/setup.sh
    ```
-4. **Small test.** It must give a lift coefficient of 0.2843 and a drag coefficient of 0.01069, the same as on the PC.
-   ```
-   sh aws/box.sh python scripts/run_case.py 1_ONERA_M0.84_A+3.06_coarse
-   ```
-5. **Stage 0 and 0B (setup checks).** Do not go on until 0B prints `SETUP VERIFIED`. The list is saved in `results/verification/aws.csv`.
+4. **Stage 0 and 0B (setup checks).** Do not go on until 0B prints `SETUP VERIFIED`. The list is saved in `results/verification/aws.csv`. Then copy the results to the PC and run `sh pc/run_stage.sh check 0B` there: the PC and AWS must give the same ONERA lift and drag, each within 0.5%.
    ```
    sh aws/run_stage.sh 0
    sh aws/run_stage.sh 0B
    ```
-6. Run the AWS part of one stage at a time, **only after the PC has passed the stage before it**:
+5. Run the AWS part of one stage at a time, **only after the PC has passed the stage before it**:
    ```
    sh aws/run_stage.sh 1
    ```
    The AWS stages are 0, 0B, 1, 2, 2B and 5. Stage 5 needs the files `config/wing_shape.json`, `config/mounting_point.json` and `config/winning_wing.json` from the PC first. To keep a stage running after you disconnect, start it inside `tmux`.
-7. Pack the results, copy the file to the project folder on the PC, and unpack it there (`tar -xzf from_aws.tgz`). Then run the check for that stage on the PC (`sh pc/run_stage.sh check 1`, and so on).
+6. Pack the results, copy the file to the project folder on the PC, and unpack it there (`tar -xzf from_aws.tgz`). Then run the check for that stage on the PC (`sh pc/run_stage.sh check 1`, and so on).
    ```
    tar -czf from_aws.tgz results meshes/*.json
    ```
    - To save money while a long stage runs unattended: `STOP_WHEN_DONE=1 sh aws/run_stage.sh 2B`. It packs the results and shuts the machine down by itself. Start the machine again to copy `from_aws.tgz`.
-8. **Terminate the machine.** Then check the console to make sure nothing is still running.
+7. **Terminate the machine.** Then check the console to make sure nothing is still running.
 
 ## Spending less
 

@@ -3,9 +3,10 @@
 import html, re, subprocess, sys, tempfile, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent; SRC, NAME = ("07_Materials_List", "Materials") if "materials" in sys.argv else ("12_Full_Procedure", "Full_Procedure"); OUT = ROOT / "docs/print" / NAME; EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-STYLE = """@page{size:Letter;margin:.8in}body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.45;color:#111;max-width:7in;margin:0 auto}
+STYLE = """@page{size:Letter;margin:.8in}@page wide{size:Letter landscape;margin:.35in}body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.45;color:#111;margin:0}
 h1{font-size:20pt;break-after:avoid}h2{font-size:14pt;margin:18pt 0 6pt;break-after:avoid}table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:9.5pt}
-th,td{border:1px solid #888;padding:4pt 5pt;text-align:left;vertical-align:top}th{background:#eee}tr{break-inside:avoid}li{margin:2pt 0}code{font-size:9pt;overflow-wrap:anywhere}p{overflow-wrap:anywhere}.break{break-before:page}"""
+th,td{border:1px solid #888;padding:4pt 5pt;text-align:left;vertical-align:top}th{background:#eee}tr{break-inside:avoid}li{margin:2pt 0}code{font-size:9pt;overflow-wrap:anywhere}p{overflow-wrap:anywhere}.break{break-before:page}thead{display:table-header-group}
+.wide{page:wide;break-before:page}.wide table{font-size:5.6pt;line-height:1.25;table-layout:fixed;width:100%}.wide th,.wide td{padding:1.2pt 1.8pt;overflow-wrap:anywhere}.wide code{font-size:5.6pt}"""
 
 
 def inline(t):
@@ -30,6 +31,9 @@ L = (ROOT / f"docs/{SRC}.md").read_text(encoding="utf-8").split("\n"); out, i, f
 while i < len(L):
     s = L[i]
     if not s.strip(): i += 1
+    elif s.strip().startswith("<!-- landscape start"):                                                  # the full run list prints on landscape pages, with set column widths
+        w = re.search(r"widths=([\d.,]+)", s); out.append('<div class="wide">' + ("<style>" + "".join(f".wide th:nth-child({k}){{width:{x}%}}" for k, x in enumerate(w[1].split(","), 1)) + "</style>" if w else "")); i += 1
+    elif s.strip() == "<!-- landscape end -->": out.append("</div>"); i += 1
     elif s.startswith("```"):                             # a diagram: printed exactly as typed
         j = L.index("```", i + 1); out.append('<pre style="font-size:8pt;line-height:1.25;break-inside:avoid">' + html.escape("\n".join(L[i + 1:j]), quote=False) + "</pre>"); i = j + 1
     elif m := re.match(r"(#+) (.*)", s):
@@ -38,7 +42,7 @@ while i < len(L):
         rows = []
         while i < len(L) and L[i].startswith("|"): rows.append([c.strip() for c in L[i].strip().strip("|").split("|")] if L[i].strip("| ") else []); i += 1
         row = lambda r, tag: "<tr>" + "".join(f"<{tag}>{inline(c)}</{tag}>" for c in r) + "</tr>"
-        out.append("<table>" + (row(rows[0], "th") if any(rows[0]) else "") + "".join(row(r, "td") for r in rows[2:]) + "</table>")
+        out.append("<table>" + ("<thead>" + row(rows[0], "th") + "</thead>" if any(rows[0]) else "") + "<tbody>" + "".join(row(r, "td") for r in rows[2:]) + "</tbody></table>")
     elif re.match(r"\d+\. |- ", s):
         block = []
         while i < len(L) and (re.match(r"\d+\. |- |\s+- ", L[i])): block.append(L[i]); i += 1

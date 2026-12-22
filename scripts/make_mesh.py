@@ -135,11 +135,11 @@ def build(row, test_factor=None, knife=None):
             fields.append(b)
     low = field.add("Min"); field.setNumbers(low, "FieldsList", fields); field.setAsBackgroundMesh(low)
     curved = "per_circle" in s                          # aircraft also refine where the surface bends (leading edges, nose, tips)
-    for k, v in {"Mesh.MeshSizeExtendFromBoundary": int(curved), "Mesh.MeshSizeFromPoints": 0,
-                 "Mesh.MeshSizeFromCurvature": s["per_circle"] / f if curved else 0,
-                 "Mesh.MeshSizeMin": f * min(s["smallest"], 0.014, rule) if curved else 0, "Mesh.MeshSizeMax": f * far_r / 5,
-                 "Mesh.Algorithm": 5 if not curved else 6, "Mesh.Algorithm3D": 1, "Mesh.Optimize": 1, "General.NumThreads": 1}.items():
-        gmsh.option.setNumber(k, v)
+    options = {"Mesh.MeshSizeExtendFromBoundary": int(curved), "Mesh.MeshSizeFromPoints": 0,
+               "Mesh.MeshSizeFromCurvature": s["per_circle"] / f if curved else 0,
+               "Mesh.MeshSizeMin": f * min(s["smallest"], 0.014, rule) if curved else 0, "Mesh.MeshSizeMax": f * far_r / 5,
+               "Mesh.Algorithm": 5 if not curved else 6, "Mesh.Algorithm3D": 1, "Mesh.Optimize": 1, "General.NumThreads": 1}
+    for k, v in options.items(): gmsh.option.setNumber(k, v)
     gmsh.model.mesh.setOutwardOrientation(fluid[0][1])
     # Reference volume from a skin mesh twice as fine. (The CAD kernel's own volume was 1.5% off on the ONERA wing
     # when checked by hand, so it is not used.)
@@ -162,6 +162,16 @@ def build(row, test_factor=None, knife=None):
                   skin_area_m2=round(area, 5), area_error_pct=pct(area, cad_area), volume_m3=round(volume, 6), volume_error_pct=pct(volume, reference),
                   worst_cell_quality=round(float(quality.min()), 4), inverted_cells=int((quality <= 0).sum()),
                   poor_cells_pct=round(float((quality < 0.1).mean() * 100), 4), faces={k: len(v) for k, v in groups.items() if v}, **body.get("info", {}))
+    # ---- extra records (not judged): anything that may be useful later
+    edges = np.linalg.norm(np.concatenate([P[q[:, 1]] - P[q[:, 0]], P[q[:, 2]] - P[q[:, 1]], P[q[:, 0]] - P[q[:, 2]]]), axis=1)
+    report.update(points=int(len(gmsh.model.mesh.getNodes()[0])), python_version=sys.version.split()[0],
+                  inputs={k: row.get(k, "") for k in ("run_id", "aircraft", "mesh", "sweep_deg", "aspect_ratio", "pivot_pct", "wing", "note")},
+                  cell_quality_minSICN={"min": round(float(quality.min()), 4), "1st_percentile": round(float(np.percentile(quality, 1)), 4), "5th_percentile": round(float(np.percentile(quality, 5)), 4),
+                                        "median": round(float(np.median(quality)), 4), "mean": round(float(quality.mean()), 4), "share_below_0.2_pct": round(float((quality < 0.2).mean() * 100), 4), "share_below_0.3_pct": round(float((quality < 0.3).mean() * 100), 4)},
+                  skin_edge_length_mm={"min": round(1000 * float(edges.min()), 3), "5th_percentile": round(1000 * float(np.percentile(edges, 5)), 3), "median": round(1000 * float(np.median(edges)), 3),
+                                       "95th_percentile": round(1000 * float(np.percentile(edges, 95)), 3), "max": round(1000 * float(edges.max()), 3)},
+                  triangles_per_boundary={k: int(len(triangles(v))) for k, v in groups.items() if v}, reference_volume_m3=round(float(reference), 6), cad_skin_area_m2=round(float(cad_area), 5),
+                  gmsh_options=options, size_fields={"surface_m": s["surface"], "growth_per_m": s["growth"], "edge_growth_per_m": s.get("edge_growth", s["growth"]), "curvature_cells_per_circle": s.get("per_circle"), "smallest_m": s.get("smallest")})
     bq = triangles(own); W = np.cross(P[bq[:, 1]] - P[bq[:, 0]], P[bq[:, 2]] - P[bq[:, 0]]) / 2; report["sideways_skin_imbalance_pct"] = round(100 * abs(float(W[:, 1].sum())) / float(np.abs(W[:, 1]).sum()), 4)
     checks = {"skin area within 0.5%": abs(report["area_error_pct"]) <= 0.5,
               "volume within 0.5%": abs(report["volume_error_pct"]) <= 0.5, "no inverted cells": report["inverted_cells"] == 0,
