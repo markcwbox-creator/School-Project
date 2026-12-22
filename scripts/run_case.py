@@ -150,7 +150,7 @@ def summarise(out, row, code, seconds, memory, mesh, args):
     s = dict(run_id=row["run_id"], computer=platform.system(), status=status, exit_code=code, steps=int(last.get("Inner_Iter", -1)) + 1,
              density_error_drop=last.get("relrms[Rho]"), density_error_below_peak=round(fall, 3), CL=last.get("CL"), CD=last.get("CD"), CY=last.get("CSF"),
              C_roll=last.get("CMx"), Cm=last.get("CMy"), C_yaw=last.get("CMz"), minutes=round(seconds / 60, 2),
-             threads=args.threads, peak_memory_GB=round(memory, 2), mesh=mesh.name, mesh_sha256=sha(mesh),
+             threads=args.threads, peak_memory_GB=round(memory, 2), su2_version=(re.search(r"SU2 v(\d+\.\d+\.\d+)", log) or [None, None])[1], python_version=platform.python_version(), mesh=mesh.name, mesh_sha256=sha(mesh),
              config_sha256=sha(out / "run.cfg"), input_row=row)
     (out / "summary.json").write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8")
     if "engine" in REF[row["aircraft"]] and code == 0 and (out / "surface_flow.csv").exists():      # is the engine intake really working?

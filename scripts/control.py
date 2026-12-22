@@ -140,6 +140,10 @@ def equations(k, mass, I, alpha0, wrong=None):
         V, a, b, f, t, p, q, rr = x; u = V * np.array([math.cos(a) * math.cos(b), math.sin(b), math.sin(a) * math.cos(b)]); om = np.array([p, q, rr]); Q = 0.5 * k.rho * V * V * S
         c = base + slopes @ np.concatenate([[a - alpha0, b, p, q, rr], d]); acc = (c[:3] * Q + thrust + gravity(f, t)) / mass - np.cross(om, u); turn = inv @ (c[3:] * Q - np.cross(om, I @ om)); Vd = u @ acc / V
         return np.array([Vd, (u[0] * acc[2] - u[2] * acc[0]) / (u[0] ** 2 + u[2] ** 2), (acc[1] - u[1] / V * Vd) / (V * math.cos(b)), p + math.tan(t) * (q * math.sin(f) + rr * math.cos(f)), q * math.cos(f) - rr * math.sin(f), *turn])
+    def side_push(x, d):
+        """Sideways push felt at the centre of gravity, in g: air and engine forces only (gravity is not felt). Pilots complained about this in pitch (Kempel et al., 1988)."""
+        V, a, b = x[:3]; Q = 0.5 * k.rho * V * V * S; c = base + slopes @ np.concatenate([[a - alpha0, b, *x[5:8]], d]); return float((c[1] * Q + thrust[1]) / (mass * G))
+    motion.side_push = side_push
     x0 = np.array([k.V, alpha0, 0, bank, alpha0, 0, 0, 0]); tiny = np.array([1e-2] + [1e-5] * 7); z = np.zeros(5)
     A = np.column_stack([(motion(x0 + np.eye(8)[i] * tiny[i], z) - motion(x0 - np.eye(8)[i] * tiny[i], z)) / (2 * tiny[i]) for i in range(8)]); B = np.column_stack([(motion(x0, np.eye(5)[i] * 1e-5) - motion(x0, -np.eye(5)[i] * 1e-5)) / 2e-5 for i in range(5)])
     return motion, A, B, x0, d0
@@ -185,6 +189,8 @@ def check(k, case):
         X = fl[n]; end = deg(X[-1, i] - x0[i - 1]) if X[-1, 0] > 14.9 else float("nan"); add(f"full motion with surface limits: {s} deg {'bank' if i == 4 else 'pitch'} command, reached after 15 s (deg)", round(end, 2), f"{s} within 10%", abs(end / s - 1) <= 0.1); add(f"the same: largest surface position (deg)", round(deg(np.abs(X[:, 9:]).max()), 1), f"under {CFG['limits']['deflection_deg']}", np.abs(X[:, 9:]).max() < LIMIT - 1e-6)
         if n == "pitch2":                               # D12: pitch-to-bank, 5 degrees or less (Kempel et al., 1988, pp. 10-11)
             b = deg(np.abs(X[:, 4] - x0[3]).max()); top = RULE["bank_change_in_pitch_test_max_deg"]; add(f"the same: largest bank change during the {s} deg pitch command (deg)", round(b, 2), f"{top} or less", b <= top)
+            ny = [motion.side_push(r[1:9], r[9:] - d0) for r in X]; ny0 = motion.side_push(x0, np.zeros(5))   # reported only: no published limit found
+            add(f"the same: largest change in sideways push felt during the {s} deg pitch command (g)", round(max(abs(v - ny0) for v in ny), 4), "reported (pilots objected to it: Kempel et al., 1988)", None)
     return out, fl
 
 

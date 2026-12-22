@@ -48,6 +48,7 @@ That includes files from NASA, a classmate, a forum, GitHub or any website.
 - NASA domains: `ntrs.nasa.gov`, `lbpw.larc.nasa.gov`, `lbpw-ftp.larc.nasa.gov`, `nasa.gov`
 - The official site or GitHub organisation of each tool listed in [07_Materials_List.md](07_Materials_List.md): `python.org`, `pypi.org`, `openvsp.org`, `github.com/su2code`, `gmsh.info`, `github.com/suavecode`, `github.com/OpenMDAO`, `github.com/JSBSim-Team`, `paraview.org`, `microsoft.com`, `git-scm.com`
 - Publishers' open-access pages reached through a DOI (`doi.org`, `mdpi.com`)
+- Any U.S. government agency's own site (`.gov` or `.mil`, for example `faa.gov`, `nist.gov`, `dtic.mil`, `ecfr.gov`), for documents and data only, never programs. Approved by the user on 21 December 2026. Before downloading, check: the address uses `https`, the domain is exactly the agency's own, and the file is what it claims (a PDF starts with `%PDF`). Foreign governments' sites are not allowed.
 
 **DO NOT:**
 - download from mirrors, file-sharing sites, forums, "free CAD model" sites, or links found inside other downloads;

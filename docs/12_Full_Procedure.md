@@ -486,8 +486,9 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
    - Roll response time is 1.4 s or less.
    - (The damping, frequency and roll-time limits are MIL-F-8785C, Level 1, cruise. The FAA's transport rules give no numbers (14 CFR 25.181). NASA tested military flying-qualities criteria against SR-71, XB-70 and YF-12 supersonic flight data and found the criteria used for its civil supersonic transport design conservative: Cox & Jackson (1997).)
    - It stays stable in 100 random cases with every estimate wrong by up to 20%, with at least 3 dB and 22.5° of margin.
-   - Balance uses 50% of any control's limit or less. **Stated assumption that needs more evidence:** no published number was found. The only one found is from a military draft standard (up to 75% of roll control in sideslip), and military standards are not civilian ones. The FAA's transport rules require that the aircraft can be trimmed and stays controllable when out of trim, including the largest mistrim the autopilot can hold in high-speed cruise (14 CFR 25.161 and 25.255(a)(2)), but they give no share of control.
+   - Balance uses 50% of any control's limit or less. **Stated assumption that needs more evidence:** no published number was found. The only one found is from a military draft standard (up to 75% of roll control in sideslip), and military standards are not civilian ones. The FAA's transport rules require that the aircraft can be trimmed and stays controllable when out of trim, including the largest mistrim the autopilot can hold in high-speed cruise (14 CFR 25.161 and 25.255(a)(2)), but they give no share of control. The FAA's flight test guide asks for roll rates adequate for safety "without excessive control force or travel", also with no number (Federal Aviation Administration (2018), AC 25-7D, pp. 5-20 and 5-23).
    - During the 2° pitch command of the surface-limit test, bank changes by 5° or less. In NASA's piloted F-8 oblique-wing simulation, pitch pulses that changed bank by 4° to 5° caused only minor handling problems (Kempel et al. (1988), pp. 10–11). That study had pilots; this one has automatic control.
+   - **Also measured, no pass/fail rule:** the largest change in sideways push felt at the centre of gravity (in g) during the same 2° pitch command. In NASA's piloted simulation of the F-8 oblique wing, "all participating pilots objected to the high levels of lateral acceleration encountered in pitch maneuvers", caused mainly by side force changing with angle of attack (Kempel et al. (1988), abstract). No published limit was found, so it is reported for both aircraft, not judged.
 7. `aero_tables.py` adds the three kinds of drag: pressure (SU2), friction (formula) and balance.
 8. `aero_tables.py` draws a curve through the 4 angles and saves lift and drag tables by Mach number and angle of attack.
 9. `aero_tables.py` picks the sweep with the lowest drag at each Mach number, at the lift needed for level flight.
@@ -603,6 +604,57 @@ Nothing faster than Mach 1.40 is flown (decision D17). The X-59's maximum is Mac
 9. Upload all results to GitHub. Check that no AWS machine is still running.
 
 - **Sources:** Taylor & Kuyatt (1994); Horvath & Wells (2018)
+
+# Every variable recorded
+
+Everything below is saved by the scripts, in plain text (CSV or JSON). Nothing is typed in by hand. The rule is to save more rather than less: a number that is cheap to save is saved even when no pass rule uses it.
+
+## What changes, what is measured, what is held fixed
+
+| Kind | Variables |
+|---|---|
+| **Changed on purpose (independent)** | Aircraft (original C608 or oblique wing); Mach number; angle of attack; sideslip angle (sideways runs only); oblique wing: sweep angle, aspect ratio, pivot point, airfoil, outline, twist, mounting angle; mesh level; resolution (low: Euler + friction formula; high: RANS) |
+| **Measured (dependent)** | Main answer: fuel burned on the 800-mile mission (kg) by each aircraft, and the difference with its 95% interval. Also every aerodynamic, control, engine and mission number listed below |
+| **Held fixed (controlled)** | Mission: 800 statute miles, 200 kg cargo, takeoff and landing left out, cruise altitude 16,215 m; the same engine (never enlarged, no afterburner); the same body, tails and intake (NASA's C608 shape); the same software versions and settings (Stage 0); the same mesh rules; the same convergence rules; the same air model (1976 Standard Atmosphere); the same friction formula |
+
+## Every run of the flow solver (`results/runs/<run ID>/`)
+
+| File | Variables |
+|---|---|
+| `summary.json` | Run ID; computer; status (`CONVERGED`, `NOT_CONVERGED`, `CRASHED`, `INTAKE_WRONG`, `NOT_SYMMETRIC`, `TEST_ONLY`); exit code; steps; density error drop and drop below its peak; lift (CL), drag (CD), side force (CY); rolling, pitching and yawing moments; minutes; threads; peak memory (GB); SU2 version; Python version; mesh file name and SHA-256; settings file SHA-256; the full planned row (aircraft, Mach, angle of attack, sideslip, sweep, aspect ratio, pivot, mesh level, solver, stage) |
+| `summary.json`, C608 runs only | Fan face: Mach number, mean total pressure, unevenness, flow through the face |
+| `history.csv` | Every step: residuals (absolute and relative) and the six force and moment coefficients |
+| `surface_flow.csv` | Every skin point: position, pressure, pressure coefficient (high resolution also skin friction and y+) |
+| `run.cfg`, `run.log` | The exact settings and SU2's full screen output |
+| High resolution only | Surface and volume flow files for ParaView (positions, solution, pressure, Mach, eddy viscosity, y+) |
+
+## Every mesh (`meshes/<name>.json`)
+
+Gmsh version; build time (minutes); cells; target cells and difference; skin triangles; skin area and its error; enclosed volume and its error; worst cell quality; inverted cells; share of poor cells; faces; left-right skin balance; size factor; edge rule (mm); mean chord; semispan; farfield distance; wing outline lines and length; sharp edges and their cell size; pass or fail of each mesh check.
+
+## Stage by stage
+
+| Stage | File | Variables |
+|---|---|---|
+| 0 | `results/engine/engine_table.csv`, `engine_checks.csv` | Thrust and fuel flow against Mach, altitude and power; inlet, compressor and turbine temperatures; pressure ratios (nozzle, fan, overall); bypass ratio; airflow; each check against NASA's published engine |
+| 0B | `results/verification/pc.csv`, `aws.csv` | Each verification run's lift, drag, time and memory, against the known values |
+| 1 | `results/validation/onera_m6/` | At every pressure tap: station, span position, chord position, upper or lower side, tunnel and simulated pressure coefficient and their difference; summary checks |
+| 2 | `results/validation/f8_owra/comparison.csv`, `checks.csv` | Per run: Mach, sweep, mesh, angle of attack; lift, drag (pressure, friction, total), pitching and rolling moment, each beside the tunnel value and the difference |
+| 1, 2, 2B, 5 | mesh error files | For each quantity: mesh error (95%), order of accuracy, fitted value on an infinitely fine mesh, scatter of the fit |
+| 1, 2, 2B, 5 | `results/friction_runs/checks.csv` | Average y+ and the y+ that 95% of the skin stays under, for every RANS run |
+| 2B, 5 | `results/qualification/checks.csv` | Low against high resolution: lift, drag (pressure, friction), the difference and whether the ranges overlap |
+| 3 | `results/stage3/`, `config/wing_shape.json`, `mounting_point.json`, `winning_wing.json` | Every candidate wing's drag at each step, and the chosen airfoil, outline, twist, mounting angle, pivot, aspect ratio |
+| 4 | `results/stage4/repeat_check.csv` | Repeat run against the first: lift and drag difference |
+| 4B | `results/control/control_checks.csv` | For each aircraft, Mach and sweep: rolling, pitching and yawing before balancing; angle of attack for level flight; every surface position; bank needed to cancel side force; largest balance deflection as a share of its limit; drag added by balancing; static margin; weathercock stability; roll against sideslip; how fast the uncontrolled aircraft drifts; stability with control; pitch damping; side-motion damping, frequency and their product; roll response time; gain and phase margin; the same in 100 cases with wrong estimates; bank, pitch and sideslip caused by each command; the 20° bank and 2° pitch tests with surface limits: angle reached, largest surface position, largest bank change, largest change in sideways push (g) |
+| 4B | `results/aero/` | Lift and drag tables (pressure, friction, balance and total drag) by Mach and angle of attack; for each Mach: lift needed, angle, drag, lift-to-drag ratio, largest surface share, `NO TRIM` or `CANNOT BALANCE`, the chosen sweep |
+| 6 | `results/mission/missions.csv` | For each flight: result flag, top Mach, fuel burned (kg), minutes, miles, cruise altitude, highest throttle, lowest and highest angle of attack, energy balance error; when the engine falls short: by how much, where it starts (leg, Mach, altitude) and the share of the flight |
+| 6 | one file for each flight | Every time point: leg, time, distance, altitude, Mach, speed, dynamic pressure, angle of attack, lift, drag, mass, throttle, lowest allowed throttle, thrust, fuel flow, whether the solver converged |
+| 6 | `results/mission/independent_checks.csv` | Each flight against the hand calculation: difference, limit, pass or fail |
+| 7 | `results/mission/sensitivity.csv`, `uncertainty_shares.csv`, `conclusion.json`, `results/stage7/error_sources.csv` | Every nudged flight; each input's share of the uncertainty, its rise and fall; whether a nudge changed cruise speed; the error sizes used and where each came from; the final fuel difference with its 95% interval and the conclusion |
+
+## Kept for auditing
+
+Every planned run (`runs/planned/`), every downloaded file with its SHA-256 (`docs/downloads_log.csv`), every change with its time and reason (`docs/14_Change_Log.md`), and the gate results that allowed each stage to start.
 
 # Full run matrix
 
@@ -1369,6 +1421,8 @@ Gallagher, C., Stuart, C., & Spence, S. (2025). Liquid hydrogen and synthetic su
 General Electric Company. (1983). *Energy Efficient Engine: Flight propulsion system final design and analysis* (NASA CR-168219). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19900019242
 
 Geuzaine, C., & Remacle, J.-F. (2009). Gmsh: A 3-D finite element mesh generator with built-in pre- and post-processing facilities. *International Journal for Numerical Methods in Engineering, 79*(11), 1309–1331. https://doi.org/10.1002/nme.2579
+
+Federal Aviation Administration. (2018). *Flight test guide for certification of transport category airplanes* (Advisory Circular 25-7D). U.S. Department of Transportation. https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_25-7D.pdf
 
 Glauert, H. (1927). *Theoretical relationships for an aerofoil with hinged flap* (ARC R&M 1095). Aeronautical Research Committee. https://reports.aerade.cranfield.ac.uk/handle/1826.2/1412
 
