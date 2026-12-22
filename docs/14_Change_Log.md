@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-22 16:44 | failed check | Design test: ONERA wing flown on the current coarse, between, medium and fine meshes. All four runs counted. Drag mesh error (95%): medium 20.61%, fine 11.38%, limit 1%: FAIL. Medium pressures: 203 of 239 points overlap, all needed: FAIL. Numbers in results_pc/mesh_test_onera_22dec. The extra-fine mesh was not flown | Asked for by the project owner, to see whether the current meshes can meet the limit. The mesh rule or the limit needs a decision before data gathering | none: design test, not study data |
 | 2026-12-22 14:59 | error | The rehearsal of the 3% limit ended without a conclusion: its made-up aircraft skin was built with 4 threads and differed between the pretend PC and AWS machine. It now uses 1 thread, as the real mesh builder always did. Rehearsal and damage tests repeated with the 1% limit | Found by the rehearsal itself. Only the rehearsal was affected | none: made-up numbers |
 | 2026-12-22 13:42 | rule change | The limit for the mesh error of drag is now 1% instead of 3%, in the scripts, the procedure and docs 16 and 17 | Decided by the project owner: it follows the published example (Knill et al., 1996, p. 5). An ONERA design test of the current meshes was running at that moment and had given no result yet | none: no study run has been flown |
 | 2026-12-22 13:37 | source | Folder Cited_PDFs with a copy of every cited document that could be obtained, and an index of the missing ones. The PDFs stay on this computer; only the index is on GitHub | Asked for by the project owner, to submit with the project | none |
@@ -199,6 +200,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-22 14:59:53 | [0fd85af](https://github.com/markcwbox-creator/School-Project/commit/0fd85af4a7aa0d3a3714dea795ccc6c05bd8e154720919b5e4cca55b00d9df4c) | Rehearsal: build the made-up skin with one thread, so both pretend computers get the same one | 3 files, 4 insertions, 1 deletion |
 | 2026-12-22 13:43:51 | [6b0c96d](https://github.com/markcwbox-creator/School-Project/commit/6b0c96da400486c688fce4503d169ec4a50d31f0587a1b4d7dcb16370d09a909) | Lower the limit for the mesh error of drag from 3% to 1% (decision D9) | 14 files, 42 insertions, 39 deletions |
 | 2026-12-22 13:39:12 | [4fd2557](https://github.com/markcwbox-creator/School-Project/commit/4fd25577065270fe9fef3b16f19e4100ef1a489a15f9918300727b21f8b25e4a) | Cap the mesh error of drag at 3% (decision D9), with its reasons, and index the cited PDFs | 22 files, 299 insertions, 18 deletions |
 | 2026-12-22 12:58:31 | [2845b98](https://github.com/markcwbox-creator/School-Project/commit/2845b98feb4f7315a7baea9e5676cb58d20c3a24d8fea1f4809b91847e2d61bf) | Log the search for a published mesh-error limit | 3 files, 23 insertions |

@@ -1,0 +1,6 @@
+DESIGN TEST not study data: ONERA M6 Mach 0.8395 3.06 deg Euler current mesh rule
+mesh,cells,CL,CD,CD_mesh_error_95pct,CL_mesh_error_95pct,steps,minutes,peak_memory_GB
+coarse,760764,0.286844794,0.01235359826,35.41%,5.63%,188,10.84,1.8
+between,1169202,0.2876984158,0.01195376644,27.53%,4.94%,237,21.51,2.66
+medium,1957659,0.2875898743,0.01160314196,20.61%,4.32%,308,45.13,4.25
+fine,5160894,0.2894826201,0.01133292027,11.38%,3.10%,274,83.83,10.72
