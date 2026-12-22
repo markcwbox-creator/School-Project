@@ -1,0 +1,7 @@
+DESIGN TEST not study data: ONERA coarse mesh with one solver setting changed
+test,CL,CD,finished
+JST standard (0.5 0.02),0.286845,0.012354,yes
+JST half smoothing (0.5 0.01),0.286247,0.012519,yes
+JST double smoothing (0.5 0.04),0.287938,0.012205,yes
+Roe MUSCL without limiter,0.292717,0.015437,yes
+Roe MUSCL with Venkatakrishnan limiter,0.288615,0.017096,read at step 490 while still running; drag steady
