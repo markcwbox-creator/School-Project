@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-23 12:29 | test | Whole-study rehearsal (Stage 0 to 7) and damage tests repeated after the mesh setting and memory corrections: passed. 59 accuracy checks on made-up numbers were forced, so this tests the scripts and not the accuracy | Check of the corrections made on 23 December | none: made-up numbers |
 | 2026-12-23 12:20 | test plan | Design test, rules written down before the two largest split-cell meshes were flown (2 of the 3 small ones had finished): ONERA wing on 5 meshes made by splitting every cell into 8 (0.10, 0.80, 6.42 million cells and 0.25, 2.01 million). All 5 results are reported, whatever they show. The mesh error is worked out with the study's existing method and limits, unchanged. The ordinary four-mesh result is reported next to it. If the split-cell method is adopted, the study's own runs must use meshes made the same way | The project owner asked for a mesh set that settles cleanly, and whether trying for that is misconduct | none: design test |
 | 2026-12-23 11:45 | open question | D20: which mesh and computer to use for the main runs. Added to docs/16. The procedure keeps the medium mesh until the project owner decides | The oblique medium mesh does not fit the 32 GB PC. The project owner will ask their mentor | none yet |
 | 2026-12-23 11:45 | correction | Memory rule in step 22 and run_case.py: 2.4 GB for each million cells without friction instead of 2.1 | The highest measured use on a C608 mesh was 2.34 | none |
@@ -218,6 +219,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-23 12:20:46 | [2eddcbb](https://github.com/markcwbox-creator/School-Project/commit/2eddcbb07cbafa5f9507cf64b7fad85b5dae8fa2644fb7f34a6fb72e7c66a68f) | Correct the mesh setting and memory rule; open decision D20; rules for the split-cell mesh test written before its main results | 11 files, 28 insertions, 7 deletions |
 | 2026-12-23 06:20:05 | [4aa3f0d](https://github.com/markcwbox-creator/School-Project/commit/4aa3f0d64feb49b0854ef69f30b63938b8ccb9fc84b5e08a51f5e627cdd42133) | Design test: C608 meshes; found a mesh setting that over-refines wing panels (not yet changed) | 4 files, 22 insertions |
 | 2026-12-22 19:54:12 | [e11ad85](https://github.com/markcwbox-creator/School-Project/commit/e11ad8507697394db8ad67003f520a3513a0a4b752ed7bde855088f7206e2fe7) | New mesh rules, ONERA mesh set and Stage 1 comparison; memory check before flying; PDFs named by title | 29 files, 300 insertions, 200 deletions |
 | 2026-12-22 17:41:00 | [6fcf6e2](https://github.com/markcwbox-creator/School-Project/commit/6fcf6e23f47504c5188bbcd0bea7e7d271b15a78b9c538ef85fab8db03984e01) | Log the root-cause tests of the ONERA mesh error | 4 files, 11 insertions |
