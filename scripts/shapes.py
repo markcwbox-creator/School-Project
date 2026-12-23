@@ -56,7 +56,7 @@ def onera_m6(**_):
     half_tip = occ.addPlaneSurface([occ.addCurveLoop([tu, occ.addLine(nose, tail)])])
     cap = occ.revolve([(2, half_tip)], semispan * sweep, semispan, 0, 1, 0, 0, -math.pi)   # rounded tip
     return dict(solid=one([v for v in main + cap if v[0] == 3]), half=True, centre=(root / 2, 0, 0), far=20 * root,
-                sizes=dict(surface=0.0147 * root, edge=0.00410 * root, growth=0.18))
+                sizes=dict(surface=0.0147 * root, edge=0.00410 * root, growth=0.18, curved_skin=25))
 
 
 # ---------------------------------------------------------------- oblique wing (F-8 Ames wing, NASA/TM-1999-209579)

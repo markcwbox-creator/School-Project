@@ -23,6 +23,7 @@ import identity, mesh_error
 ROOT = Path(__file__).resolve().parent.parent
 TUNNEL = json.loads((ROOT / "config/validation_uncertainty.json").read_text(encoding="utf-8"))
 LEVELS = {"Euler": ["coarse", "between", "medium", "fine", "extrafine"], "RANS": ["rans_coarse", "rans_between", "rans", "rans_fine"]}
+ONERA_EULER = ["medium", "semifine", "fine", "extrafine"]          # the ONERA wing's own set (22 December): on its coarse mesh the drag did not yet settle at a regular rate, which the method needs. The coarse run is only a setup check
 USED = {"Euler": "medium", "RANS": "rans"}                       # the mesh each resolution really uses
 
 
@@ -32,6 +33,11 @@ CAP = TUNNEL["mesh_error_cap"]["CD"]                              # largest allo
 def cap_check(fraction):
     """[value, limit, passed] for the mesh error of drag. An unfinished mesh test, or a number that is not a number, never passes."""
     return ["not finished" if fraction is None else f"{100 * fraction:.2f}%", f"{100 * CAP:g}% or less", fraction is not None and bool(fraction <= CAP)]
+
+
+def levels(aircraft, solver):
+    """The meshes whose results are used for the mesh error of this aircraft and resolution."""
+    return ONERA_EULER if (aircraft, solver) == ("ONERA", "Euler") else LEVELS[solver]
 
 
 def agree(S, U_S, D, U_D):
@@ -51,7 +57,7 @@ def mesh_fraction(aircraft, solver, quantities=("CL", "CD"), stages=None):
     groups = {}
     for f in sorted((ROOT / "results/runs").glob("*/summary.json")):
         s = json.loads(f.read_text(encoding="utf-8")); r = s["input_row"]
-        if r["aircraft"] != aircraft or r["solver"] != solver or r["mesh"] not in LEVELS[solver] or s["status"] != "CONVERGED": continue
+        if r["aircraft"] != aircraft or r["solver"] != solver or r["mesh"] not in levels(aircraft, solver) or s["status"] != "CONVERGED": continue
         if float(r.get("beta_deg") or 0) or r["note"].startswith("repeat") or (stages and not {r["stage"], r.get("first_needed")} & set(stages)): continue
         cond = tuple(str(r.get(k, "")) for k in ("mach", "sweep_deg", "alpha_deg", "aspect_ratio", "pivot_pct", "wing"))
         cells = identity.mesh_facts(s)["cells"]

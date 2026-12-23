@@ -1,10 +1,10 @@
 run_id,stage,first_needed,computer,aircraft,solver,mesh,cells_millions,mach,sweep_deg,alpha_deg,beta_deg,aspect_ratio,pivot_pct,wing,note,copy
 1_ONERA_M0.84_A+3.06_tutorial,1,1,PC,ONERA,Euler,tutorial,0.583,0.8395,,3.06,0,,,,,
 1_ONERA_M0.84_A+3.06_coarse,1,1,PC,ONERA,Euler,coarse,0.2,0.8395,,3.06,0,,,,,
-1_ONERA_M0.84_A+3.06_between,1,1,PC,ONERA,Euler,between,0.32,0.8395,,3.06,0,,,,,
 1_ONERA_M0.84_A+3.06_medium,1,1,PC,ONERA,Euler,medium,0.55,0.8395,,3.06,0,,,,,
+1_ONERA_M0.84_A+3.06_semifine,1,1,PC,ONERA,Euler,semifine,0.95,0.8395,,3.06,0,,,,,
 1_ONERA_M0.84_A+3.06_fine,1,1,PC,ONERA,Euler,fine,1.5,0.8395,,3.06,0,,,,,
-1_ONERA_M0.84_A+3.06_extrafine,1,1,PC,ONERA,Euler,extrafine,3.75,0.8395,,3.06,0,,,,,
+1_ONERA_M0.84_A+3.06_extrafine,1,1,AWS,ONERA,Euler,extrafine,3.75,0.8395,,3.06,0,,,,,
 1_ONERA_M0.84_A+3.06_rans_coarse,1,1,AWS,ONERA,RANS,rans_coarse,,0.8395,,3.06,0,,,,,
 1_ONERA_M0.84_A+3.06_rans_between,1,1,AWS,ONERA,RANS,rans_between,,0.8395,,3.06,0,,,,,
 1_ONERA_M0.84_A+3.06_rans,1,1,AWS,ONERA,RANS,rans,,0.8395,,3.06,0,,,,,

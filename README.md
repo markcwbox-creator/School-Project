@@ -18,7 +18,7 @@ Tests whether an oblique wing makes NASA's C608 (the X-59 design) burn measurabl
 | [aws/README.md](aws/README.md) | How to run the high-resolution part on AWS, what to rent, what error messages mean |
 | [docs/08_Security_and_Liability_Rules.md](docs/08_Security_and_Liability_Rules.md) | What must not be done (downloads, file types, no editing of software) |
 | [docs/downloads_log.csv](docs/downloads_log.csv) | Every download: address, date, fingerprint, license |
-| [runs/planned/experiment_matrix.csv](runs/planned/experiment_matrix.csv) | All 488 planned flow runs (447 PC, 41 AWS) |
+| [runs/planned/experiment_matrix.csv](runs/planned/experiment_matrix.csv) | All 488 planned flow runs (446 PC, 42 AWS) |
 
 ## Folders
 ```

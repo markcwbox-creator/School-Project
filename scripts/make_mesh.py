@@ -16,7 +16,7 @@ import identity, run_list, shapes, wing_design
 
 ROOT = Path(__file__).resolve().parent.parent
 occ = gmsh.model.occ
-LEVEL = {"tutorial": None, "coarse": 1.4, "between": 1.2, "medium": 1.0, "fine": 1 / 1.4, "extrafine": 1 / 1.96}
+LEVEL = {"tutorial": None, "coarse": 1.4, "between": 1.2, "medium": 1.0, "semifine": 1 / 1.2, "fine": 1 / 1.4, "extrafine": 1 / 1.96}
 TARGET = json.loads((ROOT / "config/experiment.json").read_text(encoding="utf-8"))["cell_targets_millions"]
 SHAPE = {"ONERA": (shapes.onera_m6, "ONERA_M6"), "F8": (shapes.f8, "F8_OWRA"),
          "Baseline": (shapes.c608_baseline, "C608"), "Oblique": (shapes.c608_oblique, "C608")}
@@ -88,6 +88,22 @@ def wing_outline(wing, skin, sharp, sideways=0.5):
     return out
 
 
+def front_edges(outline, wing, skin):
+    """The outline lines where the wing's skin faces into the oncoming air (front edges). x points backwards, so the normal's x part is negative there."""
+    out = []
+    for c in outline:
+        near = [t for t in gmsh.model.getAdjacencies(1, c)[0] if t in skin and t in set(wing)]
+        if not near: continue
+        (lo,), (hi,) = gmsh.model.getParametrizationBounds(1, c); p = np.array(gmsh.model.getValue(1, c, [(lo + hi) / 2])); N = np.zeros(3)
+        for t in near:
+            n = np.array(gmsh.model.getNormal(t, gmsh.model.getParametrization(2, t, p))); step = 1e-4
+            if gmsh.model.isInside(3, gmsh.model.getEntities(3)[0][1], p + step * n): n = -n          # the only volume here is the air, so this makes every normal point out of the air, into the wing
+            N -= n
+        N /= max(np.linalg.norm(N), 1e-12)
+        if N[0] < -0.2 and abs(N[2]) < 0.7: out.append(c)          # -0.2: the original C608's inner front edge is swept back so far that only 0.28 of its normal points forward
+    return out
+
+
 def build(row, test_factor=None, knife=None):
     make, key = SHAPE[row["aircraft"]]; level = row["mesh"]; made_from = None if test_factor or knife else fingerprint(row)      # taken before the build. A test mesh has none, so no run can use it
     started = time.time(); gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0); gmsh.option.setString("Geometry.OCCTargetUnit", "M")
@@ -131,6 +147,8 @@ def build(row, test_factor=None, knife=None):
     sharp, knife = knife_edges(skin), knife or s.get("knife_edge")
     wing = body["wing_faces"](skin) if "wing_faces" in body else skin; outline = wing_outline(wing, skin, sharp)
     grow("CurvesList", outline, rule, 1000, s.get("edge_growth", s["growth"]))     # D16: the wing's front and back edges, root and tip
+    front = front_edges(outline, wing, skin); assert front, "no front edge found on this wing"
+    grow("CurvesList", front, rule, 1000, R["front_growth"])                       # cells grow more slowly behind the front edge, where the air speeds up most
     if knife and sharp: grow("CurvesList", sharp, knife, 1000, s["edge_growth"])
     if "BYPASS_EXHAUST" in groups:                      # two thin places on the C608's nozzle need their own fine patches
         for size, x0, x1, y, z0, z1 in ((0.014, 26.95, 27.25, 0.5, -0.76, -0.58),      # the 3 cm bypass slot
@@ -141,8 +159,8 @@ def build(row, test_factor=None, knife=None):
     low = field.add("Min"); field.setNumbers(low, "FieldsList", fields); field.setAsBackgroundMesh(low)
     curved = "per_circle" in s                          # aircraft also refine where the surface bends (leading edges, nose, tips)
     options = {"Mesh.MeshSizeExtendFromBoundary": int(curved), "Mesh.MeshSizeFromPoints": 0,
-               "Mesh.MeshSizeFromCurvature": s["per_circle"] / f if curved else 0,
-               "Mesh.MeshSizeMin": f * min(s["smallest"], 0.014, rule) if curved else 0, "Mesh.MeshSizeMax": f * far_r / 5,
+               "Mesh.MeshSizeFromCurvature": s.get("per_circle", s.get("curved_skin", 0)) / f,          # "curved_skin": the same rule on the plain ONERA wing, without the extra clean-up the aircraft need
+               "Mesh.MeshSizeMin": f * min(s["smallest"], 0.014, rule) if curved else f * rule, "Mesh.MeshSizeMax": f * far_r / 5,
                "Mesh.Algorithm": 5 if not curved else 6, "Mesh.Algorithm3D": 1, "Mesh.Optimize": 1, "General.NumThreads": 1}
     for k, v in options.items(): gmsh.option.setNumber(k, v)
     gmsh.model.mesh.setOutwardOrientation(fluid[0][1])
@@ -163,7 +181,7 @@ def build(row, test_factor=None, knife=None):
     pct = lambda a, b: round((a / b - 1) * 100, 3)
     name = mesh_name(row) + ("_TEST" if test_factor else "")
     own = [t for t in skin if t not in special]             # skin that counts as the aircraft (no duct or engine faces)
-    report = dict(mesh=name, made_from=made_from, gmsh_version=gmsh.__version__, build_minutes=round((time.time() - started) / 60, 1), wing_outline_lines=len(outline), wing_outline_m=round(sum(occ.getMass(1, c) for c in outline), 2), edge_rule_mm=round(1000 * f * rule, 3), mean_chord_m=round(chord, 4), semispan_m=round(semi, 4), farfield_m=round(far_r, 1), knife_edges_m=round(sum(occ.getMass(1, c) for c in sharp), 3), knife_edge_cell_mm=round(1000 * f * knife, 3) if knife else None, aircraft_skin_m2=round(sum(occ.getMass(2, t) for t in own), 5), size_factor=round(f, 4), cells=n, target_cells=int(target), off_target_pct=pct(n, target), skin_triangles=len(q),
+    report = dict(mesh=name, made_from=made_from, gmsh_version=gmsh.__version__, build_minutes=round((time.time() - started) / 60, 1), wing_outline_lines=len(outline), front_edge_lines=len(front), front_edge_m=round(sum(occ.getMass(1, c) for c in front), 2), front_growth=R["front_growth"], wing_outline_m=round(sum(occ.getMass(1, c) for c in outline), 2), edge_rule_mm=round(1000 * f * rule, 3), mean_chord_m=round(chord, 4), semispan_m=round(semi, 4), farfield_m=round(far_r, 1), knife_edges_m=round(sum(occ.getMass(1, c) for c in sharp), 3), knife_edge_cell_mm=round(1000 * f * knife, 3) if knife else None, aircraft_skin_m2=round(sum(occ.getMass(2, t) for t in own), 5), size_factor=round(f, 4), cells=n, target_cells=int(target), off_target_pct=pct(n, target), skin_triangles=len(q),
                   skin_area_m2=round(area, 5), area_error_pct=pct(area, cad_area), volume_m3=round(volume, 6), volume_error_pct=pct(volume, reference),
                   worst_cell_quality=round(float(quality.min()), 4), inverted_cells=int((quality <= 0).sum()),
                   poor_cells_pct=round(float((quality < 0.1).mean() * 100), 4), faces={k: len(v) for k, v in groups.items() if v}, **body.get("info", {}))
@@ -176,7 +194,7 @@ def build(row, test_factor=None, knife=None):
                   skin_edge_length_mm={"min": round(1000 * float(edges.min()), 3), "5th_percentile": round(1000 * float(np.percentile(edges, 5)), 3), "median": round(1000 * float(np.median(edges)), 3),
                                        "95th_percentile": round(1000 * float(np.percentile(edges, 95)), 3), "max": round(1000 * float(edges.max()), 3)},
                   triangles_per_boundary={k: int(len(triangles(v))) for k, v in groups.items() if v}, reference_volume_m3=round(float(reference), 6), cad_skin_area_m2=round(float(cad_area), 5),
-                  gmsh_options=options, size_fields={"surface_m": s["surface"], "growth_per_m": s["growth"], "edge_growth_per_m": s.get("edge_growth", s["growth"]), "curvature_cells_per_circle": s.get("per_circle"), "smallest_m": s.get("smallest")})
+                  gmsh_options=options, size_fields={"surface_m": s["surface"], "growth_per_m": s["growth"], "edge_growth_per_m": s.get("edge_growth", s["growth"]), "curvature_cells_per_circle": s.get("per_circle", s.get("curved_skin")), "smallest_m": s.get("smallest")})
     bq = triangles(own); W = np.cross(P[bq[:, 1]] - P[bq[:, 0]], P[bq[:, 2]] - P[bq[:, 0]]) / 2; report["sideways_skin_imbalance_pct"] = round(100 * abs(float(W[:, 1].sum())) / float(np.abs(W[:, 1]).sum()), 4)
     checks = {"skin area within 0.5%": abs(report["area_error_pct"]) <= 0.5,
               "volume within 0.5%": abs(report["volume_error_pct"]) <= 0.5, "no inverted cells": report["inverted_cells"] == 0,

@@ -56,6 +56,17 @@ Decided by the student on 22 December, before any study run (decision D9). The s
 - It costs computing. Mesh error shrinks with cell size to the power p, so an error 3 times smaller needs 3^(3/p) times the cells: 5 times at p = 2, and 27 times if p falls to 1, which can happen near shock waves.
 - It is not known yet whether the planned meshes reach 1%. If they do not, a finer mesh is needed. The limit is not to be raised after seeing study results.
 
+## Why the meshes are built and compared this way
+
+Changed on 22 December after a design test on the ONERA wing (numbers in `results_pc/mesh_test_onera_22dec`; not study data). No study run had been flown.
+
+1. **Slower growth behind the front edge (0.12).** In the design test nearly all of the change in drag between the coarse and the fine mesh came from the front 10% of the wing. Three NASA studies of the same wing let the computer decide where cells matter for drag. All three put them mostly at the front and back edges (Balan et al., 2019, p. 9; Nemec & Aftosmis, 2007, p. 9; Park, 2002, p. 10). The number 0.12 is this study's own choice from design tests, not a published value. It was not chosen by which drag came closest to NASA's: 0.12 gave 0.01147 with 1.11 million cells, and 0.09 gave 0.01100 with 1.61 million, on either side of NASA's 0.0113. It was chosen by a check with a known answer: air without friction loses nothing before it meets a shock wave. The false loss near the front of the upper side was 0.61% with the old rule (0.76 million cells), 0.34% with 0.12 and 0.28% with 0.09. That last gain is about what the 0.12 mesh would also get from the same number of cells, so the cheaper rule was kept.
+2. **Finer meshes for the ONERA mesh error.** The error method needs drag to settle at a regular rate, p from 0.5 to 2.1. In the design test the rate was about 3, so the method used its large safety factor and gave 20.6% for the medium mesh. NASA's drag for this wing without friction settles near 0.0113 (Balan et al., 2019, Figure 11, read from the graph; slightly different wing tip and back edge), and the medium mesh gave 0.0116.
+3. **Only the high resolution is judged against the tunnel's pressures.** Air in the tunnel had friction. The low resolution has none, so it can never match, however fine the mesh. In the design test finer meshes even scored worse (212, 212, 203 and 189 of 239 points), because a finer mesh has a smaller mesh error and so less room. The low resolution is judged against the high resolution instead, which has friction.
+4. **Memory is checked before flying.** The friction meshes of the C608 have never been built. An estimate from the coarse skin says they may need more than the 128 GB of the planned AWS computer.
+
+**Not known yet:** whether the C608 meshes settle regularly, whether any mesh reaches the 1% limit, and whether the high resolution passes the pressure check.
+
 ## Stage 1 and Stage 2
 
 1. The high resolution gets its own mesh error from four boundary-layer meshes (decision D15).

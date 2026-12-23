@@ -116,15 +116,16 @@
    - **Input:** `runs/planned/pilot_runs.csv` and the ONERA coarse row of the run list; shape files; settings below.
    - **Output:** `results/runs/<run ID>/` for each run, on each computer.
    - **Optimizes:** nothing (solves the airflow at fixed conditions).
-20. Gmsh (`make_mesh.py`) builds every mesh of the study with these settings. Each size is for the medium mesh and is multiplied by the size factor: 1.4 coarse, 1.2 between, 1 medium, 1 ÷ 1.4 fine, 1 ÷ 1.96 extra-fine. Both C608 versions use the same numbers.
+20. Gmsh (`make_mesh.py`) builds every mesh of the study with these settings. Each size is for the medium mesh and is multiplied by the size factor: 1.4 coarse, 1.2 between, 1 medium, 1 ÷ 1.2 semi-fine, 1 ÷ 1.4 fine, 1 ÷ 1.96 extra-fine. All aircraft follow the same rules, and both C608 versions use the same numbers.
    - Largest cell on the skin: ONERA M6 11.8 mm; F-8 model 6.4 mm; C608 80 mm.
    - Cells along the main wing's front and back edges, root and tips: 0.1% of its mean chord or half-span, whichever is smaller (AIAA CFD Drag Prediction Workshop, 2008; AIAA CFD High Lift Prediction Workshop, 2009). ONERA M6 0.65 mm; F-8 model 0.14 mm; original C608 4.5 mm; oblique C608 worked out for each wing the same way.
+   - Growth behind the wing's front edge: each cell may be larger than the edge cell by at most 0.12 mm for every millimetre of distance from the front edge, on every wing. Elsewhere along the wing's outline it is 0.18 mm. The air speeds up most around the front edge, and NASA's drag-based mesh studies of the ONERA M6 wing put extra cells at the front and back edges (Balan et al., 2019; Nemec & Aftosmis, 2007; Park, 2002).
    - Smallest cell anywhere: ONERA M6 0.65 mm; F-8 model 0.14 mm; C608 the edge size above, or 8 mm if that is smaller.
-   - Curved skin: F-8 model 21 cells and C608 25 cells around a full circle (not used on the ONERA wing).
+   - Curved skin: at least 25 cells around a full circle on the ONERA M6 wing and the C608, and 21 on the F-8 model.
    - Growth away from the skin (extra cell size for each metre away): ONERA M6 0.18 m; F-8 model 0.128 m; C608 0.095 m.
    - Outer edge of the air: ONERA M6 100 mean chords (64.6 m); F-8 model 20 body lengths (28.3 m, which is 199 mean chords); C608 100 mean chords (642 m). Models: ONERA M6 half wing (1.196 m); F-8 whole, body 1.414 m; C608 whole, body 28.6 m.
    - Two thin places on the C608's nozzle: 14 mm cells at the bypass slot and 25 mm at the nozzle lip.
-   - Target cell counts (Gmsh sets the real count; the mesh report records it and its distance from the target). Target: coarse. ONERA M6 0.20 million, F-8 model 1.0 million, C608 1.3 million. Target: between. ONERA M6 0.32 million, C608 2.0 million. Target: medium. ONERA M6 0.55 million, F-8 model 2.7 million, C608 3.3 million. Target: fine. ONERA M6 1.50 million, F-8 model 7.4 million, C608 7.9 million. Target: extra-fine. ONERA M6 3.75 million.
+   - Target cell counts (Gmsh sets the real count; the mesh report records it and its distance from the target). Target: coarse. ONERA M6 0.20 million, F-8 model 1.0 million, C608 1.3 million. Target: between. F-8 model 1.6 million, C608 2.0 million. Target: medium. ONERA M6 0.55 million, F-8 model 2.7 million, C608 3.3 million. Target: semi-fine. ONERA M6 0.95 million. Target: fine. ONERA M6 1.50 million, F-8 model 7.4 million, C608 7.9 million. Target: extra-fine. ONERA M6 3.75 million.
    - **Software:** Gmsh (`make_mesh.py`, `shapes.py`).
    - **Input:** run list row (shape and mesh level); shape files in `geometry` and `validation`; `config/design.json`, `reference_values.json`, `engine_panels.json`, `experiment.json`.
    - **Output:** `meshes/<name>.su2`, `<name>.json`, `<name>.log`.
@@ -134,7 +135,7 @@
    - **Input:** the skin of `meshes/<name>.su2` from step 20; run list row; `config/friction_mesh.json`.
    - **Output:** `meshes/<name>.su2`, `<name>.json`, `<name>.log` with boundary layers.
    - **Optimizes:** cell quality of the tetrahedra (Gmsh's Netgen optimizer).
-22. Use a mesh only if the skin area and enclosed volume are within 0.5% of the shape, no cell is inverted, fewer than 0.1% of cells have a Gmsh quality below 0.1, and (whole models) the skin faces left and right equally within 0.1%. Use a boundary-layer mesh only if the layers are missing on 1% of the skin or less, no tetrahedron is inverted, fewer than 0.1% are poor, and no layer is more than 1.25 times as thick as the one below (to 0.01). Each mesh saves `meshes/<name>.su2`, `<name>.json` and `<name>.log`. `identity.py` gives each mesh a fingerprint (SHA-256) of the shape files, mesh settings, scripts and Gmsh version it was made from, and one of the finished file. A mesh whose fingerprints no longer match is moved to `meshes/outdated` and built again.
+22. Use a mesh only if the skin area and enclosed volume are within 0.5% of the shape, no cell is inverted, fewer than 0.1% of cells have a Gmsh quality below 0.1, and (whole models) the skin faces left and right equally within 0.1%. Use a boundary-layer mesh only if the layers are missing on 1% of the skin or less, no tetrahedron is inverted, fewer than 0.1% are poor, and no layer is more than 1.25 times as thick as the one below (to 0.01). Before a stage flies on AWS, build its meshes there without flying (`sh aws/box.sh python scripts/run_case.py --stage 2B --computer AWS --meshes-only`, with the stage's own number). It prints the memory each run needs: 7.4 GB for each million mesh points with a boundary layer, 2.1 GB for each million cells without. If the largest needs more than 80% of the computer's memory, rent a computer with more. On the PC, do the same with `python scripts/run_case.py --stage 2B --computer PC --meshes-only`; if a mesh needs more than 25 GB, do not start the stage on the 32 GB PC: use a computer with more memory for the whole stage, and report it. Each mesh saves `meshes/<name>.su2`, `<name>.json` and `<name>.log`. `identity.py` gives each mesh a fingerprint (SHA-256) of the shape files, mesh settings, scripts and Gmsh version it was made from, and one of the finished file. A mesh whose fingerprints no longer match is moved to `meshes/outdated` and built again.
    - **Software:** `make_mesh.py`, `make_friction_mesh.py`, `identity.py`.
    - **Input:** the finished mesh; the shape's own area and volume.
    - **Output:** pass or fail of each check in `meshes/<name>.json`.
@@ -193,15 +194,15 @@
 
 ## Stage 1: Validate on the ONERA M6 wing
 
-29. This stage has 10 runs (6 PC, 4 AWS), compared with pressures measured at 7 positions along the wing (Schmitt & Charpin, 1979). On the PC, type `sh pc/run_stage.sh 1`. SU2 flies Mach 0.8395 at 3.06° without friction on six meshes, cheapest first: SU2's own, coarse, between, medium, fine and extra-fine. It stops at the first mesh level with a run that does not count.
+29. This stage has 10 runs (5 PC, 5 AWS). The high resolution is compared with pressures measured at 7 positions along the wing (Schmitt & Charpin, 1979), and the low resolution is compared with the high resolution. On the PC, type `sh pc/run_stage.sh 1`. SU2 flies Mach 0.8395 at 3.06° without friction on five meshes, cheapest first: SU2's own, coarse (setup check only), medium, semi-fine and fine. It stops at the first mesh level with a run that does not count.
    - **Software:** Gmsh (`make_mesh.py`), SU2 (`run_case.py`).
    - **Input:** run list; SU2 settings files; meshes; SU2's own ONERA M6 mesh (flown in step 15).
-   - **Output:** `results/runs/<run ID>/` for each run (6 on the PC).
+   - **Output:** `results/runs/<run ID>/` for each run (5 on the PC).
    - **Optimizes:** nothing (solves the airflow at fixed conditions).
-30. On AWS, type `sh aws/run_stage.sh 1`. SU2 flies the same condition with a boundary layer on four meshes, grown from the coarse, between, medium and fine skins.
+30. On AWS, type `sh aws/run_stage.sh 1`. SU2 flies the same condition without friction on the extra-fine mesh, and then with a boundary layer on four meshes, grown from the coarse, between, medium and fine skins.
    - **Software:** Gmsh (`make_mesh.py`, `make_friction_mesh.py`), SU2 (`run_case.py`), in Docker.
    - **Input:** run list; SU2 settings files; meshes with boundary layers.
-   - **Output:** `results/runs/<run ID>/` for each run (4 on AWS).
+   - **Output:** `results/runs/<run ID>/` for each run (5 on AWS).
    - **Optimizes:** nothing (solves the airflow at fixed conditions).
 31. Copy the AWS results to the PC and type `sh pc/run_stage.sh check 1`. `compare_onera.py` subtracts the measured from the simulated pressure at every measured point. `friction_check.py` compares high-resolution drag with low-resolution drag plus friction, and checks y+. Results are saved in `results/validation/onera_m6` and `results/friction_runs`.
    - **Software:** `compare_onera.py`, `friction_check.py`.
@@ -213,27 +214,32 @@
    - If p is above 2, fit h and h² instead; if p is below 0.5 or cannot be found, fit h, h² and both together; keep the smallest s.
    - Data range D = (largest result − smallest result) ÷ (number of meshes − 1).
    - Safety factor F = 1.25 if p is from 0.5 to 2.1 and s is smaller than D; otherwise 3.
+   - Meshes used, low resolution: ONERA M6 medium, semi-fine, fine and extra-fine; F-8 and C608 coarse, between, medium and fine. High resolution: the boundary-layer meshes on the coarse, between, medium and fine skins.
+   - If p of drag is not from 0.5 to 2.1, the meshes are too coarse for the method: leave out the coarsest, add one with cells 1.4 times smaller than the finest, and repeat. Do this before judging the result, and report it.
    - Uncertainty = F × fitted error + s + distance from the fit; if s is D or larger, 3 × (s ÷ D) × (fitted error + s + distance from the fit).
    - **Software:** `mesh_error.py`.
    - **Input:** the same result on 4 or more meshes; their cell counts.
    - **Output:** mesh error (95%), observed order p and safety factor F.
    - **Optimizes:** least-squares fit error (smallest s).
-33. `overlap.py` makes every comparison of the study (Stages 1, 2, 2B and 5) with one rule: favorable only if |simulated value − compared value| ≤ uncertainty of the simulation + uncertainty of the compared value (National Aeronautics and Space Administration, 2024, Appendix E.3.4). The simulation's uncertainty is its mesh error, measured once for each aircraft and resolution and used as a fraction at other conditions. A wind tunnel's uncertainty is the accuracy its report states (`config/validation_uncertainty.json`): ONERA M6 pressure ±0.02 at Mach 0.84 (Schmitt & Charpin, 1979, section 6.1.1); F-8 0, because its report states none (Kennelly et al., 1999, p. 11). In addition, the mesh error (95%) of drag must be 1% or less, for every aircraft and both resolutions, on the mesh that resolution uses. The limit was set before any run. NASA's standard leaves such limits to the project (National Aeronautics and Space Administration, 2024, Table 8); 1% follows a supersonic transport study that accepted a mesh when drag was within 1% of the value extrapolated to an endlessly fine mesh (Knill et al., 1996, p. 5).
+33. `overlap.py` makes every comparison of the study (Stages 1, 2, 2B and 5) with one rule: favorable only if |simulated value − compared value| ≤ uncertainty of the simulation + uncertainty of the compared value (National Aeronautics and Space Administration, 2024, Appendix E.3.4). The simulation's uncertainty is its mesh error, measured once for each aircraft and resolution and used as a fraction at other conditions. A wind tunnel's uncertainty is the accuracy its report states (`config/validation_uncertainty.json`): ONERA M6 pressure ±0.02 at Mach 0.84 (Schmitt & Charpin, 1979, section 6.1.1); F-8 0, because its report states none (Kennelly et al., 1999, p. 11). In addition, the mesh error (95%) of drag must be 1% or less, for every aircraft and both resolutions, on the mesh that resolution uses. The limit was set before any run. NASA's standard leaves such limits to the project (National Aeronautics and Space Administration, 2024, Table 8); 1% follows a supersonic transport study that accepted a mesh when drag was within 1% of the value extrapolated to an endlessly fine mesh (Knill et al., 1996, p. 5). What is compared with what:
+   - Real measurements, ONERA M6 wing (Stage 1): high-resolution pressures against wind-tunnel pressures. The tunnel report gives no drag.
+   - Real measurements, F-8 oblique-wing model (Stage 2): lift and drag of both resolutions against wind-tunnel lift and drag. This is the study's check of drag against a real test.
+   - Low against high resolution (Stages 1, 2B and 5): lift and drag at the same condition. No wind-tunnel forces of the C608 are used, so its low resolution is judged this way.
+   - Mesh against mesh (Stages 1, 2, 2B and 5): the mesh error of step 32. It shows how much the cells change the answer, not how close the answer is to a real aircraft.
    - **Software:** `overlap.py`.
    - **Input:** simulated value and its mesh error; compared value and its uncertainty; `config/validation_uncertainty.json`.
    - **Output:** favorable or not, for each comparison.
    - **Optimizes:** nothing (check against fixed limits).
 34. Confirm:
-   - Low resolution (medium mesh): at every measured point away from the shock, the simulated and measured pressures agree, with the mesh error at that point from the five Euler meshes.
-   - High resolution: the same, with the mesh error from the four boundary-layer meshes (Diskin et al., 2015).
-   - Low-resolution drag plus friction agrees with high-resolution drag, and so do their lifts.
+   - High resolution against the wind tunnel: at every measured point away from the shock, the simulated and measured pressures agree, with the mesh error at that point from the four boundary-layer meshes (Diskin et al., 2015).
+   - Low resolution against the high resolution: drag plus friction agrees with high-resolution drag, and so do their lifts. Its pressures are reported next to the tunnel's but not judged, because the tunnel air had friction and the low resolution has none.
    - Every boundary-layer run: average y+ 1 or less, and 2 or less on 95% of the skin.
    - The drag mesh error of each resolution is 1% or less. Report the lift mesh errors.
    - **Software:** none (done by hand).
    - **Input:** `results/validation/onera_m6/summary.csv`; `results/friction_runs/checks.csv`.
    - **Output:** Stage 1 passed or not; mesh errors to report.
    - **Optimizes:** nothing (check against fixed limits).
-35. If a check fails and finer meshes come closer to the tunnel, or a drag mesh error is above 1%, use a finer mesh; otherwise check the settings. Repeat Stage 1 before Stage 2.
+35. If a check fails and finer meshes come closer to what they are compared with, or a drag mesh error is above 1%, use a finer mesh; otherwise check the settings. Repeat Stage 1 before Stage 2.
    - **Software:** none (done by hand).
    - **Input:** the failed check; the pressures on each mesh.
    - **Output:** a new mesh level or corrected setting, logged; Stage 1 repeated.
@@ -768,17 +774,17 @@ The scripts save all of the following automatically, as plain text (CSV or JSON)
 
 | Stage | Low (Euler, PC) | Euler mesh check (AWS) | High (RANS, AWS) | Total |
 |---|---|---|---|---|
-| 1 | 6 | 0 | 4 | 10 |
+| 1 | 5 | 1 | 4 | 10 |
 | 2 | 11 | 1 | 6 | 18 |
 | 2B | 57 | 4 | 22 | 83 |
 | 3 | 204 | 0 | 0 | 204 |
 | 4 | 157 | 0 | 0 | 157 |
 | 5 | 4 | 2 | 2 | 8 |
-| **Total** | **439** | **7** | **34** | **480** |
+| **Total** | **438** | **8** | **34** | **480** |
 
 Copies (the same run used twice, flown once): 8. Stage 0B adds 8 setup runs on each computer.
 
-Total: **488** (454 Euler, 34 RANS) flow runs. Of the 488, 447 are PC runs (8 of them copies of earlier runs, so 439 fly) and 41 are AWS runs.
+Total: **488** (454 Euler, 34 RANS) flow runs. Of the 488, 446 are PC runs (8 of them copies of earlier runs, so 438 fly) and 42 are AWS runs.
 
 ## Runs added only if a check fails (Stage 2B)
 
@@ -818,10 +824,10 @@ Numbered in the order the stages run. Rows 1 to 8 are the Stage 0B setup check, 
 | 8 | P\_ONERA\_M0.84\_A+3.06\_rans\_coarse | 0B: setup check (high-resolution setup) | PC and AWS, each (all threads) | Stage 0 passed | ONERA M6 wing (half model) | 1.5172 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 83,540.7 Pa; 262.94 K; 1.107 kg/m³; 272.9 m/s; 1.814e+07 | – | RANS, Spalart-Allmaras; CFL 5, maximum 100; at most 20,000 steps; stop: lift and drag change < 1e-6 over 500 steps (from step 1,000); counts if density error 4 orders down | boundary layer on the coarse skin (size factor 1.4); first layer 1.26 µm (y+ = 1); at most 45 layers, growth at most 1.25; meshes/ONERA_rans_coarse.su2 | – |
 | 9 | 1\_ONERA\_M0.84\_A+3.06\_tutorial | 1: validation against measured pressures; mesh family for the mesh error | PC, 8 threads, 1 run at a time | Stage 0B passed on the PC; cheaper mesh levels done | ONERA M6 wing (half model) | 0.758602 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 101,325.0 Pa; 288.15 K; 1.225 kg/m³; 285.7 m/s; 1.956e+07 | – | Euler; CFL 25, no maximum; at most 3,000 steps; stop: density error, lift, drag change < 1e-6 over 100 steps (from step 25), or density error 6 orders down | SU2's own ONERA M6 mesh, unchanged (flown in Stage 0) | – |
 | 10 | 1\_ONERA\_M0.84\_A+3.06\_coarse | 1: validation against measured pressures; mesh family for the mesh error | PC, 8 threads, 1 run at a time | Stage 0B passed on the PC; cheaper mesh levels done | ONERA M6 wing (half model) | 0.758602 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 101,325.0 Pa; 288.15 K; 1.225 kg/m³; 285.7 m/s; 1.956e+07 | – | Euler; CFL 25, no maximum; at most 3,000 steps; stop: density error, lift, drag change < 1e-6 over 100 steps (from step 25), or density error 6 orders down | coarse, size factor 1.4; target 0.2 million cells; meshes/ONERA_coarse.su2 | – |
-| 11 | 1\_ONERA\_M0.84\_A+3.06\_between | 1: validation against measured pressures; mesh family for the mesh error | PC, 8 threads, 1 run at a time | Stage 0B passed on the PC; cheaper mesh levels done | ONERA M6 wing (half model) | 0.758602 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 101,325.0 Pa; 288.15 K; 1.225 kg/m³; 285.7 m/s; 1.956e+07 | – | Euler; CFL 25, no maximum; at most 3,000 steps; stop: density error, lift, drag change < 1e-6 over 100 steps (from step 25), or density error 6 orders down | between, size factor 1.2; target 0.32 million cells; meshes/ONERA_between.su2 | – |
-| 12 | 1\_ONERA\_M0.84\_A+3.06\_medium | 1: validation against measured pressures; mesh family for the mesh error | PC, 8 threads, 1 run at a time | Stage 0B passed on the PC; cheaper mesh levels done | ONERA M6 wing (half model) | 0.758602 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 101,325.0 Pa; 288.15 K; 1.225 kg/m³; 285.7 m/s; 1.956e+07 | – | Euler; CFL 25, no maximum; at most 3,000 steps; stop: density error, lift, drag change < 1e-6 over 100 steps (from step 25), or density error 6 orders down | medium, size factor 1; target 0.55 million cells; meshes/ONERA_medium.su2 | – |
+| 11 | 1\_ONERA\_M0.84\_A+3.06\_medium | 1: validation against measured pressures; mesh family for the mesh error | PC, 8 threads, 1 run at a time | Stage 0B passed on the PC; cheaper mesh levels done | ONERA M6 wing (half model) | 0.758602 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 101,325.0 Pa; 288.15 K; 1.225 kg/m³; 285.7 m/s; 1.956e+07 | – | Euler; CFL 25, no maximum; at most 3,000 steps; stop: density error, lift, drag change < 1e-6 over 100 steps (from step 25), or density error 6 orders down | medium, size factor 1; target 0.55 million cells; meshes/ONERA_medium.su2 | – |
+| 12 | 1\_ONERA\_M0.84\_A+3.06\_semifine | 1: validation against measured pressures; mesh family for the mesh error | PC, 8 threads, 1 run at a time | Stage 0B passed on the PC; cheaper mesh levels done | ONERA M6 wing (half model) | 0.758602 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 101,325.0 Pa; 288.15 K; 1.225 kg/m³; 285.7 m/s; 1.956e+07 | – | Euler; CFL 25, no maximum; at most 3,000 steps; stop: density error, lift, drag change < 1e-6 over 100 steps (from step 25), or density error 6 orders down | semi-fine, size factor 0.8333; target 0.95 million cells; meshes/ONERA_semifine.su2 | – |
 | 13 | 1\_ONERA\_M0.84\_A+3.06\_fine | 1: validation against measured pressures; mesh family for the mesh error | PC, 8 threads, 1 run at a time | Stage 0B passed on the PC; cheaper mesh levels done | ONERA M6 wing (half model) | 0.758602 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 101,325.0 Pa; 288.15 K; 1.225 kg/m³; 285.7 m/s; 1.956e+07 | – | Euler; CFL 25, no maximum; at most 3,000 steps; stop: density error, lift, drag change < 1e-6 over 100 steps (from step 25), or density error 6 orders down | fine, size factor 0.7143; target 1.5 million cells; meshes/ONERA_fine.su2 | – |
-| 14 | 1\_ONERA\_M0.84\_A+3.06\_extrafine | 1: validation against measured pressures; mesh family for the mesh error | PC, 8 threads, 1 run at a time | Stage 0B passed on the PC; cheaper mesh levels done | ONERA M6 wing (half model) | 0.758602 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 101,325.0 Pa; 288.15 K; 1.225 kg/m³; 285.7 m/s; 1.956e+07 | – | Euler; CFL 25, no maximum; at most 3,000 steps; stop: density error, lift, drag change < 1e-6 over 100 steps (from step 25), or density error 6 orders down | extra-fine, size factor 0.5102; target 3.75 million cells; meshes/ONERA_extrafine.su2 | – |
+| 14 | 1\_ONERA\_M0.84\_A+3.06\_extrafine | 1: validation against measured pressures; mesh family for the mesh error | AWS, 8 threads, up to 4 runs at a time | Stage 0B passed on AWS; cheaper mesh levels done | ONERA M6 wing (half model) | 0.758602 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 101,325.0 Pa; 288.15 K; 1.225 kg/m³; 285.7 m/s; 1.956e+07 | – | Euler; CFL 25, no maximum; at most 3,000 steps; stop: density error, lift, drag change < 1e-6 over 100 steps (from step 25), or density error 6 orders down | extra-fine, size factor 0.5102; target 3.75 million cells; meshes/ONERA_extrafine.su2 | – |
 | 15 | 1\_ONERA\_M0.84\_A+3.06\_rans\_coarse | 1: validation against measured pressures; mesh family for the high resolution's own mesh error | AWS, all threads, 1 run at a time | Stage 0B passed on AWS; cheaper mesh levels done | ONERA M6 wing (half model) | 1.5172 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 83,540.7 Pa; 262.94 K; 1.107 kg/m³; 272.9 m/s; 1.814e+07 | – | RANS, Spalart-Allmaras; CFL 5, maximum 100; at most 20,000 steps; stop: lift and drag change < 1e-6 over 500 steps (from step 1,000); counts if density error 4 orders down | boundary layer on the coarse skin (size factor 1.4); first layer 1.26 µm (y+ = 1); at most 45 layers, growth at most 1.25; meshes/ONERA_rans_coarse.su2 | – |
 | 16 | 1\_ONERA\_M0.84\_A+3.06\_rans\_between | 1: validation against measured pressures; mesh family for the high resolution's own mesh error | AWS, all threads, 1 run at a time | Stage 0B passed on AWS; cheaper mesh levels done | ONERA M6 wing (half model) | 1.5172 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 83,540.7 Pa; 262.94 K; 1.107 kg/m³; 272.9 m/s; 1.814e+07 | – | RANS, Spalart-Allmaras; CFL 5, maximum 100; at most 20,000 steps; stop: lift and drag change < 1e-6 over 500 steps (from step 1,000); counts if density error 4 orders down | boundary layer on the between skin (size factor 1.2); first layer 1.26 µm (y+ = 1); at most 45 layers, growth at most 1.25; meshes/ONERA_rans_between.su2 | – |
 | 17 | 1\_ONERA\_M0.84\_A+3.06\_rans | 1: validation against measured pressures; mesh family for the high resolution's own mesh error | AWS, all threads, 1 run at a time | Stage 0B passed on AWS; cheaper mesh levels done | ONERA M6 wing (half model) | 1.5172 m²; 0.64607 m; x 0 m, z 0 m | – | 0.8395 | +3.06 | 0 | wind tunnel; 83,540.7 Pa; 262.94 K; 1.107 kg/m³; 272.9 m/s; 1.814e+07 | – | RANS, Spalart-Allmaras; CFL 5, maximum 100; at most 20,000 steps; stop: lift and drag change < 1e-6 over 500 steps (from step 1,000); counts if density error 4 orders down | boundary layer on the medium skin (size factor 1); first layer 1.26 µm (y+ = 1); at most 45 layers, growth at most 1.25; meshes/ONERA_rans.su2 | – |
@@ -1313,6 +1319,8 @@ Alag, G. S., Kempel, R. W., Pahle, J. W., Bresina, J. J., & Bartoli, F. (1986). 
 
 Anthropic. (2026). *Claude* (Opus 5.5) [Large language model]. https://claude.ai
 
+Balan, A., Park, M. A., & Anderson, W. K. (2019, June 17). *Adjoint-based anisotropic mesh adaptation for a stabilized finite-element flow solver* [Conference paper]. AIAA Aviation 2019, Dallas, TX, United States. https://ntrs.nasa.gov/citations/20200002636
+
 Berton, J. J., Huff, D. L., Geiselhart, K., & Seidel, J. (2020). *Supersonic technology concept aeroplanes for environmental studies* (AIAA 2020-0263). AIAA Scitech 2020 Forum. https://doi.org/10.2514/6.2020-0263
 
 Castner, R., Simerly, S., & Rankin, M. (2018). *Supersonic inlet test for a quiet supersonic transport technology demonstrator in the NASA Glenn 8- by 6-foot supersonic wind tunnel* (NASA/TM-2018-219956). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/20180006432
@@ -1398,9 +1406,13 @@ National Aeronautics and Space Administration. (2024). *Standard for models and 
 
 National Oceanic and Atmospheric Administration, National Aeronautics and Space Administration, & United States Air Force. (1976). *U.S. standard atmosphere, 1976* (NOAA-S/T 76-1562; NASA-TM-X-74335). U.S. Government Printing Office.
 
+Nemec, M., & Aftosmis, M. J. (2007, June 25–28). *Adjoint error estimation and adaptive refinement for embedded-boundary Cartesian meshes* (AIAA Paper 2007-4187) [Conference paper]. 18th AIAA Computational Fluid Dynamics Conference, Miami, FL, United States. https://www.nas.nasa.gov/publications/software/docs/cart3d/pages/publications/aiaa2007-4187.pdf
+
 NPARC Alliance. (2021, February 10). *Examining iterative convergence*. NASA Glenn Research Center. https://www.grc.nasa.gov/WWW/wind/valid/tutorial/iterconv.html
 
 Pantalone, G., de la Rosa Blanco, E., & Willcox, K. (2016). *TASOPT engine model development* (Report No. PARTNER-COE-2016-004). Partnership for AiR Transportation Noise and Emissions Reduction. https://ascent.aero/documents/2020/02/tasopt-engine-model-development.pdf/
+
+Park, M. A. (2002, June 24–27). *Adjoint-based, three-dimensional error prediction and grid adaptation* (AIAA Paper 2002-3286) [Conference paper]. 32nd Fluid Dynamics Conference, St. Louis, MO, United States. https://fun3d.larc.nasa.gov/papers/NASA-aiaa-2002-3286.pdf
 
 Park, M. A., & Carter, M. B. (2021). *Nearfield summary and analysis of the third AIAA sonic boom prediction workshop C608 low boom demonstrator* (AIAA 2021-0345). AIAA Scitech 2021 Forum. https://doi.org/10.2514/6.2021-0345
 

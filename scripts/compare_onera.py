@@ -3,7 +3,9 @@
 Pressure: simulation is cut at the 7 measured stations and compared point by point with NASA Glenn's copy of the 1979 data.
 "Away from the shock" leaves out points within 0.08 chord of the steepest upper-surface pressure rise between neighbouring measured points.
 Mesh error: Eca and Hoekstra (2014), see mesh_error.py. The SU2 example mesh is not used for it.
-Pass rule (D9): NASA-STD-7009B overlap, see overlap.py. Every measured point away from the shock must overlap:
+Pass rule (D9): NASA-STD-7009B overlap, see overlap.py. It judges the HIGH resolution only, because the tunnel had friction and the low resolution has none
+(22 December). The low resolution is compared with the high one by friction_check.py; its pressures are reported here as information.
+Every measured point away from the shock must overlap:
 |Cp simulated - Cp measured| <= mesh error of that point + 0.02 (AGARD-AR-138, section 6.1.1).   Usage: python scripts/compare_onera.py
 """
 import csv, json, math, re, sys
@@ -50,7 +52,7 @@ def compare(run_id):
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True); lines, runs, cps = [], {}, {}; done = lambda l: (ROOT / f"results/runs/1_ONERA_M0.84_A+3.06_{l}/summary.json").exists()
-    levels = [l for l in overlap.LEVELS["Euler"] if done(l)]; friction = [l for l in overlap.LEVELS["RANS"] if done(l)]          # the SU2 example mesh is left out
+    levels = [l for l in overlap.levels("ONERA", "Euler") if done(l)]; friction = [l for l in overlap.LEVELS["RANS"] if done(l)]          # the SU2 example mesh is left out
     for level in levels + friction:
         s, rows = compare(f"1_ONERA_M0.84_A+3.06_{level}"); runs[level] = s; cps[level] = np.array([r[5] for r in rows]); counted = np.array([r[7] == "counted" for r in rows]); measured = np.array([r[4] for r in rows])
         if s["status"] != "CONVERGED": sys.exit(f"{level} run is {s['status']}")
@@ -66,7 +68,7 @@ if __name__ == "__main__":
         U = overlap.per_point({l: cps[l] for l in family}, {l: cell(l) for l in family})
         if U is None: lines.append([f"{used}: pressure overlap with the tunnel", f"mesh test needs 4 meshes, {len(family)} finished", "", "FAIL"]); continue
         ok = np.abs(cps[used] - measured) <= U + overlap.TUNNEL["ONERA_M6"]["Cp"]
-        lines.append([f"{used}: measured points away from the shock whose ranges overlap", f"{int(ok[counted].sum())} of {int(counted.sum())}", "all (NASA-STD-7009B)", "PASS" if ok[counted].all() else "FAIL"])
+        lines.append([f"{used}: measured points away from the shock whose ranges overlap", f"{int(ok[counted].sum())} of {int(counted.sum())}", *(("all (NASA-STD-7009B)", "PASS" if ok[counted].all() else "FAIL") if used == "rans" else ("information", ""))])
         lines.append([f"{used}: median pressure mesh error of those points", round(float(np.median(U[counted])), 4), "information", ""])
         for q in ("CL", "CD"):
             share, info = mesh_error.lines(q, [runs[l][q] for l in family], family, [cell(l) for l in family], used, 1.0)

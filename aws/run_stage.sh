@@ -8,6 +8,7 @@ CPU=$(nproc); T="${THREADS:-$CPU}"; MEM=$(awk '/MemTotal/ {print int($2 / 100000
 box() { sh aws/box.sh "$@"; }
 # Fine friction-free runs: a few at a time on 8 threads each. Friction (RANS) runs: one by one on all threads, because one may fill the memory.
 high() { box python scripts/run_case.py --stage "$1" --computer AWS --mesh-level fine --threads 8 --jobs "$J" --mesh-jobs "$J" || echo "!! Some fine runs did not finish normally. They are listed above."
+         box python scripts/run_case.py --stage "$1" --computer AWS --mesh-level extrafine --threads "$T" --jobs 1 --mesh-jobs 1 || echo "!! The extra-fine run did not finish normally. It is listed above."
          for l in rans_coarse rans_between rans rans_fine; do      # cheapest mesh first; "rans" is the main one, the others are the mesh test (D15)
            box python scripts/run_case.py --stage "$1" --computer AWS --mesh-level "$l" --threads "$T" --jobs 1 --mesh-jobs 1 || echo "!! Some $l runs did not finish normally. They are listed above."; done; }
 case "$S" in

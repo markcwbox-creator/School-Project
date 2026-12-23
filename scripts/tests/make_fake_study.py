@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import identity, make_friction_mesh as F, make_mesh, run_case, run_list, su2_output, wing_design
 ROOT = run_case.ROOT; assert (ROOT / "THIS_IS_A_REHEARSAL.txt").exists(), "only for a throwaway test copy"
 KEEP, PILOT = ROOT / "rehearsal_skins", ROOT / "results_pc/runs"; rng = np.random.default_rng(1); air = lambda m: 1 / (1.4 * m * m)
-CELLS = {"coarse": 1.3e6, "between": 2.0e6, "medium": 3.3e6, "fine": 7.9e6, "extrafine": 1.7e7, "rans_coarse": 1.0e7, "rans_between": 1.6e7, "rans": 2.7e7, "rans_fine": 7.0e7}
+CELLS = {"coarse": 1.3e6, "between": 2.0e6, "medium": 3.3e6, "semifine": 5.7e6, "fine": 7.9e6, "extrafine": 1.7e7, "rans_coarse": 1.0e7, "rans_between": 1.6e7, "rans": 2.7e7, "rans_fine": 7.0e7}
 WOBBLE = {k: 1 + 0.03 * (1.3e6 / v if "rans" not in k else 1.0e7 / v) ** (1 / 3 * 1.6) for k, v in CELLS.items()}          # a smooth, made-up mesh error
 
 

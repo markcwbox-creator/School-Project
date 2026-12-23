@@ -25,8 +25,8 @@
     "ONERA_M6": {
       "tutorial": 0.583,
       "coarse": 0.2,
-      "between": 0.32,
       "medium": 0.55,
+      "semifine": 0.95,
       "fine": 1.5,
       "extrafine": 3.75
     },

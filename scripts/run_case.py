@@ -190,6 +190,17 @@ def run(row, args):
     return s["status"] == "CONVERGED"
 
 
+def memory_table(pick):
+    """Memory that SU2 will need for each mesh, from measured use: 2.1 GB per million cells without friction (ONERA fine mesh, 22 December), 7.4 GB per million points with a boundary layer (ONERA test)."""
+    import wing_design; from make_mesh import mesh_name, with_winner; seen = {}
+    for r in pick:
+        if r["mesh"] == "tutorial" or not wing_design.ready(r) or (name := mesh_name(with_winner(r))) in seen: continue
+        m = identity.report(name) or {}
+        if m.get("cells"): seen[name] = 7.4 * m["points"] / 1e6 if r["solver"] == "RANS" and m.get("points") else 2.1 * m["cells"] / 1e6; print(f"{name}: {m['cells']:,} cells, about {seen[name]:.0f} GB")
+        else: print(f"{name}: no finished mesh")
+    if seen: print(f"The largest needs about {max(seen.values()):.0f} GB. Use a computer with at least {1.25 * max(seen.values()):.0f} GB (a quarter more).")
+
+
 def summarise(out, row, code, seconds, memory, mesh, args, more=None):
     import su2_output; su2_output.save_triangles(mesh, out)                  # the run keeps its own skin triangles, so its pressures can be read on any computer
     log = (out / "run.log").read_text(errors="replace"); hist = out / "history.csv"; last = {}
@@ -239,7 +250,7 @@ def extra_records(out, row, last, steps, names, mesh, args, more):
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("ids", nargs="*"); a.add_argument("--stage"); a.add_argument("--threads", type=int, default=8)
     a.add_argument("--jobs", type=int, default=1); a.add_argument("--mesh-jobs", type=int); a.add_argument("--mesh-level", help="only rows with this mesh, e.g. coarse")
-    a.add_argument("--computer", choices=("PC", "AWS")); a.add_argument("--dry-run", action="store_true"); a.add_argument("--iter", type=int); args = a.parse_args()
+    a.add_argument("--computer", choices=("PC", "AWS")); a.add_argument("--dry-run", action="store_true"); a.add_argument("--meshes-only", action="store_true", help="build the meshes and print the memory each run will need, without flying"); a.add_argument("--iter", type=int); args = a.parse_args()
     table = run_list.rows()
     pick = [r for r in table if r["run_id"] in args.ids or (args.stage and (r["first_needed"] == args.stage or r["stage"] == args.stage))]
     missing = set(args.ids) - {r["run_id"] for r in pick}
@@ -247,5 +258,6 @@ if __name__ == "__main__":
     if args.computer: pick = [r for r in pick if r["computer"] == args.computer]
     if args.mesh_level: pick = [r for r in pick if r["mesh"] == args.mesh_level]
     build_meshes(pick, args)
+    if args.meshes_only: memory_table(pick); sys.exit(0)
     with ThreadPoolExecutor(args.jobs) as pool: ok = list(pool.map(lambda r: run(r, args), pick))
     print(f"{sum(ok)} of {len(ok)} finished"); sys.exit(0 if all(ok) else 1)

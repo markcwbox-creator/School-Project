@@ -20,7 +20,7 @@ RANS_TEST = ("rans_coarse", "rans_between", "rans", "rans_fine")      # D15: mes
 def add(stage, body, model, solver, mesh, mach, sweep, alpha, ar="", pivot="", note="", beta=0, wing="", need="", copy=""):
     name = "_".join(str(x) for x in [stage, body, f"AR{ar}" if ar else "", f"P{pivot}" if pivot else "",
                     f"S{sweep}" if sweep != "" else "", f"M{mach:.2f}", f"A{alpha:+g}", f"B{beta:+g}" if beta else "", mesh, note] if x != "")
-    cloud = solver == "RANS" or (mesh == "fine" and model != "ONERA_M6")
+    cloud = solver == "RANS" or (mesh == "fine" and model != "ONERA_M6") or mesh == "extrafine"          # the extra-fine ONERA mesh needs more memory than the PC has
     rows.append(OrderedDict(run_id=name, stage=stage, first_needed=need or stage, computer="AWS" if cloud else "PC", aircraft=body, solver=solver, mesh=mesh,
                 cells_millions=CELLS[model].get(mesh, ""), mach=mach, sweep_deg=sweep, alpha_deg=alpha, beta_deg=beta,
                 aspect_ratio=ar, pivot_pct=pivot, wing=wing, note=note, copy=copy))
@@ -32,7 +32,7 @@ def c608(stage, body, solver, mesh, mach, sweep, alpha, **k):
 
 # ---- Stage 1 and 2: real wind-tunnel tests, low and high resolution
 o = E["onera_m6"]
-for mesh in ("tutorial", "coarse", "between", "medium", "fine", "extrafine"): add("1", "ONERA", "ONERA_M6", "Euler", mesh, o["mach"], "", o["alpha_deg"])
+for mesh in ("tutorial", "coarse", "medium", "semifine", "fine", "extrafine"): add("1", "ONERA", "ONERA_M6", "Euler", mesh, o["mach"], "", o["alpha_deg"])
 for mesh in RANS_TEST: add("1", "ONERA", "ONERA_M6", "RANS", mesh, o["mach"], "", o["alpha_deg"])
 for c in E["f8_cases"]:             # angles the wind tunnel actually measured
     for a in c["alpha_deg"]: add("2", "F8", "F8_OWRA", "Euler", MAIN, c["mach"], c["sweep_deg"], a)

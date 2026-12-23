@@ -22,6 +22,8 @@ These are used, but rest on weaker ground. Say so in the report.
 ## Already decided by you
 
 - **22 December:**
+  - Mesh: curved-skin rule on every wing, slower growth behind the front edge (0.12), and finer meshes for the ONERA mesh error
+  - Stage 1: the high resolution is compared with the tunnel's pressures, the low resolution with the high resolution. You asked for this if there is enough memory; the ONERA friction runs were already planned on AWS
   - D9, addition: the mesh error of drag may be 1% at most, for both resolutions, in Stages 1, 2, 2B and 5. The reasons are in document 17
 - **21 December, final:**
   - D12: the 2% tie stands (Morrison & Hemsch, 2007). Balance may use at most 50% of a control (stated assumption, needs more evidence). Pitch-to-bank: during the 2° pitch command, bank changes by 5° or less (Kempel et al., 1988). You said "5% or less"; I took it to mean the sourced option, 5° of bank. The old 10% pitch-to-bank and bank-to-pitch limits are dropped: the 1° coupling numbers are now only reported

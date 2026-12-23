@@ -15,7 +15,7 @@ rows = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", enc
 pilot = [dict(r, first_needed="0B") for r in csv.DictReader(open(ROOT / "runs/planned/pilot_runs.csv", encoding="utf-8"))]
 onera_coarse = next(dict(r, first_needed="0B") for r in rows if r["run_id"] == "1_ONERA_M0.84_A+3.06_coarse")
 CRAFT = {"ONERA": "ONERA M6 wing (half model)", "F8": "NASA F-8 oblique-wing model", "Baseline": "Original C608", "Oblique": "Oblique C608"}
-MESH = {"tutorial": "SU2's own ONERA mesh", "coarse": "coarse", "between": "between", "medium": "medium", "fine": "fine", "extrafine": "extra-fine"}
+MESH = {"tutorial": "SU2's own ONERA mesh", "coarse": "coarse", "between": "between", "medium": "medium", "semifine": "semi-fine", "fine": "fine", "extrafine": "extra-fine"}
 AIRFOIL = {"OW": "NASA OW 70-10 (14% thick at the center, 12% outboard)", "SC": "NASA SC(2)-0714 thinned (12% center, 10% halfway, 8% tips)"}
 OUTLINE = {"T": "straight taper, break at 85%", "E": "ellipse, straight quarter-chord line"}
 TWIST = {"W": "tips 2° nose-down", "0": "none", "F": "−2° at the forward tip to +1° at the rear tip"}

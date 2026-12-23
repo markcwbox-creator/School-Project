@@ -17,11 +17,11 @@ The PC does the low resolution: every friction-free run on the coarse, between a
 |---|---|---|
 | Type | `c7i.16xlarge` or `c7a.16xlarge` (Intel or AMD). Not `g` types such as `c7g` | SU2's official Linux program is for Intel and AMD only |
 | Processors | 64 virtual processors | Friction runs use all of them, one run at a time |
-| Memory | 128 GB | Friction runs need about 7.4 GB for each million mesh points (measured on one ONERA test: 8.0 GB for 1.08 million points). The C608 friction mesh on the coarse skin has 4.3 million points, so about 32 GB. The medium skin has not been built yet and will need more |
+| Memory | 128 GB | Friction runs need about 7.4 GB for each million mesh points (measured on one ONERA test: 8.0 GB for 1.08 million points). **128 GB is probably too little for the C608.** With today's mesh rules its coarse skin has 0.72 million triangles, so with about 40 layers the friction mesh has about 15 million points: about 110 GB. The medium skin would need about twice as much and the fine skin about four times (estimates; none of them has been built). `r7i.16xlarge` and `r7a.16xlarge` have the same 64 virtual processors and 512 GB. Build the meshes first with `--meshes-only` (procedure, step 22) and choose the computer from its answer |
 | Disk | 200 GB | Meshes and saved results |
 | System | Amazon Linux 2023 or Ubuntu, 64-bit x86 | |
 
-**How much:** 41 runs in the current plan (document 12, Full run matrix, "Runs per stage and computer"): 34 friction runs (12 of them are the mesh test of the high resolution, D15) and 7 friction-free runs on fine meshes. The friction meshes grown from the fine skin have never been built, so their memory and time are not known. More only if Stage 2B fails somewhere (see "Swap" below). Their time on AWS is not measured yet. Check AWS's price page for today's prices.
+**How much:** 42 runs in the current plan (document 12, Full run matrix, "Runs per stage and computer"): 34 friction runs (12 of them are the mesh test of the high resolution, D15) and 8 friction-free runs on fine and extra-fine meshes. The friction meshes grown from the fine skin have never been built, so their memory and time are not known. More only if Stage 2B fails somewhere (see "Swap" below). Their time on AWS is not measured yet. Check AWS's price page for today's prices.
 
 **Warning:** the mesh rule is not final (decision D16 in [docs/16_Your_Decisions.md](../docs/16_Your_Decisions.md)). Sizes and memory above may change.
 

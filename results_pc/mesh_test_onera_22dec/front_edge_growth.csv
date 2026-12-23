@@ -1,0 +1,5 @@
+DESIGN TEST not study data: ONERA coarse size factor (1.4) with slower cell growth behind the front edge and 25 cells per circle
+growth,cells,CL,CD,false_loss_front_of_upper_side_pct,false_loss_lower_side_pct,minutes,peak_memory_GB
+0.18 (old rule),760764,0.286845,0.012354,0.614,0.128,10.84,1.8
+0.12,1105103,0.290584,0.011474,0.338,0.094,25.0,2.45
+0.09,1608712,0.289643,0.011003,0.281,0.069,41.37,3.42
