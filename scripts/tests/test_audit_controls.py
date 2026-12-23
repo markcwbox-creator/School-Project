@@ -204,6 +204,8 @@ for f in sorted((ROOT / "meshes").rglob("*.json")):
 check("A12", "the procedure's mesh table says its counts are targets", all(f"Target: {k}" in proc for k in ("coarse", "between", "medium", "fine", "extra-fine")))
 
 # ---- report
+check("M1", "edge cells never set the cell size across a skin panel (mistake found on 23 December), and the procedure says so", '"Mesh.MeshSizeExtendFromBoundary": -3 if curved else 0' in text("scripts/make_mesh.py") and "MeshSizeExtendFromBoundary`: −3" in text("docs/12_Full_Procedure.md"))
+check("M2", "the memory rule uses the same number in the script and the procedure", '2.4 * m["cells"]' in text("scripts/run_case.py") and "2.4 GB for each million cells" in text("docs/12_Full_Procedure.md"))
 bad = [r for r in results if not r[2]]
 for code, name, ok, detail in results:
     print(f"{'PASS' if ok else 'FAIL'}  {code:4s} {name}" + ("" if ok or not detail else f"   [{detail}]"))

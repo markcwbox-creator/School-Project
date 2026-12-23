@@ -191,12 +191,12 @@ def run(row, args):
 
 
 def memory_table(pick):
-    """Memory that SU2 will need for each mesh, from measured use: 2.1 GB per million cells without friction (ONERA fine mesh, 22 December), 7.4 GB per million points with a boundary layer (ONERA test)."""
+    """Memory that SU2 will need for each mesh, from measured use: 2.4 GB per million cells without friction (highest measured: 2.34 on an oblique C608 mesh, 19 December; ONERA fine mesh 2.1), 7.4 GB per million points with a boundary layer (ONERA test)."""
     import wing_design; from make_mesh import mesh_name, with_winner; seen = {}
     for r in pick:
         if r["mesh"] == "tutorial" or not wing_design.ready(r) or (name := mesh_name(with_winner(r))) in seen: continue
         m = identity.report(name) or {}
-        if m.get("cells"): seen[name] = 7.4 * m["points"] / 1e6 if r["solver"] == "RANS" and m.get("points") else 2.1 * m["cells"] / 1e6; print(f"{name}: {m['cells']:,} cells, about {seen[name]:.0f} GB")
+        if m.get("cells"): seen[name] = 7.4 * m["points"] / 1e6 if r["solver"] == "RANS" and m.get("points") else 2.4 * m["cells"] / 1e6; print(f"{name}: {m['cells']:,} cells, about {seen[name]:.0f} GB")
         else: print(f"{name}: no finished mesh")
     if seen: print(f"The largest needs about {max(seen.values()):.0f} GB. Use a computer with at least {1.25 * max(seen.values()):.0f} GB (a quarter more).")
 

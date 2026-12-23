@@ -158,7 +158,7 @@ def build(row, test_factor=None, knife=None):
             fields.append(b)
     low = field.add("Min"); field.setNumbers(low, "FieldsList", fields); field.setAsBackgroundMesh(low)
     curved = "per_circle" in s                          # aircraft also refine where the surface bends (leading edges, nose, tips)
-    options = {"Mesh.MeshSizeExtendFromBoundary": int(curved), "Mesh.MeshSizeFromPoints": 0,
+    options = {"Mesh.MeshSizeExtendFromBoundary": -3 if curved else 0, "Mesh.MeshSizeFromPoints": 0,          # -3: edge cells set the size in the air, never across a skin panel (1 filled whole panels of the oblique wing with edge-size cells)
                "Mesh.MeshSizeFromCurvature": s.get("per_circle", s.get("curved_skin", 0)) / f,          # "curved_skin": the same rule on the plain ONERA wing, without the extra clean-up the aircraft need
                "Mesh.MeshSizeMin": f * min(s["smallest"], 0.014, rule) if curved else f * rule, "Mesh.MeshSizeMax": f * far_r / 5,
                "Mesh.Algorithm": 5 if not curved else 6, "Mesh.Algorithm3D": 1, "Mesh.Optimize": 1, "General.NumThreads": 1}

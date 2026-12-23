@@ -17,7 +17,7 @@ The PC does the low resolution: every friction-free run on the coarse, between a
 |---|---|---|
 | Type | `c7i.16xlarge` or `c7a.16xlarge` (Intel or AMD). Not `g` types such as `c7g` | SU2's official Linux program is for Intel and AMD only |
 | Processors | 64 virtual processors | Friction runs use all of them, one run at a time |
-| Memory | 128 GB | Friction runs need about 7.4 GB for each million mesh points (measured on one ONERA test: 8.0 GB for 1.08 million points). **128 GB is probably too little for the C608.** With today's mesh rules its coarse skin has 0.72 million triangles, so with about 40 layers the friction mesh has about 15 million points: about 110 GB. The medium skin would need about twice as much and the fine skin about four times (estimates; none of them has been built). `r7i.16xlarge` and `r7a.16xlarge` have the same 64 virtual processors and 512 GB. Build the meshes first with `--meshes-only` (procedure, step 22) and choose the computer from its answer |
+| Memory | 128 GB | Friction runs need about 7.4 GB for each million mesh points (measured on one ONERA test: 8.0 GB for 1.08 million points). **128 GB is probably too little for the C608.** With today's mesh rules the oblique C608's coarse skin has 0.53 million triangles, so with about 40 layers the friction mesh has about 11 million points: about 80 GB. The medium skin (1.00 million triangles) would need about 150 GB and the fine skin about 290 GB (estimates; none of them has been built). `r7i.16xlarge` and `r7a.16xlarge` have the same 64 virtual processors and 512 GB. Build the meshes first with `--meshes-only` (procedure, step 22) and choose the computer from its answer |
 | Disk | 200 GB | Meshes and saved results |
 | System | Amazon Linux 2023 or Ubuntu, 64-bit x86 | |
 

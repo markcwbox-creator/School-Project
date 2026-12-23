@@ -4,7 +4,14 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 ## Still open
 
-None. Every decision is made.
+**D20: the mesh and computer for the main runs (opened 23 December).** The oblique C608's medium mesh has 12.6 million cells. It needs about 27 to 30 GB, so by step 22 it may not be flown on the 32 GB PC. Memory and time below are estimates from earlier runs; nothing was flown.
+
+| Choice | Memory for one run | All PC runs, without stopping | Weak point |
+|---|---|---|---|
+| Medium mesh on a computer with 64 GB | about 27 to 30 GB | about 93 to 152 days at this PC's speed | time, and the computer |
+| Coarse mesh on the PC | about 8 to 12 GB | about 37 to 61 days | larger mesh error; may not meet the 1% limit (D9) |
+
+Until you decide, the procedure keeps the medium mesh. The size of the AWS computer is open too: the C608 friction runs probably need more than 128 GB ([aws/README.md](../aws/README.md)).
 
 ## Limits that need more evidence
 
