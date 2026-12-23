@@ -1,0 +1,10 @@
+gmsh_MeshSizeExtendFromBoundary,mesh,cells,skin_triangles,points,build_minutes,builder_peak_GB_sampled,flying_memory_GB_at_2.1_per_million_cells,flying_memory_GB_at_2.34_per_million_cells,poor_cells_pct,cells_quality_below_0.3_pct,mesh_checks,status
+on (study script as of e11ad85),Baseline_coarse,4555486,766414,963740,56.6,4.1,9.6,10.7,0.0146,0.073,all 5 PASS,finished
+on (study script as of e11ad85),Baseline_medium,11636516,1448838,2326041,128.0,7.81,24.4,27.2,0.0056,0.0306,all 5 PASS,finished
+on (study script as of e11ad85),Oblique_S30_coarse,,,,,12.97,,,,,,"stopped by Claude after about 22 min, still meshing the skin"
+on (study script as of e11ad85),Oblique_S45_medium,,,,,8.77,,,,,,"stopped by the memory guard (PC under 1.5 GB free) after 10 min, coarse build running at the same time"
+off on surfaces (-3),Baseline_coarse,3639640,472360,733014,51.3,3.35,7.6,8.5,0.02,0.0995,all 5 PASS,finished
+off on surfaces (-3),Baseline_medium,9265915,889464,1784025,103.9,6.55,19.5,21.7,0.0073,0.0397,all 5 PASS,finished
+off on surfaces (-3),Oblique_S30_coarse,4934401,525904,965923,53.5,3.86,10.4,11.5,0.0152,0.1135,all 5 PASS,finished
+off on surfaces (-3),Oblique_S30_medium,12640178,1003486,2382378,135.3,8.74,26.5,29.6,0.0056,0.0405,all 5 PASS,finished
+off everywhere (0),Oblique_S30_coarse,4786955,525904,942823,52.1,3.82,10.1,11.2,0.0179,0.5194,all 5 PASS,finished

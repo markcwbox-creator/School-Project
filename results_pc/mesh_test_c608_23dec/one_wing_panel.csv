@@ -1,0 +1,5 @@
+aircraft,gmsh_MeshSizeExtendFromBoundary,panel_area_m2,triangles,average_cell_mm,seconds
+Baseline,-3,14.31,5120,80.3,3
+Baseline,1,14.31,11890,52.7,3
+Oblique,-3,21.29,78139,25.1,32
+Oblique,1,21.29,2558313,4.4,200
