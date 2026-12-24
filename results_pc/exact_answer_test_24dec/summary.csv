@@ -1,0 +1,20 @@
+"DESIGN TEST not study data: 2D shapes with known exact drag, flown with the ONERA run settings (SU2 8.6.0 Euler JST). diamond = 4 degree half-angle at Mach 1.4 (exact drag from oblique-shock and Prandtl-Meyer formulas). naca = NACA 0012 with closed back edge at Mach 0.5 (exact drag 0). split = every triangle split into 4. new = each mesh made new"
+shape,set,mesh,cells,CD,exact_CD,CD_minus_exact,CL_exact_is_0,steps,finished
+diamond,split,diamond_split0,932,0.01074303206,0.0202349643,-0.00949193,0.003348743131,156,yes
+diamond,split,diamond_split1,3728,0.01486665661,0.0202349643,-0.00536831,0.002374114067,149,yes
+diamond,split,diamond_split2,14912,0.01736989213,0.0202349643,-0.00286507,0.00160865275,172,yes
+diamond,new,diamond_new0,932,0.01074303206,0.0202349643,-0.00949193,0.003348743131,156,yes
+diamond,new,diamond_new1,1832,0.01228241922,0.0202349643,-0.00795255,-0.0002692093211,176,yes
+diamond,new,diamond_new2,3498,0.0151003607,0.0202349643,-0.0051346,-0.001847877285,291,yes
+diamond,new,diamond_new3,7022,0.01609191352,0.0202349643,-0.00414305,0.001544410328,182,yes
+diamond,new,diamond_new4,13702,0.01794421861,0.0202349643,-0.00229075,0.001135233376,143,yes
+diamond,new,diamond_new5,27742,0.01856751908,0.0202349643,-0.00166745,0.002011663721,142,yes
+naca,split,naca_split0,2194,-0.01206100056,0.0,-0.012061,-0.04995959555,175,yes
+naca,split,naca_split1,8776,-0.006859851667,0.0,-0.00685985,-0.0269751364,161,yes
+naca,split,naca_split2,35104,-0.004309433901,0.0,-0.00430943,-0.01843023043,100,NO: cut off by a time limit; do not use
+naca,new,naca_new0,2194,-0.01206100056,0.0,-0.012061,-0.04995959555,175,yes
+naca,new,naca_new1,4312,-0.009311413414,0.0,-0.00931141,0.0124997791,142,yes
+naca,new,naca_new2,8240,-0.007283540057,0.0,-0.00728354,0.004968432803,158,yes
+naca,new,naca_new3,16574,-0.005913090216,0.0,-0.00591309,-0.005203835341,166,yes
+naca,new,naca_new4,32154,-0.004358177821,0.0,-0.00435818,-0.002385176729,164,NO: cut off by a time limit; do not use
+naca,new,naca_new5,65128,-0.003726809134,0.0,-0.00372681,0.02351044218,37,NO: cut off by a time limit; do not use
