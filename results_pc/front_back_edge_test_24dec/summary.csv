@@ -1,0 +1,9 @@
+"DESIGN TEST not study data: ONERA M6 Mach 0.8395 3.06 deg Euler, official Linux SU2 8.6.0, study solver settings. Unchanged rule against finer rules for the front and back edge. Drag by zone in counts (1 count = 0.0001). Zones by share of the chord; tip = outer 2% of the span"
+mesh,size_factor,back_edge_cell_x_rule,front_growth,cells,CL,CD,CD_mesh_error_95pct,CL_mesh_error_95pct,front_10pct,middle_80pct,back_10pct,tip,steps,minutes,finished
+both4,4,.33,.06,207946,0.2930754607,0.01306852028,51.31%,4.43%,74.86,115.19,-54.4,-4.97,192,1.4,yes
+base2,2,1,.12,414170,0.2861711559,0.01198397411,not a family,not a family,71.37,112.58,-58.63,-5.47,157,2.2,yes
+both2.8,2.8,.33,.06,539212,0.288342052,0.01178240012,31.72%,3.17%,67.09,110.97,-54.7,-5.55,211,4.7,yes
+back2,2,.33,.12,666177,0.2876599974,0.01272805815,not a family,not a family,71.69,113.68,-53.3,-4.79,160,3.8,yes
+front2,2,1,.06,1135335,0.2878333683,0.01062618961,not a family,not a family,62.19,109.07,-59.46,-5.54,207,11.0,yes
+both2,2,.33,.06,1387269,0.2903306703,0.01145802004,17.40%,1.81%,62.05,111.98,-53.94,-5.51,243,11.1,yes
+both1.5,1.5,.33,.06,3165610,0.2892753251,0.01119521734,10.85%,1.17%,59.64,111.18,-53.58,-5.29,287,28.4,yes
