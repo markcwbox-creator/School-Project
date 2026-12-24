@@ -1,0 +1,6 @@
+DESIGN TEST not study data: details of the mesh-error method (scripts/mesh_error.py) for summary.csv
+set,quantity,order_p,fit_used,safety_factor,scatter,data_range,extrapolated_value,note
+ordinary,CD,10.1,h^2,3.0,8.27309e-05,0.000141887,0.0108561,
+ordinary,CL,10.1,h^2,3.0,0.00125571,0.0010636,0.287962,
+split-cell,CD,0.534,power p,1.25,0.000294639,0.000511968,0.00987358,provisional: NEST_A_2 did not finish
+split-cell,CL,7.766,h^2,3.0,0.00226527,0.00356323,0.291154,provisional: NEST_A_2 did not finish

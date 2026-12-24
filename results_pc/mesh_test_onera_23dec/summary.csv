@@ -1,0 +1,11 @@
+DESIGN TEST not study data: ONERA M6 Mach 0.8395 3.06 deg Euler. Ordinary meshes against split-cell meshes (every cell split into 8 by Gmsh refine; new skin points on the real wing). Same solver settings
+set,mesh,cells,CL,CD,CD_mesh_error_95pct,CL_mesh_error_95pct,steps,minutes,finished
+ordinary,coarse,1105103,0.2905836711,0.011474339,16.34%,4.73%,199,17.47,yes
+ordinary,medium,2873343,0.2873928751,0.01108591553,9.87%,4.73%,335,72.05,yes
+ordinary,semifine,4872564,0.2888698808,0.01104867697,6.91%,2.65%,361,122.45,yes
+ordinary,fine,7630796,0.2890804322,0.01109247996,5.79%,2.91%,394,198.1,yes
+split-cell,NEST_A_0,100337,0.2764592159,0.01359495398,36.17%,15.01%,149,3.3,yes
+split-cell,NEST_B_0,251347,0.2881817866,0.01263163044,35.04%,8.99%,177,8.0,yes
+split-cell,NEST_A_1,802696,0.2871114812,0.01261937926,29.03%,4.33%,212,24.1,yes
+split-cell,NEST_B_1,2010776,0.2907121267,0.01196793647,24.73%,2.92%,299,41.2,yes
+split-cell,NEST_A_2,6421568,0.2894032472,0.01154708027,21.58%,1.92%,551,280.2,NO: stopped by hand 24 December 00:43 with the drag still moving
