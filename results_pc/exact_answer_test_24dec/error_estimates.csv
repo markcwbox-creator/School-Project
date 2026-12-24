@@ -1,0 +1,14 @@
+DESIGN TEST not study data: true error of the finest mesh against the error estimate of scripts/mesh_error.py. Share of the exact drag for the diamond; plain CD for the naca section because its exact drag is 0
+method,cells_at_edges,shape,set,meshes,finest_cells,true_error,estimated_error_95pct,order_p,safety_factor,fit_used,exact_answer_inside_range
+JST,uniform,diamond,split,4,59648,6.81%,14.03%,1.1,1.25,power p,4 of 4
+JST,uniform,diamond,new,7,54248,6.23%,16.31%,1.19,1.25,power p,7 of 7
+JST,uniform,naca,split,4,140416,0.002436,0.003158,1.18,1.25,power p,4 of 4
+JST,uniform,naca,new,7,127026,0.002436,0.004142,1.05,1.25,power p,7 of 7
+JST,tiny,diamond,split,4,62976,0.65%,1.73%,2.64,3.0,h^2,4 of 4
+JST,tiny,diamond,new,6,25262,0.95%,3.12%,2.65,3.0,h^2,6 of 6
+JST,tiny,naca,split,4,60544,0.000136,0.002164,none,3.0,h,4 of 4
+JST,tiny,naca,new,6,25046,0.000082,0.005221,none,3.0,h + h^2,6 of 6
+ROE,uniform,diamond,split,4,59648,12.77%,22.65%,1.15,1.25,power p,4 of 4
+ROE,uniform,diamond,new,7,54248,12.66%,31.80%,1.09,1.25,power p,7 of 7
+ROE,uniform,naca,split,4,140416,0.002577,0.003157,1.26,1.25,power p,4 of 4
+ROE,uniform,naca,new,7,127026,0.002585,0.003868,1.21,1.25,power p,7 of 7
