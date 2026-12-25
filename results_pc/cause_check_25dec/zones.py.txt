@@ -1,0 +1,20 @@
+# DIAGNOSIS: where on the wing the drag changes from mesh to mesh, and how much total pressure is falsely lost at the skin (exact answer ahead of the shock: none). Reads finished runs only.
+import sys,json,math,numpy as np
+g=1.4;M=.8395;al=math.radians(3.06);S=.758602;pinf=1/(g*M*M);b=1.1963;root=.8059;tap=.562; rho0=(1+.2*M*M)
+def tri(mesh):
+    with open(mesh) as f:
+        for l in f:
+            if l.startswith('MARKER_TAG=') and l.split('=')[1].strip()=='BODY':
+                n=int(next(f).split('=')[1]); return np.array([next(f).split()[1:4] for _ in range(n)],int)
+def load(run,mesh):
+    F=np.loadtxt(run+'/surface_flow.csv',delimiter=',',skiprows=1); T=tri(mesh); i=np.full(int(max(F[:,0].max(),T.max()))+1,-1); i[F[:,0].astype(int)]=np.arange(len(F)); T=i[T]; assert T.min()>=0
+    r=F[:,4]; V2=(F[:,5:8]**2).sum(1)/r**2; p=.4*(F[:,8]-.5*r*V2); return F[:,1:4],T,p,r,V2
+run,mesh,sw=sys.argv[1:4]; t=math.tan(math.radians(float(sw))); P,T,p,r,V2=load(run,mesh); A,B,C=(P[T[:,k]] for k in range(3)); n=np.cross(B-A,C-A)/2; c=(A+B+C)/3
+if (n*c).sum()<0: n=-n
+f=(p[T].mean(1)-pinf)[:,None]*n/(.5*S); d=(f[:,0]*math.cos(al)+f[:,2]*math.sin(al))*1e4; L=-f[:,0]*math.sin(al)+f[:,2]*math.cos(al)
+if L.sum()<0: d,L=-d,-L
+xc=lambda q:(q[:,0]-q[:,1]*t)/(root*(1-(1-tap)*np.clip(q[:,1],0,b)/b)); x=xc(c); y=c[:,1]; up=n[:,2]*(1 if (n[:,2]*c[:,2]).sum()>0 else -1)>0; tip=y>b*.98
+E=[-9,.001,.005,.02,.1,.3,.6,.9,.98,.995,9]; z=[d[~tip&(x>=lo)&(x<hi)].sum() for lo,hi in zip(E[:-1],E[1:])]+[d[tip].sum()]
+# total pressure share kept
+a2=g*p/r; m2=V2/a2; p0=p*(1+.2*m2)**3.5; ref=pinf*(1+.2*M*M)**3.5; X=xc(P); Y=P[:,1]; mid=(Y>.1*b)&(Y<.9*b); loss=100*(1-p0/ref); le=[loss[mid&(X>=lo)&(X<hi)].mean() for lo,hi in((-1,.001),(.001,.005),(.005,.02),(.02,.1))]; low=mid&(P[:,2]<0); lows=[loss[low&(X>=lo)&(X<hi)].mean() for lo,hi in((.1,.5),(.5,.9),(.98,.995),(.995,2))]
+json.dump(dict(name=run.split('/')[-1],CD=d.sum(),CL=L.sum(),z=z,le=le,low=lows,npts=len(P)),open(sys.argv[4],'w'))
