@@ -1,0 +1,17 @@
+wing_compared_with_s30,quantity,mesh,difference_pct,mesh_error_of_difference_points,if_errors_did_not_cancel_points,order_p,safety_factor,fit,all_runs_finished,verdict
+s35,drag,coarse,-15.540,5.925,15.864,7.778561401367187,3.0,h^2,yes,over 3%
+s35,drag,medium,-14.460,3.390,9.728,7.778561401367187,3.0,h^2,yes,over 3%
+s35,drag,semifine,-13.972,2.736,6.789,7.778561401367187,3.0,h^2,yes,within 3%
+s35,drag,fine,-14.505,2.252,5.594,7.778561401367187,3.0,h^2,yes,within 3%
+s35,drag per lift,coarse,-11.984,2.630,16.075,2.4619563102722175,3.0,h^2,yes,within 3%
+s35,drag per lift,medium,-12.104,3.034,9.167,2.4619563102722175,3.0,h^2,yes,over 3%
+s35,drag per lift,semifine,-11.517,3.735,6.659,2.4619563102722175,3.0,h^2,yes,over 3%
+s35,drag per lift,fine,-12.054,2.789,5.197,2.4619563102722175,3.0,h^2,yes,within 3%
+s45,drag,coarse,-42.578,5.407,14.479,,3.0,h,yes,over 3%
+s45,drag,medium,-43.070,4.891,8.736,,3.0,h,yes,over 3%
+s45,drag,semifine,-42.674,5.041,6.093,,3.0,h,yes,over 3%
+s45,drag,fine,-43.295,4.059,4.825,,3.0,h,yes,over 3%
+s45,drag per lift,coarse,-31.647,4.566,15.889,10.099999998509887,3.0,h^2,yes,over 3%
+s45,drag per lift,medium,-32.726,2.908,9.125,10.099999998509887,3.0,h^2,yes,within 3%
+s45,drag per lift,semifine,-32.204,2.285,6.525,10.099999998509887,3.0,h^2,yes,within 3%
+s45,drag per lift,fine,-32.811,1.607,5.035,10.099999998509887,3.0,h^2,yes,within 3%
