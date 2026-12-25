@@ -1,0 +1,31 @@
+# DESIGN TEST: one round = fly the mesh with SU2, solve SU2's drag adjoint on it, convert both (to_refine.py), and let refine build the next mesh with its drag-based option.
+# usage: goal_round.py mesh_name next_complexity|- next_name|- threads
+import subprocess,sys,re,csv,json,time
+from pathlib import Path
+TH=sys.argv[4] if len(sys.argv)>4 else '8'
+def sh(c,log,cwd=None):
+    t=time.time()
+    with open(log,'w') as f: code=subprocess.run(c,stdout=f,stderr=subprocess.STDOUT,cwd=cwd).returncode
+    assert code==0,(c,code,open(log).read()[-600:]); return round((time.time()-t)/60,2)
+def put(c,**kw):
+    for k,v in kw.items():
+        c=re.sub(rf'(?m)^{k}=.*\n?','',c); c=c.rstrip('\n')+f'\n{k}= {v}\n'
+    return c
+def last(p): R=list(csv.reader(open(p))); return dict(zip([x.strip().strip('"') for x in R[0]],R[-1])),R
+def go(mesh,C,nxt):
+    d=Path('rounds')/mesh; d.mkdir(parents=True,exist_ok=True); m=f'{mesh}.meshb'; tm={}
+    tm['translate']=sh(['ref','translate',m,str(d/'mesh.su2')],d/'translate.log'); s=(d/'mesh.su2').read_text(); g=re.findall(r'MARKER_TAG= *(\S+)',s); cells=int(re.search(r'NELEM= *(\d+)',s)[1]); pts=int(re.search(r'NPOIN= *(\d+)',s)[1]); assert len(g)==5,g
+    wing=f'( {g[2]}, {g[3]}, {g[4]} )'; base=put(Path('base.cfg').read_text(),MESH_FILENAME='mesh.su2',MARKER_EULER=wing,MARKER_FAR=f'( {g[0]} )',MARKER_SYM=f'( {g[1]} )',MARKER_PLOTTING=wing,MARKER_MONITORING=wing)
+    (d/'run.cfg').write_text(put(base,OUTPUT_FILES='( RESTART_ASCII, RESTART, SURFACE_CSV )')); tm['fly']=sh(['/opt/su2/bin/SU2_CFD','-t',TH,'run.cfg'],d/'run.log',d); L,R=last(d/'history.csv')
+    r=dict(mesh=mesh,cells=cells,points=pts,CD=float(L['CD']),CL=float(L['CL']),steps=len(R)-1,drop=float(L['relrms[Rho]']),finished='All convergence criteria satisfied' in (d/'run.log').read_text(errors='replace'))
+    if C:
+        a=put(base,MATH_PROBLEM='CONTINUOUS_ADJOINT',OBJECTIVE_FUNCTION='DRAG',SOLUTION_FILENAME='restart_flow',SOLUTION_ADJ_FILENAME='solution_adj',RESTART_ADJ_FILENAME='restart_adj',CONV_NUM_METHOD_ADJFLOW='JST',ADJ_JST_SENSOR_COEFF='( 0.5, 0.02 )',TIME_DISCRE_ADJFLOW='EULER_IMPLICIT',NUM_METHOD_GRAD='GREEN_GAUSS',
+              CFL_ADAPT='NO',CFL_NUMBER='7.5',CFL_REDUCTION_ADJFLOW='0.75',LINEAR_SOLVER_ITER='2',MGLEVEL='0',ITER=ADJ['steps'],CONV_FIELD='RMS_ADJ_DENSITY',CONV_RESIDUAL_MINVAL='-9',CONV_FILENAME='history_adj',OUTPUT_FILES='( RESTART_ASCII )',OUTPUT_WRT_FREQ='5000',HISTORY_OUTPUT='( ITER, RMS_RES, SENSITIVITY )',SCREEN_OUTPUT='( INNER_ITER, RMS_ADJ_DENSITY, SENS_AOA )')
+        (d/'adj.cfg').write_text(a); tm['adjoint']=sh(['/opt/su2/bin/SU2_CFD','-t',TH,'adj.cfg'],d/'adj.log',d); A,Q=last(d/'history_adj.csv'); v=[float(q[3]) for q in Q[1:]]; r['adj']=dict(steps=len(v),start=v[0],peak=max(v),end=v[-1],dCD_dalpha=float(A['Sens_AoA']))
+        t=time.time(); f=lambda n:str(next(d.glob(n))); sh([sys.executable,'to_refine.py',f('restart_flow.csv'),f('restart_adj*.csv'),'0.8395',f'{mesh}_volume.solb'],d/'convert.log'); tm['convert']=round((time.time()-t)/60,2)
+        Path('onera.mapbc').write_text('5\n1 5000 far\n2 6662 symmetry\n3 3000 wing\n4 3000 wing\n5 3000 wing\n')
+        tm['adapt']=sh(['mpiexec','--oversubscribe','-n',TH,'refmpifull','loop',mesh,nxt,str(C),'--egads','onera_air.egads','--opt-goal','--fun3d-mapbc','onera.mapbc'],d/'adapt.log')
+    r['minutes']=tm; (d/'result.json').write_text(json.dumps(r)); print(json.dumps(r),flush=True); return r
+import os; ADJ=dict(steps=os.environ.get('ADJ_STEPS','400'))
+if __name__=='__main__':
+    C=None if sys.argv[2]=='-' else int(sys.argv[2]); go(sys.argv[1],C,sys.argv[3])

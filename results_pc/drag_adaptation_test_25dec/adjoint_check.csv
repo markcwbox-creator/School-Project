@@ -1,0 +1,6 @@
+"DESIGN TEST not study data: drag change per degree of angle, stretched 251103-cell ONERA mesh"
+source,drag_per_degree,difference_from_flights_pct
+two flights at 2.96 and 3.16 deg,0.00806653,
+SU2 adjoint after 400 steps,0.00814991,1.03
+SU2 adjoint after 800 steps,0.00794452,-1.51
+SU2 adjoint after 1089 steps,0.00785921,-2.57

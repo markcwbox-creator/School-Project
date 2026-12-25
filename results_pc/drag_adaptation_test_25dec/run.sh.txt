@@ -1,0 +1,3 @@
+#!/bin/bash
+export LD_LIBRARY_PATH=$(dirname $(find /opt /usr -name "libTKBool.so.8.0" 2>/dev/null | head -1)):$LD_LIBRARY_PATH OMPI_ALLOW_RUN_AS_ROOT=1 OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
+exec python3 -u "$@"

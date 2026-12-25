@@ -1,0 +1,10 @@
+# checks to_refine.py: the values refine itself reads back must equal SU2's own Mach number and pressure at every point
+import csv,sys,numpy as np,struct
+d=open(sys.argv[1],'rb').read(); assert struct.unpack('<2i',d[:8])==(1,2); k,nx,dim=struct.unpack('<3i',d[8:20]); kw,end,n,t=struct.unpack('<4i',d[20:36]); X=np.frombuffer(d,'<f8',n*t,36+4*t).reshape(n,t); assert (k,dim,kw,t)==(3,3,62,10) and end==36+4*t+8*n*t
+R=sorted(csv.DictReader(open(sys.argv[2]),skipinitialspace=True),key=lambda r:int(r['PointID'])); g=lambda c:np.array([float(r[c]) for r in R])
+r,mx,my,mz,e=(g(c) for c in('Density','Momentum_x','Momentum_y','Momentum_z','Energy')); V2=(mx**2+my**2+mz**2)/r**2; p=.4*(e-.5*r*V2); M=np.sqrt(V2/(1.4*p/r))
+M2=np.sqrt((X[:,1:4]**2).sum(1)/(1.4*X[:,4]/X[:,0])); print('points',n,'Mach number: largest difference',abs(M-M2).max())
+far=np.argmax(g('x')**2+g('y')**2+g('z')**2); print('far point: density, speed, pressure',X[far,0].round(4),np.linalg.norm(X[far,1:4]).round(4),X[far,4].round(4),'expected 1, 0.8395, 0.7143')
+A=sorted(csv.DictReader(open(sys.argv[3]),skipinitialspace=True),key=lambda r:int(r['PointID'])); a=np.array([[float(q[c]) for c in('Adjoint_Density','Adjoint_Momentum_x','Adjoint_Momentum_y','Adjoint_Momentum_z','Adjoint_Energy')] for q in A])
+# the adjoint must give the same number when a made-up change of the equations is written in either set of units
+rng=np.random.default_rng(1); q=rng.normal(size=a.shape); m=.8395; su=(a*q).sum(1); fu=(X[:,5:]*q*np.array([1,m,m,m,m*m])).sum(1); print('adjoint x equation, both units: largest difference',abs(su-fu).max(),'typical size',abs(su).mean())

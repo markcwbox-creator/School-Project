@@ -1,0 +1,35 @@
+"""DESIGN TEST: turns SU2's flow result and drag adjoint (text files, one row for each mesh point) into the one binary file NASA's refine reads for its drag-based option (--opt-goal).
+refine wants density, velocity, pressure, then the 5 adjoint values, in FUN3D's units: speeds divided by the speed of sound. SU2's units here divide speeds by the flight speed. M = Mach number.
+  velocity x M,  pressure x M^2.   Adjoint: mass / 1, momentum / M, energy / M^2 (so that each adjoint value times its equation keeps the same meaning).
+Usage: python to_refine.py restart_flow.csv restart_adj.csv 0.8395 name_volume.solb"""
+import csv, struct, sys
+
+
+def rows(name):
+    with open(name) as f: r = sorted(csv.DictReader(f, skipinitialspace=True), key=lambda q: int(q["PointID"]))
+    assert [int(q["PointID"]) for q in r] == list(range(len(r))), "points missing or out of order"; return r
+
+
+def convert(flow, adj, M):
+    out = []
+    for q, a in zip(flow, adj):
+        assert all(abs(float(q[k]) - float(a[k])) < 1e-9 for k in ("x", "y", "z")), "the two files are not from the same mesh"
+        rho, mx, my, mz, e = (float(q[k]) for k in ("Density", "Momentum_x", "Momentum_y", "Momentum_z", "Energy")); u, v, w = mx / rho, my / rho, mz / rho; p = 0.4 * (e - 0.5 * rho * (u * u + v * v + w * w))
+        l = [float(a[k]) for k in ("Adjoint_Density", "Adjoint_Momentum_x", "Adjoint_Momentum_y", "Adjoint_Momentum_z", "Adjoint_Energy")]
+        assert rho > 0 and p > 0 and all(abs(x) < 1e30 for x in l), "impossible value"
+        out.append([rho, u * M, v * M, w * M, p * M * M, l[0], l[1] / M, l[2] / M, l[3] / M, l[4] / M ** 2])
+    return out
+
+
+def write(name, data):
+    """The .solb layout: code 1, version 2, then blocks (keyword, position of the next block, content). 3 = dimension, 62 = values at points, 54 = end."""
+    n, k = len(data), len(data[0])
+    with open(name, "wb") as f:
+        f.write(struct.pack("<2i", 1, 2)); f.write(struct.pack("<3i", 3, 20, 3)); end = 20 + 4 * (2 + 1 + 1 + k) + 8 * n * k
+        f.write(struct.pack(f"<{4 + k}i", 62, end, n, k, *([1] * k)))
+        for r in data: f.write(struct.pack(f"<{k}d", *r))
+        assert f.tell() == end; f.write(struct.pack("<2i", 54, 0))
+
+
+if __name__ == "__main__":
+    q, a = rows(sys.argv[1]), rows(sys.argv[2]); assert len(q) == len(a), "different number of points"; write(sys.argv[4], convert(q, a, float(sys.argv[3])))
