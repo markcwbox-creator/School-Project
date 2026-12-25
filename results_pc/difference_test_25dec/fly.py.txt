@@ -1,0 +1,11 @@
+# DESIGN TEST: flies the listed wing_mesh cases one after another with SU2's official Linux version. Same settings file as the original ONERA runs; only the mesh name changes.
+import subprocess,re,csv,json,sys,time
+from pathlib import Path
+base=Path('base.cfg').read_text()
+for case in sys.argv[1:]:
+    wing,mesh=case.split('_'); d=Path('runs')/case; d.mkdir(parents=True,exist_ok=True)
+    c,n=re.subn(r'(?m)^MESH_FILENAME=.*',f'MESH_FILENAME= /study/{"orig" if wing=="s30" else wing}/meshes/ONERA_{mesh}.su2',base); assert n==1; (d/'run.cfg').write_text(c); t=time.time()
+    with open(d/'run.log','w') as f: code=subprocess.run(['/opt/su2/bin/SU2_CFD','-t','8','run.cfg'],cwd=d,stdout=f,stderr=subprocess.STDOUT).returncode
+    log=(d/'run.log').read_text(errors='replace'); R=list(csv.reader(open(d/'history.csv'))); L=dict(zip([x.strip().strip('"') for x in R[0]],R[-1]))
+    r=dict(case=case,CL=float(L['CL']),CD=float(L['CD']),steps=len(R)-1,residual_drop=float(L['relrms[Rho]']),finished=code==0 and 'All convergence criteria satisfied' in log,exit=code,minutes=round((time.time()-t)/60,1))
+    (d/'result.json').write_text(json.dumps(r)); print(json.dumps(r),flush=True)
