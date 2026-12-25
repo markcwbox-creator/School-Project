@@ -305,9 +305,10 @@
    - **Output:** `results/runs/<run ID>/` for each run (26 on AWS).
    - **Optimizes:** nothing (solves the airflow at fixed conditions).
 43. Copy the AWS results to the PC and type `sh pc/run_stage.sh check 2B`. `mesh_check.py` works out the mesh error of the medium mesh from the coarse, between, medium and fine meshes. `qualify.py` draws a smooth curve through the low-resolution angles, adds friction, and reads the drag at the same lift as each high-resolution run. The 6 extra runs of the high-resolution mesh test are reported as information and not judged, because they measure the mesh error. Results are saved in `results/qualification`.
+   - ==DRAFT, waiting for the mentor:== `mesh_check.py` also works out the mesh error of the comparison between the two aircraft, at Mach 0.90 and 1.40, +2°. On each of the four meshes, divide the oblique aircraft's low-resolution drag by the original's, and do the same for drag ÷ lift. Apply step 32 to the four ratios; the cell count of a pair is √(cells of one × cells of the other). The result is in percentage points of the original's value, on the medium mesh. NASA's sixth Drag Prediction Workshop also subtracted total drags at matching mesh sizes and followed the difference as the meshes got finer (Tinoco et al., 2017, PDF p. 13).
    - **Software:** `mesh_check.py`, `friction_check.py`, `qualify.py`, `gate.py`.
    - **Input:** the 83 runs; `meshes/*.json`; `config/friction.json`.
-   - **Output:** `results/qualification/mesh_error.csv` and `checks.csv`; `results/friction_runs/checks.csv`.
+   - **Output:** `results/qualification/mesh_error.csv`, `comparison_mesh_error.csv` and `checks.csv`; `results/friction_runs/checks.csv`.
    - **Optimizes:** least-squares fit error, inside `mesh_error.py`.
 44. Multiply the average time of the 57 PC runs by the number of runs in Stages 3 and 4. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs). To remove them, type `python scripts/run_list.py remove-mach-0.40 "reason"` or `python scripts/run_list.py remove-aspect-ratios "reason"`; no other runs can be removed.
    - **Software:** `run_list.py`; the time is worked out by hand.
@@ -317,6 +318,7 @@
 45. Confirm (the low resolution qualifies only if all pass):
    - Four meshes finished for each resolution on both aircraft, and each drag mesh error 1% or less.
    - The oblique aircraft's drag error minus the original's: zero lies inside the sum of the drag uncertainties of both resolutions on both aircraft.
+   - ==DRAFT, waiting for the mentor:== the mesh error of the comparison (step 43) is 1 point or less for drag and for drag ÷ lift, at both speeds. More than 1 and up to 3 points counts only with the mentor's written permission, given before Stage 1 starts. Until this check is approved it is reported and not judged, and the 1% limit on each aircraft stays.
    - Drag at the same lift, low against high: agrees.
    - Lift at the same angle, low against high: agrees.
    - Every boundary-layer run: average y+ 1 or less, and 2 or less on 95% of the skin.
@@ -327,6 +329,7 @@
 46. If a check fails:
    - Lift fails but drag at the same lift passes: report it and continue with a written reason.
    - A drag mesh error is above 1%: stop. Use a finer mesh for that resolution and repeat Stage 2B. High resolution cannot take over for this.
+   - ==DRAFT, waiting for the mentor:== the mesh error of the comparison is above its limit: use finer meshes for both aircraft and repeat Stage 2B. If no finer mesh fits the computer, report the error and do not claim a fuel difference smaller than it.
    - A y+ rule fails: that run does not count; make the first layer thinner and repeat it.
    - Drag or the gap fails at Mach 0.90 or 1.40: stop. Do not start Stage 3. Find the cause, or fly Stages 3 and 4 at high resolution.
    - Drag or the gap fails at Mach 0.50, 0.80 or 1.20: fly that speed in Stage 4 at high resolution.
@@ -1426,6 +1429,8 @@ Schmitt, V., & Charpin, F. (1979). Pressure distributions on the ONERA-M6-wing a
 Spalart, P., & Allmaras, S. (1992). *A one-equation turbulence model for aerodynamic flows* (AIAA 92-0439). 30th Aerospace Sciences Meeting and Exhibit. https://doi.org/10.2514/6.1992-439
 
 Taylor, B. N., & Kuyatt, C. E. (1994). *Guidelines for evaluating and expressing the uncertainty of NIST measurement results* (NIST Technical Note 1297, 1994 ed.). National Institute of Standards and Technology. https://nvlpubs.nist.gov/nistpubs/Legacy/TN/nbstechnicalnote1297.pdf
+
+Tinoco, E. N., Brodersen, O. P., Keye, S., Laflin, K. R., Feltrop, E., Vassberg, J. C., Mani, M., Rider, B., Wahls, R. A., Morrison, J. H., Hue, D., Gariepy, M., Roy, C. J., Mavriplis, D. J., & Murayama, M. (2017). *Summary of data from the Sixth AIAA CFD Drag Prediction Workshop: CRM cases 2 to 5* [Conference paper]. NASA Technical Reports Server. https://ntrs.nasa.gov/citations/20170001397
 
 U.S. Department of Defense. (1980). *Flying qualities of piloted airplanes* (MIL-F-8785C).
 

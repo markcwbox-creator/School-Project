@@ -13,6 +13,8 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 Until you decide, the procedure keeps the medium mesh. The size of the AWS computer is open too: the C608 friction runs probably need more than 128 GB ([aws/README.md](../aws/README.md)).
 
+**D21: the mesh error of the comparison (drafted 25 December).** Steps 43, 45 and 46 have a draft check, highlighted in the procedure. It measures the mesh error of "oblique compared with original" directly. Proposed limit: 1 point, or up to 3 points with the mentor's written permission before Stage 1. **Ask the mentor two things:** is the check acceptable, and is 3% meant for drag or for fuel? Until then the script reports it and does not judge it, and the 1% limit on each aircraft stays.
+
 ## Limits that need more evidence
 
 These are used, but rest on weaker ground. Say so in the report.

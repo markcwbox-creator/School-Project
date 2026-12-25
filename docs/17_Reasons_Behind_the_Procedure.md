@@ -56,6 +56,13 @@ Decided by the student on 22 December, before any study run (decision D9). The s
 - It costs computing. Mesh error shrinks with cell size to the power p, so an error 3 times smaller needs 3^(3/p) times the cells: 5 times at p = 2, and 27 times if p falls to 1, which can happen near shock waves.
 - It is not known yet whether the planned meshes reach 1%. If they do not, a finer mesh is needed. The limit is not to be raised after seeing study results.
 
+## Why the comparison gets its own mesh error (draft, 25 December)
+
+1. The study asks how much two aircraft differ. An error that both share matters less than one they do not.
+2. **It has a published example, with limits.** NASA's sixth Drag Prediction Workshop subtracted total drags at matching mesh sizes and followed the difference as the meshes got finer (Tinoco et al., 2017, PDF p. 13). Those two aircraft differed only by engine pods. No source was found that applies the Eça and Hoekstra method to a ratio, so that step is this study's own.
+3. **It is not a guaranteed way out.** In a design test on the ONERA wing the errors cancelled only partly: the largest comparison error was 2.79 points for one wing and 4.06 for another (`results_pc/difference_test_25dec`).
+4. It does not replace the mesh error of each aircraft, which is still reported.
+
 ## Why the meshes are built and compared this way
 
 Changed on 22 December after a design test on the ONERA wing (numbers in `results_pc/mesh_test_onera_22dec`; not study data). No study run had been flown.
