@@ -1,0 +1,20 @@
+# DESIGN TEST: mesh error of the DIFFERENCE between two wings, with the study's unchanged method (scripts/mesh_error.py). usage: judge_diff.py project_folder output_folder
+import sys,csv,json,math,numpy as np
+from pathlib import Path
+P,O=Path(sys.argv[1]),Path(sys.argv[2]); sys.path.insert(0,str(P/'scripts')); from mesh_error import uncertainty
+LV=['f1','f2','f3','f4']; W={}; O.mkdir(parents=True,exist_ok=True)
+for s in('s30','s35','s45'): W[s]={m:dict(json.load(open(f'runs/{s}_{m}/result.json')),cells=json.load(open(f'meshes/{s}_{m}.json'))['cells']) for m in LV}
+one={}
+with open(O/'summary.csv','w',newline='') as f:
+    w=csv.writer(f); w.writerow(['DESIGN TEST not study data: ONERA M6 wing (30 deg sweep) and the same wing at 35 and 45 deg sweep. Mach 0.8395 3.06 deg Euler. stretched skin meshes, sizes 2, 1.3333, 0.8889 and 0.5926']); w.writerow('wing mesh cells CL CD drag_per_lift own_CD_mesh_error_pct own_drag_per_lift_mesh_error_pct finished'.split())
+    for s,D in W.items():
+        n=[D[m]['cells'] for m in LV]; cd=np.array([D[m]['CD'] for m in LV]); dl=cd/np.array([D[m]['CL'] for m in LV]); u=[uncertainty(list(x),n)['U']/x for x in(cd,dl)]; one[s]=dict(n=n,CD=cd,DL=dl,uCD=u[0],uDL=u[1],ok=all(D[m]['finished'] for m in LV))
+        for i,m in enumerate(LV): w.writerow([s,m,n[i],D[m]['CL'],D[m]['CD'],f'{dl[i]:.8f}',f'{100*u[0][i]:.2f}',f'{100*u[1][i]:.2f}','yes' if D[m]['finished'] else 'NO'])
+with open(O/'difference.csv','w',newline='') as f:
+    w=csv.writer(f); w.writerow('wing_compared_with_s30 quantity mesh difference_pct mesh_error_of_difference_points if_errors_did_not_cancel_points order_p safety_factor fit all_runs_finished verdict'.split())
+    for s in('s35','s45'):
+        for q in('CD','DL'):
+            a,b=one['s30'],one[s]; x=b[q]/a[q]; n=np.sqrt(np.array(a['n'],float)*np.array(b['n'],float)); u=uncertainty(list(x),list(n)); ind=x*np.hypot(a['u'+q],b['u'+q])
+            for i,m in enumerate(LV):
+                e=100*u['U'][i]; w.writerow([s,{'CD':'drag','DL':'drag per lift'}[q],m,f'{100*(x[i]-1):.3f}',f'{e:.3f}',f'{100*ind[i]:.3f}',u['p'],u['F'],u['kind'],'yes' if a['ok'] and b['ok'] else 'NO','1% goal met' if e<=1 else 'within 3%' if e<=3 else 'over 3%'])
+print(open(O/'summary.csv').read()); print(open(O/'difference.csv').read())
