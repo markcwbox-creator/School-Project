@@ -1,0 +1,23 @@
+# DESIGN TEST: one round = fly the mesh with SU2, then refine makes the next mesh from the Mach number. usage: round.py folder mesh.meshb complexity next
+import subprocess,sys,re,csv,json,time
+from pathlib import Path
+def sh(c,log): 
+    t=time.time()
+    with open(log,'w') as f: code=subprocess.run(c,stdout=f,stderr=subprocess.STDOUT).returncode
+    assert code==0,(c,code); return round((time.time()-t)/60,2)
+base=Path('../edge3d/base.cfg') if Path('../edge3d/base.cfg').exists() else Path('base.cfg'); base=base.read_text()
+def go(mesh,C,nxt,cfl=None,np=8):
+    d=Path('rounds')/mesh; d.mkdir(parents=True,exist_ok=True); m=f'{mesh}.meshb'; tm={}
+    tm['translate']=sh(['ref','translate',m,str(d/'mesh.su2')],d/'translate.log'); s=(d/'mesh.su2').read_text(); tags=re.findall(r'MARKER_TAG= *(\S+)',s); cells=int(re.search(r'NELEM= *(\d+)',s)[1]); pts=int(re.search(r'NPOIN= *(\d+)',s)[1]); assert len(tags)==5,tags
+    c=base
+    for k,v in dict(MESH_FILENAME='mesh.su2',MARKER_EULER=f'( {tags[2]}, {tags[3]}, {tags[4]} )',MARKER_FAR=f'( {tags[0]} )',MARKER_SYM=f'( {tags[1]} )',MARKER_PLOTTING=f'( {tags[2]}, {tags[3]}, {tags[4]} )',MARKER_MONITORING=f'( {tags[2]}, {tags[3]}, {tags[4]} )',OUTPUT_FILES='( RESTART_ASCII, SURFACE_CSV )').items(): c,n=re.subn(rf'(?m)^{k}=.*',lambda _:f'{k}= {v}',c); assert n==1,k
+    (d/'run.cfg').write_text(c); t=time.time()
+    with open(d/'run.log','w') as f: code=subprocess.run(['/opt/su2/bin/SU2_CFD','-t','8','run.cfg'],cwd=d,stdout=f,stderr=subprocess.STDOUT).returncode
+    tm['fly']=round((time.time()-t)/60,2); R=list(csv.reader(open(d/'history.csv'))); L=dict(zip([x.strip().strip('"') for x in R[0]],R[-1]))
+    r=dict(mesh=mesh,cells=cells,points=pts,CD=float(L['CD']),CL=float(L['CL']),steps=len(R)-1,drop=float(L['relrms[Rho]']),finished=code==0 and 'All convergence criteria satisfied' in (d/'run.log').read_text(errors='replace'),minutes=tm)
+    if nxt:
+        subprocess.run([sys.executable,'mach_file.py',str(d/'restart_flow.csv'),str(d/'mach.sol')],check=True)
+        run=['mpiexec','--oversubscribe','-n',str(np),'refmpifull'] if np>1 else ['ref']
+        tm['metric']=sh(run+['multiscale',m,str(d/'mach.sol'),str(C),str(d/'metric.solb')],d/'metric.log'); tm['adapt']=sh(run+['adapt',m,'--egads','onera_air.egads','--metric',str(d/'metric.solb'),'-x',f'{nxt}.meshb'],d/'adapt.log')
+    (d/'result.json').write_text(json.dumps(r)); print(json.dumps(r),flush=True); return r
+if __name__=='__main__': go(sys.argv[1],int(sys.argv[2]),sys.argv[3])

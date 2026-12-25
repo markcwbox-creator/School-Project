@@ -1,0 +1,7 @@
+from round import go
+import shutil,json
+shutil.copy('ref_geom_recon.meshb','a_start.meshb'); C=[12500,25000,50000,100000]
+# the start mesh only feeds the first rebuild; then 5 flown rounds at each size
+names=[f'a_{c}_{k}' for c in C for k in range(1,6)]; size=[c for c in C for _ in range(5)]
+go('a_start',size[0],names[0])
+for i,n in enumerate(names): go(n,size[i+1] if i+1<len(names) else None,names[i+1] if i+1<len(names) else None)

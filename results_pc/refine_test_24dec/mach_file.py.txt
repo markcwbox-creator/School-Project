@@ -1,0 +1,13 @@
+"""Turns SU2's result (text, one row for each mesh point) into the text file NASA's refine reads: the Mach number at each point.
+Usage: python mach_file.py restart_flow.csv mach.sol"""
+import csv, math, sys
+with open(sys.argv[1]) as f:
+    rows = sorted(csv.DictReader(f, skipinitialspace=True), key=lambda r: int(r["PointID"]))
+assert [int(r["PointID"]) for r in rows] == list(range(len(rows))), "points missing or out of order"
+with open(sys.argv[2], "w") as out:
+    out.write(f"MeshVersionFormatted 2\n\nDimension 3\n\nSolAtVertices\n{len(rows)}\n1 1\n")
+    for r in rows:
+        rho, mx, my, mz, e = (float(r[k]) for k in ("Density", "Momentum_x", "Momentum_y", "Momentum_z", "Energy"))
+        speed2 = (mx * mx + my * my + mz * mz) / rho ** 2; p = 0.4 * (e - 0.5 * rho * speed2)      # perfect gas, ratio of specific heats 1.4
+        out.write(f"{math.sqrt(speed2 / (1.4 * p / rho)):.12e}\n")
+    out.write("\nEnd\n")

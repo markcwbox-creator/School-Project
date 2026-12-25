@@ -1,0 +1,13 @@
+# coarse starting mesh on the same shape; surfaces written in the order MIT's tool numbers them (1 far, 2 symmetry, 3-5 wing)
+import gmsh,json
+gmsh.initialize(); gmsh.option.setNumber("General.Terminal",0); gmsh.model.occ.importShapes('onera_air.brep'); gmsh.model.occ.synchronize(); m=gmsh.model
+S=[t for _,t in m.getEntities(2)]; box={t:m.getBoundingBox(2,t) for t in S}; far=[t for t in S if m.getType(2,t)=='Sphere']; sym=[t for t in S if m.getType(2,t)=='Plane']; wing=[t for t in S if t not in far+sym]
+up=[t for t in wing if box[t][5]>.03 and box[t][2]>-.001]; lo=[t for t in wing if box[t][2]<-.03 and box[t][5]<.001]; tip=[t for t in wing if t not in up+lo]; print(far,sym,up,lo,tip)
+order=json.load(open('order.json')) if __import__('os').path.exists('order.json') else 'ul'
+A=(up,lo) if order=='ul' else (lo,up)
+for i,t in enumerate((far,sym,*A,tip),1): assert len(t)==1; m.addPhysicalGroup(2,t,i,str(i))
+m.addPhysicalGroup(3,[m.getEntities(3)[0][1]],1,"air"); F=m.mesh.field; C=[c for c in {c for _,c in m.getBoundary([(2,t) for t in wing],combined=False,oriented=False)}]
+a=F.add("Distance"); F.setNumbers(a,"SurfacesList",wing); F.setNumber(a,"Sampling",60); b=F.add("Distance"); F.setNumbers(b,"CurvesList",C); F.setNumber(b,"Sampling",400)
+e=F.add("MathEval"); F.setString(e,"F",f"Min(0.03+0.35*F{a},0.006+0.3*F{b})"); F.setAsBackgroundMesh(e)
+for k in("MeshSizeExtendFromBoundary","MeshSizeFromPoints"): gmsh.option.setNumber("Mesh."+k,0)
+gmsh.option.setNumber("Mesh.MeshSizeMax",25); m.mesh.generate(3); print('cells',len(m.mesh.getElements(3)[1][0])); gmsh.write('start.su2'); gmsh.finalize()
