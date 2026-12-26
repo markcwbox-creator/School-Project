@@ -1,0 +1,8 @@
+"cell size by place"
+import sys,numpy as np
+from disc_to_refine import volumes
+B=[('whole outside >5',lambda x:np.linalg.norm(x,axis=1)>5),('2-5 away',lambda x:(np.linalg.norm(x,axis=1)>2)&(np.linalg.norm(x,axis=1)<5)),
+('wake x1.3-2.5 |z|<.15 y<1.3',lambda x:(x[:,0]>1.3)&(x[:,0]<2.5)&(abs(x[:,2])<.15)&(x[:,1]<1.3)),('above wing .05-.4',lambda x:(x[:,2]>.05)&(x[:,2]<.4)&(x[:,0]>0)&(x[:,0]<1.2)&(x[:,1]<1.2)),('below wing',lambda x:(x[:,2]<-.05)&(x[:,2]>-.4)&(x[:,0]>0)&(x[:,0]<1.2)&(x[:,1]<1.2)),
+('close to wing |z|<.05',lambda x:(abs(x[:,2])<.05)&(x[:,0]>-.05)&(x[:,0]<1.25)&(x[:,1]<1.22)),('trailing 98%+',lambda x:(abs(x[:,2])<.01)&(abs((x[:,0]-x[:,1]*np.tan(np.radians(30)))/(.8059*(1-.438*x[:,1]/1.1963))-1)<.02)&(x[:,1]<1.19))]
+for m in sys.argv[1:]:
+    V,x=volumes(m); print(m,len(x)); [print('   %-32s points %7d  middle cell size %.4f'%(n,f(x).sum(),np.median(V[f(x)])**(1/3))) for n,f in B]

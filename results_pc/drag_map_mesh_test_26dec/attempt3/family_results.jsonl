@@ -1,0 +1,3 @@
+{"mesh": "z_100000", "size": 100000, "cells": 1067702, "points": 203272, "CD": 0.01049309876, "CL": 0.2817452426, "steps": 264, "drop": -7.149053617, "finished": true, "minutes": 9.49}
+{"mesh": "z_200000", "size": 200000, "cells": 2118158, "points": 396035, "CD": 0.01062305504, "CL": 0.2832872838, "steps": 270, "drop": -7.528537138, "finished": true, "minutes": 18.54}
+{"mesh": "z_50000", "size": 50000, "cells": 541713, "points": 104123, "CD": 0.009955526283, "CL": 0.2733104485, "steps": 254, "drop": -6.367908358, "finished": true, "minutes": 3.92}

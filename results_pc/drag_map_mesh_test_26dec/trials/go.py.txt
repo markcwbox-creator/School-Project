@@ -3,6 +3,10 @@ from pathlib import Path
 sys.path.insert(0,'/study'); os.chdir('/study/ex'); import importlib; G=importlib.import_module('goal2') if 0 else None
 os.chdir('/study'); import goal2 as G; os.chdir('/study/ex'); TH='4'
 opt={'o':['--opt-goal'],'c':['--cons-visc','0.8395','1e12','288.15'],'a':['--cons-visc','0.8395','1e12','288.15','--aspect-ratio','10'],'i':['--cons-visc','0.8395','1e12','288.15','--aspect-ratio','2']}
+B=lambda h:['--uniform','box','ceil',str(h),'-0.6','0','0','-0.15','1.3','1.25','0.15']
+opt['ob']=opt['o']+B(.04); opt['ab']=opt['a']+B(.04)
+T=['--uniform','cyl','ceil','0.001','-0.005','0.8059','0','0','1.1436','1.1963','0','0.0005','0.0005']
+opt['ot']=opt['o']+T; opt['at']=opt['a']+T
 for n in sys.argv[1:]:
     k,c=n.split('_'); d=Path(n); d.mkdir(exist_ok=True)
     if not Path(n+'.meshb').exists(): ta=G.sh(['mpiexec','--oversubscribe','-n',TH,'refmpifull','loop','m',n,c,'--egads','../onera_air.egads',*opt[k]],d/'adapt.log')

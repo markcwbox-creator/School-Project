@@ -1,0 +1,57 @@
+# DESIGN TEST: one round = fly the mesh, make SU2's discrete drag map (one process, shared memory), convert (disc_to_refine.py), let refine build the next mesh with --opt-goal.
+# The flights here only steer the mesh. The drag that counts is flown afterwards by the ready-made SU2 with the unchanged settings (count.py).
+# usage: goal2.py threads K start_mesh prefix size,size,...
+import subprocess,sys,re,csv,json,time,struct
+from pathlib import Path
+import numpy as np
+TH='14'; B='/b/SU2-8.6.0/build_omp/SU2_CFD/src/'; OUT='rounds5'; CASE=json.load(open('case.json'))
+def sh(c,log,cwd=None,ok=(0,)):
+    t=time.time()
+    with open(log,'w') as f: code=subprocess.run(c,stdout=f,stderr=subprocess.STDOUT,cwd=cwd).returncode
+    assert code in ok,(c,code,open(log,errors='replace').read()[-700:]); return round((time.time()-t)/60,2)
+def put(c,**kw):
+    for k,v in kw.items(): c=re.sub(rf'(?m)^{k}=.*\n?','',c).rstrip('\n')+f'\n{k}= {v}\n'
+    return c
+def hist(p): R=list(csv.reader(open(p))); h=[x.strip().strip('"') for x in R[0]]; R=[r for r in R[1:] if len(r)==len(h)]; return lambda k:[float(r[h.index(k)]) for r in R]
+def warm(solb,out,M):
+    "refine's own transfer of the last flow to the new mesh (density, velocity, pressure in FUN3D units) as an SU2 start file"
+    f=open(solb,'rb').read(); n,k=struct.unpack('<2i',f[28:36]); assert k==5; q=np.frombuffer(f,'<f8',n*k,56).reshape(n,k); r=q[:,0]; u=q[:,1:4]/M; p=q[:,4]/M**2; E=p/.4+.5*r*(u**2).sum(1)
+    x=np.zeros((n,3)); np.savetxt(out,np.column_stack([np.arange(n),x,r,r[:,None]*u,E]),delimiter=', ',fmt=['%d']+['%.15e']*8,header='"PointID","x","y","z","Density","Momentum_x","Momentum_y","Momentum_z","Energy"',comments='')
+def merge(s,names):
+    "joins refine's one-number-per-panel boundaries into the study's named boundaries (BODY, DUCT, ...)"
+    i=s.index('NMARK='); G={}
+    for tag,body in re.findall(r'MARKER_TAG= *(\S+)\s*\nMARKER_ELEMS= *\d+\n((?:[^M\n].*\n?)*)',s[i:]): G.setdefault(names.get(tag,'BODY'),[]).extend(l for l in body.split('\n') if l.strip())
+    return s[:i]+f'NMARK= {len(G)}\n'+''.join(f'MARKER_TAG= {n}\nMARKER_ELEMS= {len(L)}\n'+'\n'.join(L)+'\n' for n,L in G.items())
+def metric(C):
+    "refine options for a mesh of size C: drag-based cell sizes, cells at most 10 times longer than thin, and small cells along every sharp back edge. Those shrink like all other cells, with size^(-1/3), so meshes of one family are scaled copies"
+    o=list(CASE['metric']); b=CASE.get('back_edge')
+    if b: h=b['cell_at_size_25000']*(float(C)/25000)**(-1/3); o+=[str(v) for L in b['lines'] for v in ('--uniform','cyl','ceil',f'{h:.7f}',-b['doubling_m'],*L,b['radius'],b['radius'])]
+    return o
+def go(mesh,C,nxt,restart=None):
+    d=Path(OUT)/mesh; d.mkdir(parents=True,exist_ok=True); m=f'{mesh}.meshb'; tm={}; M=CASE['mach']
+    tm['translate']=sh(['ref','translate',m,str(d/'mesh.su2')],d/'translate.log'); s=(d/'mesh.su2').read_text(); g=re.findall(r'MARKER_TAG= *(\S+)',s); cells=int(re.search(r'NELEM= *(\d+)',s)[1]); pts=int(re.search(r'NPOIN= *(\d+)',s)[1]); assert len(g)==CASE['markers'],g
+    if 'names' in CASE: s=merge(s,CASE['names']); (d/'mesh.su2').write_text(s)
+    del s
+    wing='( '+', '.join(CASE['wing'])+' )'; base=put(Path(CASE['base']).read_text(),MESH_FILENAME='mesh.su2',**CASE['bc'],**({} if 'names' in CASE else dict(MARKER_PLOTTING=wing,MARKER_MONITORING=wing))); (d/'official.cfg').write_text(base)
+    c=put(base,MGLEVEL='0',CFL_ADAPT='NO',CFL_NUMBER=CASE['cfl_flow'],OUTPUT_FILES='( RESTART, RESTART_ASCII )',VOLUME_OUTPUT='( COORDINATES, SOLUTION, TIMESTEP )',WRT_RESTART_COMPACT='NO',OUTPUT_WRT_FREQ='5000',LINEAR_SOLVER_ILU_LEVEL_SCHEDULING='YES')
+    if restart: warm(restart,d/'solution_flow.csv',M); c=put(c,RESTART_SOL='YES',READ_BINARY_RESTART='NO',SOLUTION_FILENAME='solution_flow',CONV_RESIDUAL_MINVAL='-4.5')
+    (d/'run.cfg').write_text(c); tm['fly']=sh([B+'SU2_CFD','-t',TH,'run.cfg'],d/'run.log',d); H=hist(d/'history.csv')
+    r=dict(mesh=mesh,cells=cells,points=pts,CD=H('CD')[-1],CL=H('CL')[-1],steps=len(H('CD')),drop=H('relrms[Rho]')[-1],finished='All convergence criteria satisfied' in (d/'run.log').read_text(errors='replace'))
+    if C:
+        a,b=CASE['cfl_adj']; r['adj']=[]; low=None
+        for i,f in enumerate((a,b)):
+            e=d/f'map{f}'; e.mkdir(exist_ok=True)
+            c=put(base,MESH_FILENAME='../mesh.su2',MATH_PROBLEM='DISCRETE_ADJOINT',OBJECTIVE_FUNCTION='DRAG',SOLUTION_FILENAME='../restart_flow',MGLEVEL='0',CFL_ADAPT='NO',CFL_NUMBER=str(f),LINEAR_SOLVER_ERROR='1E-4',LINEAR_SOLVER_ITER='200',LINEAR_SOLVER_ILU_LEVEL_SCHEDULING='YES',ITER='1500',CONV_FIELD='REL_RMS_ADJ_DENSITY',CONV_RESIDUAL_MINVAL='-5.3',HISTORY_OUTPUT='( ITER, RMS_RES, REL_RMS_RES, SENSITIVITY, LINSOL )',SCREEN_OUTPUT='( INNER_ITER, RMS_ADJ_DENSITY, SENS_AOA )',OUTPUT_FILES='( RESTART_ASCII )',OUTPUT_WRT_FREQ='5000')
+            (e/'run.cfg').write_text(c); tm[f'map{f}']=sh([B+'SU2_CFD_AD','-t',TH,'run.cfg'],e/'run.log',e); H=hist(e/'history.csv'); v,q=H('rms[A_Rho]'),H('Sens_AoA'); r['adj'].append(dict(cfl=f,minutes=tm[f'map{f}'],steps=len(v),start=v[0],peak=max(v),end=v[-1],moved_last50_pct=100*(max(q[-50:])-min(q[-50:]))/abs(q[-1]),sens=q[-1],settled=v[-1]-v[0]<=-4))
+        (d/'result.json').write_text(json.dumps(r)); assert all(x['settled'] for x in r['adj']),('drag map did not settle: this mesh is NOT used to build another',r)
+        r['maps_agree_pct']=100*abs(r['adj'][0]['sens']/r['adj'][1]['sens']-1); f=lambda n:str(next(d.glob(n)))
+        tm['convert']=sh([sys.executable,'disc_to_refine.py',str(d/'mesh.su2'),str(d/'run.cfg'),str(d/'restart_flow.csv'),f(f'map{a}/restart_adj*.csv'),str(a),f(f'map{b}/restart_adj*.csv'),str(b),f'{mesh}_volume.solb'],d/'convert.log')
+        tm['adapt']=sh(['mpiexec','--oversubscribe','-n',TH,'refmpifull','loop',mesh,nxt,str(C),'--egads',CASE['egads'],*metric(C)],d/'adapt.log')
+        for q in [d/'mesh.su2',*d.glob('map*/restart*'),d/'solution_flow.csv',d/'restart_flow.csv']: q.unlink(missing_ok=True)
+    r['minutes']=tm; (d/'result.json').write_text(json.dumps(r)); print(json.dumps(r),flush=True); return r
+if __name__=='__main__':
+    TH,K,start,pre=sys.argv[1],int(sys.argv[2]),sys.argv[3],sys.argv[4]; C=[int(c) for c in sys.argv[5].split(',')]; names=[f'{pre}_{c}_{k}' for c in C for k in range(1,K+1)]; size=[c for c in C for _ in range(K)]
+    for n,c,x in zip([start]+names,size+[None],names+[None]):
+        if (Path(OUT)/n/'result.json').exists() and (x is None or Path(f'{x}.meshb').exists()): print('done before',n,flush=True); continue
+        go(n,c,x,f'{n}-restart.solb' if Path(f'{n}-restart.solb').exists() and n!=start else None)
+    print('ALL DONE')

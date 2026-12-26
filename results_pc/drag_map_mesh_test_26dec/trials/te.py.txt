@@ -1,0 +1,14 @@
+"cells at the back edge, middle of the span: distance from the edge line to the nearest points on the skin and in the air, and pressure jump there"
+import sys,numpy as np
+from pathlib import Path
+from disc_to_refine import volumes
+from wallfill import marks
+for d in sys.argv[1:]:
+    m=d+'/mesh.su2' if Path(d).is_dir() else d; V,x=volumes(m); M=marks(m); t=np.tan(np.radians(30)); c=.8059*(1-.438*x[:,1]/1.1963); s=(x[:,0]-x[:,1]*t-c)/c; mid=(x[:,1]>.2)&(x[:,1]<1.0); up=np.zeros(len(x),bool); up[np.unique(M['3'])]=1; lo=np.zeros(len(x),bool); lo[np.unique(M['4'])]=1; te=up&lo&mid&(abs(s)<.002)
+    with open(m) as f:
+        for l in f:
+            if l.startswith('NELEM='): T=np.loadtxt(f,max_rows=int(l.split('=')[1]),usecols=range(1,5),dtype=int)
+    E=np.unique(np.sort(np.concatenate([T[:,[i,j]] for i in range(4) for j in range(i)]),1),axis=0); a=np.concatenate([E,E[:,::-1]]); a=a[te[a[:,0]]]; L=np.linalg.norm(x[a[:,0]]-x[a[:,1]],axis=1)
+    out=[]
+    for nm,k in(('along edge',te[a[:,1]]),('upper skin',up[a[:,1]]&~lo[a[:,1]]),('lower skin',lo[a[:,1]]&~up[a[:,1]]),('air behind',~up[a[:,1]]&~lo[a[:,1]]&(s[a[:,1]]>0)),('air other',~up[a[:,1]]&~lo[a[:,1]]&(s[a[:,1]]<=0))): out.append('%s %.4f (%d)'%(nm,np.median(L[k]) if k.any() else -1,k.sum()))
+    print(d,'edge points',te.sum(),out)
