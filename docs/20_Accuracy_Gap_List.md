@@ -70,25 +70,50 @@ Mesh error of the comparison with the 30° wing, finest mesh, in points. The lim
 - **By the "better than ordinary" rule:** 13.20% is below 16.34% (ordinary mesh, 1.11 million cells), so it is better for its size. It is not below 10%, so by the rules the fifth size was not flown.
 - **Flaw in Claude's test:** each drag map was stopped after 400 steps with no check that it had settled. Claude checked that setting on the start mesh only. In 6 of the 19 maps the error was at its worst at the last step, so those maps were going wrong when they were used. Two of them built meshes that count (sizes 1 and 4). The result is therefore a fair result for this setup, not proof that the method cannot work.
 - **Can the drag map be made to settle?** Not with this solver in three tries (900 steps each on the worst map, size 2 round 2). Smaller steps (CFL 4) and more inner work (10 linear iterations) both blew up. The smallest steps (CFL 2) did not blow up but did not settle either. SU2 has a second, different drag-map solver, the discrete adjoint. The official ready-made SU2 downloads are built without it, and SU2's guide says to turn it on when building SU2 from its source. Tried on 26 December, see the next point.
-- **Discrete adjoint: works since 26 December.** The cause of the earlier failure was splitting the job over several processes, which gives SU2 a wrong drag map. Run as one process, the map settles 9.7 orders and matches test flights to 0.07% on two meshes. Two earlier explanations by Claude were wrong and are withdrawn (see the change log). Results: "Drag-map tests of 26 December" below.
+- **Discrete adjoint: works since 26 December.** The cause of the earlier failure was splitting the job over several processes, which gives SU2 a wrong drag map. Run as one process, the map settles 9.7 orders and matches test flights to 0.07% on two meshes. That is after Claude corrected what was compared: the first version of the check failed. A separate lift check, written beforehand, agreed to 0.02%. Two earlier explanations by Claude were wrong and are withdrawn (see the change log). Results: "Drag-map tests of 26 December" below.
 - **Seen afterwards, not a rule written beforehand:** the size 4 mesh gives 110.82 counts, and the ordinary fine mesh with 7 times more cells gives 110.92. Drag from the front, middle and back of the wing agrees within 1.1 counts each. False pressure loss at the very front edge is 0.04% against 0.20%. This could be partly luck: drag at size 4 still moved by up to 2.69% between rounds.
 
-## Drag-map tests of 26 December (ONERA wing, one night, all attempts listed)
+## Drag-map tests of 26 December (ONERA wing, one night)
 
-Every attempt had its rules logged before it ran. All numbers are design tests, not study data. Files: `results_pc/drag_map_mesh_test_26dec`.
+Every attempt had its rules logged before it ran. The options in attempts 3 and 4 were chosen after 9 quick trial flights and 2 stopped ones on this same wing (`trials` folder). All numbers are design tests, not study data. Files: `results_pc/drag_map_mesh_test_26dec`.
 
 | Attempt | What changed | Result |
 |---|---|---|
 | 1 | SU2's new drag map with refine's own wall repair | Stopped unfinished. The wall repair failed at the wing root: 10 of 53,820 points asked for 91% of the cells |
 | 2 | Wall values filled from the textbook wall condition instead | Stopped unfinished. Much steadier, but drag still jumped about 4% at the second size. 7% of the cells were paper-thin |
 | 3 | Cells at most 10 times longer than thin | Stopped unfinished, on course to fail: 99.6, 104.9, 106.2 counts, with lift too low |
-| 4 | Small cells along the sharp back edge, found by the study's own `knife_edges` rule | **Drag error 2.16%** at 5.89 million cells and 2.77% at 2.94 million, all five sizes flown (116.15, 114.93, 112.02, 111.46, 111.24 counts). Order 1.95, safety factor 1.25: the first family that settles cleanly. Cross-check mesh 0.09% apart. Under 3% but not under 1%, so it needs the mentor. Weak point: drag per lift is still at 4.97% |
+| 4 | Small cells along the sharp back edge, found by the study's own `knife_edges` rule | **2.16%** drag error by the logged rule, but **fragile: read it as about 2 to 5%, not shown to be under 3%** (see below). All five sizes flown: 116.15, 114.93, 112.02, 111.46, 111.24 counts at 0.39, 0.73, 1.44, 2.94 and 5.89 million cells |
+| 5 | Same as 4 with fewer back-edge cells | Three meshes built, then paused. Not flown |
 
-**What the attempts taught:** refine places cells for a general drag error. It does not know that SU2 is very sensitive at a sharp back edge, where lift is set. With large cells there, two kinds of mesh gave drags 2.5% apart. With 0.001 m cells there, they gave 112.79 and 112.97 counts, 0.16% apart.
+A sixth test ("one map, many sizes", logged at 04:01) was never run as written.
 
-**Rejected explanations:** SU2's other flow schemes, and too few cells in the air around the wing.
+### How far attempt 4 can be trusted
+
+Three independent AI reviewers checked attempt 4 on 26 December. The sums, the stopping rules and the timing of the logged rules were right. Claude's first summary was too strong. The corrections:
+
+| Meshes used in the unchanged error method | Drag error on the finest | Rate (order) | Safety factor |
+|---|---|---|---|
+| **All five (the logged rule)** | **2.16%** | 1.95 | 1.25 |
+| Without the 0.39 million mesh | 3.97% | 6.87 | 3 |
+| Without the 0.73 million mesh | 3.21% | 3.90 | 3 |
+| Without the 1.44 million mesh | 4.56% | 1.05 | 1.25 |
+| Without the 2.94 million mesh | 2.34% | 1.94 | 1.25 |
+| Without the 5.89 million mesh | 4.96% | 1.32 | 1.25 |
+| Cross-check mesh in place of the 1.44 million mesh | 3.60% | 2.35 | 3 |
+
+- **Not a fair race against 5.79%.** Part of the gain is only the smaller safety factor. With the four finest meshes and the same safety factor, it is 3.97% against 5.79% for the ordinary meshes.
+- **Fuel depends on drag at the lift needed.** For drag per lift the new meshes give 4.97%, and the ordinary ones 4.48%. On this measure the new method is **not better**.
+- **The meshes are not scaled copies of each other**, which the error method assumes. From the smallest mesh to the largest, all cells grew 15 times, cells at the front edge 70 times, and cells far away 2.5 times. Claude's earlier note saying they are scaled copies was wrong.
+- **The choice of drag map is not covered.** The same recipe with a different map gave 112.97 counts instead of 114.93 at one size, 1.7% apart. The cross-check mesh (0.09% apart) used the same map, so it does not test this.
+- **Is the drag right?** 111.24 agrees with the ordinary fine mesh (110.92) and with about 113, which Claude read from a graph in a NASA paper (Balan et al., 2020). That is consistent, not proof. All the SU2 numbers share one flow scheme.
+- **Small mistake in the converter:** at points shared by two wing panels, part of the wall value is added twice. The effect is probably small and has not been measured.
+
+**What the attempts suggest:** refine does not know that SU2 is sensitive at a sharp back edge. With large cells there, two kinds of mesh gave drags 2.5% apart. With 0.001 m cells there they gave 112.79 and 112.97 counts, 0.16% apart. This points to the back edge but does not prove it: it is one pair of meshes, they had 2.8 times more cells, and drag per lift did not come closer. Putting a similar number of cells in the air around the wing instead left the drags 4.0% apart (113.84 and 109.34).
+
+**Tried without success:** two of SU2's other flow schemes. Both runs were stopped before they finished. One (Roe) was giving 11% more drag on the same mesh, so the choice of scheme is a separate error that nobody has measured here.
 
 ## Order of work Claude suggests
 
-1. Finish attempts 4 and 5 on this wing, then repeat the same recipe on the 45° wing.
-2. Then test it on the C608 itself (#12). Nothing goes into the procedure before that and before the user agrees.
+1. Running now: the attempt 4 recipe, unchanged, on the 45° wing.
+2. Repair the weak points above: truly scaled copies of one mesh request, the converter mistake, and a repeat with a second drag map. Judge drag per lift as well as drag.
+3. Then test it on the C608 itself (#12). Nothing goes into the procedure before that and before the user agrees.

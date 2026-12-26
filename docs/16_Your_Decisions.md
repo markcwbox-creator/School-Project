@@ -15,15 +15,22 @@ Until you decide, the procedure keeps the medium mesh. The size of the AWS compu
 
 **D21: the mesh error of the comparison (drafted 25 December).** Steps 43, 45 and 46 have a draft check, highlighted in the procedure. It measures the mesh error of "oblique compared with original" directly. Proposed limit: 1 point, or up to 3 points with the mentor's written permission before Stage 1. **Ask the mentor two things:** is the check acceptable, and is 3% meant for drag or for fuel? Until then the script reports it and does not judge it, and the 1% limit on each aircraft stays.
 
-**D22: use the drag-map meshes in the study? (opened 26 December).** On the ONERA test wing they gave a drag mesh error of 2.16%, against 5.79% for the ordinary meshes ([20_Accuracy_Gap_List.md](20_Accuracy_Gap_List.md)). They are not in the procedure. Saying yes means accepting all of these:
+**D22: use the drag-map meshes in the study? (opened 26 December).** They are not in the procedure, and **the evidence is not strong enough yet**. On the ONERA test wing ([20_Accuracy_Gap_List.md](20_Accuracy_Gap_List.md)):
+
+| Mesh error | New meshes, 5.9 million cells | Ordinary meshes, 7.6 million cells |
+|---|---|---|
+| Drag, logged rule | 2.16%, but 2.3 to 4.6% if one coarser mesh is left out | 5.79% |
+| Drag per lift, closer to what fuel depends on | 4.97% | 4.48% |
+
+This was the fourth attempt on the same wing. The first three were stopped unfinished. Saying yes would mean accepting all of these:
 
 - NASA's refine and MIT's Engineering Sketch Pad join the materials list
 - SU2 for the drag maps is built from its official, unchanged source, because the ready-made version cannot make them. The flights that count still use the ready-made SU2
 - all of it runs in Linux inside Docker, not in the Windows SU2
 - three short scripts by Claude (a file converter and two that run the steps), which you must be able to explain
-- the mentor accepts an error between 1% and 3%
+- the mentor accepts an error between 1% and 3%, and says whether that is for drag or for fuel (D21)
 
-Do not decide before the C608 itself has been tested.
+Do not decide before the weak points are repaired and the C608 itself has been tested.
 
 ## Limits that need more evidence
 

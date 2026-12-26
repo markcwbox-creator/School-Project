@@ -1,0 +1,14 @@
+"PLANNING ONLY, invented numbers: which family of ordinary meshes would let the unchanged Eca & Hoekstra method show a small error, for a given random wobble between meshes?"
+import sys,numpy as np
+sys.path.insert(0,'scripts'); from mesh_error import uncertainty
+rng=np.random.default_rng(1)
+F={'now: 1.1 2.9 4.9 7.6':[1.1,2.87,4.87,7.63],'2.9 4.9 7.6 12':[2.87,4.87,7.63,12],'2.9 3.7 4.9 6.2 7.6':[2.87,3.7,4.87,6.2,7.63],'2.9 3.7 4.9 6.2 7.6 9.6':[2.87,3.7,4.87,6.2,7.63,9.6],'2.9 3.7 4.9 6.2 7.6 9.6 12':[2.87,3.7,4.87,6.2,7.63,9.6,12],'2.9 4.9 7.6 12 20':[2.87,4.87,7.63,12,20]}
+print('share of 30 made-up families ending at or below 1% / 3%, and the middle error. e1 = true error at 2.9 million cells')
+for e1 in(float(sys.argv[1]),):
+  for wob in(float(sys.argv[2]),):
+    print(f'true error {e1}% at 2.9M, falling as h^1.5; wobble {wob}%')
+    for k,n in F.items():
+        n=np.array(n)*1e6; h=(n/2.87e6)**(-1/3); U=[]
+        for _ in range(30):
+            f=110*(1+e1/100*h**1.5+wob/100*rng.standard_normal(len(n))); u=uncertainty(list(f),list(n)); U.append(100*u['U'][-1]/f[-1])
+        U=np.array(U); print('   %-30s <=1%%: %3.0f%%  <=3%%: %3.0f%%  middle %.2f%%'%(k,100*(U<=1).mean(),100*(U<=3).mean(),np.median(U)))

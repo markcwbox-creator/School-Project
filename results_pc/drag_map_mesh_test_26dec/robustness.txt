@@ -1,0 +1,8 @@
+all five (the logged rule)                           error  2.16%   order  1.95   safety factor 1.25
+without v_12500                                      error  3.97%   order  6.87   safety factor 3.0
+without v_25000                                      error  3.21%   order  3.90   safety factor 3.0
+without v_50000                                      error  4.56%   order  1.05   safety factor 1.25
+without v_100000                                     error  2.34%   order  1.94   safety factor 1.25
+without v_200000                                     error  4.96%   order  1.32   safety factor 1.25
+cross-check mesh in place of v_50000                 error  3.60%   order  2.35   safety factor 3.0
+drag per lift, all five                              error  4.97%   order  3.12   safety factor 3.0

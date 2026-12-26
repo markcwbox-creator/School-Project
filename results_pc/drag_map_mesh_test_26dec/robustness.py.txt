@@ -1,0 +1,9 @@
+"How fragile is attempt 4's result? The unchanged error method on the family with one mesh left out, with the cross-check mesh swapped in, and with drag per lift. Run from the project folder: python -X utf8 results_pc/drag_map_mesh_test_26dec/robustness.py.txt"
+import sys, json
+sys.path.insert(0, "scripts"); from mesh_error import uncertainty
+D = "results_pc/drag_map_mesh_test_26dec/attempt4/"; R = [json.loads(l) for l in open(D + "family_results.jsonl") if l.strip()]; R.sort(key=lambda r: r["cells"]); K = json.load(open(D + "cross_check_opt_goal.json"))
+def show(name, fam, f=lambda r: r["CD"] * 1e4):
+    fam = sorted(fam, key=lambda r: r["cells"]); v = [f(r) for r in fam]; u = uncertainty(v, [r["cells"] for r in fam]); print(f"{name:52s} error {100 * u['U'][-1] / v[-1]:5.2f}%   order {u['p']:5.2f}   safety factor {u['F']}")
+show("all five (the logged rule)", R)
+for r in R: show(f"without {r['mesh']}", [q for q in R if q is not r])
+show("cross-check mesh in place of v_50000", [q for q in R if q["mesh"] != "v_50000"] + [K]); show("drag per lift, all five", R, lambda r: r["CD"] / r["CL"])

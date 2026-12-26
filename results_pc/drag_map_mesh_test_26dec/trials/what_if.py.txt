@@ -1,0 +1,9 @@
+"PLANNING ONLY: what error would the unchanged method give for sets of ordinary meshes, if a finer mesh landed at a made-up drag? Invented values are marked."
+import sys,numpy as np
+sys.path.insert(0,'scripts'); from mesh_error import uncertainty
+R=[(1105103,114.74339),(2873343,110.8591553),(4872564,110.4867697),(7630796,110.9247996)]
+def show(t,s):
+    n,f=zip(*s); u=uncertainty(list(f),list(n)); print(t,'| error of finest %.2f%%'%(100*u['U'][int(np.argmax(n))]/f[int(np.argmax(n))]),'p',u['p'],'F',u['F'],u['kind'],'exact %.2f'%u['exact'])
+show('real four',R)
+for x in(110.4,110.7,110.92,111.2,111.6): show(f'real three finest + INVENTED {x} at 12M',R[1:]+[(12e6,x)])
+for x in(110.4,110.92,111.6): show(f'all four + INVENTED {x} at 12M',R+[(12e6,x)])
