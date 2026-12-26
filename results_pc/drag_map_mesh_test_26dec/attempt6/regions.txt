@@ -1,0 +1,6 @@
+s_25000.lb8.ugrid {'all': 753285, 'front': 41936, 'back': 506993, 'far': 5349} 
+s_50000.lb8.ugrid {'all': 1453463, 'front': 82121, 'back': 1010254, 'far': 6950} growth {'all': np.float64(1.93), 'front': np.float64(1.96), 'back': np.float64(1.99), 'far': np.float64(1.3)}
+s_100000.lb8.ugrid {'all': 2882845, 'front': 164463, 'back': 2046108, 'far': 10901} growth {'all': np.float64(1.98), 'front': np.float64(2.0), 'back': np.float64(2.03), 'far': np.float64(1.57)}
+s_200000.lb8.ugrid {'all': 5844423, 'front': 331955, 'back': 4191657, 'far': 20895} growth {'all': np.float64(2.03), 'front': np.float64(2.02), 'back': np.float64(2.05), 'far': np.float64(1.92)}
+s_400000.lb8.ugrid {'all': 11584912, 'front': 658452, 'back': 8333100, 'far': 39937} growth {'all': np.float64(1.98), 'front': np.float64(1.98), 'back': np.float64(1.99), 'far': np.float64(1.91)}
+smallest to largest: {'all': np.float64(15.4), 'front': np.float64(15.7), 'back': np.float64(16.4), 'far': np.float64(7.5)}

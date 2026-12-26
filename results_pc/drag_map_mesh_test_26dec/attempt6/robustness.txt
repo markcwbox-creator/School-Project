@@ -1,0 +1,16 @@
+s_25000            753285 cells  112.944 counts  lift 0.28796  settled -6.10 orders in 215 steps  moved 0.005% in the last 100 steps
+s_50000           1453463 cells  112.367 counts  lift 0.28891  settled -6.41 orders in 259 steps  moved 0.003% in the last 100 steps
+s_100000          2882845 cells  111.446 counts  lift 0.28855  settled -7.08 orders in 242 steps  moved 0.011% in the last 100 steps
+s_200000          5844423 cells  111.615 counts  lift 0.28956  settled -6.26 orders in 295 steps  moved 0.027% in the last 100 steps
+s_400000         11584912 cells  111.769 counts  lift 0.29000  settled -6.03 orders in 300 steps  moved 0.031% in the last 100 steps
+same_50000        1439868 cells  112.483 counts  lift 0.28917  settled -6.38 orders in 257 steps  moved 0.020% in the last 100 steps
+othermap_50000    1433450 cells  112.011 counts  lift 0.28933  settled -6.16 orders in 264 steps  moved 0.006% in the last 100 steps
+same request, 6 processes instead of 12: drag +0.10%   other drag map: -0.32% (limit 1%)
+all five (the logged rule)             drag  1.26% (order 4.81, factor 3.0)      drag per lift  1.38% (order 3.30, factor 3.0)
+without s_25000                        drag  2.06% (order 10.10, factor 3.0)     drag per lift  1.13% (order 6.15, factor 3.0)
+without s_50000                        drag  1.16% (order 10.10, factor 3.0)     drag per lift  1.42% (order 4.42, factor 3.0)
+without s_100000                       drag  0.93% (order 2.88, factor 3.0)      drag per lift  1.26% (order 2.72, factor 3.0)
+without s_200000                       drag  1.30% (order 4.90, factor 3.0)      drag per lift  1.38% (order 3.31, factor 3.0)
+without s_400000                       drag  1.79% (order 2.79, factor 3.0)      drag per lift  2.03% (order 2.48, factor 3.0)
+'same' mesh in place of s_50000        drag  1.28% (order 4.32, factor 3.0)      drag per lift  1.38% (order 3.30, factor 3.0)
+'other map' in place of s_50000        drag  1.08% (order 6.86, factor 3.0)      drag per lift  1.32% (order 5.98, factor 3.0)

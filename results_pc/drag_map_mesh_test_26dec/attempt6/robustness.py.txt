@@ -1,0 +1,17 @@
+"Attempt 6: numbers read again from the raw SU2 history files, then the unchanged error method with one mesh left out and with the two check meshes swapped in. Run from the project folder."
+import sys, csv, re
+sys.path.insert(0, "scripts"); from mesh_error import uncertainty
+D = "results_pc/drag_map_mesh_test_26dec/attempt6/"
+def raw(m):
+    R = list(csv.reader(open(D + m + "/history.csv"))); h = [x.strip().strip('"') for x in R[0]]; R = [r for r in R[1:] if len(r) == len(h)]; g = lambda k, i=-1: float(R[i][h.index(k)]); cd = [float(r[h.index("CD")]) for r in R[-100:]]
+    import json; return dict(m=m, n=json.load(open(D + m + "/result.json"))["cells"], CD=g("CD"), CL=g("CL"), drop=g("relrms[Rho]"), steps=len(R), wob=100 * (max(cd) - min(cd)) / cd[-1])
+F = [raw(f"s_{s}") for s in (25000, 50000, 100000, 200000, 400000)]; same, other = raw("same_50000"), raw("othermap_50000")
+for r in F + [same, other]: print(f"{r['m']:15s} {r['n']:9d} cells  {1e4*r['CD']:.3f} counts  lift {r['CL']:.5f}  settled {r['drop']:.2f} orders in {r['steps']} steps  moved {r['wob']:.3f}% in the last 100 steps")
+print(f"same request, 6 processes instead of 12: drag {100*(same['CD']/F[1]['CD']-1):+.2f}%   other drag map: {100*(other['CD']/F[1]['CD']-1):+.2f}% (limit 1%)")
+def show(t, fam):
+    fam = sorted(fam, key=lambda r: r["n"]); o = []
+    for f in (lambda r: 1e4 * r["CD"], lambda r: r["CD"] / r["CL"]): v = [f(r) for r in fam]; u = uncertainty(v, [r["n"] for r in fam]); o.append(f"{100*u['U'][-1]/v[-1]:5.2f}% (order {u['p']}, factor {u['F']})" if u["p"] is None else f"{100*u['U'][-1]/v[-1]:5.2f}% (order {u['p']:.2f}, factor {u['F']})")
+    print(f"{t:38s} drag {o[0]:36s} drag per lift {o[1]}")
+show("all five (the logged rule)", F)
+for r in F: show(f"without {r['m']}", [q for q in F if q is not r])
+show("'same' mesh in place of s_50000", [q if q is not F[1] else same for q in F]); show("'other map' in place of s_50000", [q if q is not F[1] else other for q in F])

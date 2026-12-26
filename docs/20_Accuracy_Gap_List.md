@@ -85,9 +85,35 @@ Every attempt had its rules logged before it ran. The options in attempts 3 and 
 | 4 | Small cells along the sharp back edge, found by the study's own `knife_edges` rule | **2.16%** drag error by the logged rule, but **fragile: read it as about 2 to 5%, not shown to be under 3%** (see below). All five sizes flown: 116.15, 114.93, 112.02, 111.46, 111.24 counts at 0.39, 0.73, 1.44, 2.94 and 5.89 million cells |
 | 4, repeated on the 45° wing | Nothing: same recipe, same sizes | **Failed: 6.24%** drag error at 6.69 million cells (68.96, 67.14, 63.97, 64.67, 63.97 counts). Drag per lift 6.13%. The ordinary meshes gave 6.23% and 6.00% on this wing, so the new meshes are no better |
 | 5 | Same as 4 with fewer back-edge cells | Three meshes built, never flown. Replaced by attempt 6 |
-| 6 | Repairs: true scaled copies of one mesh request, converter mistake fixed, one more round of drag maps | Running since 26 December, 11:40 |
+| 6 | Repairs: true scaled copies of one mesh request, converter mistake fixed, one more round of drag maps | **1.26% drag and 1.38% drag per lift** at 11.58 million cells. Both are under 3%, not under 1%, so it needs the mentor. Not accepted yet: the 45° wing and the C608 must follow (see below) |
 
 A sixth test ("one map, many sizes", logged at 04:01) was never run as written.
+
+### Attempt 6: the repaired recipe
+
+All five flights settled. The rules were logged before it ran.
+
+| Cells (million) | Drag (counts) | Drag error | Drag per lift error |
+|---|---|---|---|
+| 0.75 | 112.94 | 4.73% | 6.76% |
+| 1.45 | 112.37 | 3.20% | 4.42% |
+| 2.88 | 111.45 | 2.49% | 3.05% |
+| 5.84 | 111.61 | 1.43% | 1.88% |
+| 11.58 | 111.77 | **1.26%** | **1.38%** |
+
+Each error uses all five meshes. If the family stops at 5.84 million cells, the finest mesh has 1.79% for drag and 2.03% for drag per lift.
+
+The checks that attempt 4 failed:
+
+- **Leaving out any one mesh** gives 0.93 to 2.06% for drag and 1.13 to 2.03% for drag per lift. It never goes above 3%. The strict safety factor of 3 applies in every case.
+- **A different drag map** moves drag by 0.32% at one size (limit 1%). Building the same mesh again with another number of processes moves it by 0.10%.
+- **Scaled copies:** from the smallest mesh to the largest, all cells grew 15.4 times, front-edge cells 15.7 and back-edge cells 16.4. The few cells more than 5 m away grew 7.5 times.
+
+What it does not show:
+
+- Drag does not settle in one direction. It falls and then rises by 0.3% on the last two steps. This is why the method keeps the strict safety factor.
+- It was tuned on this wing, over six attempts. Only the 45° wing and the C608 can show whether it works elsewhere.
+- It covers cell size only, not the choice of flow scheme and not friction.
 
 ### How far attempt 4 can be trusted
 
@@ -117,5 +143,5 @@ Three independent AI reviewers checked attempt 4 on 26 December. The sums, the s
 ## Order of work Claude suggests
 
 1. Done 26 December: the attempt 4 recipe, unchanged, on the 45° wing. It failed (6.24%).
-2. Repair the weak points above: truly scaled copies of one mesh request, the converter mistake, and a repeat with a second drag map. Judge drag per lift as well as drag.
+2. Done 26 December: the weak points were repaired (attempt 6). It reached 1.26 and 1.38% on the 30° wing. The same recipe, unchanged, must now work on the 45° wing.
 3. Then test it on the C608 itself (#12). Nothing goes into the procedure before that and before the user agrees.

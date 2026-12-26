@@ -1,0 +1,9 @@
+drag order 4.809345626831053 fit h^2 safety factor 3.0 limit value 111.21223 settles cleanly True
+lift order None fit h safety factor 3.0 limit value 0.29117 settles cleanly True
+drag per lift order 3.303401583433151 fit h^2 safety factor 3.0 limit value 383.41432 settles cleanly True
+mesh | size | cells | drag_counts | lift | steps | met_stopping_rule | drag_error_pct | lift_error_pct | drag_per_lift_error_pct
+s_25000 | 25000 | 753285 | 112.944 | 0.28796 | 215 | yes | 4.73 | 3.53 | 6.76
+s_50000 | 50000 | 1453463 | 112.367 | 0.28891 | 259 | yes | 3.2 | 2.96 | 4.42
+s_100000 | 100000 | 2882845 | 111.446 | 0.28855 | 242 | yes | 2.49 | 2.48 | 3.05
+s_200000 | 200000 | 5844423 | 111.615 | 0.28956 | 295 | yes | 1.43 | 1.84 | 1.88
+s_400000 | 400000 | 11584912 | 111.769 | 0.29 | 300 | yes | 1.26 | 1.52 | 1.38
