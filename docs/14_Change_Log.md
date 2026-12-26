@@ -252,6 +252,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-26 01:30:46 | [9170a0f](https://github.com/markcwbox-creator/School-Project/commit/9170a0fb79b49034be3d3cd4c0d371aeb4d15edc21e2bb28cc4f23809fa185bb) | Correct a wrong cause: the flow does settle; time column was misread | 9 files, 1756 insertions, 89 deletions |
 | 2026-12-26 00:01:58 | [47baf17](https://github.com/markcwbox-creator/School-Project/commit/47baf1722de2a71b36c75b37f28dbf08acfc1b3dc405c24ff757fd6ded6f0c71) | Discrete adjoint test: fails its rules; cause traced to the settings used | 7 files, 218 insertions, 1 deletion |
 | 2026-12-25 23:39:21 | [3e4c925](https://github.com/markcwbox-creator/School-Project/commit/3e4c9258e319179a59fba86a0268931cf7833e9953ae6413fe6eaed7ef184f19) | Eigen download, and rules for the discrete adjoint test before it runs | 4 files, 7 insertions, 1 deletion |
 | 2026-12-25 23:35:37 | [093db99](https://github.com/markcwbox-creator/School-Project/commit/093db9935678b184fe83253f9fb1ad73c1788042b231e84d77de12bd97b40d5e) | Log SU2 source and helper library downloads for the discrete adjoint build | 4 files, 11 insertions |
