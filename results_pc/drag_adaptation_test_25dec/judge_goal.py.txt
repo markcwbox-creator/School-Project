@@ -1,0 +1,15 @@
+# DESIGN TEST: judge the drag-based adaptation rounds with the study's unchanged method. usage: judge_goal.py project_folder output_folder
+import sys,csv,json,numpy as np
+from pathlib import Path
+P,O=Path(sys.argv[1]),Path(sys.argv[2]); sys.path.insert(0,str(P/'scripts')); from mesh_error import uncertainty
+S=(12500,25000,50000,100000); R={(s,k):json.load(open(f'rounds/g_{s}_{k}/result.json')) for s in S for k in range(1,6)}
+with open(O/'rounds.csv','w',newline='') as f:
+    w=csv.writer(f); w.writerow('mesh cells points CL CD steps residual_drop finished adjoint_steps adjoint_residual_start adjoint_residual_peak adjoint_residual_end minutes_total'.split())
+    for d in R.values(): a=d.get('adj') or {}; w.writerow([d['mesh'],d['cells'],d['points'],d['CL'],d['CD'],d['steps'],d['drop'],d['finished'],a.get('steps'),a.get('start'),a.get('peak'),a.get('end'),round(sum(d['minutes'].values()),1)])
+L=[R[s,5] for s in S]; n=[d['cells'] for d in L]; cd=np.array([d['CD'] for d in L]); dl=cd/np.array([d['CL'] for d in L]); ok=all(d['finished'] for d in R.values())
+with open(O/'summary.csv','w',newline='') as f:
+    w=csv.writer(f); w.writerow('size cells CL CD CD_mesh_error_pct drag_per_lift_mesh_error_pct largest_jump_between_rounds_pct spread_over_5_rounds_pct order_p safety_factor fit'.split())
+    u,v=uncertainty(list(cd),n),uncertainty(list(dl),n)
+    for i,s in enumerate(S):
+        c=np.array([R[s,k]['CD'] for k in range(1,6)]); w.writerow([s,n[i],L[i]['CL'],L[i]['CD'],f"{100*u['U'][i]/cd[i]:.2f}",f"{100*v['U'][i]/dl[i]:.2f}",f'{100*max(abs(np.diff(c))/c[:-1]):.2f}',f'{100*(c.max()-c.min())/c.mean():.2f}',u['p'],u['F'],u['kind']])
+print('all finished',ok); print(open(O/'rounds.csv').read()); print(open(O/'summary.csv').read())

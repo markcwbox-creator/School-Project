@@ -1,0 +1,6 @@
+import re,subprocess,sys,json
+for m in sys.argv[1:]:
+    s=open(f'rounds/{m}/mesh.su2').read(); g=re.findall(r'MARKER_TAG= *(\S+)\s+MARKER_ELEMS= *(\d+)\n((?:.*\n?)*?)(?=MARKER_TAG|\Z)',s); L=[]
+    for t,n,b in g[2:5]: L+=[l for l in b.split('\n') if l.strip()][:int(n)]
+    open(f'rounds/{m}/body.txt','w').write(f'MARKER_TAG= BODY\nMARKER_ELEMS= {len(L)}\n'+'\n'.join(L)+'\n'); print(m,[(t,n) for t,n,b in g])
+    subprocess.run([sys.executable,'-X','utf8','../cause/zones.py',f'rounds/{m}',f'rounds/{m}/body.txt','30',f'../cause/{m}.json'],check=True)
