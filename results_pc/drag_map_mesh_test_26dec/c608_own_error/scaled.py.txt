@@ -1,0 +1,26 @@
+# DESIGN TEST on the C608 shapes: how large is their own mesh error? True scaled copies, as attempt 6 on the wing.
+# first mesh -> drag map -> mesh n_1 and its FINISHED cell-size request (refine's shape limits already included). Every family mesh is built from that one request, multiplied by one number.
+# Same scheme and stopping rule as the study. Only the way of stepping differs: multigrid off, fixed CFL 10, because this always settled on the C608; a settled answer does not depend on it (checked once: 'study_steps').
+# usage: scaled.py threads ranks first_mesh ratio ratio ...   (ratio = cells compared with n_1)
+import sys,json,re
+from pathlib import Path
+import goal2 as G, scale_metric
+TH,NP,first=sys.argv[1:4]; G.TH=TH; C=G.CASE; STEP=dict(MGLEVEL='0',CFL_ADAPT='NO',CFL_NUMBER=C['cfl_flow'])
+def build(n,r):
+    if Path(f'{n}.meshb').exists(): return
+    q=f'{n}_request.solb'; scale_metric.scale('n_1-final-metric.solb',float(r),q); G.sh(['mpiexec','--oversubscribe','-n',NP,'refmpifull','adapt','n_1.meshb','--egads',C['egads'],'-m',q,'-x',f'{n}.meshb'],f'family6/{n}/adapt.log'); Path(q).unlink()
+def fly(n,mesh,r,step):
+    d=Path('family6')/n; d.mkdir(parents=True,exist_ok=True)
+    if (d/'result.json').exists(): return
+    G.sh(['ref','translate',f'{mesh}.meshb',str(d/'mesh.su2')],d/'translate.log'); s=(d/'mesh.su2').read_text(); assert len(re.findall(r'MARKER_TAG= *(\S+)',s))==C['markers']; s=G.merge(s,C['names']); (d/'mesh.su2').write_text(s)
+    cells=int(re.search(r'NELEM= *(\d+)',s)[1]); pts=int(re.search(r'NPOIN= *(\d+)',s)[1]); del s
+    (d/'run.cfg').write_text(G.put(Path(C['base']).read_text(),MESH_FILENAME='mesh.su2',OUTPUT_FILES='( RESTART, SURFACE_CSV )',**step))
+    t=G.sh(['/opt/su2/bin/SU2_CFD','-t',TH,'run.cfg'],d/'run.log',d); H=G.hist(d/'history.csv')
+    x=dict(mesh=n,size=float(r),cells=cells,points=pts,CD=H('CD')[-1],CL=H('CL')[-1],steps=len(H('CD')),drop=H('relrms[Rho]')[-1],finished='All convergence criteria satisfied' in (d/'run.log').read_text(errors='replace'),minutes=t); (d/'result.json').write_text(json.dumps(x)); (d/'mesh.su2').unlink(); print(json.dumps(x),flush=True)
+if __name__=='__main__':
+    if not Path('n_1.meshb').exists(): G.go(first,50000,'n_1',f'{first}-restart.solb')
+    print('MAP DONE',flush=True)
+    for i,r in enumerate(sys.argv[4:]):
+        n=f's_{r}'; (Path('family6')/n).mkdir(parents=True,exist_ok=True); build(n,r); fly(n,n,r,STEP)
+        if i==0: fly('study_steps',n,r,{})
+    print('ALL DONE',flush=True)
