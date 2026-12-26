@@ -24,7 +24,7 @@ Air without friction should reach the front edge with no loss of total pressure,
 | # | Cause or practice | Source | Here | Status |
 |---|---|---|---|---|
 | 1 | Small cells in the direction away from the skin, in layers | NASA's stretched meshes had thin layers on the skin (Lee-Rausch et al., 2004) | Meshes without friction have no layers | **GAP** |
-| 2 | Cells stretched along the span at the front and back edges | DPW-4 guidelines, 2h; Lee-Rausch et al. (2004) | Tiny in both directions | **GAP**, in test. Needs #1 as well. Warning: two very fine meshes, one stretched at the back edge and one not, differed by about 10% in lift (Mavriplis et al., 2008, PDF p. 22) |
+| 2 | Cells stretched along the span at the front and back edges | DPW-4 guidelines, 2h; Lee-Rausch et al. (2004) | Tiny in both directions | **TESTED, not good enough** (see "Result of the stretched test" below). Needs #1 as well. Warning: two very fine meshes, one stretched at the back edge and one not, differed by about 10% in lift (Mavriplis et al., 2008, PDF p. 22) |
 | 3 | Let the computer place cells where they matter for **drag** (adjoint, "goal-based" adaptation) | NASA, same wing without friction: settled faster than adaptation on Mach number (Balan et al., 2020, PDF pp. 9 and 11) | Only the Mach-number version was tried, and failed | **GAP**, the strongest cutting-edge option. NASA's refine has it (`--opt-goal`) and SU2 has a drag adjoint. A small file converter would be needed |
 | 4 | Bend one mesh into the other shape, so both have the same cells | Suggested by Mavriplis et al. (2008, PDF p. 24) when only the shape changes | Every wing gets a new mesh | **GAP**. SU2 includes the tool (`SU2_DEF`). May suit small sweep changes. Cannot turn the original C608 into the oblique one: the parts differ |
 | 5 | Fine cells in the wake behind the wing | Lee-Rausch et al. (2005, PDF p. 1): their drag error estimate asked for wake cells | Cells grow away from the skin everywhere | **GAP** |
@@ -41,9 +41,25 @@ Air without friction should reach the front edge with no loss of total pressure,
 | 16 | Computer or software version | control flights | Windows, Linux and the updated Docker give identical numbers | **OK** |
 | 17 | Shock too blurred | adding cells at shocks | Middle of the wing is steady | **OK** on this wing; open for the C608 |
 
+## Result of the stretched test (25 December, 12 of 12 flights finished)
+
+Mesh error of the comparison with the 30° wing, finest mesh, in points. The limit is 1 (up to 3 with the mentor's permission).
+
+| Wing and quantity | Ordinary mesh | Stretched mesh |
+|---|---|---|
+| 35°, drag | 2.25 | **4.04** |
+| 35°, drag per lift | 2.79 | 1.59 |
+| 45°, drag | **4.06** | 2.15 |
+| 45°, drag per lift | 1.61 | 2.25 |
+
+- **By the limits:** the 45° wing is now within 3 and the 35° wing is not. Before, it was the other way round. Neither mesh type passes both wings, and nothing meets 1.
+- **By the "improvement" rule** (largest error below 4.06): 4.041 against 4.059. That is technically met, by 0.02 points, which is too small to mean anything. Claude does not count it as a real improvement.
+- **Drag itself is not settled:** stretched drag is 6.3 to 6.7% lower than ordinary drag on the finest meshes, and it still rose 1.7 to 3.7% on the last step.
+- **Seen afterwards, not a rule written beforehand:** the two mesh types give nearly the same comparison between wings. They differ by 0.36 and 0.24 points at 35° and by 0.04 and 0.02 points at 45°. So most of the error does seem to cancel. This supports the comparison but does not replace the failed check, because both mesh types use the same solver and mesh program and could share an error.
+
 ## Order of work Claude suggests
 
-1. Finish the stretched test and report it, whatever it shows.
+1. Stretched test: finished, see the result above.
 2. Try drag-based adaptation (#3) on the ONERA wing. It could also answer #1, #2, #5 and #8, because the computer chooses the cells.
 3. If it fails, add layers (#1) to stretched cells (#2).
 4. Whatever wins must then be tested on the C608 itself (#12) before it goes into the procedure.
