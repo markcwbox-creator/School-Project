@@ -1,0 +1,13 @@
+"how stretched the cells are, from refine's exported size request; and cell shape near the wall"
+import sys,re,numpy as np
+from disc_to_refine import volumes
+from wallfill import marks
+m=sys.argv[1]; V,x=volumes(m); M=marks(m)
+with open(m) as f:
+    for l in f:
+        if l.startswith('NELEM='): T=np.loadtxt(f,max_rows=int(l.split('=')[1]),usecols=range(1,5),dtype=int)
+E=np.stack([np.linalg.norm(x[T[:,i]]-x[T[:,j]],axis=1) for i in range(4) for j in range(i)]); v=np.abs(np.linalg.det(x[T[:,1:]]-x[T[:,:1]]))/6; L=E.max(0); h=v/ (L**3/8.485); print('cells',len(T),'longest edge / regular-shape measure percentiles 1/h: 5,25,50,75,95,99',np.round(np.percentile(1/h,[5,25,50,75,95,99]),1))
+w=np.unique(np.concatenate([M[k].ravel() for k in M if k in '345'])); iw=np.zeros(len(x),bool); iw[w]=1; nw=iw[T].any(1); print('cells touching wall',nw.sum(),np.round(np.percentile(1/h[nw],[5,50,95]),1)); r=L/E.min(0); print('longest/shortest edge percentiles 50,90,99,max',np.round(np.percentile(r,[50,90,99,100]),1))
+xc=x[w,0]-x[w,1]*np.tan(np.radians(30)); 
+F=np.concatenate([M[k] for k in '345']); c=x[F].mean(1); cx=(c[:,0]-c[:,1]*np.tan(np.radians(30)))/(.8059*(1-.438*c[:,1]/1.1963)); a=np.linalg.norm(np.cross(x[F[:,1]]-x[F[:,0]],x[F[:,2]]-x[F[:,0]]),axis=1)/2
+for lo,hi in((-1,.005),(.005,.02),(.02,.1),(.1,.4),(.4,.8),(.8,.98),(.98,1.2)): s=(cx>=lo)&(cx<hi)&(c[:,1]<1.15); print(' chord %.3f-%.3f: %d faces, mean size %.4f of root chord'%(lo,hi,s.sum(),np.sqrt(a[s].mean()*2.3)/.8059))

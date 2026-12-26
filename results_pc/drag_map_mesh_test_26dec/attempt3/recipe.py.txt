@@ -1,0 +1,10 @@
+# DESIGN TEST, the whole recipe: start mesh -> drag map -> mesh of size A -> drag map -> mesh of size B -> drag map -> a family of meshes from that ONE last map (family.py).
+# usage: recipe.py threads A B family_prefix
+import sys
+from pathlib import Path
+import goal2 as G
+G.TH=sys.argv[1]; A,B,pre=sys.argv[2:5]
+for mesh,size,nxt in (('g_start',A,'r_1'),('r_1',B,'r_2'),('r_2',B,f'{pre}_{B}')):
+    if Path(f'{nxt}.meshb').exists(): print('done before',nxt,flush=True); continue
+    G.go(mesh,int(size),nxt,f'{mesh}-restart.solb' if mesh!='g_start' else None)
+print('MAPS DONE',flush=True)

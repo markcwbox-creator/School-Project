@@ -1,0 +1,22 @@
+o_25000
+cells 298754 longest edge / regular-shape measure percentiles 1/h: 5,25,50,75,95,99 [2.10000e+00 4.30000e+00 1.00000e+01 3.41000e+01 1.17810e+03 1.18568e+04]
+cells touching wall 37209 [2.9000e+00 2.4600e+01 9.8197e+03]
+longest/shortest edge percentiles 50,90,99,max [  2.9   6.9  24.5 204.7]
+ chord -1.000-0.005: 890 faces, mean size 0.0094 of root chord
+ chord 0.005-0.020: 738 faces, mean size 0.0117 of root chord
+ chord 0.020-0.100: 1041 faces, mean size 0.0202 of root chord
+ chord 0.100-0.400: 932 faces, mean size 0.0409 of root chord
+ chord 0.400-0.800: 1227 faces, mean size 0.0411 of root chord
+ chord 0.800-0.980: 1320 faces, mean size 0.0268 of root chord
+ chord 0.980-1.200: 3417 faces, mean size 0.0055 of root chord
+a_25000
+cells 286670 longest edge / regular-shape measure percentiles 1/h: 5,25,50,75,95,99 [  2.2   5.6  18.5  54.7 123.9 207.5]
+cells touching wall 78546 [  4.5  50.3 151.5]
+longest/shortest edge percentiles 50,90,99,max [ 3.5  7.2 11.  27. ]
+ chord -1.000-0.005: 12203 faces, mean size 0.0025 of root chord
+ chord 0.005-0.020: 6947 faces, mean size 0.0038 of root chord
+ chord 0.020-0.100: 4156 faces, mean size 0.0101 of root chord
+ chord 0.100-0.400: 1061 faces, mean size 0.0383 of root chord
+ chord 0.400-0.800: 1378 faces, mean size 0.0388 of root chord
+ chord 0.800-0.980: 1216 faces, mean size 0.0279 of root chord
+ chord 0.980-1.200: 2791 faces, mean size 0.0061 of root chord

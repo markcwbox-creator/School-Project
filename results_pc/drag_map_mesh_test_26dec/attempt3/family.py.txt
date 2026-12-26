@@ -1,0 +1,17 @@
+# DESIGN TEST: one drag map, many sizes. refine builds each mesh from the SAME start mesh and SAME map, only the size differs; the ready-made SU2 flies each one cold with the study's unchanged settings.
+# usage: family.py threads ranks map_mesh prefix size size ...
+import sys,json,re,shutil
+from pathlib import Path
+import goal2 as G
+TH,NP,src,pre=sys.argv[1:5]; C=G.CASE
+for c in sys.argv[5:]:
+    n=f'{pre}_{c}'; d=Path('family')/n; d.mkdir(parents=True,exist_ok=True)
+    if (d/'result.json').exists(): print('done before',n,flush=True); continue
+    if not Path(f'{n}.meshb').exists(): t=G.sh(['mpiexec','--oversubscribe','-n',NP,'refmpifull','loop',src,n,c,'--egads',C['egads'],*C['metric']],d/'adapt.log')
+    G.sh(['ref','translate',f'{n}.meshb',str(d/'mesh.su2')],d/'translate.log'); s=(d/'mesh.su2').read_text(); tags=re.findall(r'MARKER_TAG= *(\S+)',s); assert len(tags)==C['markers'],len(tags)
+    if 'names' in C: s=G.merge(s,C['names']); (d/'mesh.su2').write_text(s)
+    cells=int(re.search(r'NELEM= *(\d+)',s)[1]); pts=int(re.search(r'NPOIN= *(\d+)',s)[1]); del s; w='( '+', '.join(C['wing'])+' )'
+    cfg=G.put(Path(C['base']).read_text(),MESH_FILENAME='mesh.su2',**C['bc'],**({} if 'names' in C else dict(MARKER_PLOTTING=w,MARKER_MONITORING=w)),OUTPUT_FILES='( RESTART, SURFACE_CSV )'); (d/'run.cfg').write_text(cfg)
+    t=G.sh(['/opt/su2/bin/SU2_CFD','-t',TH,'run.cfg'],d/'run.log',d); H=G.hist(d/'history.csv')
+    r=dict(mesh=n,size=int(c),cells=cells,points=pts,CD=H('CD')[-1],CL=H('CL')[-1],steps=len(H('CD')),drop=H('relrms[Rho]')[-1],finished='All convergence criteria satisfied' in (d/'run.log').read_text(errors='replace'),minutes=t); (d/'result.json').write_text(json.dumps(r)); (d/'mesh.su2').unlink(); print(json.dumps(r),flush=True)
+print('ALL DONE',flush=True)

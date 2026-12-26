@@ -1,0 +1,12 @@
+import sys,json,re,os,subprocess
+from pathlib import Path
+sys.path.insert(0,'/study'); os.chdir('/study/ex'); import importlib; G=importlib.import_module('goal2') if 0 else None
+os.chdir('/study'); import goal2 as G; os.chdir('/study/ex'); TH='4'
+opt={'o':['--opt-goal'],'c':['--cons-visc','0.8395','1e12','288.15'],'a':['--cons-visc','0.8395','1e12','288.15','--aspect-ratio','10'],'i':['--cons-visc','0.8395','1e12','288.15','--aspect-ratio','2']}
+for n in sys.argv[1:]:
+    k,c=n.split('_'); d=Path(n); d.mkdir(exist_ok=True)
+    if not Path(n+'.meshb').exists(): ta=G.sh(['mpiexec','--oversubscribe','-n',TH,'refmpifull','loop','m',n,c,'--egads','../onera_air.egads',*opt[k]],d/'adapt.log')
+    else: ta=0
+    G.sh(['ref','translate',n+'.meshb',str(d/'mesh.su2')],d/'t.log'); s=(d/'mesh.su2').read_text(); cells=int(re.search(r'NELEM= *(\d+)',s)[1]); G.warm(n+'-restart.solb',d/'solution_flow.csv',.8395); C=G.CASE; w='( '+', '.join(C['wing'])+' )'
+    b=G.put(Path('../'+C['base']).read_text(),MESH_FILENAME='mesh.su2',**C['bc'],MARKER_PLOTTING=w,MARKER_MONITORING=w,MGLEVEL='0',CFL_ADAPT='NO',CFL_NUMBER='50',OUTPUT_FILES='( RESTART_ASCII )',OUTPUT_WRT_FREQ='5000',LINEAR_SOLVER_ILU_LEVEL_SCHEDULING='YES',RESTART_SOL='YES',READ_BINARY_RESTART='NO',SOLUTION_FILENAME='solution_flow',CONV_RESIDUAL_MINVAL='-4.5'); (d/'run.cfg').write_text(b)
+    t=G.sh([G.B+'SU2_CFD','-t',TH,'run.cfg'],d/'run.log',d); H=G.hist(d/'history.csv'); print(n,cells,'CD %.3f CL %.5f'%(H('CD')[-1]*1e4,H('CL')[-1]),'steps',len(H('CD')),'done' if 'All convergence criteria satisfied' in (d/'run.log').read_text() else 'NOT FINISHED','min',ta,t,flush=True)
