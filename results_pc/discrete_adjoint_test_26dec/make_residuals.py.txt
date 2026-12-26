@@ -1,0 +1,9 @@
+# Rebuilds residuals.csv from SU2's own history files, picking every column BY NAME. usage: make_residuals.py folder_with_the_history_files
+import csv,sys
+from pathlib import Path
+D=Path(sys.argv[1]); out=[['run','mesh','step','density_residual_log10','fall_from_start_log10','drag_change_per_degree','inner_solve_residual_log10']]
+for run,kind,name in(('drag map','drag_map','rms[A_Rho]'),('flow with multigrid off and fixed CFL 25','flow_check','rms[Rho]')):
+    for m in('g_start','g_25000_2'):
+        R=list(csv.reader(open(D/f'history_{kind}_{m}.csv'))); h=[x.strip().strip('"') for x in R[0]]; d=R[1:]; get=lambda r,n:float(r[h.index(n)])
+        for k in sorted({*range(0,len(d),20),len(d)-1}): out.append([run,m,k,get(d[k],name),round(get(d[k],name)-get(d[0],name),4),get(d[k],'Sens_AoA') if kind=='drag_map' else '',get(d[k],'LinSolRes')])
+csv.writer(open(D/'residuals.csv','w',newline='')).writerows(out)
