@@ -51,6 +51,7 @@ That includes files from NASA, a classmate, a forum, GitHub or any website.
 - The helper libraries that SU2's own build files name, only at the exact versions SU2 8.6.0 asks for: `github.com/SciCompKL` (CoDiPack, MeDiPack, OpDiLib), `github.com/mesonbuild/meson`, `github.com/ninja-build/ninja`, `github.com/pcarruscag/MEL` and `gitlab.com/libeigen/eigen` (Eigen's official home). Approved by the user on 25 December 2026 to build SU2 with its discrete adjoint for a mesh test
 - Publishers' open-access pages reached through a DOI (`doi.org`, `mdpi.com`)
 - Any U.S. government agency's own site (`.gov` or `.mil`, for example `faa.gov`, `nist.gov`, `dtic.mil`, `ecfr.gov`), for documents and data only, never programs. Approved by the user on 21 December 2026. Before downloading, check: the address uses `https`, the domain is exactly the agency's own, and the file is what it claims (a PDF starts with `%PDF`). Foreign governments' sites are not allowed.
+- For the mesh work on the night of 26 December 2026 only, the user also allowed software from U.S. government sites, verified university sites, and open-source software released by the EU or a major company. Nothing was downloaded under this permission.
 
 **DO NOT:**
 - download from mirrors, file-sharing sites, forums, "free CAD model" sites, or links found inside other downloads;
