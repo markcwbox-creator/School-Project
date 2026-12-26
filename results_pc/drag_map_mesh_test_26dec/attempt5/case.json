@@ -1,0 +1,45 @@
+{
+ "mach": 0.8395,
+ "markers": 5,
+ "wing": [
+  "3",
+  "4",
+  "5"
+ ],
+ "base": "base.cfg",
+ "bc": {
+  "MARKER_EULER": "( 3, 4, 5 )",
+  "MARKER_FAR": "( 1 )",
+  "MARKER_SYM": "( 2 )"
+ },
+ "cfl_flow": "50",
+ "cfl_adj": [
+  100,
+  50
+ ],
+ "egads": "onera_air.egads",
+ "mapbc": "onera2.mapbc",
+ "metric": [
+  "--cons-visc",
+  "0.8395",
+  "1e12",
+  "288.15",
+  "--aspect-ratio",
+  "10"
+ ],
+ "back_edge": {
+  "cell_at_size_25000": 0.001,
+  "doubling_m": 0.0025,
+  "lines": [
+   [
+    0.8059,
+    0,
+    0,
+    1.1436,
+    1.1963,
+    0
+   ]
+  ],
+  "radius": 0.0005
+ }
+}

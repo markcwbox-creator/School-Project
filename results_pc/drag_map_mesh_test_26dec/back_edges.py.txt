@@ -1,0 +1,15 @@
+# finds every sharp back edge of a shape with the study's own rule (knife_edges in scripts/make_mesh.py) and writes it as straight pieces for refine's --uniform cyl
+# usage: back_edges.py project_folder air.brep far_size
+import sys,json,numpy as np
+sys.path.insert(0,sys.argv[1]+'/scripts'); import gmsh, make_mesh as mm
+gmsh.initialize(); gmsh.option.setNumber('General.Terminal',0); m=gmsh.model; m.occ.importShapes(sys.argv[2]); m.occ.synchronize(); far=float(sys.argv[3])
+skin=[t for _,t in m.getEntities(2) if m.getBoundingBox(2,t)[3]-m.getBoundingBox(2,t)[0]<far]; out=[]
+for c in mm.knife_edges(skin):
+    lo,hi=[v[0] for v in m.getParametrizationBounds(1,c)]; n=1
+    while True:
+        u=np.linspace(lo,hi,8*n+1); P=np.array(m.getValue(1,c,list(u))).reshape(-1,3); A,B=P[0:-1:8],P[8::8]
+        gap=max(np.linalg.norm(np.cross(P[8*i:8*i+9]-A[i],B[i]-A[i]),axis=1).max()/max(np.linalg.norm(B[i]-A[i]),1e-12) for i in range(n))
+        if gap<5e-4 or n>=16: break
+        n*=2
+    b=m.getBoundingBox(1,c); print('edge',c,'length %.3f'%m.occ.getMass(1,c),'pieces',n,'gap %.5f'%gap,[round(v,2) for v in b],flush=True); out+=[[round(float(v),5) for v in (*A[i],*B[i])] for i in range(n)]
+json.dump(out,open('back_edges.json','w')); print('pieces',len(out),'total length',round(sum(np.linalg.norm(np.array(l[3:])-l[:3]) for l in out),2))

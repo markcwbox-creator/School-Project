@@ -1,0 +1,11 @@
+# DESIGN TEST: judges one family of meshes with the study's unchanged method. usage: judge4.py project_folder family_folder prefix [out.csv]
+import sys,csv,json,glob,numpy as np
+sys.path.insert(0,sys.argv[1]+'/scripts'); from mesh_error import uncertainty
+R=sorted((json.load(open(f)) for f in glob.glob(f'{sys.argv[2]}/{sys.argv[3]}_*/result.json')),key=lambda r:r['cells']); rows=[['mesh','size','cells','drag_counts','lift','steps','met_stopping_rule','drag_error_pct','lift_error_pct','drag_per_lift_error_pct']]
+ok=[r for r in R if r['finished']]; n=[r['cells'] for r in ok]; cd=np.array([r['CD']*1e4 for r in ok]); cl=np.array([r['CL'] for r in ok]); U={}
+if len(ok)>=4:
+    for k,v in(('drag',cd),('lift',cl),('drag per lift',cd/cl)): u=uncertainty(list(v),n); U[k]=100*u['U']/np.abs(v); print(k,'order',u['p'],'fit',u['kind'],'safety factor',u['F'],'limit value %.5f'%u['exact'],'settles cleanly',u['good'])
+for i,r in enumerate(ok): rows.append([r['mesh'],r['size'],r['cells'],round(cd[i],3),round(cl[i],5),r['steps'],'yes']+([round(float(U[k][i]),2) for k in U] or ['']*3))
+rows+=[[r['mesh'],r['size'],r['cells'],round(r['CD']*1e4,3),round(r['CL'],5),r['steps'],'NO','','',''] for r in R if not r['finished']]
+for r in rows: print(*r,sep=' | ')
+if len(sys.argv)>4: csv.writer(open(sys.argv[4],'w',newline='')).writerows(rows)

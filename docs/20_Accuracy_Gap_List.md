@@ -70,12 +70,25 @@ Mesh error of the comparison with the 30° wing, finest mesh, in points. The lim
 - **By the "better than ordinary" rule:** 13.20% is below 16.34% (ordinary mesh, 1.11 million cells), so it is better for its size. It is not below 10%, so by the rules the fifth size was not flown.
 - **Flaw in Claude's test:** each drag map was stopped after 400 steps with no check that it had settled. Claude checked that setting on the start mesh only. In 6 of the 19 maps the error was at its worst at the last step, so those maps were going wrong when they were used. Two of them built meshes that count (sizes 1 and 4). The result is therefore a fair result for this setup, not proof that the method cannot work.
 - **Can the drag map be made to settle?** Not with this solver in three tries (900 steps each on the worst map, size 2 round 2). Smaller steps (CFL 4) and more inner work (10 linear iterations) both blew up. The smallest steps (CFL 2) did not blow up but did not settle either. SU2 has a second, different drag-map solver, the discrete adjoint. The official ready-made SU2 downloads are built without it, and SU2's guide says to turn it on when building SU2 from its source. Tried on 26 December, see the next point.
-- **Discrete adjoint (26 December): failed its test.** SU2 was built from its unmodified official source. Its flights match the ready-made SU2 to better than 0.00001%. On the start mesh the drag map blew up after 95 steps. On the size 2 round 2 mesh it never settled, and its drag change per degree was 61% too low. By the rules, no adaptation was flown with it. **Cause: not known.** An earlier version of this page blamed Claude's settings (multigrid off, step size fixed at CFL 25) and said the ordinary flow does not settle with them. That was wrong: Claude had read the time column instead of the error column. The flow does settle with them on the start mesh, and on the other mesh it was still settling when its time limit ended it. **Possible cause, not tested:** at every step SU2 solves an inner set of equations. With the same 10 inner iterations, the drag map left a typical error of about 14% (start mesh) and 2% (size 2 round 2) in them, against about 0.01% for the flow. The saved map is also in a different form from the one refine needs, so more conversion code would be needed.
+- **Discrete adjoint: works since 26 December.** The cause of the earlier failure was splitting the job over several processes, which gives SU2 a wrong drag map. Run as one process, the map settles 9.7 orders and matches test flights to 0.07% on two meshes. Two earlier explanations by Claude were wrong and are withdrawn (see the change log). Results: "Drag-map tests of 26 December" below.
 - **Seen afterwards, not a rule written beforehand:** the size 4 mesh gives 110.82 counts, and the ordinary fine mesh with 7 times more cells gives 110.92. Drag from the front, middle and back of the wing agrees within 1.1 counts each. False pressure loss at the very front edge is 0.04% against 0.20%. This could be partly luck: drag at size 4 still moved by up to 2.69% between rounds.
+
+## Drag-map tests of 26 December (ONERA wing, one night, all attempts listed)
+
+Every attempt had its rules logged before it ran. All numbers are design tests, not study data. Files: `results_pc/drag_map_mesh_test_26dec`.
+
+| Attempt | What changed | Result |
+|---|---|---|
+| 1 | SU2's new drag map with refine's own wall repair | Stopped unfinished. The wall repair failed at the wing root: 10 of 53,820 points asked for 91% of the cells |
+| 2 | Wall values filled from the textbook wall condition instead | Stopped unfinished. Much steadier, but drag still jumped about 4% at the second size. 7% of the cells were paper-thin |
+| 3 | Cells at most 10 times longer than thin | Stopped unfinished, on course to fail: 99.6, 104.9, 106.2 counts, with lift too low |
+| 4 | Small cells along the sharp back edge, found by the study's own `knife_edges` rule | Running. With four of five sizes flown: drag 116.15, 114.93, 112.02 and 111.46 counts at 0.39, 0.73, 1.44 and 2.94 million cells. For the first time the error method finds a clean, steady rate (order 1.32, safety factor 1.25). Error 4.96% at 2.94 million cells, against 9.87% for the ordinary mesh of 2.87 million. Provisional |
+
+**What the attempts taught:** refine places cells for a general drag error. It does not know that SU2 is very sensitive at a sharp back edge, where lift is set. With large cells there, two kinds of mesh gave drags 2.5% apart. With 0.001 m cells there, they gave 112.79 and 112.97 counts, 0.16% apart.
+
+**Rejected explanations:** SU2's other flow schemes, and too few cells in the air around the wing.
 
 ## Order of work Claude suggests
 
-1. Stretched test: finished, see the result above.
-2. Drag-based adaptation (#3): first test finished, see the result above.
-3. If it fails, add layers (#1) to stretched cells (#2).
-4. Whatever wins must then be tested on the C608 itself (#12) before it goes into the procedure.
+1. Finish attempts 4 and 5 on this wing, then repeat the same recipe on the 45° wing.
+2. Then test it on the C608 itself (#12). Nothing goes into the procedure before that and before the user agrees.

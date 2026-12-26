@@ -1,0 +1,3 @@
+# the logged cross-check: same drag map and back-edge rule as the family, but refine's other drag option (--opt-goal), size 50000, flown cold by the ready-made SU2
+import sys,goal2 as G
+G.CASE['metric']=['--opt-goal']; print(G.metric(50000),flush=True); sys.argv=['family.py','4','4','q_2','k','50000']; exec(open('family.py').read())
