@@ -291,6 +291,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-26 17:46:07 | [3ef725a](https://github.com/markcwbox-creator/School-Project/commit/3ef725afd8273e468fecea42548742b8e23fbe2693f73aefa9d947cdde75985e) | Log the C608 drag map that ran out of steps, and the plan to finish it, before the rerun | 2 files, 5 insertions |
 | 2026-12-26 15:58:36 | [41cdfbb](https://github.com/markcwbox-creator/School-Project/commit/41cdfbb53a5758a6535f6d8f3d5352375189ff6ce984ccefa65d2311f54d7e87) | Attempt 6 on the 30 degree wing: 1.26% drag, 1.38% drag per lift; 45 degree repeat and C608 still to come | 32 files, 2412 insertions, 2 deletions |
 | 2026-12-26 11:53:02 | [993a167](https://github.com/markcwbox-creator/School-Project/commit/993a167b761ab37646aeca6ca8c562b90a54c1977c9eac9382372bdb73dbd608) | Log rules for measuring the C608's own mesh error before it runs | 5 files, 172 insertions |
 | 2026-12-26 11:37:14 | [a2b6676](https://github.com/markcwbox-creator/School-Project/commit/a2b6676f4f9c63318a4be3b456838e3d54811f9d411e052e175434245998ac1b) | Log rules for attempt 6 before it runs: true scaled copies, repaired converter | 9 files, 229 insertions, 1 deletion |

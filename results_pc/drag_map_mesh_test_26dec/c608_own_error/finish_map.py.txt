@@ -1,0 +1,18 @@
+# DESIGN TEST: the CFL 10 drag map of mesh b_1 ran out of steps (1500) at 3.60 of the 4 orders asked for. This carries the SAME map on from its saved state, same settings, until it is 4 orders below its ORIGINAL first value.
+# Then the same conversion and the same refine command as goal2.py. Nothing else changes. If it still misses 4 orders, it stops and the map is not used.
+# usage: finish_map.py threads
+import sys,json,shutil
+from pathlib import Path
+import goal2 as G
+TH=sys.argv[1]; d=Path('rounds5/b_1'); r=json.load(open(d/'result.json')); old=r['adj'][1]; assert old['cfl']==10 and not old['settled']
+e=d/'more10'; e.mkdir(exist_ok=True); goal=old['start']-4; tm={}
+shutil.copy(d/'map10/restart_adj_cd.csv',e/'solution_adj_cd.csv')
+c=G.put((d/'map10/run.cfg').read_text(),RESTART_SOL='YES',READ_BINARY_RESTART='NO',SOLUTION_ADJ_FILENAME='solution_adj',ITER='3000',CONV_FIELD='RMS_ADJ_DENSITY',CONV_RESIDUAL_MINVAL=f'{goal-.02:.4f}')
+(e/'run.cfg').write_text(c); tm['more10']=G.sh([G.B+'SU2_CFD_AD','-t',TH,'run.cfg'],e/'run.log',e)
+H=G.hist(e/'history.csv'); v,q=H('rms[A_Rho]'),H('Sens_AoA')
+new=dict(cfl=10,minutes=tm['more10'],steps=len(v),original_start=old['start'],stopped_at=old['end'],resumed_at=v[0],end=v[-1],orders=old['start']-v[-1],sens=q[-1],moved_last50_pct=100*(max(q[-50:])-min(q[-50:]))/abs(q[-1]),settled=v[-1]<=goal)
+r['adj10_continued']=new; (d/'result.json').write_text(json.dumps(r)); print(json.dumps(new),flush=True); assert new['settled'],'still not 4 orders: map NOT used'
+r['maps_agree_pct']=100*abs(r['adj'][0]['sens']/new['sens']-1)
+tm['convert']=G.sh([sys.executable,'disc_to_refine.py',str(d/'mesh.su2'),str(d/'run.cfg'),str(d/'restart_flow.csv'),str(d/'map20/restart_adj_cd.csv'),'20',str(e/'restart_adj_cd.csv'),'10','b_1_volume.solb'],d/'convert.log')
+tm['adapt']=G.sh(['mpiexec','--oversubscribe','-n',TH,'refmpifull','loop','b_1','n_1','50000','--egads',G.CASE['egads'],*G.metric(50000)],d/'adapt.log')
+r['minutes_continued']=tm; (d/'result.json').write_text(json.dumps(r)); print(json.dumps(r),flush=True)
