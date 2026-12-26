@@ -1,0 +1,8 @@
+import scale_metric as M, numpy as np, struct, subprocess
+subprocess.run(['refmpifull','loop','g_start','/tmp/t','12500','--egads','onera_air.egads','--cons-visc','0.8395','1e12','288.15','--aspect-ratio','10','--export-metric','-s','0'],check=True,stdout=open('/tmp/l','w'))
+a='g_start-metric.solb'; n=M.scale(a,8,'/tmp/b.solb'); M.scale('/tmp/b.solb',1/8,'/tmp/c.solb'); r=lambda f:open(f,'rb').read(); p,b,c=r(a),r('/tmp/b.solb'),r('/tmp/c.solb')
+i=next(k for k in range(8,80) if struct.unpack('<i',p[k:k+4])[0]==62); v=struct.unpack('<2i',p[:8])[1]; o=len(p)
+for off in range(i,i+40):
+    if (o-off-48*n) in (8,12,16): e=off+0
+print('version',v,'points at',i,'file',o,'tail',o-48*n)
+start=[k for k in range(i+8,i+40) if struct.unpack('<2i',p[k-8:k])==(1,3)][0]; f=lambda s:np.frombuffer(s,'<f8',6*n,start); print('up by',np.min(f(b)[f(p)!=0]/f(p)[f(p)!=0]),np.max(f(b)[f(p)!=0]/f(p)[f(p)!=0]),'expected',8**(2/3),'| back: biggest relative change',np.max(np.abs(f(c)-f(p))/(np.abs(f(p))+1e-300)),'| rest of file identical',p[:start]==c[:start] and p[start+48*n:]==c[start+48*n:])

@@ -1,0 +1,32 @@
+# DESIGN TEST, attempt 6: true scaled copies.
+# start mesh -> map -> 12500 -> map -> 25000 -> map -> 50000 -> map -> ONE finished cell-size request at size 50000. Every family mesh is built from that one request, multiplied by one number (scale_metric.py).
+# usage: scaled.py threads ranks size size ...
+import sys,json,re
+from pathlib import Path
+import goal2 as G, scale_metric
+TH,NP=sys.argv[1:3]; G.TH=TH; C=G.CASE; ONE=50000
+def request(mesh):
+    "refine writes the finished cell-size request for size 50000 as <mesh>-metric.solb; the mesh this command also builds is not used"
+    o=Path(f'{mesh}-metric.solb')
+    if not o.exists(): G.sh(['mpiexec','--oversubscribe','-n',NP,'refmpifull','loop',mesh,'unused',str(ONE),'--egads',C['egads'],*G.metric(ONE),'--export-metric','-s','0'],f'{mesh}_request.log')
+    return o
+def build(src,n,size,ranks):
+    "one mesh from the request, scaled to the size"
+    if Path(f'{n}.meshb').exists(): return
+    q=f'{n}_request.solb'; scale_metric.scale(request(src),int(size)/ONE,q); G.sh(['mpiexec','--oversubscribe','-n',ranks,'refmpifull','adapt',f'{src}.meshb','--egads',C['egads'],'-m',q,'-x',f'{n}.meshb'],f'family6/{n}/adapt.log'); Path(q).unlink()
+def fly(n,size):
+    "the ready-made SU2, cold start, the study's unchanged settings"
+    d=Path('family6')/n; G.sh(['ref','translate',f'{n}.meshb',str(d/'mesh.su2')],d/'translate.log'); s=(d/'mesh.su2').read_text(); assert len(re.findall(r'MARKER_TAG= *(\S+)',s))==C['markers']
+    cells=int(re.search(r'NELEM= *(\d+)',s)[1]); pts=int(re.search(r'NPOIN= *(\d+)',s)[1]); del s; w='( '+', '.join(C['wing'])+' )'
+    (d/'run.cfg').write_text(G.put(Path(C['base']).read_text(),MESH_FILENAME='mesh.su2',**C['bc'],MARKER_PLOTTING=w,MARKER_MONITORING=w,OUTPUT_FILES='( RESTART, SURFACE_CSV )'))
+    t=G.sh(['/opt/su2/bin/SU2_CFD','-t',TH,'run.cfg'],d/'run.log',d); H=G.hist(d/'history.csv')
+    r=dict(mesh=n,size=int(size),cells=cells,points=pts,CD=H('CD')[-1],CL=H('CL')[-1],steps=len(H('CD')),drop=H('relrms[Rho]')[-1],finished='All convergence criteria satisfied' in (d/'run.log').read_text(errors='replace'),minutes=t); (d/'result.json').write_text(json.dumps(r)); (d/'mesh.su2').unlink(); print(json.dumps(r),flush=True)
+if __name__=='__main__':
+    for mesh,size,nxt in (('g_start',12500,'q_1'),('q_1',25000,'q_2'),('q_2',50000,'q_3'),('q_3',12500,'spare')):   # the last line only makes q_3's map
+        if not Path(f'{nxt}.meshb').exists(): G.go(mesh,size,nxt,f'{mesh}-restart.solb' if mesh!='g_start' and Path(f'{mesh}-restart.solb').exists() else None)
+    print('MAPS DONE',flush=True)
+    jobs=[('q_3',f's_{c}',c,NP) for c in sys.argv[3:]]; jobs[3:3]=[('q_3','same_50000','50000','6'),('q_2','othermap_50000','50000',NP)]
+    for src,n,size,ranks in jobs:
+        (Path('family6')/n).mkdir(parents=True,exist_ok=True)
+        if not (Path('family6')/n/'result.json').exists(): build(src,n,size,ranks); fly(n,size)
+    print('ALL DONE',flush=True)
