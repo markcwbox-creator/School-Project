@@ -1,0 +1,10 @@
+import csv,math,sys
+from pathlib import Path
+def last(p):
+    R=list(csv.reader(open(p))); h=[x.strip().strip('"') for x in R[0]]; R=[r for r in R[1:] if len(r)==len(h)]; return h,R
+D=Path(sys.argv[1])
+def fl(m,a): h,R=last(D/m/a/'history.csv'); return [float(R[-1][h.index(k)]) for k in('CD','CL')]
+for m,t,obj in(('g_start','try3',0),('g_25000_2','try3',0),('g_start','lift',1)):
+    h,R=last(D/m/t/'history.csv'); s=[float(r[h.index('Sens_AoA')]) for r in R]; v=[float(r[3+0]) for r in R]; assert h[3]=='rms[A_Rho]'
+    lo,mid,hi=(fl(m,a) for a in('2.96','3.06','3.16')); fd=(hi[obj]-lo[obj])/.2; term=(-mid[1] if obj==0 else mid[0])*math.pi/180; want=fd+term; q=s[-100:]
+    print(m,t,'steps',len(s),'drop %.2f'%(v[0]-v[-1]),'moved last 100 %.4f%%'%(100*(max(q)-min(q))/abs(s[-1])),'map %.7f flights %.7f (total %.7f)'%(s[-1],want,fd),'difference %.3f%%'%(100*(s[-1]/want-1)),'literal rule 3 %.1f%%'%(100*(s[-1]/fd-1)))

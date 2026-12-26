@@ -1,0 +1,3 @@
+g_start try3 steps 552 drop 9.66 moved last 100 0.0000% map 0.0031410 flights 0.0031431 (total 0.0079279) difference -0.066% literal rule 3 -60.4%
+g_25000_2 try3 steps 771 drop 9.20 moved last 100 0.0000% map 0.0033424 flights 0.0033401 (total 0.0084457) difference 0.068% literal rule 3 -60.4%
+g_start lift steps 582 drop 10.59 moved last 100 0.0000% map 0.0933382 flights 0.0933182 (total 0.0931660) difference 0.021% literal rule 3 0.2%

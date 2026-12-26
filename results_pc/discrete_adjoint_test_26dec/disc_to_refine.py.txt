@@ -1,0 +1,37 @@
+"""DESIGN TEST: turns SU2's flow result and TWO discrete drag maps of the same mesh into the file NASA's refine reads for its drag-based option (--opt-goal).
+
+Why two maps. SU2 takes steps U_new = U - P^-1 R(U), where P = (V/dt) I + J1. Its discrete adjoint saves L = P^T A, but refine needs A itself (how much drag changes per unit of flow equation error).
+V/dt = S / CFL, where S does not depend on the CFL number. So with two maps made at CFL numbers a and b:   L_a - L_b = (1/a - 1/b) S A   and   A = (L_a - L_b) / ((1/a - 1/b) S).
+S comes from SU2's own output: S = local CFL x cell volume / local time step. Volume of a point = a quarter of every tetrahedron touching it.
+At walls this gives A without its part square to the wall; refine replaces momentum and energy there from the points above (boundary code 4000).
+Usage: python disc_to_refine.py mesh.su2 flow.csv(with TIMESTEP) map_a.csv a map_b.csv b Mach out_volume.solb"""
+import csv, sys
+import numpy as np
+from to_refine import write
+
+
+def table(name):
+    with open(name) as f: h = [x.strip().strip('"') for x in f.readline().split(",")]; d = np.loadtxt(f, delimiter=",", ndmin=2)
+    d = d[np.argsort(d[:, h.index("PointID")])]; assert (d[:, h.index("PointID")] == np.arange(len(d))).all(), "points missing"; return lambda *k: d[:, [h.index(x) for x in k]].squeeze()
+
+
+def volumes(name):
+    with open(name) as f:
+        for l in f:
+            if l.startswith("NELEM="): n = int(l.split("=")[1]); t = np.loadtxt(f, max_rows=n, usecols=range(5), dtype=np.int64)
+            elif l.startswith("NPOIN="): m = int(l.split("=")[1].split()[0]); x = np.loadtxt(f, max_rows=m, usecols=(0, 1, 2))
+    assert (t[:, 0] == 10).all(), "only tetrahedra"; t = t[:, 1:]; e = x[t[:, 1:]] - x[t[:, :1]]; v = np.abs(np.linalg.det(e)) / 6; return np.bincount(t.ravel(), np.repeat(v / 4, 4), len(x)), x
+
+
+ADJ = ("Adjoint_Density", "Adjoint_Momentum_x", "Adjoint_Momentum_y", "Adjoint_Momentum_z", "Adjoint_Energy")
+
+
+def adjoint(mesh, flow, map_a, a, map_b, b):
+    V, x = volumes(mesh); q, A, B = table(flow), table(map_a), table(map_b); assert np.abs(q("x", "y", "z") - x).max() < 1e-9 and np.abs(A("x", "y", "z") - x).max() < 1e-9
+    S = q("CFL") * V / q("Delta_Time"); return q, x, (A(*ADJ) - B(*ADJ)) / ((1 / a - 1 / b) * S[:, None]), S
+
+
+if __name__ == "__main__":
+    mesh, flow, fa, a, fb, b, M, out = sys.argv[1:]; M = float(M); q, x, L, _ = adjoint(mesh, flow, fa, float(a), fb, float(b))
+    r, m, e = q("Density"), q("Momentum_x", "Momentum_y", "Momentum_z"), q("Energy"); u = m / r[:, None]; p = 0.4 * (e - 0.5 * r * (u ** 2).sum(1)); assert (r > 0).all() and (p > 0).all() and np.isfinite(L).all()
+    write(out, np.column_stack([r, u * M, p * M * M, L[:, 0], L[:, 1:4] / M, L[:, 4] / M ** 2]).tolist())

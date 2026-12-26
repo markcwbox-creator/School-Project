@@ -1,0 +1,15 @@
+import sys,re,numpy as np
+sys.path.insert(0,'.'); from disc_to_refine import adjoint,table,ADJ
+m='rounds/g_start/mesh.su2'; f='ad/g_start/dt/restart_flow.csv'; P={50:'ad/g_start/c50/restart_adj_cd.csv',25:'ad/g_start/try3/restart_adj_cd.csv',10:'ad/g_start/c10/restart_adj_cd.csv'}
+import os; pairs=[(50,25)]+([(25,10),(50,10)] if os.path.exists(P[10]) else [])
+R={}; 
+for a,b in pairs: q,x,L,S=adjoint(m,f,P[a],a,P[b],b); R[a,b]=L
+t=open(m).read(); marks={n:np.unique(np.array([[int(v) for v in l.split()[1:4]] for l in b.strip().split('\n')])) for n,b in re.findall(r'MARKER_TAG= *(\S+)\s*\nMARKER_ELEMS=.*\n((?: *5 .*\n?)+)',t)}
+print({k:len(v) for k,v in marks.items()}, 'points',len(x)); names=list(marks); wing=np.unique(np.concatenate([marks[k] for k in names[2:]])); inn=np.ones(len(x),bool); inn[np.unique(np.concatenate(list(marks.values())))]=False
+near=(np.abs(x-np.array([.6,.6,0])).max(1)<1.5)&inn; C=table('rounds/g_start/restart_adj_cd.csv')(*ADJ)
+def rel(A,B,w): return [round(float(np.sqrt(((A[w,i]-B[w,i])**2).sum()/(B[w,i]**2).sum())),5) for i in range(5)]
+def cor(A,B,w): return [round(float(np.corrcoef(A[w,i],B[w,i])[0,1]),4) for i in range(5)]
+def slope(A,B,w): return [round(float((A[w,i]*B[w,i]).sum()/(B[w,i]**2).sum()),4) for i in range(5)]
+k=list(R)
+for u in k[1:]: print('pair',k[0],'against',u,'relative difference: inside near wing',rel(R[k[0]],R[u],near),'wing points',rel(R[k[0]],R[u],wing))
+for w,n in((near,'inside near wing'),(wing,'wing points')): print('against old continuous map',n,'correlation',cor(R[k[0]],C,w),'slope',slope(R[k[0]],C,w)); print('  size',[float('%.3g'%v) for v in np.sqrt((R[k[0]][w]**2).mean(0))],'raw saved map size',[float('%.3g'%v) for v in np.sqrt((table(P[50])(*ADJ)[w]**2).mean(0))])

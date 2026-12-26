@@ -1,0 +1,7 @@
+{'1': 103, '2': 2121, '3': 3196, '4': 3192, '5': 460} points 21335
+pair (50, 25) against (25, 10) relative difference: inside near wing [0.00214, 0.00137, 0.00232, 0.00151, 0.00326] wing points [0.00192, 0.00113, 0.00227, 0.00084, 0.00204]
+pair (50, 25) against (50, 10) relative difference: inside near wing [0.0016, 0.00103, 0.00174, 0.00113, 0.00245] wing points [0.00144, 0.00085, 0.00171, 0.00063, 0.00153]
+against old continuous map inside near wing correlation [0.5925, 0.6789, 0.8276, 0.5742, 0.6975] slope [1.9067, 2.5224, 2.7482, 2.3686, 2.2737]
+  size [0.546, 0.816, 0.335, 0.388, 0.136] raw saved map size [0.000373, 0.000527, 0.000238, 0.00031, 0.00012]
+against old continuous map wing points correlation [0.3557, 0.0616, 0.3754, 0.1273, 0.2723] slope [1.0293, 0.2645, 1.166, 0.4741, 1.7475]
+  size [1.12, 1.72, 0.617, 0.742, 0.457] raw saved map size [9.52e-05, 0.000124, 5.77e-05, 0.000114, 4e-05]
