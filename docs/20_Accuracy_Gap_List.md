@@ -82,7 +82,7 @@ Every attempt had its rules logged before it ran. All numbers are design tests, 
 | 1 | SU2's new drag map with refine's own wall repair | Stopped unfinished. The wall repair failed at the wing root: 10 of 53,820 points asked for 91% of the cells |
 | 2 | Wall values filled from the textbook wall condition instead | Stopped unfinished. Much steadier, but drag still jumped about 4% at the second size. 7% of the cells were paper-thin |
 | 3 | Cells at most 10 times longer than thin | Stopped unfinished, on course to fail: 99.6, 104.9, 106.2 counts, with lift too low |
-| 4 | Small cells along the sharp back edge, found by the study's own `knife_edges` rule | Running. With four of five sizes flown: drag 116.15, 114.93, 112.02 and 111.46 counts at 0.39, 0.73, 1.44 and 2.94 million cells. For the first time the error method finds a clean, steady rate (order 1.32, safety factor 1.25). Error 4.96% at 2.94 million cells, against 9.87% for the ordinary mesh of 2.87 million. Provisional |
+| 4 | Small cells along the sharp back edge, found by the study's own `knife_edges` rule | **Drag error 2.16%** at 5.89 million cells and 2.77% at 2.94 million, all five sizes flown (116.15, 114.93, 112.02, 111.46, 111.24 counts). Order 1.95, safety factor 1.25: the first family that settles cleanly. Cross-check mesh 0.09% apart. Under 3% but not under 1%, so it needs the mentor. Weak point: drag per lift is still at 4.97% |
 
 **What the attempts taught:** refine places cells for a general drag error. It does not know that SU2 is very sensitive at a sharp back edge, where lift is set. With large cells there, two kinds of mesh gave drags 2.5% apart. With 0.001 m cells there, they gave 112.79 and 112.97 counts, 0.16% apart.
 
