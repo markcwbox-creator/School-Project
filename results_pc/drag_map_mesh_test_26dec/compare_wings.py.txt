@@ -1,0 +1,8 @@
+"45 degree wing against 30 degree wing on drag-map meshes of the same size: mesh error of the comparison. Run from the project folder."
+import sys, json
+sys.path.insert(0, "scripts"); from mesh_error import uncertainty
+D = "results_pc/drag_map_mesh_test_26dec/"
+def load(f): return sorted((json.loads(l) for l in open(D + f) if l.strip()), key=lambda r: r["cells"])
+A, B = load("attempt4/family_results.jsonl"), load("repeat45/family_results.jsonl"); n = [(a["cells"] + b["cells"]) / 2 for a, b in zip(A, B)]
+for name, f in (("drag", lambda r: r["CD"]), ("drag per lift", lambda r: r["CD"] / r["CL"])):
+    v = [100 * (f(b) / f(a) - 1) for a, b in zip(A, B)]; u = uncertainty(v, n); print(name, "difference in %:", [round(x, 2) for x in v], "| mesh error in points:", [round(x, 2) for x in u["U"]], "| order", round(u["p"], 2), "factor", u["F"])

@@ -1,0 +1,5 @@
+{"mesh": "v_12500", "size": 12500, "cells": 444329, "points": 82623, "CD": 0.006895714259, "CL": 0.2436422684, "steps": 190, "drop": -8.471801015, "finished": true, "minutes": 2.25}
+{"mesh": "v_25000", "size": 25000, "cells": 834091, "points": 153987, "CD": 0.006714032578, "CL": 0.245708763, "steps": 192, "drop": -8.276591026, "finished": true, "minutes": 4.12}
+{"mesh": "v_50000", "size": 50000, "cells": 1630095, "points": 296982, "CD": 0.006397366117, "CL": 0.2433328106, "steps": 193, "drop": -7.42988495, "finished": true, "minutes": 7.95}
+{"mesh": "v_100000", "size": 100000, "cells": 3321305, "points": 597719, "CD": 0.006466811304, "CL": 0.2452749374, "steps": 202, "drop": -6.71959049, "finished": true, "minutes": 16.0}
+{"mesh": "v_200000", "size": 200000, "cells": 6687675, "points": 1187527, "CD": 0.00639723098, "CL": 0.2451008482, "steps": 214, "drop": -6.425091074, "finished": true, "minutes": 33.75}

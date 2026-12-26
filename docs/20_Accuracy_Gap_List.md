@@ -83,6 +83,7 @@ Every attempt had its rules logged before it ran. The options in attempts 3 and 
 | 2 | Wall values filled from the textbook wall condition instead | Stopped unfinished. Much steadier, but drag still jumped about 4% at the second size. 7% of the cells were paper-thin |
 | 3 | Cells at most 10 times longer than thin | Stopped unfinished, on course to fail: 99.6, 104.9, 106.2 counts, with lift too low |
 | 4 | Small cells along the sharp back edge, found by the study's own `knife_edges` rule | **2.16%** drag error by the logged rule, but **fragile: read it as about 2 to 5%, not shown to be under 3%** (see below). All five sizes flown: 116.15, 114.93, 112.02, 111.46, 111.24 counts at 0.39, 0.73, 1.44, 2.94 and 5.89 million cells |
+| 4, repeated on the 45° wing | Nothing: same recipe, same sizes | **Failed: 6.24%** drag error at 6.69 million cells (68.96, 67.14, 63.97, 64.67, 63.97 counts). Drag per lift 6.13%. The ordinary meshes gave 6.23% and 6.00% on this wing, so the new meshes are no better |
 | 5 | Same as 4 with fewer back-edge cells | Three meshes built, then paused. Not flown |
 
 A sixth test ("one map, many sizes", logged at 04:01) was never run as written.
@@ -114,6 +115,6 @@ Three independent AI reviewers checked attempt 4 on 26 December. The sums, the s
 
 ## Order of work Claude suggests
 
-1. Running now: the attempt 4 recipe, unchanged, on the 45° wing.
+1. Done 26 December: the attempt 4 recipe, unchanged, on the 45° wing. It failed (6.24%).
 2. Repair the weak points above: truly scaled copies of one mesh request, the converter mistake, and a repeat with a second drag map. Judge drag per lift as well as drag.
 3. Then test it on the C608 itself (#12). Nothing goes into the procedure before that and before the user agrees.

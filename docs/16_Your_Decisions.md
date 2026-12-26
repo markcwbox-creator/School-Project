@@ -22,6 +22,8 @@ Until you decide, the procedure keeps the medium mesh. The size of the AWS compu
 | Drag, logged rule | 2.16%, but 2.3 to 4.6% if one coarser mesh is left out | 5.79% |
 | Drag per lift, closer to what fuel depends on | 4.97% | 4.48% |
 
+**The same recipe then failed on the 45° wing:** 6.24%, the same as the ordinary meshes there (6.23%). Claude's advice for now is no.
+
 This was the fourth attempt on the same wing. The first three were stopped unfinished. Saying yes would mean accepting all of these:
 
 - NASA's refine and MIT's Engineering Sketch Pad join the materials list

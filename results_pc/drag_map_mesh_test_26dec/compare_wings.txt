@@ -1,0 +1,2 @@
+drag difference in %: [-40.63, -41.58, -42.89, -41.98, -42.49] | mesh error in points: [np.float64(6.74), np.float64(4.44), np.float64(3.85), np.float64(2.48), np.float64(1.59)] | order 5.79 factor 3.0
+drag per lift difference in %: [-30.95, -31.33, -32.27, -31.61, -32.03] | mesh error in points: [np.float64(5.42), np.float64(4.15), np.float64(4.64), np.float64(3.23), np.float64(1.85)] | order 4.7 factor 3.0
