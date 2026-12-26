@@ -24,7 +24,7 @@ Until you decide, the procedure keeps the medium mesh. The size of the AWS compu
 
 **The same recipe then failed on the 45° wing:** 6.24%, the same as the ordinary meshes there (6.23%). Claude's advice for now is no.
 
-**Repaired recipe (attempt 6), 30° wing only:** 1.26% for drag and 1.38% for drag per lift at 11.6 million cells, and never above 2.1% when any one mesh is left out. This is the first result that stands up to those checks. It still has to repeat on the 45° wing and work on the C608, so the advice stays no until then.
+**Repaired recipe (attempt 6), 30° wing only:** 1.26% for drag by the logged rule and 1.38% for drag per lift at 11.6 million cells. **Corrected the same evening: compared at one lift, drag is about 1.6%**, and up to 2.5% when any one mesh is left out. This is the first result that stands up to those checks. It still has to repeat on the 45° wing and work on the C608, so the advice stays no until then.
 
 This was the fourth attempt on the same wing. The first three were stopped unfinished. Saying yes would mean accepting all of these:
 

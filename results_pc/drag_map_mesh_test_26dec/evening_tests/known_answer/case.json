@@ -1,0 +1,46 @@
+{
+ "mach": 1.4,
+ "markers": 10,
+ "wing": [
+  "BODY"
+ ],
+ "base": "base.cfg",
+ "bc": {},
+ "cfl_flow": "50",
+ "cfl_adj": [
+  100,
+  50
+ ],
+ "egads": "air.egads",
+ "names": {
+  "1": "FARFIELD",
+  "2": "SYMMETRY",
+  "3": "FARFIELD",
+  "4": "SYMMETRY",
+  "5": "FARFIELD",
+  "6": "FARFIELD"
+ },
+ "metric": [
+  "--cons-visc",
+  "1.4",
+  "1e12",
+  "288.15",
+  "--aspect-ratio",
+  "10"
+ ],
+ "back_edge": {
+  "cell_at_size_25000": 0.0012408487405385284,
+  "doubling_m": 0.006204243702692643,
+  "radius": 0.0006204243702692642,
+  "lines": [
+   [
+    1,
+    0,
+    0,
+    1,
+    1,
+    0
+   ]
+  ]
+ }
+}

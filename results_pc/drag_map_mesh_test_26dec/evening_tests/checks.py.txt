@@ -1,0 +1,40 @@
+# DESIGN TESTS on the 30 degree wing's finished meshes. Every flight uses the ready-made SU2 and the study's settings, except the lines named here.
+# usage: checks.py threads job job ...     jobs: thin  memory  roe_pick  roe_family  roe_big  slope
+import sys,json,re,os,time,subprocess
+from pathlib import Path
+import goal2 as G, scale_metric, thin_edge
+TH=sys.argv[1]; G.TH=TH; NP='12'; C=G.CASE; O=Path('checks'); O.mkdir(exist_ok=True); SU2='/opt/su2/bin/SU2_CFD'
+def fly(name,mesh,exe=SU2,**kw):
+    d=O/name; d.mkdir(exist_ok=True)
+    if (d/'result.json').exists(): return json.load(open(d/'result.json'))
+    G.sh(['ref','translate',f'{mesh}.meshb',str(d/'mesh.su2')],d/'translate.log'); s=(d/'mesh.su2').read_text(); cells=int(re.search(r'NELEM= *(\d+)',s)[1]); pts=int(re.search(r'NPOIN= *(\d+)',s)[1]); del s; w='( '+', '.join(C['wing'])+' )'
+    (d/'run.cfg').write_text(G.put(Path(C['base']).read_text(),MESH_FILENAME='mesh.su2',**C['bc'],**{**dict(MARKER_PLOTTING=w,MARKER_MONITORING=w,OUTPUT_FILES='( RESTART, SURFACE_CSV )'),**kw}))
+    t=time.time(); p=subprocess.Popen([exe,'-t',TH,'run.cfg'],cwd=d,stdout=open(d/'run.log','w'),stderr=subprocess.STDOUT); _,code,use=os.wait4(p.pid,0); r=dict(name=name,mesh=mesh,cells=cells,points=pts,settings=kw,minutes=round((time.time()-t)/60,2),peak_GB=round(use.ru_maxrss/2**20,3),code=code)
+    try: H=G.hist(d/'history.csv'); r.update(CD=H('CD')[-1],CL=H('CL')[-1],steps=len(H('CD')),error_first=H('rms[Rho]')[0],error_last=H('rms[Rho]')[-1],CD_100_steps_ago=H('CD')[-min(100,len(H('CD')))],finished='All convergence criteria satisfied' in (d/'run.log').read_text(errors='replace'))
+    except Exception as e: r['problem']=repr(e)
+    (d/'mesh.su2').unlink(); (d/'result.json').write_text(json.dumps(r)); print(json.dumps(r),flush=True); return r
+def roe(size,tag,**kw):
+    "Roe, started from the finished JST flow of the same mesh. Stops 6 orders below the FIRST density error of the JST flight, with lift and drag steady as always"
+    start=G.hist(f'family6/s_{size}/history.csv')('rms[Rho]')[0]
+    return fly(f'roe_{tag}_{size}',f's_{size}',CONV_NUM_METHOD_FLOW='ROE',MUSCL_FLOW='YES',MGLEVEL='0',CFL_ADAPT='NO',CFL_NUMBER='20',RESTART_SOL='YES',SOLUTION_FILENAME=f'../../family6/s_{size}/restart_flow',CONV_FIELD='( RMS_DENSITY, LIFT, DRAG )',CONV_RESIDUAL_MINVAL=f'{start-6:.4f}',**kw)
+KIND=dict(wang=dict(SLOPE_LIMITER_FLOW='VENKATAKRISHNAN_WANG',VENKAT_LIMITER_COEFF='0.05'),none=dict(SLOPE_LIMITER_FLOW='NONE'),old=dict(SLOPE_LIMITER_FLOW='VENKATAKRISHNAN',VENKAT_LIMITER_COEFF='0.03'))
+for job in sys.argv[2:]:
+    print('JOB',job,time.strftime('%H:%M'),flush=True)
+    if job=='thin':     # same request without --uniform, plus back-edge cells 10 times longer along the edge than across
+        e=C['back_edge']; h=e['cell_at_size_25000']*2**(-1/3); plain='q_3plain'
+        if not Path('thin_50000.meshb').exists():
+            for x in ('meshb',): Path(f'{plain}.{x}').write_bytes(Path(f'q_3.{x}').read_bytes())
+            Path(f'{plain}_volume.solb').write_bytes(Path('q_3_volume.solb').read_bytes())
+            G.sh(['mpiexec','--oversubscribe','-n',NP,'refmpifull','loop',plain,'unused2','50000','--egads',C['egads'],*C['metric'],'--export-metric','-s','0'],O/'thin_request.log')
+            print('points, median cell-count change:',thin_edge.add('q_3.meshb',f'{plain}-metric.solb','thin_request.solb',10,h,e['doubling_m'],e['radius'],e['lines']),flush=True)
+            G.sh(['mpiexec','--oversubscribe','-n',NP,'refmpifull','adapt','q_3.meshb','--egads',C['egads'],'-m','thin_request.solb','-x','thin_50000.meshb'],O/'thin_adapt.log')
+        fly('thin_50000','thin_50000')
+    if job=='memory': fly('mem_ilu_50000','s_50000'); fly('mem_lusgs_50000','s_50000',LINEAR_SOLVER_PREC='Q_LU_SGS')
+    if job=='memory_big': fly('mem_lusgs_200000','s_200000',LINEAR_SOLVER_PREC='Q_LU_SGS'); fly('mem_ilu_200000','s_200000')
+    if job=='slope': [fly(f'slope_{a}',f's_100000',AOA=a) for a in ('2.96','3.16')]
+    if job=='roe_pick': R={k:roe(25000,k,ITER='800',**v) for k,v in KIND.items()}; ok=[k for k in ('wang','none','old') if R[k].get('finished')]; Path('checks/roe_choice.txt').write_text(ok[0] if ok else ''); print('ROE CHOICE',ok[:1] or 'none met the stopping rule',flush=True)
+    if job in ('roe_family','roe_big'):
+        k=Path('checks/roe_choice.txt').read_text()
+        for size in ((50000,100000) if job=='roe_family' else (200000,)):
+            if k: roe(size,k,ITER='1500',**KIND[k])
+print('ALL DONE',flush=True)

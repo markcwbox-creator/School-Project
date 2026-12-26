@@ -1,0 +1,11 @@
+# DESIGN TEST: 3D slice (span 1) of the diamond whose exact drag is known: chord 1, half-angle 4 degrees, Mach 1.4, 0 degrees. Air box: 2 chords ahead, 5 behind, 5 above and below. Symmetry planes at both ends.
+import gmsh,math,json
+gmsh.initialize(); gmsh.option.setNumber('General.Terminal',0); gmsh.option.setString('Geometry.OCCTargetUnit','M'); o=gmsh.model.occ; h=.5*math.tan(math.radians(4))
+P=[o.addPoint(x,0,z) for x,z in((0,0),(.5,h),(1,0),(.5,-h))]; L=[o.addLine(P[i],P[(i+1)%4]) for i in range(4)]; s=o.addPlaneSurface([o.addCurveLoop(L)]); body=[e for e in o.extrude([(2,s)],0,1,0) if e[0]==3]; box=o.addBox(-2,0,-5,8,1,10); fl,_=o.cut([(3,box)],body); o.synchronize(); assert len(fl)==1; gmsh.write('air.brep'); gmsh.clear()
+# the start mesh is made from the written file, so both programs number the panels in the file's order
+gmsh.model.occ.importShapes('air.brep'); gmsh.model.occ.synchronize(); m=gmsh.model; F=[t for _,t in m.getEntities(2)]; names={}
+for t in F:
+    a=m.getBoundingBox(2,t); m.addPhysicalGroup(2,[t],t,str(t)); names[t]='BODY' if a[3]-a[0]<.6 and a[0]>-.1 and a[3]<1.1 else 'SYMMETRY' if a[4]-a[1]<1e-3 else 'FARFIELD'
+m.addPhysicalGroup(3,[m.getEntities(3)[0][1]],1,'air'); skin=[t for t in F if names[t]=='BODY']; f=m.mesh.field; d=f.add('Distance'); f.setNumbers(d,'SurfacesList',skin); f.setNumber(d,'Sampling',60); e=f.add('MathEval'); f.setString(e,'F',f'0.05+0.25*F{d}'); f.setAsBackgroundMesh(e)
+for k in('ExtendFromBoundary','FromPoints','FromCurvature'): gmsh.option.setNumber('Mesh.MeshSize'+k,0)
+m.mesh.generate(3); print('cells',len(m.mesh.getElements(3)[1][0]),names); gmsh.write('start.su2'); json.dump({str(k):v for k,v in names.items() if v!='BODY'},open('names.json','w'))

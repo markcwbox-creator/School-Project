@@ -85,7 +85,7 @@ Every attempt had its rules logged before it ran. The options in attempts 3 and 
 | 4 | Small cells along the sharp back edge, found by the study's own `knife_edges` rule | **2.16%** drag error by the logged rule, but **fragile: read it as about 2 to 5%, not shown to be under 3%** (see below). All five sizes flown: 116.15, 114.93, 112.02, 111.46, 111.24 counts at 0.39, 0.73, 1.44, 2.94 and 5.89 million cells |
 | 4, repeated on the 45° wing | Nothing: same recipe, same sizes | **Failed: 6.24%** drag error at 6.69 million cells (68.96, 67.14, 63.97, 64.67, 63.97 counts). Drag per lift 6.13%. The ordinary meshes gave 6.23% and 6.00% on this wing, so the new meshes are no better |
 | 5 | Same as 4 with fewer back-edge cells | Three meshes built, never flown. Replaced by attempt 6 |
-| 6 | Repairs: true scaled copies of one mesh request, converter mistake fixed, one more round of drag maps | **1.26% drag and 1.38% drag per lift** at 11.58 million cells. Both are under 3%, not under 1%, so it needs the mentor. Not accepted yet: the 45° wing and the C608 must follow (see below) |
+| 6 | Repairs: true scaled copies of one mesh request, converter mistake fixed, one more round of drag maps | **1.26% drag by the logged rule, but about 1.6% when all meshes are compared at the same lift**, and 1.38% drag per lift, at 11.58 million cells. All are under 3%, not under 1%, so it needs the mentor. Not accepted yet: the 45° wing and the C608 must follow (see below) |
 
 A sixth test ("one map, many sizes", logged at 04:01) was never run as written.
 
@@ -108,6 +108,8 @@ The checks that attempt 4 failed:
 - **Leaving out any one mesh** gives 0.93 to 2.06% for drag and 1.13 to 2.03% for drag per lift. It never goes above 3%. The strict safety factor of 3 applies in every case.
 - **A different drag map** moves drag by 0.32% at one size (limit 1%). Building the same mesh again with another number of processes moves it by 0.10%.
 - **Scaled copies:** from the smallest mesh to the largest, all cells grew 15.4 times, front-edge cells 15.7 and back-edge cells 16.4. The few cells more than 5 m away grew 7.5 times.
+
+**Correction (26 December, evening):** lift also changed a little between the five meshes. Moved to one lift, drag falls steadily (114.6, 113.3, 112.6, 112.0, 111.8 counts) and the error is about **1.6%**, or 0.75 to 2.5% when any one mesh is left out. Use this number, because fuel depends on drag at the lift needed.
 
 What it does not show:
 
@@ -139,6 +141,21 @@ Three independent AI reviewers checked attempt 4 on 26 December. The sums, the s
 **What the attempts suggest:** refine does not know that SU2 is sensitive at a sharp back edge. With large cells there, two kinds of mesh gave drags 2.5% apart. With 0.001 m cells there they gave 112.79 and 112.97 counts, 0.16% apart. This points to the back edge but does not prove it: it is one pair of meshes, they had 2.8 times more cells, and drag per lift did not come closer. Putting a similar number of cells in the air around the wing instead left the drags 4.0% apart (113.84 and 109.34).
 
 **Tried without success:** two of SU2's other flow schemes. Both runs were stopped before they finished. One (Roe) was giving 11% more drag on the same mesh, so the choice of scheme is a separate error that nobody has measured here.
+
+## What was still missing (deep search of 26 December, evening)
+
+Three AI helpers searched and a fourth tried to disprove them. Only what survived is listed. Rules for the tests were logged before they ran (change log).
+
+| Missing | Why it matters | What is done |
+|---|---|---|
+| The recipe was never tried on a shape whose exact drag is known | A family of meshes can agree with itself and still be wrong | Test A: a diamond section at Mach 1.4 |
+| The second flow scheme was never flown on the same meshes | It gave 11% more drag on one coarse mesh. If the gap does not shrink with smaller cells, the error is larger than claimed | Test B |
+| 72% of the cells sit along the back edge, and they are equal-sided | Longer cells along the edge could save many of them | Test C |
+| Memory was taken as fixed | A lighter setting of the solver may fit a finer mesh in 32 GB | Test D |
+| Drag was compared at one angle, not one lift | Lift errors hide in the drag | Test E, and used from now on |
+| The C608 test left out the back-edge cells and used one map round | It does not test the same recipe | To be repeated with the full recipe |
+
+**Other NASA programs.** Cart3D is for U.S. government use only. FUN3D, which NASA used for its published result on this wing, may be given to U.S. persons, but someone aged 18 or over must request it, and it cannot be passed on, so a stranger could only repeat the study after their own NASA approval. That is for you and the mentor to decide.
 
 ## Order of work Claude suggests
 

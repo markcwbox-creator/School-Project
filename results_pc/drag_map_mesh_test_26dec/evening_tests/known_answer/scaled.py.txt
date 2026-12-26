@@ -1,0 +1,31 @@
+# DESIGN TEST: the attempt 6 recipe, unchanged, on a shape whose exact drag is known (diamond section, span 1, Mach 1.4, 0 degrees). Same scripts and refine options; only the names of the boundaries, the back-edge line and its size (same share of the root chord) differ.
+# usage: scaled.py threads ranks size size ...  then the same meshes with the other flow scheme:  scaled.py threads ranks roe <limiter> <coefficient> size size ...
+import sys,json,re
+from pathlib import Path
+import goal2 as G, scale_metric
+TH,NP=sys.argv[1:3]; G.TH=TH; C=G.CASE; ONE=50000; EXACT=.0202349643
+def request(mesh):
+    o=Path(f'{mesh}-metric.solb')
+    if not o.exists(): G.sh(['mpiexec','--oversubscribe','-n',NP,'refmpifull','loop',mesh,'unused',str(ONE),'--egads',C['egads'],*G.metric(ONE),'--export-metric','-s','0'],f'{mesh}_request.log')
+    return o
+def build(src,n,size,ranks):
+    if Path(f'{n}.meshb').exists(): return
+    q=f'{n}_request.solb'; scale_metric.scale(request(src),int(size)/ONE,q); G.sh(['mpiexec','--oversubscribe','-n',ranks,'refmpifull','adapt',f'{src}.meshb','--egads',C['egads'],'-m',q,'-x',f'{n}.meshb'],f'family6/{n}/adapt.log'); Path(q).unlink()
+def fly(n,mesh,size,**kw):
+    d=Path('family6')/n; d.mkdir(parents=True,exist_ok=True)
+    if (d/'result.json').exists(): return
+    G.sh(['ref','translate',f'{mesh}.meshb',str(d/'mesh.su2')],d/'translate.log'); s=(d/'mesh.su2').read_text(); assert len(re.findall(r'MARKER_TAG= *(\S+)',s))==C['markers']; s=G.merge(s,C['names']); (d/'mesh.su2').write_text(s)
+    cells=int(re.search(r'NELEM= *(\d+)',s)[1]); pts=int(re.search(r'NPOIN= *(\d+)',s)[1]); del s; (d/'run.cfg').write_text(G.put(Path(C['base']).read_text(),MESH_FILENAME='mesh.su2',OUTPUT_FILES='( RESTART, SURFACE_CSV )',**kw))
+    t=G.sh(['/opt/su2/bin/SU2_CFD','-t',TH,'run.cfg'],d/'run.log',d); H=G.hist(d/'history.csv')
+    r=dict(mesh=n,size=int(size),cells=cells,points=pts,CD=H('CD')[-1],true_error_pct=100*(H('CD')[-1]/EXACT-1),CL=H('CL')[-1],steps=len(H('CD')),drop=H('relrms[Rho]')[-1],finished='All convergence criteria satisfied' in (d/'run.log').read_text(errors='replace'),minutes=t); (d/'result.json').write_text(json.dumps(r)); (d/'mesh.su2').unlink(); print(json.dumps(r),flush=True)
+if __name__=='__main__':
+    if sys.argv[3]=='roe':
+        lim,co=sys.argv[4:6]
+        for c in sys.argv[6:]:
+            start=G.hist(f'family6/s_{c}/history.csv')('rms[Rho]')[0]; fly(f'roe_{c}',f's_{c}',c,CONV_NUM_METHOD_FLOW='ROE',MUSCL_FLOW='YES',SLOPE_LIMITER_FLOW=lim,VENKAT_LIMITER_COEFF=co,MGLEVEL='0',CFL_ADAPT='NO',CFL_NUMBER='20',RESTART_SOL='YES',SOLUTION_FILENAME=f'../s_{c}/restart_flow',CONV_FIELD='( RMS_DENSITY, LIFT, DRAG )',CONV_RESIDUAL_MINVAL=f'{start-6:.4f}',ITER='1500')
+    else:
+        for mesh,size,nxt in (('g_start',12500,'q_1'),('q_1',25000,'q_2'),('q_2',50000,'q_3'),('q_3',12500,'spare')):
+            if not Path(f'{nxt}.meshb').exists(): G.go(mesh,size,nxt,f'{mesh}-restart.solb' if mesh!='g_start' and Path(f'{mesh}-restart.solb').exists() else None)
+        print('MAPS DONE',flush=True)
+        for c in sys.argv[3:]: (Path('family6')/f's_{c}').mkdir(parents=True,exist_ok=True); build('q_3',f's_{c}',c,NP); fly(f's_{c}',f's_{c}',c)
+    print('ALL DONE',flush=True)
