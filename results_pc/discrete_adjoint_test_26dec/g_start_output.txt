@@ -1,0 +1,12 @@
+g_start 3.06 {'CD': 0.008723741432, 'CL': 0.2741466071, 'steps': 150, 'min': 1.2, 'ok': True}
+g_start against ready-made SU2 % 1.1462986115873264e-08 0.0
+g_start 2.96 {'CD': 0.00794892027, 'CL': 0.2648403839, 'steps': 150, 'min': 1.1, 'ok': True}
+g_start 3.16 {'CD': 0.009534496688, 'CL': 0.2834735751, 'steps': 152, 'min': 1.1, 'ok': True}
+Traceback (most recent call last):
+  File "/study/ad/gate.py", line 20, in <module>
+    h,R,t=run(D/'adj',put(base,MATH_PROBLEM='DISCRETE_ADJOINT',OBJECTIVE_FUNCTION='DRAG',SOLUTION_FILENAME='../3.06/restart_flow',MGLEVEL='0',CFL_ADAPT='NO',ITER='1000',CONV_FIELD='RMS_ADJ_DENSITY',CONV_RESIDUAL_MINVAL='-14',CONV_FILENAME='history',HISTORY_OUTPUT='( ITER, RMS_RES, SENSITIVITY, LINSOL )',SCREEN_OUTPUT='( INNER_ITER, RMS_ADJ_DENSITY, SENS_AOA )',OUTPUT_FILES='( RESTART_ASCII )'),'SU2_CFD_AD')
+          ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/study/ad/gate.py", line 11, in run
+    assert code==0,(d,code,open(d/'run.log').read()[-900:])
+           ^^^^^^^
+AssertionError: (PosixPath('/study/ad/g_start/adj'), 1, 'U2 has diverged (Residual > 10^20 detected).\n------------------------------ Error Exit -------------------------------\n\n\n--------------------------------------------------------------------------\nMPI_ABORT was invoked on rank 1 in communicator MPI_COMM_WORLD\n  Proc: [[20364,1],1]\n  Errorcode: 1\n\nNOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.\nYou may or may not see output from other processes, depending on\nexactly when Open MPI kills them.\n--------------------------------------------------------------------------\n--------------------------------------------------------------------------\nprterun has exited due to process rank 0 with PID 0 on node d88d90725388 calling\n"abort". This may have caused other processes in the application to be\nterminated by signals sent by prterun (as reported here).\n--------------------------------------------------------------------------\n\x00')

@@ -1,0 +1,22 @@
+# DESIGN TEST: does SU2's discrete drag adjoint settle? Same flight settings as the study; official SU2 8.6.0 source built with -Denable-autodiff=true. usage: gate.py mesh_name threads
+import sys,re,csv,json,subprocess,time,math
+from pathlib import Path
+m,n=sys.argv[1:3]; src=Path('/study/rounds')/m; D=Path('/study/ad')/m; B='/b/SU2-8.6.0/build_ad/SU2_CFD/src/'
+def put(c,**kw):
+    for k,v in kw.items(): c=re.sub(rf'(?m)^{k}=.*\n?','',c).rstrip('\n')+f'\n{k}= {v}\n'
+    return c
+def run(d,cfg,exe):
+    d.mkdir(parents=True,exist_ok=True); (d/'run.cfg').write_text(cfg); t=time.time()
+    with open(d/'run.log','w') as f: code=subprocess.run(['mpiexec','--oversubscribe','--bind-to','none','-n',n,B+exe,'run.cfg'],cwd=d,stdout=f,stderr=subprocess.STDOUT).returncode
+    assert code==0,(d,code,open(d/'run.log').read()[-900:])
+    R=list(csv.reader(open(next(d.glob('history*.csv'))))); return [x.strip().strip('"') for x in R[0]],R[1:],round((time.time()-t)/60,1)
+base=put((src/'run.cfg').read_text(),MESH_FILENAME=str(src/'mesh.su2')); O={'mesh':m}
+for a in('3.06','2.96','3.16'):
+    h,R,t=run(D/a,put(base,AOA=a,OUTPUT_FILES='( RESTART )'),'SU2_CFD'); O[a]=dict(CD=float(R[-1][h.index('CD')]),CL=float(R[-1][h.index('CL')]),steps=len(R),min=t,ok='All convergence criteria satisfied' in (D/a/'run.log').read_text()); print(m,a,O[a],flush=True)
+    if a=='3.06':
+        r=json.load(open(src/'result.json')); O['dCD_pct']=100*(O[a]['CD']/r['CD']-1); O['dCL_pct']=100*(O[a]['CL']/r['CL']-1); print(m,'against ready-made SU2 %',O['dCD_pct'],O['dCL_pct'],flush=True)
+        if max(abs(O['dCD_pct']),abs(O['dCL_pct']))>.001: print('RULE 1 NOT MET',flush=True)
+O['FD']=(O['3.16']['CD']-O['2.96']['CD'])/.2
+h,R,t=run(D/'adj',put(base,MATH_PROBLEM='DISCRETE_ADJOINT',OBJECTIVE_FUNCTION='DRAG',SOLUTION_FILENAME='../3.06/restart_flow',MGLEVEL='0',CFL_ADAPT='NO',ITER='1000',CONV_FIELD='RMS_ADJ_DENSITY',CONV_RESIDUAL_MINVAL='-14',CONV_FILENAME='history',HISTORY_OUTPUT='( ITER, RMS_RES, SENSITIVITY, LINSOL )',SCREEN_OUTPUT='( INNER_ITER, RMS_ADJ_DENSITY, SENS_AOA )',OUTPUT_FILES='( RESTART_ASCII )'),'SU2_CFD_AD')
+v=[float(r[3]) for r in R]; s=[float(r[h.index('Sens_AoA')]) for r in R]; O['adj']=dict(steps=len(v),min=t,res=[(k,v[k],s[k]) for k in sorted({0,10,50,100,200,300,400,600,800,len(v)-1}) if k<len(v)],drop=v[0]-v[-1],moved_last100_pct=100*(max(s[-100:])-min(s[-100:]))/abs(s[-1]),sens=s[-1],vs_FD_pct=100*(s[-1]/O['FD']-1))
+json.dump(O,open(D/'result.json','w'),indent=1); print(json.dumps(O,indent=1),flush=True)
