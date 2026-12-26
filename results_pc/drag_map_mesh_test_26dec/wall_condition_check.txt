@@ -1,0 +1,3 @@
+panel 3 pairs 7693 wall part as saved 1e-06 | next to wall: slope against the condition 1.146 correlation 0.843
+panel 4 pairs 7692 wall part as saved 0.0 | next to wall: slope against the condition 1.33 correlation 0.877
+panel 5 pairs 1106 wall part as saved 0.0 | next to wall: slope against the condition 0.903 correlation 0.799

@@ -1,0 +1,14 @@
+"is the wall condition (momentum map square to the wall = drag direction square to the wall / (0.5 * reference area)) really what the points next to the wall show?"
+import sys,numpy as np
+sys.path.insert(0,'.'); from wallfill import marks; from disc_to_refine import adjoint,volumes
+m='rounds/g_start/mesh.su2'; q,x,L,S=adjoint(m,'ad/g_start/dt/restart_flow.csv','ad/g_start/c50/restart_adj_cd.csv',50,'ad/g_start/try3/restart_adj_cd.csv',25)
+a=np.radians(3.06); d=np.array([np.cos(a),0,np.sin(a)]); C=1/(.5*.758602); M=marks(m)
+with open(m) as f:
+    for l in f:
+        if l.startswith('NELEM='): T=np.loadtxt(f,max_rows=int(l.split('=')[1]),usecols=range(1,5),dtype=int)
+E=np.unique(np.sort(np.concatenate([T[:,[i,j]] for i in range(4) for j in range(i)]),1),axis=0)
+for k in '345':
+    F=M[k]; c=np.cross(x[F[:,1]]-x[F[:,0]],x[F[:,2]]-x[F[:,0]]); n=np.zeros_like(x); [np.add.at(n,F[:,j],c) for j in range(3)]; ln=np.linalg.norm(n,axis=1); on=ln>0; n[on]/=ln[on,None]
+    allw=np.zeros(len(x),bool); [allw.__setitem__(np.unique(M[j]),1) for j in '12345']; others=np.zeros(len(x),bool); [others.__setitem__(np.unique(M[j]),1) for j in '12345' if j!=k]
+    w=on&~others; e=E[w[E[:,0]]&~allw[E[:,1]]]; e2=E[w[E[:,1]]&~allw[E[:,0]]][:,::-1]; e=np.concatenate([e,e2]); W,I=e.T; near=(L[I,1:4]*n[W]).sum(1); want=C*(n[W]@d)
+    print('panel',k,'pairs',len(e),'wall part as saved',np.abs((L[w,1:4]*n[w]).sum(1)).max().round(6),'| next to wall: slope against the condition',round((near*want).sum()/(want**2).sum(),3),'correlation',round(np.corrcoef(near,want)[0,1],3))

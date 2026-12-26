@@ -1,0 +1,55 @@
+"""DESIGN TEST: turns SU2's flow result and TWO discrete drag maps of the same mesh into the file NASA's refine reads for its drag-based option (--opt-goal).
+
+Why two maps. SU2 takes steps U_new = U - P^-1 R(U), where P = (V/dt) I + J1. Its discrete adjoint saves L = P^T A, but refine needs A itself (how much drag changes per unit of flow equation error).
+V/dt = S / CFL, where S does not depend on the CFL number. So with two maps made at CFL numbers a and b:   L_a - L_b = (1/a - 1/b) S A   and   A = (L_a - L_b) / ((1/a - 1/b) S).
+S comes from SU2's own output: S = local CFL x cell volume / local time step. Volume of a point = a quarter of every tetrahedron touching it.
+At walls SU2 leaves out the part of the momentum map that is square to the wall (the file holds 0 there). The textbook wall condition for a pressure force gives it exactly:
+   (momentum map) . (wall normal) = (drag direction) . (wall normal) / (1/2 x air density x speed^2 x reference area),   where density and speed are 1 in SU2's units here.
+It is put back at every wall whose drag is counted (MARKER_MONITORING in the SU2 settings file). refine's own wall repair (--fun3d-mapbc) is not used.
+Usage: python disc_to_refine.py mesh.su2 settings.cfg flow.csv(with TIMESTEP) map_a.csv a map_b.csv b out_volume.solb"""
+import re, sys
+import numpy as np
+from to_refine import write
+
+
+def table(name):
+    with open(name) as f: h = [x.strip().strip('"') for x in f.readline().split(",")]; d = np.loadtxt(f, delimiter=",", ndmin=2)
+    d = d[np.argsort(d[:, h.index("PointID")])]; assert (d[:, h.index("PointID")] == np.arange(len(d))).all(), "points missing"; return lambda *k: d[:, [h.index(x) for x in k]].squeeze()
+
+
+def volumes(name):
+    with open(name) as f:
+        for l in f:
+            if l.startswith("NELEM="): n = int(l.split("=")[1]); t = np.loadtxt(f, max_rows=n, usecols=range(5), dtype=np.int64)
+            elif l.startswith("NPOIN="): m = int(l.split("=")[1].split()[0]); x = np.loadtxt(f, max_rows=m, usecols=(0, 1, 2))
+    assert (t[:, 0] == 10).all(), "only tetrahedra"; t = t[:, 1:]; e = x[t[:, 1:]] - x[t[:, :1]]; v = np.abs(np.linalg.det(e)) / 6; return np.bincount(t.ravel(), np.repeat(v / 4, 4), len(x)), x
+
+
+ADJ = ("Adjoint_Density", "Adjoint_Momentum_x", "Adjoint_Momentum_y", "Adjoint_Momentum_z", "Adjoint_Energy")
+
+
+def adjoint(mesh, flow, map_a, a, map_b, b):
+    V, x = volumes(mesh); q, A, B = table(flow), table(map_a), table(map_b); assert np.abs(q("x", "y", "z") - x).max() < 1e-9 and np.abs(A("x", "y", "z") - x).max() < 1e-9
+    S = q("CFL") * V / q("Delta_Time"); return q, x, (A(*ADJ) - B(*ADJ)) / ((1 / a - 1 / b) * S[:, None]), S
+
+
+def wall_part(name, x, walls, d):
+    """the part of direction d along the wall normals of each wall point (a point on the edge between two walls has two normals, and so on)"""
+    with open(name) as f: s = f.read()
+    s = s[s.index("NMARK="):]; N = {}
+    for tag, body in re.findall(r"MARKER_TAG= *(\S+)\s*\nMARKER_ELEMS= *\d+\n((?: *5 .*\n?)+)", s):
+        if tag not in walls: continue
+        T = np.array([l.split()[1:4] for l in body.strip().split("\n")], dtype=np.int64); c = np.cross(x[T[:, 1]] - x[T[:, 0]], x[T[:, 2]] - x[T[:, 0]]); n = np.zeros_like(x)
+        for k in range(3): np.add.at(n, T[:, k], c)
+        for i in np.unique(T): N.setdefault(i, []).append(n[i] / np.linalg.norm(n[i]))
+    out = np.zeros_like(x)
+    for i, L in N.items():
+        _, s, v = np.linalg.svd(np.array(L), full_matrices=False); B = v[s > 0.1]; out[i] = B.T @ (B @ d)
+    assert N, "no wall found"; return out, len(N)
+
+
+if __name__ == "__main__":
+    mesh, cfg, flow, fa, a, fb, b, out = sys.argv[1:]; g = lambda k: re.search(rf"(?m)^{k}= *(.*)$", open(cfg).read())[1].strip(); M, t, area = float(g("MACH_NUMBER")), np.radians(float(g("AOA"))), float(g("REF_AREA"))
+    q, x, L, _ = adjoint(mesh, flow, fa, float(a), fb, float(b)); W, n = wall_part(mesh, x, g("MARKER_MONITORING").strip("( )").replace(",", " ").split(), np.array([np.cos(t), 0, np.sin(t)])); L[:, 1:4] += W / (0.5 * area); print("wall points filled:", n, "of", len(x))
+    r, m, e = q("Density"), q("Momentum_x", "Momentum_y", "Momentum_z"), q("Energy"); u = m / r[:, None]; p = 0.4 * (e - 0.5 * r * (u ** 2).sum(1)); assert (r > 0).all() and (p > 0).all() and np.isfinite(L).all()
+    write(out, np.column_stack([r, u * M, p * M * M, L[:, 0], L[:, 1:4] / M, L[:, 4] / M ** 2]).tolist())
