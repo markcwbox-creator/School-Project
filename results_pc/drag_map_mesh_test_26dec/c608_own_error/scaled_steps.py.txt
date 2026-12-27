@@ -1,0 +1,3 @@
+# the check with the study's own way of stepping, moved to the end of the queue (logged 26 December). Same mesh and settings as scaled.py
+import scaled as X
+X.fly('study_steps','s_1','1',{}); print('STEPS DONE',flush=True)

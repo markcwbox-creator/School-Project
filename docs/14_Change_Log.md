@@ -300,6 +300,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-26 20:03:34 | [c08ebca](https://github.com/markcwbox-creator/School-Project/commit/c08ebca91d8af78499617b0f61519b017cb61c11c6ab10f3ddb21c96d61ab567) | Log the C608 mesh that missed its stopping rule, a stricter reporting rule, the new test order and the FUN3D decision | 3 files, 10 insertions, 1 deletion |
 | 2026-12-26 18:50:18 | [b3db2ef](https://github.com/markcwbox-creator/School-Project/commit/b3db2ef9d30bc325e1285169ddae33639b92ffc8c118acf1ba4b69271bbb8b8a) | Correct the 1.26% claim to about 1.6% at one lift; log rules for six new tests before they run | 10 files, 267 insertions, 2 deletions |
 | 2026-12-26 17:47:26 | [6089114](https://github.com/markcwbox-creator/School-Project/commit/6089114da870dd820b38a4027a3495fbc43ca0f53c8d33591c9f07ffc8ced844) | Add the script that carries on the C608 drag map | 2 files, 19 insertions |
 | 2026-12-26 17:46:07 | [3ef725a](https://github.com/markcwbox-creator/School-Project/commit/3ef725afd8273e468fecea42548742b8e23fbe2693f73aefa9d947cdde75985e) | Log the C608 drag map that ran out of steps, and the plan to finish it, before the rerun | 2 files, 5 insertions |
