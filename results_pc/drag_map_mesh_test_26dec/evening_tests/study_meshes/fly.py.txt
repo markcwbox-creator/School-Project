@@ -1,0 +1,14 @@
+# DESIGN TEST: flies the study's own C608 meshes with the ready-made SU2 and the study's settings; "lusgs" runs change one line (LINEAR_SOLVER_PREC). At most 600 steps. Records memory, time and whether the study's own C608 finishing rule is met.
+# usage: fly.py threads run run ...
+import sys,os,csv,json,re,subprocess,time
+from pathlib import Path
+for n in sys.argv[2:]:
+    d=Path(n); o=d/'result.json'
+    if o.exists(): continue
+    t=time.time(); p=subprocess.Popen(['/opt/su2/bin/SU2_CFD','-t',sys.argv[1],'run.cfg'],cwd=d,stdout=open(d/'run.log','w'),stderr=subprocess.STDOUT); _,code,use=os.wait4(p.pid,0); r=dict(run=n,code=code,minutes=round((time.time()-t)/60,2),peak_GB=round(use.ru_maxrss/2**20,2))
+    try:
+        R=list(csv.reader(open(d/'history.csv'))); h=[x.strip().strip('"') for x in R[0]]; R=[[float(v) for v in x] for x in R[1:] if len(x)==len(h)]; g=lambda k:[x[h.index(k)] for x in R]; q,D,L=g('rms[Rho]'),g('CD'),g('CL'); w=min(200,len(D))
+        r.update(steps=len(D),CD=D[-1],CL=L[-1],orders_below_highest=max(q)-q[-1],drag_swing_last_200_pct=100*(max(D[-w:])-min(D[-w:]))/abs(D[-1]),SU2_says_finished='All convergence criteria satisfied' in (d/'run.log').read_text(errors='replace')); r['meets_study_rule']=r['SU2_says_finished'] and r['orders_below_highest']>=2.7
+    except Exception as e: r['problem']=repr(e)
+    o.write_text(json.dumps(r)); print(json.dumps(r),flush=True)
+print('ALL DONE',flush=True)

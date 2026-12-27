@@ -150,10 +150,10 @@ Three AI helpers searched and a fourth tried to disprove them. Only what survive
 |---|---|---|
 | The recipe was never tried on a shape whose exact drag is known | A family of meshes can agree with itself and still be wrong | Test A: a diamond section at Mach 1.4 |
 | The second flow scheme was never flown on the same meshes | It gave 11% more drag on one coarse mesh. If the gap does not shrink with smaller cells, the error is larger than claimed | Test B |
-| 72% of the cells sit along the back edge, and they are equal-sided | Longer cells along the edge could save many of them | Test C |
-| Memory was taken as fixed | A lighter setting of the solver may fit a finer mesh in 32 GB | Test D |
+| 72% of the cells sit along the back edge, and they are equal-sided | Longer cells along the edge could save many of them | Test C: **failed** |
+| Memory was taken as fixed | A lighter setting of the solver may fit a finer mesh in 32 GB | Test D: **passed on the small mesh**, half the memory |
 | Drag was compared at one angle, not one lift | Lift errors hide in the drag | Test E, and used from now on |
-| The C608 test left out the back-edge cells and used one map round | It does not test the same recipe | To be repeated with the full recipe |
+| The C608 test left out the back-edge cells and used one map round | It does not test the same recipe | **Withdrawn for the back-edge cells:** see the correction under "The C608's own mesh error" |
 
 **Other NASA programs.** Cart3D is for U.S. government use only. FUN3D, which NASA used for its published result on this wing, may be given to U.S. persons, but someone aged 18 or over must request it, and it cannot be passed on, so a stranger could only repeat the study after their own NASA approval. **Decided by the project owner on 26 December: FUN3D will not be used.** The study stays on SU2, which anyone can download.
 
@@ -178,7 +178,23 @@ Original C608, Mach 1.40, 2 degrees, no friction. Made with one round of drag ma
 - **The largest mesh never became steady.** Drag kept swinging by 0.39%. It would not meet the procedure's own C608 rule (2.7 orders, lift and drag steady) either; the other three come close to it or meet it.
 - **Lift is the weak part.** It rises on every finer mesh and does not level off. That is why the error at one lift is larger than at one angle.
 - **The lift correction** comes from two earlier flights at 0 and 2 degrees on an ordinary coarse mesh (1,059 counts per unit of lift on average). The slope at 2 degrees is probably steeper, so 1.5, 2 and 2.5 times that value were tried too. This is why a range is given.
-- **Not shown:** whether back-edge cells and more map rounds would lower it.
+- **Correction (27 December):** Claude had blamed the missing back-edge cells. The study's rule finds **no** sharp back edge on the original C608 (its back edges are blunt), so the wing recipe adds none there. On this shape the test left out only the extra map rounds. The oblique C608 does have sharp back edges (21.8 m).
+- **Not shown:** why lift keeps rising, why the largest flight swings, or whether more map rounds would help.
+
+## Thin cells and memory (27 December, 30° wing)
+
+**Thin back-edge cells: fail.** 0.87 million cells against 1.45 million is 1.68 times fewer; the rule asked for 2 times. Drag at the same lift is 112.84 counts against 112.37, 0.42% apart; the rule allowed 0.3%. The third part (drag of the last 0.5% of the chord) was not worked out, because two parts had already failed.
+
+**Lighter solver setting: passes on the 1.45 million mesh.** Only one line changes: `LINEAR_SOLVER_PREC= Q_LU_SGS` instead of `ILU`.
+
+| | Study's setting (ILU) | Lighter setting |
+|---|---|---|
+| Peak memory | 2.90 GB | **1.42 GB** (51% less) |
+| Time | 7.9 min | 6.7 min |
+| Drag (counts) | 112.36705 | 112.36704 |
+| Lift | 0.2889095 | 0.2889095 |
+
+The rule also asks for the 5.84 million mesh, which has not been flown yet. If it holds on the C608 meshes, the oblique medium mesh could fit the 32 GB PC (D20).
 
 ## Order of work Claude suggests
 

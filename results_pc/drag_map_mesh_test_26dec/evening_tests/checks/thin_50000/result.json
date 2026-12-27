@@ -1,0 +1,1 @@
+{"name": "thin_50000", "mesh": "thin_50000", "cells": 866815, "points": 159583, "settings": {}, "minutes": 4.68, "peak_GB": 1.758, "code": 0, "CD": 0.01134361876, "CL": 0.2896291101, "steps": 256, "error_first": -5.159968298, "error_last": -11.0558315, "CD_100_steps_ago": 0.01134357429, "finished": true}

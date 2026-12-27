@@ -1,0 +1,1 @@
+{"name": "mem_lusgs_50000", "mesh": "s_50000", "cells": 1453463, "points": 265551, "settings": {"LINEAR_SOLVER_PREC": "Q_LU_SGS"}, "minutes": 6.73, "peak_GB": 1.416, "code": 0, "CD": 0.01123670439, "CL": 0.2889095354, "steps": 261, "error_first": -5.272251488, "error_last": -11.20501716, "CD_100_steps_ago": 0.01123673145, "finished": true}

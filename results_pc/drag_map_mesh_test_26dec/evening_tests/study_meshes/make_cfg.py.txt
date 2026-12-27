@@ -1,0 +1,9 @@
+# writes the study's own settings (scripts/run_case.py) for the four C608 meshes, Mach 0.90, +2 degrees. lusgs = the same file with one line changed
+import sys,json
+from pathlib import Path
+R=Path(sys.argv[1]); sys.path.insert(0,str(R/'scripts')); import run_case as X
+for a in('Baseline','Oblique'):
+    row=dict(aircraft=a,mach='0.90',alpha_deg='2',beta_deg='0',solver='Euler'); 
+    for m in('coarse','medium'):
+        t=X.settings(row,f'../{a}_{m}.su2',600)[0]; assert t.count('LINEAR_SOLVER_PREC= ILU')==1
+        for k,v in(('ilu',t),('lusgs',t.replace('LINEAR_SOLVER_PREC= ILU','LINEAR_SOLVER_PREC= Q_LU_SGS'))): d=Path(f'{a}_{m}_{k}'); d.mkdir(exist_ok=True); (d/'run.cfg').write_text(v)
