@@ -149,7 +149,7 @@ Three AI helpers searched and a fourth tried to disprove them. Only what survive
 | Missing | Why it matters | What is done |
 |---|---|---|
 | The recipe was never tried on a shape whose exact drag is known | A family of meshes can agree with itself and still be wrong | Test A: a diamond section at Mach 1.4. **Failed narrowly:** drag is close to exact, but the error method claimed slightly too much |
-| The second flow scheme was never flown on the same meshes | It gave 11% more drag on one coarse mesh. If the gap does not shrink with smaller cells, the error is larger than claimed | Test B |
+| The second flow scheme was never flown on the same meshes | It gave 11% more drag on one coarse mesh. If the gap does not shrink with smaller cells, the error is larger than claimed | Test B: **not answered** |
 | 72% of the cells sit along the back edge, and they are equal-sided | Longer cells along the edge could save many of them | Test C: **failed** |
 | Memory was taken as fixed | A lighter setting of the solver may fit a finer mesh in 32 GB | Test D: **passed on the small mesh**, half the memory |
 | Drag was compared at one angle, not one lift | Lift errors hide in the drag | Test E, and used from now on |
@@ -213,6 +213,19 @@ A flat diamond-shaped wing slice at Mach 1.4. Textbook shock theory gives its dr
 - **What is not:** the claimed range was slightly too small. So the wing percentages on this page are estimates, not guaranteed limits. With one mesh left out, the finest range shrinks to as little as 0.26%, which misses the true error by more.
 - **None of the five flights met the stopping rule** in 3,000 steps. The smallest never became steady at all.
 - **Limits:** a simple flat shape with no lift. It says nothing direct about the C608.
+
+## Second flow scheme (27 December, 30° wing, 0.75 million cells)
+
+SU2's Roe scheme was tried with three limiter settings (a limiter stops false wiggles near shocks). **By the logged rule: not answered**, because none met the stopping rule in 800 steps. The larger meshes are therefore not flown.
+
+| Scheme | Drag (counts) | Lift | Drag at the JST lift | Density error fell (6 orders asked) |
+|---|---|---|---|---|
+| JST, the study's scheme | 112.94 | 0.2880 | 112.94 | 6.1 |
+| Roe, no limiter | 117.53 | 0.2937 | 112.8 | 2.1 |
+| Roe, newer limiter (Wang, 0.05) | 123.04 | 0.2926 | 119.2 | 3.6 |
+| Roe, older limiter (0.03) | 132.45 | 0.2927 | 128.5 | 1.3 |
+
+Seen afterwards, not a rule: the limiter setting alone moves Roe's drag by about 15 counts, and without a limiter Roe gives almost the same drag as JST at the same lift. So the 11% gap seen earlier may come mostly from the limiter. This is a hint on one coarse mesh from unfinished flights, not a result. The error from the choice of scheme stays unmeasured.
 
 ## Order of work Claude suggests
 
