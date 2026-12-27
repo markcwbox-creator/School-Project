@@ -155,7 +155,7 @@ Three AI helpers searched and a fourth tried to disprove them. Only what survive
 | Drag was compared at one angle, not one lift | Lift errors hide in the drag | Test E, and used from now on |
 | The C608 test left out the back-edge cells and used one map round | It does not test the same recipe | To be repeated with the full recipe |
 
-**Other NASA programs.** Cart3D is for U.S. government use only. FUN3D, which NASA used for its published result on this wing, may be given to U.S. persons, but someone aged 18 or over must request it, and it cannot be passed on, so a stranger could only repeat the study after their own NASA approval. That is for you and the mentor to decide.
+**Other NASA programs.** Cart3D is for U.S. government use only. FUN3D, which NASA used for its published result on this wing, may be given to U.S. persons, but someone aged 18 or over must request it, and it cannot be passed on, so a stranger could only repeat the study after their own NASA approval. **Decided by the project owner on 26 December: FUN3D will not be used.** The study stays on SU2, which anyone can download.
 
 ## Order of work Claude suggests
 
