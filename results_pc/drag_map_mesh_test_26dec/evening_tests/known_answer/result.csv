@@ -1,0 +1,6 @@
+mesh,cells,steps,met_stopping_rule,density_error_orders,drag_counts,true_error_pct,error_range_pct,exact_inside_range,drag_swing_last_200_pct,mean_drag_last_1000
+s_12500,295300,3000,NO,1.8,199.418,-1.45,3.13,yes,117.315,195.431
+s_25000,578219,3000,NO,2.9,200.215,-1.05,2.01,yes,0.062,200.198
+s_50000,1137505,3000,NO,4.46,200.712,-0.81,1.3,yes,0.004,200.696
+s_100000,2248927,3000,NO,1.97,200.906,-0.71,0.85,yes,0.371,200.915
+s_200000,4483323,3000,NO,2.03,201.173,-0.58,0.53,NO,0.027,201.172

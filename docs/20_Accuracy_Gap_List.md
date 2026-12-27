@@ -148,7 +148,7 @@ Three AI helpers searched and a fourth tried to disprove them. Only what survive
 
 | Missing | Why it matters | What is done |
 |---|---|---|
-| The recipe was never tried on a shape whose exact drag is known | A family of meshes can agree with itself and still be wrong | Test A: a diamond section at Mach 1.4 |
+| The recipe was never tried on a shape whose exact drag is known | A family of meshes can agree with itself and still be wrong | Test A: a diamond section at Mach 1.4. **Failed narrowly:** drag is close to exact, but the error method claimed slightly too much |
 | The second flow scheme was never flown on the same meshes | It gave 11% more drag on one coarse mesh. If the gap does not shrink with smaller cells, the error is larger than claimed | Test B |
 | 72% of the cells sit along the back edge, and they are equal-sided | Longer cells along the edge could save many of them | Test C: **failed** |
 | Memory was taken as fixed | A lighter setting of the solver may fit a finer mesh in 32 GB | Test D: **passed on the small mesh**, half the memory |
@@ -195,6 +195,24 @@ Original C608, Mach 1.40, 2 degrees, no friction. Made with one round of drag ma
 | Lift | 0.2889095 | 0.2889095 |
 
 The rule also asks for the 5.84 million mesh, which has not been flown yet. If it holds on the C608 meshes, the oblique medium mesh could fit the 32 GB PC (D20).
+
+## Against a known answer (27 December)
+
+A flat diamond-shaped wing slice at Mach 1.4. Textbook shock theory gives its drag exactly: 202.35 counts. Same recipe as attempt 6.
+
+| Cells (million) | Drag (counts) | True error | Error range claimed by the method | Exact answer inside the range? |
+|---|---|---|---|---|
+| 0.30 | 199.42 | 1.45% low | 3.13% | yes, but this flight was still swinging wildly |
+| 0.58 | 200.21 | 1.05% low | 2.01% | yes |
+| 1.14 | 200.71 | 0.81% low | 1.30% | yes |
+| 2.25 | 200.91 | 0.71% low | 0.85% | yes |
+| 4.48 | 201.17 | **0.58% low** | 0.53% | **no** |
+
+- **Verdict by the logged rule: fail.** The finest mesh is within 1% of the exact answer, but the exact answer had to be inside the range on every mesh, and on the finest it is just outside (0.58% against 0.53%).
+- **What is good:** SU2 gets within 0.6% of the true drag here, and closer on every finer mesh.
+- **What is not:** the claimed range was slightly too small. So the wing percentages on this page are estimates, not guaranteed limits. With one mesh left out, the finest range shrinks to as little as 0.26%, which misses the true error by more.
+- **None of the five flights met the stopping rule** in 3,000 steps. The smallest never became steady at all.
+- **Limits:** a simple flat shape with no lift. It says nothing direct about the C608.
 
 ## Order of work Claude suggests
 
