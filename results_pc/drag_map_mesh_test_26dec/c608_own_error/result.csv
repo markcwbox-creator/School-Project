@@ -1,0 +1,5 @@
+mesh,cells,steps,density_error_orders,met_6_order_rule,drag_counts,lift,drag_at_lift_0.15548,drag_error_pct,lift_error_pct,drag_per_lift_error_pct,drag_at_one_lift_error_pct,drag_swing_last_200_steps_pct,lift_swing_last_200_steps_pct
+s_1,1808564,3000,5.32,no,156.05,0.15372,157.92,5.13,16.14,10.6,10.82,0.0008,0.0009
+s_1.6,2708211,3000,4.99,no,155.08,0.15422,156.42,4.03,15.2,8.22,8.38,0.0033,0.0015
+s_2.56,4284652,3000,5.02,no,154.54,0.15478,155.28,3.09,13.94,6.14,6.26,0.0083,0.0017
+s_4.1,6824140,3000,2.76,no,154.65,0.15548,154.65,2.37,12.58,4.57,4.66,0.3875,0.1064

@@ -26,6 +26,8 @@ Until you decide, the procedure keeps the medium mesh. The size of the AWS compu
 
 **Repaired recipe (attempt 6), 30° wing only:** 1.26% for drag by the logged rule and 1.38% for drag per lift at 11.6 million cells. **Corrected the same evening: compared at one lift, drag is about 1.6%**, and up to 2.5% when any one mesh is left out. This is the first result that stands up to those checks. It still has to repeat on the 45° wing and work on the C608, so the advice stays no until then.
 
+**First measurement on the C608 itself (27 December), without back-edge cells: it fails.** Drag 2.37% at one angle, 4.57% for drag per lift, about 4.7% at one lift, at 6.8 million cells.
+
 This was the fourth attempt on the same wing. The first three were stopped unfinished. Saying yes would mean accepting all of these:
 
 - NASA's refine and MIT's Engineering Sketch Pad join the materials list

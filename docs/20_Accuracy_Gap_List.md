@@ -34,7 +34,7 @@ Air without friction should reach the front edge with no loss of total pressure,
 | 9 | Artificial smoothing in the solver | Rizzi (1985, abstract): smoothing and the wall rule add the most false loss | SU2's published example settings | **OPEN**. In a 2D test the other method (Roe) was no better. Not to be tuned |
 | 10 | Drag from the air far away instead of the skin | Far-field drag methods | Skin pressure only | **OPEN**. No accepted ready-made tool found for SU2. NASA got the same settling either way on this wing (Balan et al., 2020, PDF p. 9) |
 | 11 | Misleading settling rate from one total number | Salas & Atkins (2008) | Seen in finding 1 | **OK**: the method then uses safety factor 3 |
-| 12 | The C608's own mesh error at supersonic speed | needed | Never measured; all tests used a simple wing at Mach 0.84 | **OPEN, the biggest unknown** |
+| 12 | The C608's own mesh error at supersonic speed | needed | Measured 27 December with one map round and no back-edge cells: 2.4% drag at one angle, about 4.7% at one lift | **GAP, over 3%** (see "The C608's own mesh error") |
 | 13 | Wing shape: is the nose round? | checked in Gmsh | Round on the ONERA and F-8 wings | **OK** (Claude first suspected a flat nose; that was wrong) |
 | 14 | Outer boundary 100 chords away | DPW-4 guidelines, 2g | 100 | **OK** |
 | 15 | Runs stopped too early | SU2 example limit | Every counted run met the rule | **OK** |
@@ -156,6 +156,29 @@ Three AI helpers searched and a fourth tried to disprove them. Only what survive
 | The C608 test left out the back-edge cells and used one map round | It does not test the same recipe | To be repeated with the full recipe |
 
 **Other NASA programs.** Cart3D is for U.S. government use only. FUN3D, which NASA used for its published result on this wing, may be given to U.S. persons, but someone aged 18 or over must request it, and it cannot be passed on, so a stranger could only repeat the study after their own NASA approval. **Decided by the project owner on 26 December: FUN3D will not be used.** The study stays on SU2, which anyone can download.
+
+## The C608's own mesh error (27 December)
+
+Original C608, Mach 1.40, 2 degrees, no friction. Made with one round of drag maps and **no** back-edge cells, so this is not the full attempt 6 recipe. **Result: fail.**
+
+| Cells (million) | Drag (counts) | Lift | Drag at one lift (0.1555) | Density error fell (orders) | Drag still swinging by |
+|---|---|---|---|---|---|
+| 1.81 | 156.05 | 0.1537 | 157.9 | 5.3 | 0.001% |
+| 2.71 | 155.08 | 0.1542 | 156.4 | 5.0 | 0.003% |
+| 4.28 | 154.54 | 0.1548 | 155.3 | 5.0 | 0.008% |
+| 6.82 | 154.65 | 0.1555 | 154.6 | 2.8 | 0.39% |
+
+| Mesh error of the finest mesh | Result |
+|---|---|
+| Drag at one angle | 2.37% |
+| Drag per lift | **4.57%** |
+| Drag at one lift (closest to fuel) | **about 4.7%**, 3.5 to 5.8% depending on the lift correction |
+
+- **Verdict by the logged rules:** drag per lift is above 3%, so it fails. All four meshes also missed the 6-order stopping rule.
+- **The largest mesh never became steady.** Drag kept swinging by 0.39%. It would not meet the procedure's own C608 rule (2.7 orders, lift and drag steady) either; the other three come close to it or meet it.
+- **Lift is the weak part.** It rises on every finer mesh and does not level off. That is why the error at one lift is larger than at one angle.
+- **The lift correction** comes from two earlier flights at 0 and 2 degrees on an ordinary coarse mesh (1,059 counts per unit of lift on average). The slope at 2 degrees is probably steeper, so 1.5, 2 and 2.5 times that value were tried too. This is why a range is given.
+- **Not shown:** whether back-edge cells and more map rounds would lower it.
 
 ## Order of work Claude suggests
 
