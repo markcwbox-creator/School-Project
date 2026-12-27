@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-27 18:15 | result | Test D, lighter solver setting Q_LU_SGS: PASS on both meshes. On the 5.84 million mesh peak memory is 5.381 against 11.25 GB (52% less), drag and lift equal within 0.00001%, 35.3 against 35.8 minutes, stopping rule met by both | Rules logged 26 December, 18:49 | docs/20. Not in the procedure: the project owner decides on 28 December |
 | 2026-12-27 17:03 | finding | Seen afterwards, not a rule: moved to the JST lift (0.0825 drag per unit lift) Roe gives 112.8 without a limiter, 119.2 with Wang and 128.5 with the old setting. The earlier 11% gap may come mostly from the limiter. Unfinished flights on one coarse mesh, so only a hint | Worked out by Claude from history.csv | docs/20 |
 | 2026-12-27 17:03 | result | Test B, second flow scheme (Roe) on the 0.75 million wing mesh: NOT ANSWERED by the logged rule. None of the three limiter settings met the stopping rule in 800 steps (3.64, 2.11 and 1.27 orders below the first JST density error; 6 asked). Drag: Wang 0.05 123.04, no limiter 117.53, old 0.03 132.45 counts; JST 112.94. The larger meshes are not flown with Roe | Rules logged 26 December, 18:49 | docs/20; JST stays the study's scheme |
 | 2026-12-27 16:43 | order of tests | Flying the diamond with the Roe scheme is put off until after the cut-off of 28 December. Not run, so test B can only be judged on the wing | The known-answer test took about 9 hours instead of the 1 to 2 expected; test G is needed first | design tests only |
@@ -315,6 +316,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-27 17:04:21 | [8db2f69](https://github.com/markcwbox-creator/School-Project/commit/8db2f6981c854b96042bbedba8a9a11418089cbdda1f226d3ee018081aa7ecb7) | Second flow scheme: not answered, no setting met the stopping rule | 9 files, 226 insertions, 1 deletion |
 | 2026-12-27 16:44:47 | [05f8a8a](https://github.com/markcwbox-creator/School-Project/commit/05f8a8af0590286092a7ffcc9913fdce82619e15c74df65ec714751af4131ee9) | Known-answer test: 0.58% from the exact drag, but the claimed range was slightly too small; fails the logged rule | 14 files, 360 insertions, 1 deletion |
 | 2026-12-27 06:52:10 | [32de96c](https://github.com/markcwbox-creator/School-Project/commit/32de96c9c335430759ca467ad79bdebb8bdd8579cbe1f2752a362544a05d377a) | Thin cells fail; lighter solver setting halves memory; correct the back-edge claim; rules for flying the study's own C608 meshes | 11 files, 252 insertions, 4 deletions |
 | 2026-12-27 06:25:45 | [269b54d](https://github.com/markcwbox-creator/School-Project/commit/269b54d280710c276ac45b8340ebd02ae7dfa77891a470062ade2e337f68be05) | C608 mesh error: 2.4% at one angle, about 4.7% at one lift; fails the logged rules | 13 files, 314 insertions, 1 deletion |

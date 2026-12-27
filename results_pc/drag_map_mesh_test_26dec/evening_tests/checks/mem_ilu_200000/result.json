@@ -1,0 +1,1 @@
+{"name": "mem_ilu_200000", "mesh": "s_200000", "cells": 5844423, "points": 1038776, "settings": {}, "minutes": 35.76, "peak_GB": 11.25, "code": 0, "CD": 0.01116152834, "CL": 0.2895569157, "steps": 295, "error_first": -5.773613045, "error_last": -11.49121331, "CD_100_steps_ago": 0.01115863051, "finished": true}

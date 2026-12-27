@@ -151,7 +151,7 @@ Three AI helpers searched and a fourth tried to disprove them. Only what survive
 | The recipe was never tried on a shape whose exact drag is known | A family of meshes can agree with itself and still be wrong | Test A: a diamond section at Mach 1.4. **Failed narrowly:** drag is close to exact, but the error method claimed slightly too much |
 | The second flow scheme was never flown on the same meshes | It gave 11% more drag on one coarse mesh. If the gap does not shrink with smaller cells, the error is larger than claimed | Test B: **not answered** |
 | 72% of the cells sit along the back edge, and they are equal-sided | Longer cells along the edge could save many of them | Test C: **failed** |
-| Memory was taken as fixed | A lighter setting of the solver may fit a finer mesh in 32 GB | Test D: **passed on the small mesh**, half the memory |
+| Memory was taken as fixed | A lighter setting of the solver may fit a finer mesh in 32 GB | Test D: **passed on both meshes**, half the memory |
 | Drag was compared at one angle, not one lift | Lift errors hide in the drag | Test E, and used from now on |
 | The C608 test left out the back-edge cells and used one map round | It does not test the same recipe | **Withdrawn for the back-edge cells:** see the correction under "The C608's own mesh error" |
 
@@ -185,16 +185,16 @@ Original C608, Mach 1.40, 2 degrees, no friction. Made with one round of drag ma
 
 **Thin back-edge cells: fail.** 0.87 million cells against 1.45 million is 1.68 times fewer; the rule asked for 2 times. Drag at the same lift is 112.84 counts against 112.37, 0.42% apart; the rule allowed 0.3%. The third part (drag of the last 0.5% of the chord) was not worked out, because two parts had already failed.
 
-**Lighter solver setting: passes on the 1.45 million mesh.** Only one line changes: `LINEAR_SOLVER_PREC= Q_LU_SGS` instead of `ILU`.
+**Lighter solver setting: pass on both meshes.** Only one line changes: `LINEAR_SOLVER_PREC= Q_LU_SGS` instead of `ILU`.
 
-| | Study's setting (ILU) | Lighter setting |
-|---|---|---|
-| Peak memory | 2.90 GB | **1.42 GB** (51% less) |
-| Time | 7.9 min | 6.7 min |
-| Drag (counts) | 112.36705 | 112.36704 |
-| Lift | 0.2889095 | 0.2889095 |
+| | 1.45 million cells, ILU | 1.45 million, lighter | 5.84 million, ILU | 5.84 million, lighter |
+|---|---|---|---|---|
+| Peak memory | 2.90 GB | **1.42 GB** (51% less) | 11.25 GB | **5.38 GB** (52% less) |
+| Time | 7.9 min | 6.7 min | 35.8 min | 35.3 min |
+| Drag (counts) | 112.36705 | 112.36704 | 111.61528 | 111.61528 |
+| Lift | 0.2889095 | 0.2889095 | 0.2895569 | 0.2895569 |
 
-The rule also asks for the 5.84 million mesh, which has not been flown yet. If it holds on the C608 meshes, the oblique medium mesh could fit the 32 GB PC (D20).
+Both limits were met: drag and lift within 0.01%, memory at least 15% lower, stopping rule met. If it also holds on the C608 meshes (test G), the oblique medium mesh could fit the 32 GB PC (D20).
 
 ## Against a known answer (27 December)
 

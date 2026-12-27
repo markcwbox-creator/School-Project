@@ -1,0 +1,1 @@
+{"name": "mem_lusgs_200000", "mesh": "s_200000", "cells": 5844423, "points": 1038776, "settings": {"LINEAR_SOLVER_PREC": "Q_LU_SGS"}, "minutes": 35.28, "peak_GB": 5.381, "code": 0, "CD": 0.01116152812, "CL": 0.2895569104, "steps": 306, "error_first": -5.773613045, "error_last": -11.44305758, "CD_100_steps_ago": 0.01115833416, "finished": true}
