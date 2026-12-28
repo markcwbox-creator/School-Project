@@ -1,0 +1,1 @@
+{"run": "Baseline_coarse_lusgs", "code": 0, "minutes": 51.94, "peak_GB": 4.13, "steps": 600, "CD": 0.01260478365, "CL": 0.1814851211, "orders_below_highest": 3.040693974, "drag_swing_last_200_pct": 0.7849012148653657, "SU2_says_finished": false, "meets_study_rule": false}

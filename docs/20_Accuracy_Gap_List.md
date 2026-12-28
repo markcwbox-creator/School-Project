@@ -227,6 +227,25 @@ SU2's Roe scheme was tried with three limiter settings (a limiter stops false wi
 
 Seen afterwards, not a rule: the limiter setting alone moves Roe's drag by about 15 counts, and without a limiter Roe gives almost the same drag as JST at the same lift. So the 11% gap seen earlier may come mostly from the limiter. This is a hint on one coarse mesh from unfinished flights, not a result. The error from the choice of scheme stays unmeasured.
 
+## The study's own C608 meshes (28 December)
+
+The study's own meshes and settings, Mach 0.90, 2 degrees, ready-made SU2, at most 600 steps (the study allows 3,000).
+
+| Mesh | Cells (million) | Solver setting | Peak memory | Time for 600 steps | Drag still swinging by (last 200 steps) | Met the study's finishing rule? |
+|---|---|---|---|---|---|---|
+| Original, coarse | 3.64 | ILU | 8.17 GB | 59 min | 0.9% | no |
+| Original, coarse | 3.64 | lighter | 4.13 GB | 52 min | 0.8% | no |
+| Original, medium | 9.27 | lighter | 10.02 GB | 135 min | 0.5% | no |
+| Oblique, coarse | 4.93 | ILU | 10.81 GB | 75 min | **7.7%** | no |
+| Oblique, coarse | 4.93 | lighter | 5.45 GB | 74 min | **5.8%** | no |
+| Oblique, medium | 12.64 | lighter | **13.44 GB** | 167 min | **8.3%** | no |
+
+- **Memory: pass.** Both medium meshes stay far below the 20 GB limit of the test. The lighter setting uses about 1.1 GB for each million cells, half of ILU.
+- **Same answer: not passed.** No run met the finishing rule, so the two solver settings cannot be compared. Drag differs by 0.7% (original) and 3.5% (oblique), which is within the swinging.
+- **The bigger problem: the runs do not settle.** Both solver settings swing, so the lighter one is not the cause. The oblique aircraft swings most. Its density error fell only 1.3 orders; the study asks for 2.7. A run like this is rejected by the study's own rule.
+- **Not known:** whether 3,000 steps would help, and why it swings. Drag shows no sign of calming down between step 200 and step 600.
+- **A possible fix, not tested here:** fixed smaller steps (CFL 10) without multigrid. That kept drag steady to 0.01% on three of four C608 meshes at Mach 1.40.
+
 ## Order of work Claude suggests
 
 1. Done 26 December: the attempt 4 recipe, unchanged, on the 45° wing. It failed (6.24%).

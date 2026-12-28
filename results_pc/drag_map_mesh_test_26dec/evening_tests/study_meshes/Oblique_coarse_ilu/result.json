@@ -1,0 +1,1 @@
+{"run": "Oblique_coarse_ilu", "code": 0, "minutes": 75.39, "peak_GB": 10.81, "steps": 600, "CD": 0.03696754276, "CL": 0.4017292171, "orders_below_highest": 1.220340256, "drag_swing_last_200_pct": 7.662370551350107, "SU2_says_finished": false, "meets_study_rule": false}

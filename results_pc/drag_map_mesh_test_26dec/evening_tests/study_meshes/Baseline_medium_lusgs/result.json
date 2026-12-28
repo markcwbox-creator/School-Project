@@ -1,0 +1,1 @@
+{"run": "Baseline_medium_lusgs", "code": 0, "minutes": 135.17, "peak_GB": 10.02, "steps": 600, "CD": 0.0123155884, "CL": 0.180085147, "orders_below_highest": 2.857816374, "drag_swing_last_200_pct": 0.4753897101660254, "SU2_says_finished": false, "meets_study_rule": false}
