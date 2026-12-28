@@ -30,6 +30,8 @@ Until you decide, the procedure keeps the medium mesh. The size of the AWS compu
 
 **First measurement on the C608 itself (27 December), without back-edge cells: it fails.** Drag 2.37% at one angle, 4.57% for drag per lift, about 4.7% at one lift, at 6.8 million cells.
 
+**45° wing with the repaired recipe (28 December):** 2.87% for drag and for drag per lift at 12.9 million cells. Under 3%, so it needs the mentor. The C608 still fails, so the advice stays no.
+
 This was the fourth attempt on the same wing. The first three were stopped unfinished. Saying yes would mean accepting all of these:
 
 - NASA's refine and MIT's Engineering Sketch Pad join the materials list

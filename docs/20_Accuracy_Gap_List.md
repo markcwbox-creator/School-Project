@@ -246,6 +246,24 @@ The study's own meshes and settings, Mach 0.90, 2 degrees, ready-made SU2, at mo
 - **Not known:** whether 3,000 steps would help, and why it swings. Drag shows no sign of calming down between step 200 and step 600.
 - **A possible fix, not tested here:** fixed smaller steps (CFL 10) without multigrid. That kept drag steady to 0.01% on three of four C608 meshes at Mach 1.40.
 
+## Attempt 6 repeated on the 45° wing (28 December)
+
+Same recipe, nothing changed. **By the logged rule: under 3%, so it needs the mentor.** All flights settled.
+
+| Cells (million) | Drag (counts) | Drag error | Drag per lift error |
+|---|---|---|---|
+| 0.86 | 66.53 | 14.22% | 14.74% |
+| 1.64 | 64.95 | 9.81% | 10.03% |
+| 3.26 | 64.54 | 6.10% | 6.36% |
+| 6.49 | 63.97 | 4.18% | 4.31% |
+| 12.91 | 63.93 | **2.87%** | **2.87%** |
+
+- **Better than before:** attempt 4 and the ordinary meshes both gave about 6.2% on this wing. But the finest mesh here has about twice as many cells.
+- **Close to the limit:** without the finest mesh it would be 4.39%. Leaving out one of the others gives 1.20 to 2.96%.
+- **At one lift:** 1.4 to 2.9%, depending on the lift correction. No correction was measured for this wing, so a range of values was tried.
+- **A different drag map** moves drag by 0.37% (limit 1%), and building the same mesh again by 0.24%.
+- **It does not change the C608 result,** which failed at about 4.7%.
+
 ## Order of work Claude suggests
 
 1. Done 26 December: the attempt 4 recipe, unchanged, on the 45° wing. It failed (6.24%).
