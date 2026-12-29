@@ -31,6 +31,13 @@ Until you decide, the procedure keeps the medium mesh. The size of the AWS compu
 - The open gap did not settle at Mach 0.90 in the design tests. If a control does not settle, report its average and its swing, marked "not settled".
 - **Not in the procedure yet:** every oblique run there still has an open gap. Both runs go in once the gap decision (D4) is made. The turntable is not tested or chosen yet.
 
+**D24: fairness rules for the wing mount (decided 29 December; they go into the procedure with D4).**
+
+1. The oblique wing's mount is fixed before any study data and never changed afterwards to get a better number.
+2. The reasons are stated: the original's wing joins its body with no gap, a rotating wing needs a mount, and the open gap gave unsteady results.
+3. The mount counts against the oblique aircraft: its drag, and the 250 kg pivot weight.
+4. The study compares two complete aircraft, not wing angle alone.
+
 **D21: the mesh error of the comparison (drafted 25 December).** Steps 43, 45 and 46 have a draft check, highlighted in the procedure. It measures the mesh error of "oblique compared with original" directly. Proposed limit: 1 point, or up to 3 points with the mentor's written permission before Stage 1. **Ask the mentor two things:** is the check acceptable, and is 3% meant for drag or for fuel? Until then the script reports it and does not judge it, and the 1% limit on each aircraft stays.
 
 **D22: use the drag-map meshes in the study? (opened 26 December).** They are not in the procedure, and **the evidence is not strong enough yet**. On the ONERA test wing ([20_Accuracy_Gap_List.md](20_Accuracy_Gap_List.md)):
