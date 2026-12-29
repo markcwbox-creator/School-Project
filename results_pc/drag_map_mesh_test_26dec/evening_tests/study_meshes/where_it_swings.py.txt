@@ -1,0 +1,32 @@
+import numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+def cp(r):
+    d=np.loadtxt(r+"/surface_flow.csv",delimiter=",",skiprows=1); d=d[np.argsort(d[:,0])]
+    r,mx,my,mz,e=d[:,4:9].T; p=.4*(e-.5*(mx*mx+my*my+mz*mz)/r)
+    return d[:,0].astype(int),d[:,1:4],(p-0.881834)/0.5,np.sqrt((mx*mx+my*my+mz*mz)/r/r/(1.4*p/r))
+def marks(f):
+    out={};cur=None;pts=[];n=0;st=None
+    for L in open(f):
+        if L.startswith("NPOIN"): n=int(L.split("=")[1].split()[0]);st="p";continue
+        if L.startswith("MARKER_TAG"): cur=L.split("=")[1].strip();out[cur]=set();st=None;continue
+        if L.startswith("MARKER_ELEMS"): st="m";continue
+        if L.startswith("NELEM"): st=None;continue
+        if st=="p" and len(pts)<n: pts.append(tuple(map(float,L.split()[:3])))
+        elif st=="m" and L.strip():
+            out[cur].update(map(int,L.split()[1:4]))
+    return np.array(pts),out
+fig,ax=plt.subplots(2,3,figsize=(19,9))
+for i,a in enumerate(["Oblique","Baseline"]):
+    R=[cp(f"{a}_coarse_{r}") for r in ("ilu","lusgs","steady")]; X=R[0][1]
+    C=np.array([q[2] for q in R]); M=np.array([q[3] for q in R]); rg=np.ptp(C,axis=0)
+    print(a,"range>0.1 on %.1f%% points"%(100*(rg>.1).mean())); s=C.var(axis=0)
+    for lo,hi in((0,14),(14,17),(17,20),(20,22),(22,24),(24,26),(26,29)):
+        k=(X[:,0]>=lo)&(X[:,0]<hi); print("  x",lo,hi,"share of variation %.1f%%"%(100*s[k].sum()/s.sum()),"below z=-0.4: %.1f%%"%(100*s[k&(X[:,2]<-.4)].sum()/s.sum()),"Mach max",M[:,k].max().round(2))
+    P,m=marks(f"{a}_coarse.su2")
+    for k,v in m.items():
+        q=P[list(v)]; print("  ",k,len(v),q.min(0).round(2),q.max(0).round(2))
+    o=np.argsort(rg)
+    for j,(u,w,sel) in enumerate([(0,1,X[:,2]<0),(0,2,abs(X[:,1])<1.5),(1,2,(X[:,0]>(20 if i==0 else 14.8))&(X[:,0]<(26 if i==0 else 16.2))&(abs(X[:,1])<2))]):
+        oo=o[sel[o]]; c=ax[i,j].scatter(X[oo,u],X[oo,w],c=rg[oo],s=2,cmap="viridis",vmax=1); ax[i,j].set_aspect("equal")
+        ax[i,j].set_xlabel("xyz"[u]+" (m)");ax[i,j].set_ylabel("xyz"[w]+" (m)"); ax[i,j].set_title(a+[" from below"," side"," cross-section band"][j])
+    fig.colorbar(c,ax=ax[i,:],label="Change in pressure coefficient between 3 saved runs")
+plt.savefig("where.png",dpi=75)

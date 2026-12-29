@@ -1,0 +1,1 @@
+{"run": "Baseline_coarse_steady", "code": 0, "minutes": 113.09, "peak_GB": 3.53, "steps": 3000, "CD": 0.01270645885, "CL": 0.1816148703, "orders_below_highest": 2.908833146, "drag_swing_last_200_pct": 0.5490116548089286, "SU2_says_finished": false, "meets_study_rule": false}

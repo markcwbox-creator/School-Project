@@ -1,0 +1,14 @@
+import csv,sys
+for r in ["Oblique_coarse_steady","Baseline_coarse_steady"]:
+    rows=list(csv.reader(open(r+"/history.csv")));h=[x.strip().strip('"') for x in rows[0]]
+    d=[[float(v) for v in x] for x in rows[1:] if len(x)==len(h)]
+    cd=[x[h.index("CD")] for x in d];cl=[x[h.index("CL")] for x in d]
+    rho=[x[h.index("rms[Rho]")] for x in d]
+    print(r,len(d))
+    for a in range(200,len(d),400):
+        s=slice(a,a+200);m=sum(cd[s])/200;ml=sum(cl[s])/200
+        print(a,"CD mean %.6f swing%% %.3f CL %.5f swing%% %.3f rho %.2f"%(m,100*(max(cd[s])-min(cd[s]))/m,ml,100*(max(cl[s])-min(cl[s]))/ml,max(rho[:a+200])-rho[a+199]))
+    s=slice(-200,None);m=sum(cd[s])/200;ml=sum(cl[s])/200
+    print("LAST200 CD %.7f swing %.3f CL %.6f swing %.3f"%(m,100*(max(cd[s])-min(cd[s]))/m,ml,100*(max(cl[s])-min(cl[s]))/ml))
+    t=cd[-1000:];mm=sum(t)/1000;c=[i for i in range(1,1000) if t[i-1]<mm<=t[i]];print("mean last1000 %.7f up-crossings"%mm,c)
+    for w in(500,1000):print(w,"block means",["%.6f"%(sum(cd[i:i+w])/w) for i in range(0,3000,w)])

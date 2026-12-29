@@ -246,6 +246,21 @@ The study's own meshes and settings, Mach 0.90, 2 degrees, ready-made SU2, at mo
 - **Not known:** whether 3,000 steps would help, and why it swings. Drag shows no sign of calming down between step 200 and step 600.
 - **A possible fix, not tested here:** fixed smaller steps (CFL 10) without multigrid. That kept drag steady to 0.01% on three of four C608 meshes at Mach 1.40.
 
+## The settling test (28 December, evening)
+
+Test H, rules logged at 15:04 before it ran: the study's coarse C608 meshes, Mach 0.90, 2 degrees, fixed CFL 10, no multigrid, lighter solver setting, 3,000 steps. **Both aircraft FAIL, so the fix does not work.**
+
+| Aircraft | Drag swing, last 200 steps | Lift swing | Density error fell (needs 2.7 orders) | Time | Memory |
+|---|---|---|---|---|---|
+| Oblique | **5.9%** | 3.6% | 1.06 | 162 min | 4.76 GB |
+| Original | **0.55%** | 0.16% | 2.91 | 113 min | 3.53 GB |
+
+- **More steps do not help the oblique aircraft.** Its drag repeats the same swing about every 64 steps and does not shrink between step 1,000 and step 3,000.
+- **Where it swings.** The skin pressures of the three coarse runs of each aircraft (two from the test above, one from this one) were compared. On the oblique aircraft about 82% of the variation is at the gap between the body and the wing below it (20 to 26 m from the nose, underside); most of the rest is on the tail behind it. On the original, 79% is in two small spots under the front of the wing, beside the body, and 21% in spots near 23 m. Picture: [where_it_swings.png](../results_pc/drag_map_mesh_test_26dec/evening_tests/study_meshes/where_it_swings.png).
+- **Likely cause, not proven:** air speeds up in the narrow gap (0.20 m at most, decision D4) and cannot settle. The location is measured; the reason is not. The three runs also differ in solver settings, so the shares are approximate.
+- **The average is steadier than the swing.** Over blocks of 500 steps after step 500, average drag stays within 0.14% (oblique) and 0.10% (original). This was seen after the test, so it does not change the FAIL. The steps are not real time, so such an average needs its own justification.
+- Only Mach 0.90 was tested on these meshes. Whether the gap settles at Mach 1.40 is not known.
+
 ## Attempt 6 repeated on the 45° wing (28 December)
 
 Same recipe, nothing changed. **By the logged rule: under 3%, so it needs the mentor.** All flights settled.

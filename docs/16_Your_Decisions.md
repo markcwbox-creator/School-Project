@@ -13,6 +13,8 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 **Measured 28 December:** with the lighter solver setting (`Q_LU_SGS`) the oblique medium mesh flew in 13.4 GB, so memory no longer rules out the 32 GB PC. **But no C608 run settled in 600 steps** at Mach 0.90; the oblique aircraft's drag swung by 6 to 8%. This must be solved before any mesh or computer choice helps. Time is also a problem: 600 steps took 2.8 hours, so the 361 runs of Stages 3 and 4 would take about 42 days on this mesh, and about 209 days if they need all 3,000 steps.
 
+**Settling test, 28 December evening: FAIL for both aircraft.** After 3,000 steps with smaller fixed steps, drag still swings by 5.9% (oblique) and 0.55% (original). Most of the oblique swing is at the gap between the body and the wing (decision D4). Details: [20_Accuracy_Gap_List.md](20_Accuracy_Gap_List.md), "The settling test".
+
 Until you decide, the procedure keeps the medium mesh. The size of the AWS computer is open too: the C608 friction runs probably need more than 128 GB ([aws/README.md](../aws/README.md)).
 
 **D21: the mesh error of the comparison (drafted 25 December).** Steps 43, 45 and 46 have a draft check, highlighted in the procedure. It measures the mesh error of "oblique compared with original" directly. Proposed limit: 1 point, or up to 3 points with the mentor's written permission before Stage 1. **Ask the mentor two things:** is the check acceptable, and is 3% meant for drag or for fuel? Until then the script reports it and does not judge it, and the 1% limit on each aircraft stays.
