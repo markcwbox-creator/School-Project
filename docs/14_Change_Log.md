@@ -10,6 +10,9 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-29 18:40 | source | Two NASA papers downloaded from ntrs.nasa.gov: Duensing et al. (2022) and Chwalowski and Heeg (2016) | A published example of averaging unsettled flows is needed for D25 | docs/downloads_log.csv; candidates only |
+| 2026-12-29 18:40 | open question | D25 opened: when a C608 run counts. Proposal: average of the last 1000 steps, averages within 1 drag count, standard deviation 2 counts or less, same rule for both aircraft. Proposed after seeing the test values | Neither aircraft meets the present rule in the design tests; NASA example: Duensing et al. (2022) | docs/16; the project owner decides; procedure unchanged |
+| 2026-12-29 18:40 | test | Test L, averaging check: SAME ANSWER by the logged rule. Halving the solver step changed the 1000-step average drag by 0.12% and lift by 0.15% (limit 0.2%); its last two 500-step drag averages agree within 0.08%. The run still swings and does not meet the finishing rule; test K stays a FAIL | Judged by the pre-logged rule | docs/20, results_pc averaging_check folder; procedure unchanged |
 | 2026-12-29 18:18 | source | Two NASA documents downloaded from ntrs.nasa.gov: NACA Report 460 (cited for the strut's section) and NASA TM-4741 (background, not cited) | The strut's section needs a published source | docs/downloads_log.csv, docs/18, procedure sources |
 | 2026-12-29 18:18 | method | Two open-gap controls (D23) added to the run list: the chosen wing on a round post, +2 degrees, Mach 0.90 at 30 degrees and Mach 1.20 at 45 degrees. 488 planned runs become 490; 438 PC runs to fly become 440. mesh_check, qualify, overlap and friction_check leave them out, so they never enter a choice, a check or the fuel | Project owner's decision of 29 December: show what the mount changes | experiment_matrix.csv, run matrix, materials list, README; both PDFs rebuilt |
 | 2026-12-29 18:18 | decision | D4: the project owner chose the streamlined strut as the study's wing mount | Best mount tested that lets the wing rotate (test K); the open gap and the round turntable did not settle | config/design.json, scripts/shapes.py, procedure steps 49, 62, 65 and 75, docs/16, 17 and 18 |
@@ -340,6 +343,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-29 18:19:57 | [7e721fd](https://github.com/markcwbox-creator/School-Project/commit/7e721fdc1c1218670543c7355a41d98759e197a0f3314dda641ff3b59afdf926) | Adopt the streamlined strut (D4) and add the two open-gap control runs | 25 files, 116 insertions, 47 deletions |
 | 2026-12-29 15:59:38 | [31a5139](https://github.com/markcwbox-creator/School-Project/commit/31a5139c3dec0de98d0d50520b7f9a8332bbf16287c56d449e1994bd21fc1ebb) | Log the streamlined mount test and the rules for the averaging check | 16 files, 3310 insertions |
 | 2026-12-29 12:43:06 | [5046ac2](https://github.com/markcwbox-creator/School-Project/commit/5046ac216b3ae531846c6fbab7e6d186fec0379dd619ffd9b1344e2290517d32) | Log the rules for the streamlined mount test before it runs | 2 files, 5 insertions |
 | 2026-12-29 04:42:57 | [01574b3](https://github.com/markcwbox-creator/School-Project/commit/01574b3fa137621b489be18c058e9bc1181046ebd53a7179611076354c2da4a5) | Log the turntable test: clear fail | 14 files, 3272 insertions, 1 deletion |

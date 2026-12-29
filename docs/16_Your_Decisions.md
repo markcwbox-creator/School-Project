@@ -21,6 +21,14 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 **Streamlined mount test, 29 December: FAIL, but the best mount that lets the wing rotate.** Drag swings 1.06% and lift 0.28%, and the average drag stays within 0.04%. You ruled out the sunken wing the same day, because the study tests a rotating wing. You chose this strut the same afternoon (D4, below). Open for you: whether a run may count as settled when its average is steady.
 
+**D25: when does a C608 run count? (opened 29 December).** Neither aircraft meets today's rule in the design tests at Mach 0.90, so without a new rule those runs would not count. Proposed by Claude, after the NASA study of Duensing et al. (2022): use the average lift and drag of the last 1,000 steps, and count the run only if all three hold.
+
+1. The averages of the last 1,000 steps, and of the three overlapping 500-step windows inside them, agree within 1 drag count (0.0001).
+2. The standard deviation of drag over those steps is 2 counts or less.
+3. The same rule applies to both aircraft.
+
+The strut and the original would pass on the coarse mesh; the open gap and the turntable would fail. The numbers were seen before this rule was proposed, so say so in the report. Other speeds, sweeps and the medium mesh are untested. Details and weak points: document 20, "The averaging check".
+
 Until you decide, the procedure keeps the medium mesh. The size of the AWS computer is open too: the C608 friction runs probably need more than 128 GB ([aws/README.md](../aws/README.md)).
 
 **D4: the wing mount (decided 29 December): the streamlined strut.** It replaces the round post on every oblique wing. The gap height stays 5% of the center chord, up to 0.20 m. Steps 49, 62, 65 and 75 of the procedure are updated.

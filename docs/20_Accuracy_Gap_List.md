@@ -312,6 +312,32 @@ Test K, rules logged before it was built: the round post is replaced by a teardr
 - For information only: drag 397.5 counts at lift 0.432, averages of the last 200 steps. One coarse mesh; not a result.
 - **Not known:** whether the average depends on the solver's step size (test L checks this), and how it behaves at other speeds, sweeps and meshes.
 
+## The averaging check (29 December, evening)
+
+Test L, rules logged before it flew: the same shape, mesh and settings as test K, but with half the solver step (CFL 5 instead of 10). Question: does the average depend on the step size?
+
+| Average of the last 1,000 steps | CFL 10 (test K) | CFL 5 (test L) | Difference | Limit |
+|---|---|---|---|---|
+| Drag (counts) | 397.33 | 396.83 | 0.12% | 0.2% |
+| Lift | 0.43204 | 0.43140 | 0.15% | 0.2% |
+
+- **By the logged rule: SAME ANSWER.** Test L's own last two 500-step drag averages agree within 0.08% (limit 0.2%).
+- The run still swings (drag 1.32%, lift 0.39% over the last 200 steps) and does not meet the study's finishing rule. Test K stays a FAIL.
+- **Published use of averages:** a NASA study of an airliner model with flow that also never fully settled (Duensing et al., 2022, PDF p. 4) reports forces averaged over about the last 1,000 steps. It compared two averaging lengths and three overlapping windows to show drag was reliable to one count (0.0001). None of its cases had a drag standard deviation above two counts.
+- **The same measures on this study's runs** (worked out afterwards, so not a test):
+
+| Run | Drag standard deviation (counts) | Largest difference between averages (counts) |
+|---|---|---|
+| Streamlined strut, CFL 10 | 1.12 | 0.16 |
+| Streamlined strut, CFL 5 | 1.33 | 0.30 |
+| Sunken wing | 0.23 | 0.28 |
+| Open gap | 7.53 | 0.21 |
+| Round turntable | 5.39 | 0.60 |
+| Original C608 | 0.16 | 0.07 |
+
+- **Weak points:** NASA's two counts is the largest value it saw, not a limit it set. Its own target was much stricter (0.1 count), and some of its cases missed it. Its flow error fell 4 orders; here it fell only 1.8 to 1.9. A stricter NASA example (Chwalowski & Heeg, 2016, PDF p. 2) keeps forces within 0.5% of their 1,000-step average; the strut's drag misses that (0.6 and 0.8%).
+- Skin pressures are saved only for the last step, so an averaging rule would not cover the balance calculation, which uses them.
+
 ## Attempt 6 repeated on the 45° wing (28 December)
 
 Same recipe, nothing changed. **By the logged rule: under 3%, so it needs the mentor.** All flights settled.

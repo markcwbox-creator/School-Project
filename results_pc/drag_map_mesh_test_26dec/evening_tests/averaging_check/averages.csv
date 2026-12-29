@@ -1,0 +1,7 @@
+run,average_drag_last_1000_steps,standard_deviation_counts,largest_difference_between_averages_counts,average_lift_last_1000_steps
+"Streamlined strut, CFL 10",0.0397327,1.12,0.16,0.43204
+"Streamlined strut, CFL 5",0.0396831,1.33,0.3,0.431398
+Sunken wing,0.0376859,0.23,0.28,0.433866
+Open gap,0.038178,7.53,0.21,0.412876
+Round turntable,0.0381088,5.39,0.6,0.384214
+Original C608,0.0127021,0.16,0.07,0.18164

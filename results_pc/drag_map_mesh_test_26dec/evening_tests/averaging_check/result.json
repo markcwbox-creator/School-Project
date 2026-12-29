@@ -1,0 +1,1 @@
+{"run": "Oblique_fairing_coarse_cfl5", "code": 0, "minutes": 158.8, "peak_GB": 4.86, "steps": 3000, "CD": 0.03963416189, "CL": 0.4314735335, "orders_below_highest": 1.8874620379999998, "drag_swing_last_200_pct": 1.3181034872136608, "SU2_says_finished": false, "meets_study_rule": false}
