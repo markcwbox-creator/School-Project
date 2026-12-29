@@ -11,6 +11,15 @@
     "gap_limit_m": 0.2,
     "_gap_limit_why": "Same gap as Liu et al. (2026), Section 2. Stops very long chords (aspect ratio below 6) from hanging far below the body.",
     "post_radius_limit_m": 0.25,
+    "_post": "The round post is used only by the two open-gap controls (D23).",
+    "strut": {
+      "width_fraction_of_root_chord": 0.1234,
+      "width_limit_m": 0.527,
+      "length_over_width": 5.73,
+      "rear_end_limit_fraction": 0.825,
+      "depth_in_wing_fraction_of_root_chord": 0.015
+    },
+    "strut_status": "DECIDED by the project owner 2026-12-29 (D4): streamlined strut, fixed to the body, wing turns underneath. Wide enough to hold the round post.",
     "gap_status": "PROPOSED (about the same as the F-8 model)",
     "pivot_tilt_deg": [
       0.0,

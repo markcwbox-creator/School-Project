@@ -24,6 +24,7 @@
 | Usual aspect ratio | Liu et al. (2026) | Section 2, paragraph 1 | Most oblique-wing aircraft are between 9.5 and 13; they chose 11 | Read online |
 | Usual pivot position | Kennelly et al. (1999) | p. 4, Test Procedure and Data Reduction, paragraph 2 | "the longitudinal position of the wing pivot (at 0.4croot)" | Read |
 | Pivot position, second source | Liu et al. (2026) | Section 3.5, paragraph 1; Figure 10 | Pivot at 50% of the center chord | Read online |
+| Strut section (NACA four-digit thickness formula) | Jacobs et al. (1933) | Section on the airfoil family, PDF p. 6, equation for the ordinates | y = 5t(0.2969√x − 0.1260x − 0.3516x² + 0.2843x³ − 0.1015x⁴), widest at 30% of the length | Read (NASA copy). We use −0.1036 as the last number so the back edge closes; that change is ours |
 
 ## The oblique wing: shapes tried in Stage 3
 

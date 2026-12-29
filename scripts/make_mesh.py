@@ -32,6 +32,7 @@ def mesh_name(row):
     if row["sweep_deg"] != "": parts.append(f"S{row['sweep_deg']}")
     if row["aircraft"] == "Oblique": parts += [f"AR{row['aspect_ratio']}", f"P{row['pivot_pct']}", row.get("wing") or wing_design.START]
     if "above_body" in row["note"]: parts.append("above")
+    if row["note"] == "opengap": parts.append("opengap")      # D23: the two open-gap controls
     return "_".join(parts + [row["mesh"]])
 
 
@@ -109,7 +110,7 @@ def build(row, test_factor=None, knife=None):
     started = time.time(); gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0); gmsh.option.setString("Geometry.OCCTargetUnit", "M")
     number = lambda k: float(row[k]) if row[k] != "" else 0.0
     body = make(sweep=number("sweep_deg"), aspect_ratio=number("aspect_ratio"), pivot_pct=number("pivot_pct"), wing=row.get("wing") or wing_design.START,
-                position="above" if "above_body" in row["note"] else None)
+                position="above" if "above_body" in row["note"] else None, open_gap=row["note"] == "opengap")
     occ.synchronize()
     far_r, centre, f = body["far"], body["centre"], test_factor or LEVEL[level]
     R = shapes.DESIGN["mesh_rule"]; W = R["wing"]; key_w = {"ONERA": "ONERA", "F8": "F8", "Baseline": "C608"}.get(row["aircraft"])           # D16: NASA-hosted gridding guidelines

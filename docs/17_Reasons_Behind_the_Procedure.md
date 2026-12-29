@@ -101,6 +101,9 @@ Changed on 22 December after a design test on the ONERA wing (numbers in `result
 3. Mach 0.90 and 30° sweep are added for aspect ratio because induced drag is a larger part of the total there. Longer wings should have a smaller K (NASA Glenn Research Center, n.d.-a). At Mach 1.40, K includes wave drag from lift, so it is not induced drag alone.
 4. **2% tie:** the spread of total drag between CFD codes on fine meshes in NASA's statistics of the Drag Prediction Workshop (Morrison & Hemsch, 2007, p. 55-14).
 5. **Same structural weight for every wing (simplification):** a longer wing would really be heavier. This shows the largest possible benefit of longer wings. Report it as a limitation.
+6. **Why a streamlined strut:** the original's wing joins its body with no gap, but a wing that rotates needs a mount. In design tests at Mach 0.90 the drag never settled with an open gap (it swung by 5.9%) or a wide round post (5.2%). With the strut it swung by 1.1%. A wing sunk into the body settled best (0.12%) but could not rotate. See document 20.
+7. **What the strut leaves out:** its strength, its bearing and the seal between strut and wing were not designed. Report it as a limitation. The study compares two complete aircraft, not wing angle alone.
+8. **Why two open-gap controls:** closing part of the gap could help the oblique aircraft. The controls show how much.
 
 ## Stage 4
 

@@ -23,7 +23,7 @@ runs = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((ROOT / "resul
 low, high = {}, []
 for s in runs:
     r = s["input_row"]
-    if r["aircraft"] not in ("Baseline", "Oblique") or r["stage"] == "P" or r["note"].startswith("repeat") or float(r.get("beta_deg") or 0) or s["status"] != "CONVERGED": continue
+    if r["aircraft"] not in ("Baseline", "Oblique") or r["stage"] == "P" or r["note"].startswith(("repeat", "opengap")) or float(r.get("beta_deg") or 0) or s["status"] != "CONVERGED": continue
     if r["solver"] == "RANS": high.append(s)
     elif r["mesh"] == A.MAIN: low.setdefault(key(r), {})[float(r["alpha_deg"])] = s
 plan = [r for r in run_list.rows(("experiment_matrix", "swap_runs")) if r["solver"] == "RANS" and r["aircraft"] in ("Baseline", "Oblique")]

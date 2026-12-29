@@ -61,6 +61,7 @@ def purpose(r):
         if mesh != "medium": return "2B: low resolution's mesh error"
         return "2B: low resolution, compared with the high resolution" + ("; also used in Stage 4" if r["stage"] == "4" else "")
     if st.startswith("3"): return STEP[r["stage"]]
+    if r["note"] == "opengap": return "4: open-gap control, a round post instead of the strut (reported only)"
     if st == "4": return "4: " + ("repeat of the same run" if r["note"].startswith("repeat") else "sideslip, for the fin and balance" if float(r["beta_deg"] or 0) else "main test") + (" (Mach 0.40 is reported only)" if m == 0.40 else "")
     if st == "5": return "5: chosen wing, " + ("high resolution" if rans else "mesh error of the low resolution")
     return st
@@ -141,18 +142,19 @@ def design():
            "8. **Wing shape:** airfoil, outline, twist and mounting angle, one at a time. Stage 3.",
            "9. **Resolution:** low (Euler + friction formula, PC); high (RANS with a boundary layer, AWS). Stages 1, 2, 2B, 5.",
            "10. **Mesh:** coarse, between, medium, fine (and extra-fine on the ONERA wing); four boundary-layer meshes for the high resolution. Mesh tests.",
+           "11. **Wing mount:** streamlined strut on every oblique wing; plain round post on the two open-gap controls. Stage 4.",
            "", "**Fixed by Stage 3, not a factor in Stage 4:** the oblique wing's aspect ratio, pivot and shape. Every Stage 4 and 5 run of the oblique C608 uses the wing Stage 3 chooses.", "",
            "## Main grid of Stage 4 (low resolution; each number is the angles of attack flown)", "",
            "| Phase | Mach | Altitude (m) | Original C608 | " + " | ".join(f"Oblique, {w}° sweep" for w in sweeps) + " |", "|" + "---|" * (4 + len(sweeps))]
     for m in machs:
         cell = lambda craft, w=None: sum(1 for r in main if r["aircraft"] == craft and abs(float(r["mach"]) - m) < 1e-9 and (w is None or (r["sweep_deg"] != "" and int(float(r["sweep_deg"])) == w)))
         out.append(f"| {PHASE.get(m, '')} | {m:.2f} | {ALT[f'{m:.2f}']:,} | {cell('Baseline')} | " + " | ".join(str(cell('Oblique', w) or "–") for w in sweeps) + " |")
-    out += ["", f"{len(main)} runs in this grid. The original C608's runs at Mach 0.50, 0.80, 0.90, 1.05, 1.20 and 1.40 are flown in Stage 2B and used again here. \"–\" means that sweep is not flown at that speed. Sideslip and repeat runs are in the full list.", ""]
+    out += ["", f"{len(main)} runs in this grid. The original C608's runs at Mach 0.50, 0.80, 0.90, 1.05, 1.20 and 1.40 are flown in Stage 2B and used again here. \"–\" means that sweep is not flown at that speed. Sideslip, repeat and open-gap control runs are in the full list.", ""]
     tiers = {}
     for r in rows:
         if r["copy"]: continue
         k = "High (RANS, AWS)" if r["solver"] == "RANS" else "Euler mesh check (AWS)" if r["computer"] == "AWS" else "Low (Euler, PC)"
-        st = r["first_needed"] if r["first_needed"] == "2B" else ("3" if r["stage"].startswith("3") else r["stage"]); tiers.setdefault(st, {}).setdefault(k, 0); tiers[st][k] += 1
+        st = r["first_needed"] if r["first_needed"] == "2B" else ("3" if r["stage"].startswith("3") else "4" if r["stage"] == "4G" else r["stage"]); tiers.setdefault(st, {}).setdefault(k, 0); tiers[st][k] += 1
     cols = ["Low (Euler, PC)", "Euler mesh check (AWS)", "High (RANS, AWS)"]
     out += ["## Runs per stage and computer (copies not counted)", "", "| Stage | " + " | ".join(cols) + " | Total |", "|" + "---|" * (len(cols) + 2)]
     for st in ("1", "2", "2B", "3", "4", "5"):

@@ -213,6 +213,14 @@
     ],
     "alpha_deg": 2
   },
+  "open_gap_controls": {
+    "_why": "D23: the chosen wing on a round post with the gap left open, against the same run with the streamlined strut. Shows what the strut changes. Reported only.",
+    "alpha_deg": 2,
+    "points_mach_sweep": [
+      [0.9, 30],
+      [1.2, 45]
+    ]
+  },
   "repeat_runs": 1,
   "sideslip": {
     "_why": "Needed for balance and control: how each aircraft reacts when air arrives from the side. The original C608 is done at every speed because it also measures the fin, which both aircraft share.",

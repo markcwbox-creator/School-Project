@@ -58,7 +58,7 @@ def mesh_fraction(aircraft, solver, quantities=("CL", "CD"), stages=None):
     for f in sorted((ROOT / "results/runs").glob("*/summary.json")):
         s = json.loads(f.read_text(encoding="utf-8")); r = s["input_row"]
         if r["aircraft"] != aircraft or r["solver"] != solver or r["mesh"] not in levels(aircraft, solver) or s["status"] != "CONVERGED": continue
-        if float(r.get("beta_deg") or 0) or r["note"].startswith("repeat") or (stages and not {r["stage"], r.get("first_needed")} & set(stages)): continue
+        if float(r.get("beta_deg") or 0) or r["note"].startswith(("repeat", "opengap")) or (stages and not {r["stage"], r.get("first_needed")} & set(stages)): continue
         cond = tuple(str(r.get(k, "")) for k in ("mach", "sweep_deg", "alpha_deg", "aspect_ratio", "pivot_pct", "wing"))
         cells = identity.mesh_facts(s)["cells"]
         groups.setdefault(cond, {})[r["mesh"]] = (s, cells)

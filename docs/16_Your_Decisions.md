@@ -19,23 +19,28 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 **Turntable test, night of 28 to 29 December: clear FAIL.** A round post 0.90 m wide in the normal gap did not help: drag swings 5.20% and lift 7.97%. Of the three mounts tested, only the closed gap came close to settling, and that wing cannot rotate without a cutout in the belly. D4 is open for you.
 
-**Streamlined mount test, 29 December: FAIL, but the best mount that lets the wing rotate.** Drag swings 1.06% and lift 0.28%, and the average drag stays within 0.04%. You ruled out the sunken wing the same day, because the study tests a rotating wing. Open for you: D4 (this strut), and whether a run may count as settled when its average is steady.
+**Streamlined mount test, 29 December: FAIL, but the best mount that lets the wing rotate.** Drag swings 1.06% and lift 0.28%, and the average drag stays within 0.04%. You ruled out the sunken wing the same day, because the study tests a rotating wing. You chose this strut the same afternoon (D4, below). Open for you: whether a run may count as settled when its average is steady.
 
 Until you decide, the procedure keeps the medium mesh. The size of the AWS computer is open too: the C608 friction runs probably need more than 128 GB ([aws/README.md](../aws/README.md)).
 
-**D23: open-gap controls (decided 29 December).** If the study's oblique wing gets a closed gap, two extra runs keep the gap open, as in today's D4. They show how much the gap changes drag and lift.
+**D4: the wing mount (decided 29 December): the streamlined strut.** It replaces the round post on every oblique wing. The gap height stays 5% of the center chord, up to 0.20 m. Steps 49, 62, 65 and 75 of the procedure are updated.
+
+- The strut grows and shrinks with the wing's center chord, so every aspect ratio and pivot gets the same kind of mount. Only the aspect ratio 10, 60% pivot, 30° sweep version has been flown.
+- Not checked: whether the strut and its bearing are strong enough. Say so in the report.
+
+**D23: open-gap controls (decided 29 December).** Two extra runs use a plain round post, with nothing else filling the gap. They show how much the strut changes drag and lift.
 
 | Extra run | Sweep | Gap | Mach, angle of attack (PROPOSED by Claude) |
 |---|---|---|---|
 | Control 1 | 30° | open | 0.90, +2° |
 | Control 2 | 45° | open | 1.20, +2° |
 
-- Each is compared with the same wing, mesh, speed and angle with the gap closed. That partner run is already in the run list.
+- They use the wing Stage 3 chooses. Each is compared with the same wing, speed and angle with the strut. That partner run is already in the run list.
 - They are reported next to the main result. They never choose the shape and never enter the fuel result.
 - The open gap did not settle at Mach 0.90 in the design tests. If a control does not settle, report its average and its swing, marked "not settled".
-- **Not in the procedure yet:** every oblique run there still has an open gap. Both runs go in once the gap decision (D4) is made. The turntable was tested and failed.
+- They are in the run list and in steps 65 and 75. The Mach numbers are still Claude's proposal: tell Claude if you want others.
 
-**D24: fairness rules for the wing mount (decided 29 December; they go into the procedure with D4).**
+**D24: fairness rules for the wing mount (decided 29 December; in step 49).**
 
 1. The oblique wing's mount is fixed before any study data and never changed afterwards to get a better number.
 2. The reasons are stated: the original's wing joins its body with no gap, a rotating wing needs a mount, and the open gap gave unsteady results.
@@ -100,7 +105,7 @@ These are used, but rest on weaker ground. Say so in the report.
     - the real X-59 uses its afterburner to reach supersonic speed (NASA, 2024, Dec 20), and this study has none
     - the only oblique-wing force data at Mach 1.6 are graphs with no stated accuracy (Hopkins & Yee, 1977)
 - **21 December:**
-  - D4: pivot 20.68 m from the nose, below the body, gap 5% of the center chord up to 0.20 m
+  - D4: pivot 20.68 m from the nose, below the body, gap 5% of the center chord up to 0.20 m (mount changed to the streamlined strut on 29 December)
   - D7: ailerons 25% and rudder 30% of the chord, 20° and 60° per second, LQR control
   - D8: the engine is sized once so the original cruises at Mach 1.40 with 85% of full thrust, and is never enlarged. A flight that cannot reach Mach 1.40 is marked CANNOT REACH, with how close it came
   - D9: pass rule from NASA-STD-7009B: the uncertainty ranges of the simulation and the measurement must overlap

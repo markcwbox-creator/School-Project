@@ -85,6 +85,7 @@ for k in keys:
         for a in A: c608("4", "Oblique", "Euler", MAIN, m, sw, a, ar="WIN", pivot="WIN", copy="yes" if (m, sw) in flown else "")
     c608("4", "Baseline", "Euler", MAIN, m, "", b["alpha_deg"], beta=b["beta_deg"])
 for m, sw in b["oblique_points_mach_sweep"]: c608("4", "Oblique", "Euler", MAIN, m, sw, b["alpha_deg"], ar="WIN", pivot="WIN", beta=b["beta_deg"])
+for m, sw in E["open_gap_controls"]["points_mach_sweep"]: c608("4G", "Oblique", "Euler", MAIN, m, sw, E["open_gap_controls"]["alpha_deg"], ar="WIN", pivot="WIN", note="opengap", need="4")      # D23: round post, gap left open. Reported only: never in a table, a choice or a check
 for i in range(E["repeat_runs"]): c608("4", "Baseline", "Euler", MAIN, 1.40, "", 0, note=f"repeat{i + 1}")
 
 # ---- Stage 5: the chosen wing at high resolution (the original's high-resolution runs are already in Stage 2B)

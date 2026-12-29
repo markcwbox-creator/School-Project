@@ -192,7 +192,21 @@ def c608_baseline(**_):
     return dict(solid=one(halves), half=False, centre=(14.3, 0, 0), far=20 * 28.6, sizes=DESIGN["mesh_sizes_medium_m"]["C608"], faces=engine_faces, wing_faces=c608_wing_faces)
 
 
-def c608_oblique(sweep, aspect_ratio, pivot_pct, position=None, wing=wing_design.START, **_):
+def streamlined_mount(xp, low, high, root, pivot_pct, wing):
+    """The teardrop strut between body and wing (D4). Symmetric NACA four-digit section, widest at the pivot (30% of its length), fixed to the body and in line with the flight; the wing turns underneath it.
+    Its lower end follows the wing's top surface, a little inside the wing, so nothing hangs in the air at any sweep, twist or mounting angle."""
+    s = DESIGN["oblique_wing"]["strut"]; width = min(s["width_fraction_of_root_chord"] * root, s["width_limit_m"])
+    length = min(s["length_over_width"] * width, s["rear_end_limit_fraction"] * pivot_pct / 100 * root / 0.7)      # 70% of the strut lies behind the pivot; it must end before the wing's back edge
+    x = (1 - np.cos(np.linspace(0, np.pi, 41))) / 2; y = 5 * width * (.2969 * np.sqrt(x) - .1260 * x - .3516 * x**2 + .2843 * x**3 - .1036 * x**4); X = xp + (x - 0.3) * length      # NACA four-digit thickness, closed back edge
+    nose, back = occ.addPoint(X[0], 0, low), occ.addPoint(X[-1], 0, low)
+    side = lambda k: occ.addSpline([nose] + [occ.addPoint(a, k * b, low) for a, b in zip(X[1:-1], y[1:-1])] + [back])
+    block = [t for t in occ.extrude([(2, occ.addPlaneSurface([occ.addCurveLoop([side(1), side(-1)])]))], 0, 0, high - low) if t[0] == 3]
+    lowered = occ.copy(wing); occ.translate(lowered, 0, 0, -s["depth_in_wing_fraction_of_root_chord"] * root); pieces = [t for t in occ.cut(block, lowered)[0] if t[0] == 3]
+    assert len(pieces) == 2, f"the strut reaches past the edge of the wing ({len(pieces)} pieces)"
+    pieces.sort(key=lambda t: occ.getCenterOfMass(*t)[2]); occ.remove(pieces[:1], recursive=True); return pieces[1:]
+
+
+def c608_oblique(sweep, aspect_ratio, pivot_pct, position=None, wing=wing_design.START, open_gap=False, **_):
     d = DESIGN["oblique_wing"]; position = position or d["position"]; code = wing; mount = math.radians(wing_design.parts(code)["mount"])
     body = occ.importShapes(str(ROOT / "geometry/c608_body_no_wing.step"))
     plan = d["wetted_area_m2"] / 2.02                                   # first guess of the outline area, then corrected with the wing's real skin
@@ -219,6 +233,7 @@ def c608_oblique(sweep, aspect_ratio, pivot_pct, position=None, wing=wing_design
     else: z = P[:, 2].max() + gap - bottom; post = (P[np.abs(P[:, 0] - xp) < 0.6][:, 2].max() - 0.25, z + (top + bottom) / 2)
     occ.translate(wing, xp, 0, z)
     wing_box = occ.getBoundingBox(*wing[0])
-    stem = [(3, occ.addCylinder(xp, 0, post[0], 0, 0, post[1] - post[0], min(0.48 / 8.193 * root, d["post_radius_limit_m"])))]
+    if open_gap or position != "below": stem = [(3, occ.addCylinder(xp, 0, post[0], 0, 0, post[1] - post[0], min(0.48 / 8.193 * root, d["post_radius_limit_m"])))]      # open-gap controls (D23): only a round post
+    else: stem = streamlined_mount(xp, wing_box[2] - 0.5, post[1], root, pivot_pct, wing)
     return dict(solid=one(body + stem + wing), half=False, centre=(14.3, 0, 0), far=20 * 28.6, faces=engine_faces, wing_faces=faces_inside(wing_box),
-                sizes=DESIGN["mesh_sizes_medium_m"]["C608"], info=dict(wing=code, mount_deg=math.degrees(mount), span_m=round(span, 3), wing_wetted_area_m2=round(skin, 3), wing_outline_area_m2=round(plan, 3), wing_volume_m3=round(wing_volume, 3), root_chord_m=round(root, 3), wing_height_m=round(float(z), 3)))
+                sizes=DESIGN["mesh_sizes_medium_m"]["C608"], info=dict(wing=code, mount="round post, open gap" if open_gap else "streamlined strut", mount_deg=math.degrees(mount), span_m=round(span, 3), wing_wetted_area_m2=round(skin, 3), wing_outline_area_m2=round(plan, 3), wing_volume_m3=round(wing_volume, 3), root_chord_m=round(root, 3), wing_height_m=round(float(z), 3)))
