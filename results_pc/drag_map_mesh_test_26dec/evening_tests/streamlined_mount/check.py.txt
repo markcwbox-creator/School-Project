@@ -1,0 +1,27 @@
+"""Shape check only: does the strut stay on the wing at every sweep, and is the aircraft one solid?"""
+import sys, numpy as np
+sys.path.insert(0, "scripts"); sys.path.insert(0, sys.argv[1]); import gmsh, shapes, fairing
+import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+occ = gmsh.model.occ; add = occ.addCylinder; box = {}
+def cyl(x, y, z, dx, dy, dz, r, **k):
+    box.update(x=x, z=z, h=dz, r=r); return fairing.strut(occ, x, z - fairing.SINK, dz + fairing.SINK)
+one = shapes.one
+def spy(parts):
+    wing = parts[-1]; b = fairing.strut(occ, box["x"], box["z"] - fairing.SINK - .001, .002)       # a thin slice of the strut's bottom end: is all of it inside the wing?
+    v = occ.getMass(3, b); c, _ = occ.intersect([(3, b)], [wing], removeObject=True, removeTool=False); print("  bottom end inside wing: %.2f%%" % (100 * sum(occ.getMass(*t) for t in c) / v)); occ.remove(c, recursive=True)
+    return one(parts)
+shapes.one = spy; gmsh.model.occ.addCylinder = cyl
+gmsh.initialize(); gmsh.option.setNumber("General.Terminal", 0); gmsh.option.setString("Geometry.OCCTargetUnit", "M")
+for sweep in map(float, sys.argv[2].split(",")):
+    gmsh.clear(); print("sweep", sweep, flush=True); r = shapes.c608_oblique(sweep, 10, 60); occ.synchronize()
+    skin = [t for _, t in gmsh.model.getBoundary(r["solid"], oriented=False)]
+    print("  post", box, "solids", len(gmsh.model.getEntities(3)), "volume %.4f" % occ.getMass(*r["solid"][0]), "engine faces", len(shapes.engine_faces(skin)), "root", r["info"]["root_chord_m"], flush=True)
+    if sweep != 30: continue
+    fig, ax = plt.subplots(1, 3, figsize=(17, 4))
+    for a, (n, i, j, P) in zip(ax, (("y=0.05", 0, 2, [(18,.05,-2),(25,.05,-2),(25,.05,1),(18,.05,1)]), ("x=20.68", 1, 2, [(20.68,-1.5,-2),(20.68,1.5,-2),(20.68,1.5,1),(20.68,-1.5,1)]), ("z=-1.07 (seen from below)", 0, 1, [(18,-1.5,-1.07),(24,-1.5,-1.07),(24,1.5,-1.07),(18,1.5,-1.07)]))):
+        p = [occ.addPoint(*q) for q in P]; s = occ.addPlaneSurface([occ.addCurveLoop([occ.addLine(u, v) for u, v in zip(p, p[1:] + p[:1])])])
+        cut, _ = occ.intersect([(2, s)], r["solid"], removeObject=True, removeTool=False); occ.synchronize()
+        for _, c in {(d, abs(t)) for d, t in gmsh.model.getBoundary(cut, combined=False)}:
+            u, v = gmsh.model.getParametrizationBounds(1, c); q = np.array(gmsh.model.getValue(1, c, np.linspace(u[0], v[0], 80))).reshape(-1, 3); a.plot(q[:, i], q[:, j], "k-", lw=.9)
+        a.set_aspect("equal"); a.set_title("Streamlined mount, slice " + n)
+    plt.savefig(sys.argv[1] + "/shape.png", dpi=65)

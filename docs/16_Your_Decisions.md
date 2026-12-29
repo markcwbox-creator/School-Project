@@ -19,6 +19,8 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 **Turntable test, night of 28 to 29 December: clear FAIL.** A round post 0.90 m wide in the normal gap did not help: drag swings 5.20% and lift 7.97%. Of the three mounts tested, only the closed gap came close to settling, and that wing cannot rotate without a cutout in the belly. D4 is open for you.
 
+**Streamlined mount test, 29 December: FAIL, but the best mount that lets the wing rotate.** Drag swings 1.06% and lift 0.28%, and the average drag stays within 0.04%. You ruled out the sunken wing the same day, because the study tests a rotating wing. Open for you: D4 (this strut), and whether a run may count as settled when its average is steady.
+
 Until you decide, the procedure keeps the medium mesh. The size of the AWS computer is open too: the C608 friction runs probably need more than 128 GB ([aws/README.md](../aws/README.md)).
 
 **D23: open-gap controls (decided 29 December).** If the study's oblique wing gets a closed gap, two extra runs keep the gap open, as in today's D4. They show how much the gap changes drag and lift.

@@ -1,0 +1,12 @@
+import numpy as np
+exec(open("where_fa.py").read().split('print("range')[0])
+k=(x>20.23)&(x<21.13); q=np.where(k)[0]; q=q[np.argsort(-s[q])]
+print("points holding 80%% of the 20.2-21.1 share: %d"%(np.searchsorted(np.cumsum(s[q]),.8*s[q].sum())+1))
+for i in q[:12]: print(X[i].round(3),"var %.3f"%s[i],"Mach",M[:,i].round(2),"Cp",C[:,i].round(2))
+for a,b in((-.9,-.7),(-.97,-.9),(-1.2,-.97),(-1.7,-1.2)):
+    j=k&(z>=a)&(z<b); print("z",a,b,"%.1f%%"%(100*s[j].sum()/tot))
+k=(x>22)&(x<24)&(z<-.4);
+for a,b in((-.97,-.4),(-1.25,-.97),(-1.7,-1.25)):
+    j=k&(z>=a)&(z<b); print("22-24 z",a,b,"%.1f%%"%(100*s[j].sum()/tot))
+q=np.argsort(-s)[:300]; print("top 300 points hold %.0f%%"%(100*s[q].sum()/tot)); 
+h=[(tuple(np.round(X[i],1))) for i in q]; from collections import Counter; print(Counter(h).most_common(12))

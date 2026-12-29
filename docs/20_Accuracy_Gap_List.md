@@ -295,6 +295,23 @@ Test J, rules logged at 01:24 on 29 December before it was built: the oblique ai
 - For information only: drag 380.9 counts at lift 0.383, averages of the last 200 steps. One coarse mesh; not a result. Average drag of 500-step blocks after step 500 stays within 0.11%.
 - **Not known:** whether a longer, streamlined mount would settle, and whether any mount settles at other speeds, sweeps or meshes.
 
+## The streamlined mount test (29 December, afternoon)
+
+Test K, rules logged before it was built: the round post is replaced by a teardrop-shaped strut (NACA four-digit section, 2.20 m long, 0.384 m wide). The strut is fixed to the body and the wing turns underneath it. It fits at 0, 15, 30, 45 and 60 degrees of sweep. Same gap height, flight settings and mesh rules; 5.03 million cells, all five checks passed.
+
+| Oblique, coarse mesh, Mach 0.90, 2 degrees | Open gap (H) | Turntable (J) | Streamlined (K) | Closed gap (I) |
+|---|---|---|---|---|
+| Drag swing, last 200 steps | 5.93% | 5.20% | **1.06%** | 0.124% |
+| Lift swing, last 200 steps | 3.57% | 7.97% | **0.28%** | 0.102% |
+| Density error fell (study's rule: 2.7) | 1.06 orders | 1.07 orders | **1.82 orders** | 2.72 orders |
+
+- **By the logged rule this is a FAIL.** It is still the best mount tested that lets the wing rotate: about 5 times less drag swing than the open gap. The swing was no longer shrinking.
+- **The average is steady.** Average drag of 500-step blocks after step 1,000 stays within 0.04%.
+- **Where it swings:** about 43% of the variation is in one small spot where the strut meets the top of the wing, just behind the strut's widest point, on one side only. Most of the rest is at the rear of the wing and body behind the strut. The tail is almost calm. Picture: [where_it_swings.png](../results_pc/drag_map_mesh_test_26dec/evening_tests/streamlined_mount/where_it_swings.png). Shares count skin points, not area.
+- **Likely cause, not proven:** a small shock wave in that corner moves back and forth. The local Mach number there jumps between about 0 and 4.5.
+- For information only: drag 397.5 counts at lift 0.432, averages of the last 200 steps. One coarse mesh; not a result.
+- **Not known:** whether the average depends on the solver's step size (test L checks this), and how it behaves at other speeds, sweeps and meshes.
+
 ## Attempt 6 repeated on the 45° wing (28 December)
 
 Same recipe, nothing changed. **By the logged rule: under 3%, so it needs the mentor.** All flights settled.

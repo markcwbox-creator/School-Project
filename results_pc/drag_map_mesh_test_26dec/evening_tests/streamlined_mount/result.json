@@ -1,0 +1,1 @@
+{"run": "Oblique_fairing_coarse_steady", "code": 0, "minutes": 152.27, "peak_GB": 4.86, "steps": 3000, "CD": 0.03985567815, "CL": 0.4319792175, "orders_below_highest": 1.8180008529999996, "drag_swing_last_200_pct": 1.0578613376322734, "SU2_says_finished": false, "meets_study_rule": false}

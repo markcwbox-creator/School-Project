@@ -1,0 +1,15 @@
+"""DESIGN TEST, not study data. The streamlined mount: a straight strut with a symmetric NACA four-digit section, 17.5% thick (standard formula, closed trailing edge),
+2.20 m long and 0.384 m wide, wide enough to hold the study's round post (0.364 m). It is fixed to the body and lined up with the flight direction;
+the wing turns underneath it about the pivot, which is at the widest point (30% of the strut's length)."""
+import numpy as np
+LENGTH, WIDTH, WIDEST = 2.20, 0.384, 0.30; THICK = WIDTH / LENGTH
+SINK = -0.02      # m; the bottom end stops 0.02 m higher inside the wing than the study's post, so no part pokes out below
+def outline(n=41):
+    x = (1 - np.cos(np.linspace(0, np.pi, n))) / 2
+    y = 5 * THICK * (.2969 * np.sqrt(x) - .1260 * x - .3516 * x**2 + .2843 * x**3 - .1036 * x**4); y[0] = y[-1] = 0
+    return (x - WIDEST) * LENGTH, y * LENGTH
+def strut(occ, xp, z0, height):
+    x, y = outline(); le = occ.addPoint(xp + x[0], 0, z0); te = occ.addPoint(xp + x[-1], 0, z0)
+    side = lambda s: occ.addSpline([le] + [occ.addPoint(xp + a, s * b, z0) for a, b in zip(x[1:-1], y[1:-1])] + [te])
+    face = occ.addPlaneSurface([occ.addCurveLoop([side(1), side(-1)])])
+    return next(t for d, t in occ.extrude([(2, face)], 0, 0, height) if d == 3)

@@ -1,0 +1,13 @@
+"""DESIGN TEST, not study data. Builds the coarse 30-degree oblique C608 with the normal gap, but the round post replaced by a streamlined strut (fairing.py).
+Uses the study's own unchanged scripts; the one post is swapped in memory only. Run from the School-Project folder.
+usage: build_fairing.py OUTPUT_FOLDER"""
+import sys
+from pathlib import Path
+sys.path.insert(0, "scripts"); sys.path.insert(0, str(Path(__file__).parent))
+import make_mesh, run_list, fairing
+occ = make_mesh.gmsh.model.occ
+occ.addCylinder = lambda x, y, z, dx, dy, dz, r, **k: fairing.strut(occ, x, z - fairing.SINK, dz + fairing.SINK)      # the shape has one cylinder: the post
+make_mesh.ROOT = Path(sys.argv[1]).resolve()     # never writes into the study's meshes folder
+make_mesh.fingerprint = lambda row: "DESIGN TEST streamlined mount"      # no study run can use this mesh
+row = {r["run_id"]: r for r in run_list.rows()}["2B_Oblique_AR10_P60_S30_M0.90_A+2_coarse"]
+sys.exit(0 if make_mesh.build(make_mesh.with_winner(dict(row)), None) else 1)
