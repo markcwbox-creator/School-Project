@@ -1,0 +1,1 @@
+{"run": "Oblique_closed_coarse_steady", "code": 0, "minutes": 172.02, "peak_GB": 5.39, "steps": 3000, "CD": 0.03766734328, "CL": 0.4336840588, "orders_below_highest": 2.718341958, "drag_swing_last_200_pct": 0.12444676453963532, "SU2_says_finished": false, "meets_study_rule": false}

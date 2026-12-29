@@ -261,6 +261,24 @@ Test H, rules logged at 15:04 before it ran: the study's coarse C608 meshes, Mac
 - **The average is steadier than the swing.** Over blocks of 500 steps after step 500, average drag stays within 0.14% (oblique) and 0.10% (original). This was seen after the test, so it does not change the FAIL. The steps are not real time, so such an average needs its own justification.
 - Only Mach 0.90 was tested on these meshes. Whether the gap settles at Mach 1.40 is not known.
 
+## The closed-gap test (night of 28 to 29 December)
+
+Test I, rules logged at 21:23 on 28 December before it was built: the oblique aircraft of the settling test with the wing raised 0.45 m, so that no air passes between wing and body. Same flight settings; the mesh was built by the same rules (5.54 million cells, all five checks passed).
+
+| Oblique, coarse mesh, Mach 0.90, 2 degrees | Gap open | Gap closed | Limit for "steady" |
+|---|---|---|---|
+| Drag swing, last 200 steps | 5.93% | **0.124%** | 0.1% |
+| Lift swing, last 200 steps | 3.57% | **0.102%** | 0.1% |
+| Density error fell | 1.06 orders | 2.72 orders | (study's rule: 2.7) |
+
+- **By the logged rule this is a FAIL, narrowly.** Both swings are just above 0.1%, and SU2's own 1e-6 test was not met. The limit is not changed afterwards.
+- **It still points to the gap as the main cause at this condition.** Closing it cut the drag swing about 48 times. The test changed the wing's height and the gap together, so it cannot separate the two.
+- Over the whole run after step 1,000 the 200-step drag swing sampled between 0.09% and 0.21%, and it was no longer shrinking.
+- Average drag of 500-step blocks after step 1,000 stays within 0.08%.
+- For information only: drag 376.8 counts at lift 0.434 (closed), 381.3 at 0.413 (open), averages of the last 200 steps. One coarse mesh each; not a result.
+- **Not known:** where the remaining swing sits (only one set of skin pressures was saved), whether Mach 1.40 or other sweeps and wings settle, and whether the medium mesh behaves the same. The original aircraft's 0.55% swing is not touched by this change.
+- If the gap is closed in the study, part of the wing's skin is hidden inside the body. The rule of equal wing skin area then needs a decision.
+
 ## Attempt 6 repeated on the 45° wing (28 December)
 
 Same recipe, nothing changed. **By the logged rule: under 3%, so it needs the mentor.** All flights settled.
