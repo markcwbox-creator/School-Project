@@ -1,0 +1,18 @@
+import sys,numpy as np
+sys.path.insert(0,"scripts");import gmsh,shapes,time
+import matplotlib;matplotlib.use("Agg");import matplotlib.pyplot as plt
+occ=gmsh.model.occ;t0=time.time()
+fig,ax=plt.subplots(2,3,figsize=(17,7))
+for i,(n,lim) in enumerate((("Gap open (now)",.2),("Gap closed (test)",round(.05*3.111-.45,4)))):
+    gmsh.initialize();gmsh.option.setNumber("General.Terminal",0);gmsh.option.setString("Geometry.OCCTargetUnit","M")
+    shapes.DESIGN["oblique_wing"]["gap_limit_m"]=lim
+    r=shapes.c608_oblique(30,10,60);occ.synchronize();print(n,r["info"],"solids",len(gmsh.model.getEntities(3)),"volume",occ.getMass(3,r["solid"][0][1]),round(time.time()-t0),"s",flush=True)
+    skin=[t for _,t in gmsh.model.getBoundary(r["solid"],oriented=False)]
+    f=shapes.engine_faces(skin);print("  engine faces found",len(f),"of skin",len(skin),flush=True)
+    for j,y in enumerate((0,.3,.45)):
+        s=occ.addPlaneSurface([occ.addCurveLoop([occ.addLine(a,b) for a,b in zip(p,p[1:]+p[:1])])]) if (p:=[occ.addPoint(x,y,z) for x,z in((18,-2),(25,-2),(25,1),(18,1))]) else 0
+        cut,_=occ.intersect([(2,s)],r["solid"],removeObject=True,removeTool=False);occ.synchronize()
+        for _,c in {(d,abs(t)) for d,t in gmsh.model.getBoundary(cut,combined=False)}:
+            a,b=gmsh.model.getParametrizationBounds(1,c);q=np.array(gmsh.model.getValue(1,c,np.linspace(a[0],b[0],80))).reshape(-1,3);ax[i,j].plot(q[:,0],q[:,2],"k-",lw=.8)
+        ax[i,j].set_aspect("equal");ax[i,j].set_title(f"{n}, slice {y} m from centre, {len(cut)} separate piece(s)")
+    print("  slices done",round(time.time()-t0),flush=True);gmsh.finalize();plt.savefig(sys.argv[1],dpi=70)

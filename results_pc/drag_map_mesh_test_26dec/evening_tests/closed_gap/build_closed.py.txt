@@ -1,0 +1,14 @@
+"""DESIGN TEST, not study data. Builds the coarse 30-degree oblique C608 with the wing raised 0.45 m so that no air passes between wing and body.
+Uses the study's own unchanged scripts; one number (gap_limit_m) is changed in memory only. Run from the School-Project folder.
+usage: build_closed.py OUTPUT_FOLDER [size factor for a rough shape check]"""
+import sys
+from pathlib import Path
+sys.path.insert(0, "scripts")
+import make_mesh, run_list, shapes
+d = shapes.DESIGN["oblique_wing"]
+OPEN = 0.05 * 3.111                              # today's gap: 5% of the 3.111 m center chord
+d["gap_limit_m"] = round(OPEN - 0.45, 4)         # negative = the wing's top is inside the body
+make_mesh.ROOT = Path(sys.argv[1]).resolve()     # never writes into the study's meshes folder
+make_mesh.fingerprint = lambda row: "DESIGN TEST closed gap"      # no study run can use this mesh
+row = {r["run_id"]: r for r in run_list.rows()}["2B_Oblique_AR10_P60_S30_M0.90_A+2_coarse"]
+sys.exit(0 if make_mesh.build(make_mesh.with_winner(dict(row)), float(sys.argv[2]) if len(sys.argv) > 2 else None) else 1)
