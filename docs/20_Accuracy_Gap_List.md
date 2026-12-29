@@ -279,6 +279,22 @@ Test I, rules logged at 21:23 on 28 December before it was built: the oblique ai
 - **Not known:** where the remaining swing sits (only one set of skin pressures was saved), whether Mach 1.40 or other sweeps and wings settle, and whether the medium mesh behaves the same. The original aircraft's 0.55% swing is not touched by this change.
 - If the gap is closed in the study, part of the wing's skin is hidden inside the body. The rule of equal wing skin area then needs a decision.
 
+## The turntable test (night of 28 to 29 December)
+
+Test J, rules logged at 01:24 on 29 December before it was built: the oblique aircraft of the settling test with the normal gap height, but a round post 0.90 m wide instead of 0.36 m. Same flight settings and mesh rules; all five mesh checks passed.
+
+| Oblique, coarse mesh, Mach 0.90, 2 degrees | Gap open (test H) | Gap closed (test I) | Turntable (test J) |
+|---|---|---|---|
+| Drag swing, last 200 steps | 5.93% | 0.124% | **5.20%** |
+| Lift swing, last 200 steps | 3.57% | 0.102% | **7.97%** |
+| Density error fell (study's rule: 2.7) | 1.06 orders | 2.72 orders | **1.07 orders** |
+
+- **By the logged rule this is a clear FAIL.** Drag swings about as much as with the open gap, and lift swings more. The swing did not shrink during the run.
+- **Where it swings** (skin pressures at steps 1,000, 1,500, 2,000, 2,500 and 3,000): almost nothing changes ahead of the post. The change starts at the post and spreads over everything behind it: the rear of the wing, the rear body and the tail. About 39% of the variation is more than 26 m from the nose. Picture: [where_it_swings.png](../results_pc/drag_map_mesh_test_26dec/evening_tests/turntable/where_it_swings.png). Shares count skin points, not area, so they are approximate.
+- **Likely cause, not proven:** the wide round post leaves an unsteady wake, and air still passes on both sides of it.
+- For information only: drag 380.9 counts at lift 0.383, averages of the last 200 steps. One coarse mesh; not a result. Average drag of 500-step blocks after step 500 stays within 0.11%.
+- **Not known:** whether a longer, streamlined mount would settle, and whether any mount settles at other speeds, sweeps or meshes.
+
 ## Attempt 6 repeated on the 45° wing (28 December)
 
 Same recipe, nothing changed. **By the logged rule: under 3%, so it needs the mentor.** All flights settled.

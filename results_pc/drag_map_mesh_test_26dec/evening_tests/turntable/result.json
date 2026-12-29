@@ -1,0 +1,1 @@
+{"run": "Oblique_turntable_coarse_steady", "code": 0, "minutes": 151.9, "peak_GB": 4.79, "steps": 3000, "CD": 0.03902156752, "CL": 0.3857654422, "orders_below_highest": 1.0687292370000003, "drag_swing_last_200_pct": 5.077769592378482, "SU2_says_finished": false, "meets_study_rule": false}

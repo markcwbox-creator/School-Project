@@ -17,6 +17,8 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 **Closed-gap test, night of 28 to 29 December: narrow FAIL, large improvement.** With the wing joined to the body, the oblique drag swing fell from 5.93% to 0.124% (limit 0.1%). Open for you: whether D4 changes to a closed gap, and what counts as settled for the C608.
 
+**Turntable test, night of 28 to 29 December: clear FAIL.** A round post 0.90 m wide in the normal gap did not help: drag swings 5.20% and lift 7.97%. Of the three mounts tested, only the closed gap came close to settling, and that wing cannot rotate without a cutout in the belly. D4 is open for you.
+
 Until you decide, the procedure keeps the medium mesh. The size of the AWS computer is open too: the C608 friction runs probably need more than 128 GB ([aws/README.md](../aws/README.md)).
 
 **D23: open-gap controls (decided 29 December).** If the study's oblique wing gets a closed gap, two extra runs keep the gap open, as in today's D4. They show how much the gap changes drag and lift.
@@ -29,7 +31,7 @@ Until you decide, the procedure keeps the medium mesh. The size of the AWS compu
 - Each is compared with the same wing, mesh, speed and angle with the gap closed. That partner run is already in the run list.
 - They are reported next to the main result. They never choose the shape and never enter the fuel result.
 - The open gap did not settle at Mach 0.90 in the design tests. If a control does not settle, report its average and its swing, marked "not settled".
-- **Not in the procedure yet:** every oblique run there still has an open gap. Both runs go in once the gap decision (D4) is made. The turntable is not tested or chosen yet.
+- **Not in the procedure yet:** every oblique run there still has an open gap. Both runs go in once the gap decision (D4) is made. The turntable was tested and failed.
 
 **D24: fairness rules for the wing mount (decided 29 December; they go into the procedure with D4).**
 

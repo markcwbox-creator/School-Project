@@ -1,0 +1,14 @@
+"""DESIGN TEST, not study data. Builds the coarse 30-degree oblique C608 with the normal gap, but the round post widened to a 0.90 m turntable.
+Uses the study's own unchanged scripts; one number (post radius) is changed in memory only. Run from the School-Project folder.
+usage: build_closed.py OUTPUT_FOLDER [size factor for a rough shape check]"""
+import sys
+from pathlib import Path
+sys.path.insert(0, "scripts")
+import make_mesh, run_list, shapes
+d = shapes.DESIGN["oblique_wing"]
+add = make_mesh.occ.addCylinder
+make_mesh.gmsh.model.occ.addCylinder = lambda *a, **k: add(*a[:6], 0.45, *a[7:], **k)      # the shape has one cylinder: the post. Radius 0.45 m instead of 0.18 m
+make_mesh.ROOT = Path(sys.argv[1]).resolve()     # never writes into the study's meshes folder
+make_mesh.fingerprint = lambda row: "DESIGN TEST turntable"      # no study run can use this mesh
+row = {r["run_id"]: r for r in run_list.rows()}["2B_Oblique_AR10_P60_S30_M0.90_A+2_coarse"]
+sys.exit(0 if make_mesh.build(make_mesh.with_winner(dict(row)), float(sys.argv[2]) if len(sys.argv) > 2 else None) else 1)

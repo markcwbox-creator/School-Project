@@ -1,0 +1,23 @@
+"""Where the skin pressure of the turntable run still changes: compares the skins saved at steps 1000 to 3000."""
+import numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+R="Oblique_turntable_coarse_steady/"
+def cp(f):
+    d=np.loadtxt(R+f,delimiter=",",skiprows=1); d=d[np.argsort(d[:,0])]
+    r,mx,my,mz,e=d[:,4:9].T; p=.4*(e-.5*(mx*mx+my*my+mz*mz)/r)
+    return d[:,1:4],(p-0.881834)/0.5,np.sqrt((mx*mx+my*my+mz*mz)/r/r/(1.4*p/r))
+Q=[cp(f) for f in("skin_2.csv","skin_3.csv","skin_4.csv","skin_5.csv","surface_flow.csv")]
+X=Q[0][0]; assert all(np.array_equal(q[0],X) for q in Q)
+C=np.array([q[1] for q in Q]);M=np.array([q[2] for q in Q]);s=C.var(axis=0);rg=np.ptp(C,axis=0)
+x,y,z=X.T; tot=s.sum()
+print("range>0.1 on %.1f%% of points"%(100*(rg>.1).mean()))
+def p(n,k): print("%-45s %5.1f%% of variation, %5.1f%% of points, top Mach %.2f"%(n,100*s[k].sum()/tot,100*k.mean(),M[:,k].max()))
+for a,b in((0,14),(14,17),(17,19.2),(19.2,20.23),(20.23,21.13),(21.13,22),(22,23),(23,24),(24,26),(26,40)):
+    k=(x>=a)&(x<b); p(f"x {a}-{b}",k); p("    of which z<-0.4",k&(z<-.4))
+g=(x>19.2)&(x<23)&(abs(y)<1)&(z<-.8); p("wing-body gap, |y|<1, z<-0.8, x 19.2-23",g)
+p("  in front of disc centre",g&(x<20.68)); p("  behind disc centre",g&(x>=20.68))
+p("wing outboard |y|>1, x 14-27, z<-0.8",(abs(y)>1)&(x>14)&(x<27)&(z<-.8))
+p("same region as test H: x 20-26, z<-0.4",(x>=20)&(x<26)&(z<-.4))
+o=np.argsort(rg); fig,ax=plt.subplots(1,2,figsize=(16,5))
+for a,(j,sel,t) in zip(ax,((1,z<0,"from below"),(2,abs(y)<1.5,"side, near the centre line"))):
+    q=o[sel[o]]; c=a.scatter(x[q],X[q,j],c=rg[q],s=2,vmax=1); a.set_aspect("equal"); a.set_xlabel("x (m)"); a.set_ylabel("xyz"[j]+" (m)"); a.set_title("Turntable, "+t)
+fig.colorbar(c,ax=ax,label="Change in pressure coefficient, steps 1000-3000"); plt.savefig("where_tt.png",dpi=80)
