@@ -56,6 +56,27 @@ def enclosed_volume(faces):
     return float(abs(np.einsum("ij,ij->i", P[q[:, 0]], np.cross(P[q[:, 1]], P[q[:, 2]])).sum() / 6))
 
 
+def turn_panels(skin, closed):
+    """Makes the triangles of every skin panel face the same side as their neighbours'. Gmsh sometimes gets a whole panel the wrong way round on the oblique C608 (found 29 December), which would add its pressure with the wrong sign.
+    Two panels that fit together use each shared edge once in each direction. Wrong panels are turned with Gmsh's own command; no point or cell moves. Stops if the skin still does not fit together. Returns the panels it turned."""
+    def edges():
+        q = [gmsh.model.mesh.getElements(2, t)[2][0].reshape(-1, 3).astype(np.int64) for t in skin]; own = np.repeat(np.arange(len(skin)), [3 * len(x) for x in q])
+        e = np.vstack([np.vstack([x[:, [0, 1]], x[:, [1, 2]], x[:, [2, 0]]]) for x in q]); key = e.min(1) * 10 ** 10 + e.max(1); o = np.argsort(key, kind="stable"); key, own, up = key[o], own[o], (e[:, 0] < e[:, 1])[o]
+        first = np.flatnonzero(np.r_[True, key[1:] != key[:-1]]); count = np.diff(np.r_[first, len(key)]); assert count.max() <= 2 and (not closed or count.min() == 2), "the skin has a hole or a double panel"
+        a = first[count == 2]; return own[a], own[a + 1], up[a] == up[a + 1]                      # the two panels of each shared edge, and whether both run the same way (wrong)
+    one, two, wrong = edges(); near = {}
+    for a, b, w in np.unique(np.column_stack([one, two, wrong])[one != two], axis=0).tolist(): near.setdefault(a, []).append((b, w)); near.setdefault(b, []).append((a, w))
+    turn, todo = {0: 0}, [0]
+    while todo:
+        a = todo.pop()
+        for b, w in near.get(a, []):
+            if b not in turn: turn[b] = turn[a] ^ w; todo.append(b)
+    assert len(turn) == len(skin), "part of the skin is not connected to the rest"
+    side = int(2 * sum(turn.values()) > len(skin)); out = [skin[i] for i, w in sorted(turn.items()) if w != side]      # the few are turned to match the many
+    if out: gmsh.model.mesh.reverse([(2, t) for t in out])
+    assert not edges()[2].any(), "the skin panels do not fit together"; return out
+
+
 def knife_edges(skin, sharper_than=20.0, longer_than=0.1):
     """Lines where two skin panels meet at less than 20 degrees, like the back edge of a wing. Found from the shape itself, so every wing gets the same rule."""
     out = []
@@ -167,12 +188,14 @@ def build(row, test_factor=None, knife=None):
     gmsh.model.mesh.setOutwardOrientation(fluid[0][1])
     # Reference volume from a skin mesh twice as fine. (The CAD kernel's own volume was 1.5% off on the ONERA wing
     # when checked by hand, so it is not used.)
-    gmsh.option.setNumber("Mesh.MeshSizeFactor", 0.5); gmsh.model.mesh.generate(2); reference = enclosed_volume(skin)
+    gmsh.option.setNumber("Mesh.MeshSizeFactor", 0.5); gmsh.model.mesh.generate(2); turn_panels(skin, not body["half"]); reference = enclosed_volume(skin)
     gmsh.model.mesh.clear(); gmsh.option.setNumber("Mesh.MeshSizeFactor", 1.0)
     gmsh.logger.start()
     try: gmsh.model.mesh.generate(3)
     except Exception: print("\n".join(l for l in gmsh.logger.get() if "PLC" in l or "rror" in l or "ntersect" in l or "point" in l)[-1500:]); raise
     [gmsh.model.mesh.optimize(m) for m in (("", "Netgen", "Relocate3D", "Netgen", "Relocate3D", "Netgen") if curved else ("Relocate3D",))]
+
+    turned = turn_panels(skin, not body["half"])
 
     # ---- checks
     tets = gmsh.model.mesh.getElements(3)[1][0]; n = len(tets)
@@ -188,7 +211,7 @@ def build(row, test_factor=None, knife=None):
                   poor_cells_pct=round(float((quality < 0.1).mean() * 100), 4), faces={k: len(v) for k, v in groups.items() if v}, **body.get("info", {}))
     # ---- extra records (not judged): anything that may be useful later
     edges = np.linalg.norm(np.concatenate([P[q[:, 1]] - P[q[:, 0]], P[q[:, 2]] - P[q[:, 1]], P[q[:, 0]] - P[q[:, 2]]]), axis=1)
-    report.update(points=int(len(gmsh.model.mesh.getNodes()[0])), python_version=sys.version.split()[0],
+    report.update(skin_panels_turned=len(turned), points=int(len(gmsh.model.mesh.getNodes()[0])), python_version=sys.version.split()[0],
                   inputs={k: row.get(k, "") for k in ("run_id", "aircraft", "mesh", "sweep_deg", "aspect_ratio", "pivot_pct", "wing", "note")},
                   cell_quality_minSICN={"min": round(float(quality.min()), 4), "1st_percentile": round(float(np.percentile(quality, 1)), 4), "5th_percentile": round(float(np.percentile(quality, 5)), 4),
                                         "median": round(float(np.median(quality)), 4), "mean": round(float(quality.mean()), 4), "share_below_0.2_pct": round(float((quality < 0.2).mean() * 100), 4), "share_below_0.3_pct": round(float((quality < 0.3).mean() * 100), 4)},
