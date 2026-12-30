@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent; R = ROOT / "results"
 # name, check file, first letters of the rows that count, stages whose runs it judges (or a list of files)
 ZERO = [("Stage 0, software tests", "stage0_checks.csv", "", None), ("Stage 0, engine table", "engine/engine_checks.csv", "", None)]
 PC = [("Stage 0B, setup of the PC", "verification/pc.csv", "", ("P",))]
-AWS = [("Stage 0B, setup of AWS", "verification/aws.csv", "", None), ("Stage 0B, PC and AWS give the same answer", "verification/both.csv", "", ["verification/pc.csv", "verification/aws.csv"])]
+AWS = [("Stage 0B, setup of AWS", "verification/aws.csv", "", None), ("Stage 0B, PC and AWS give the same answer", "verification/both.csv", "", ["verification/pc.csv", "verification/aws.csv", *(f"verification/{f.name}" for f in sorted((R / "verification").glob("*.csv")) if f.stem not in ("pc", "aws", "both"))])]      # the last ones: extra computers (step 3)
 ONERA = [("Stage 1, ONERA M6 wing", "validation/onera_m6/summary.csv", "", ("1",)), ("Stage 1, high resolution", "friction_runs/checks.csv", "1_", ("1",))]
 F8 = [("Stage 2, F-8 aircraft", "validation/f8_owra/checks.csv", "", ("2",)), ("Stage 2, high resolution", "friction_runs/checks.csv", "2_", ("2",))]
 LOW = [("Stage 2B, low against high", "qualification/checks.csv", "2B_", ("2B",)), ("Stage 2B, high resolution", "friction_runs/checks.csv", "2B_", ("2B",))]

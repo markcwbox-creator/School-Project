@@ -162,7 +162,7 @@ for r in plan:
     low = {float(q["alpha_deg"]) for q in plan if q["solver"] == "Euler" and q["mesh"] == "medium" and not float(q["beta_deg"] or 0) and not q["note"].startswith("repeat") and same(q) == same(r)}
     check("A13", f"{r['run_id']} has low-resolution partners at {sorted(low)}", len(low) >= 3 and min(low) < float(r["alpha_deg"]) <= max(low))
 for f in ("pc/run_stage.sh", "aws/run_stage.sh"):
-    check("A13", f"{f}: every stage in it exists in the procedure", all(f"## Stage {st}:" in proc for st in re.findall(r"^  (?:(\w+)\))", text(f), re.M) if st))
+    check("A13", f"{f}: every stage in it exists in the procedure", all(f"## Stage {st}:" in proc or st[:1] == "3" and len(st) > 1 and f"`{st}`" in proc for st in re.findall(r"^  (?:(\w+)\))", text(f), re.M) if st))
 
 # ---- A9 scripts exist
 tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()

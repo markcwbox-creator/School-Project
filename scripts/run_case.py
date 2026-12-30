@@ -264,16 +264,47 @@ def extra_records(out, row, last, steps, names, mesh, args, more):
                               numpy=numpy_version), files_bytes=files)
 
 
+def share_of(rows, share, stage):
+    """The part of a stage one of several computers flies: share "2/4" = the 2nd of 4. Runs on the same mesh stay together as far as possible, so few meshes are built twice. Every run belongs to exactly one share."""
+    from make_mesh import mesh_name, with_winner
+    k, n = (int(x) for x in share.split("/")); assert 1 <= k <= n, "write the share as 2/4: the 2nd of 4 computers"
+    groups = {}
+    for r in rows:
+        if not r["copy"] and r["first_needed"] == stage: groups.setdefault(mesh_name(with_winner(r)), []).append(r)                 # copies, and runs an earlier stage already flew, are not flown again
+    chunks = [g[i:i + 4] for g in groups.values() for i in range(0, len(g), 4)]                         # four runs at a time, so a mesh with many runs can be spread over several computers
+    out, before, total = [], 0, sum(map(len, chunks))
+    for c in chunks:
+        if (2 * before + len(c)) * n // (2 * total) == k - 1: out += c                                  # the middle of the chunk decides, so the shares are nearly equal
+        before += len(c)
+    return out
+
+
+def copied(row):
+    """True if this run was already flown, here or on another computer, with today's wing, mesh recipe and settings (finished.py). Such a run is kept, whether it counts or not."""
+    from make_mesh import mesh_name, with_winner
+    import finished; s, folder, problem = finished.look_up(row)
+    if s is None and row["copy"] and problem == "never flown":                                           # the same condition was flown for an earlier stage, maybe on another computer: copy it instead of flying it again
+        text = settings(with_winner(row), f"../../../meshes/{mesh_name(with_winner(row))}.su2")[0]
+        for q in finished.of_stages(("3A1", "3A2", "3A3", "3A4", "3P", "3", "3T")):
+            t, there, wrong = finished.look_up(q)
+            if t and not wrong and t["status"] not in ("CRASHED", "TEST_ONLY") and (there / "run.cfg").read_text(encoding="utf-8") == text:
+                shutil.copytree(there, folder); t.update(run_id=row["run_id"], input_row=with_winner(row), copied_from=there.name); (folder / "summary.json").write_text(json.dumps(t, indent=2) + "\n", encoding="utf-8"); print("copied", row["run_id"], "from", there.name); return True
+    if s is None or problem or s["status"] in ("CRASHED", "TEST_ONLY"): return False
+    print(f"already flown: {row['run_id']} ({s['status']})"); return True
+
+
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("ids", nargs="*"); a.add_argument("--stage"); a.add_argument("--threads", type=int, default=8)
     a.add_argument("--jobs", type=int, default=1); a.add_argument("--mesh-jobs", type=int); a.add_argument("--mesh-level", help="only rows with this mesh, e.g. coarse")
-    a.add_argument("--computer", choices=("PC", "AWS")); a.add_argument("--dry-run", action="store_true"); a.add_argument("--meshes-only", action="store_true", help="build the meshes and print the memory each run will need, without flying"); a.add_argument("--iter", type=int); args = a.parse_args()
+    a.add_argument("--computer", choices=("PC", "AWS")); a.add_argument("--share", help="2/4 = fly the 2nd of 4 parts of the stage, for several computers"); a.add_argument("--accept-copied", action="store_true", help="do not fly runs again whose results were copied from another computer"); a.add_argument("--dry-run", action="store_true"); a.add_argument("--meshes-only", action="store_true", help="build the meshes and print the memory each run will need, without flying"); a.add_argument("--iter", type=int); args = a.parse_args()
     table = run_list.rows()
     pick = [r for r in table if r["run_id"] in args.ids or (args.stage and (r["first_needed"] == args.stage or r["stage"] == args.stage))]
     missing = set(args.ids) - {r["run_id"] for r in pick}
     if missing: sys.exit(f"not in the run list: {sorted(missing)}")
     if args.computer: pick = [r for r in pick if r["computer"] == args.computer]
     if args.mesh_level: pick = [r for r in pick if r["mesh"] == args.mesh_level]
+    if args.share: pick = share_of(pick, args.share, args.stage)
+    if args.accept_copied: pick = [r for r in pick if not copied(r)]
     build_meshes(pick, args)
     if args.meshes_only: memory_table(pick); sys.exit(0)
     with ThreadPoolExecutor(args.jobs) as pool: ok = list(pool.map(lambda r: run(r, args), pick))

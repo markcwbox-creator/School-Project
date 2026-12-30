@@ -15,13 +15,13 @@
    - **Optimizes:** nothing (rules).
 2. Use these conventions throughout:
    - Angle of attack: nose-up positive. Sideslip: angle of the air arriving from the side.
-   - Low resolution: SU2 without friction (Euler) on the medium mesh, plus friction drag from the Van Driest II formula, on the PC. High resolution: SU2 with a boundary layer (RANS, Spalart-Allmaras), on AWS.
+   - Low resolution: SU2 without friction (Euler) on the medium mesh (or the coarse mesh for every main run, if step 28 says so), plus friction drag from the Van Driest II formula, on the PC. High resolution: SU2 with a boundary layer (RANS, Spalart-Allmaras), on AWS.
    - Run ID: stage, aircraft, aspect ratio, pivot, sweep, Mach, angle of attack and mesh, for example `4_Oblique_ARWIN_PWIN_S60_M1.40_A+2_medium`. It is the run's folder name in `results/runs`.
    - **Software:** none (done by hand).
    - **Input:** none.
    - **Output:** none.
    - **Optimizes:** nothing (conventions).
-3. Set up the personal computer (PC): Windows 11, 8 processor cores, 32 GB memory, 200 GB free disk. Keep it plugged in, set it never to sleep, and pause automatic restarts.
+3. Set up the personal computer (PC): Windows 11, 8 processor cores, 32 GB memory, 200 GB free disk. Keep it plugged in, set it never to sleep, and pause automatic restarts. Low-resolution runs may be shared with extra computers. Each needs 64-bit Linux, 8 processor cores, 32 GB memory, 200 GB free disk, Docker and Git, may run without stopping, and is used only with its owner's written permission. Before Stage 1, write in the change log the cutoff date for having them.
    - **Software:** Windows 11.
    - **Input:** the PC.
    - **Output:** a PC ready for long runs.
@@ -51,22 +51,22 @@
    - **Input:** Amazon's own packages.
    - **Output:** Docker, Git and tmux installed.
    - **Optimizes:** nothing (setup).
-9. On AWS, type `git clone https://github.com/markcwbox-creator/School-Project.git && cd School-Project`, then `sh aws/setup.sh`. Confirm that its last line is `READY`.
+9. On AWS, type `git clone https://github.com/markcwbox-creator/School-Project.git && cd School-Project`, then `sh aws/setup.sh`. Confirm that its last line is `READY`. Do the same on every extra computer.
    - **Software:** Git, Docker, Gmsh (`c608_geometry.py`), `get_files.py`.
    - **Input:** the project's GitHub address; official downloads; `docs/downloads_log.csv`.
    - **Output:** the project folder; the `school-su2:8.6.0` Docker image; `geometry/c608_body_no_wing.step`; `results/versions_aws.txt`.
    - **Optimizes:** nothing (setup).
-10. On both computers, type `git rev-parse HEAD`. Confirm that the two project versions are the same.
+10. On every computer, type `git rev-parse HEAD`. Confirm that all project versions are the same.
    - **Software:** Git.
    - **Input:** the project folder on each computer.
-   - **Output:** two version codes, which must be the same.
+   - **Output:** one version code for each computer, all the same.
    - **Optimizes:** nothing (check against fixed limits).
-11. From here on, start each stage on the PC with `sh pc/run_stage.sh STAGE` and on AWS with `sh aws/run_stage.sh STAGE`. Each computer runs only its own runs from the run list (Full run matrix). To restart a stopped stage, type the same command again: finished runs are skipped and a run stopped halfway starts over. `gate.py` blocks a PC stage until every check before it has passed, every check is newer than the runs it judged, and every earlier run still belongs to today's wing, mesh and settings. If a wing, mesh or setting changes, start the stages it touches again: only the outdated meshes and runs are made again. To go past a failed check, type `OVERRIDE="reason" sh pc/run_stage.sh STAGE`; the reason is saved in `results/gate_overrides.csv` and reported.
+11. From here on, start each stage on the PC with `sh pc/run_stage.sh STAGE` and on AWS with `sh aws/run_stage.sh STAGE`. Each computer runs only its own runs from the run list (Full run matrix). Extra computers share the low-resolution runs of Stages 2B, 3 and 4 with the PC: with 4 computers, type `SHARE=1/4 sh pc/run_stage.sh STAGE` on the PC and `sh extra/run_stage.sh lab1 STAGE 2/4` on the extra computer named `lab1`, then 3/4 and 4/4 on the others. Start an extra computer on a stage only after `gate.py` has let the PC start it. To restart a stopped stage, type the same command again: finished runs are skipped and a run stopped halfway starts over. `gate.py` blocks a PC stage until every check before it has passed, every check is newer than the runs it judged, and every earlier run still belongs to today's wing, mesh and settings. If a wing, mesh or setting changes, start the stages it touches again: only the outdated meshes and runs are made again. To go past a failed check, type `OVERRIDE="reason" sh pc/run_stage.sh STAGE`; the reason is saved in `results/gate_overrides.csv` and reported.
    - **Software:** `pc/run_stage.sh`, `aws/run_stage.sh`, `gate.py`.
    - **Input:** the stage name; the check files of earlier stages.
    - **Output:** the stage starts or is blocked; `results/gate_overrides.csv` if overridden.
    - **Optimizes:** nothing (check against fixed limits).
-12. Start an AWS stage only after the checks of the stage before it have passed on the PC. After each AWS stage, type `sh aws/box.sh python scripts/pack_results.py` on AWS, copy the file `from_aws.tgz` into the project folder on the PC, type `tar -xzf from_aws.tgz` there, and stop the AWS machine. Then type `sh pc/run_stage.sh check STAGE` on the PC.
+12. Start an AWS stage only after the checks of the stage before it have passed on the PC. After each AWS stage, type `sh aws/box.sh python scripts/pack_results.py` on AWS, copy the file `from_aws.tgz` into the project folder on the PC, type `tar -xzf from_aws.tgz` there, and stop the AWS machine. Then type `sh pc/run_stage.sh check STAGE` on the PC. Each extra computer packs its own runs into `from_lab1.tgz` (its own name): copy and unpack it the same way, then type `sh pc/run_stage.sh STAGE` on the PC without `SHARE`. The PC keeps the runs it received, flies any that are missing, and makes the choices.
    - **Software:** `pack_results.py`; tar; a file copy.
    - **Input:** the runs in `results/runs` that the run list gives to AWS; AWS's setup runs, setup checks and mesh reports.
    - **Output:** the same runs in `results/runs` on the PC, and AWS's setup runs and mesh reports in `results/aws_setup`, so no PC file is replaced.
@@ -111,7 +111,7 @@
 
 ## Stage 0B: Verify the setup
 
-19. On the PC, type `sh pc/run_stage.sh 0B`; on AWS, type `sh aws/run_stage.sh 0B`. Each computer flies the 8 setup runs in rows 1 to 8 of the run matrix: the ONERA M6 wing without friction on the coarse mesh; the ONERA M6 wing with a boundary layer on the coarse skin; and each C608 version at Mach 1.40 on the coarse mesh at 0°, at +2°, and at +2° with 2° of sideslip (oblique wing: aspect ratio 8, pivot 50%, sweep 60°).
+19. On the PC, type `sh pc/run_stage.sh 0B`; on AWS, type `sh aws/run_stage.sh 0B`; on each extra computer, type `sh extra/run_stage.sh lab1 0B` with its own name. Each computer flies the 8 setup runs in rows 1 to 8 of the run matrix: the ONERA M6 wing without friction on the coarse mesh; the ONERA M6 wing with a boundary layer on the coarse skin; and each C608 version at Mach 1.40 on the coarse mesh at 0°, at +2°, and at +2° with 2° of sideslip (oblique wing: aspect ratio 8, pivot 50%, sweep 60°).
    - **Software:** Gmsh (`make_mesh.py`, `make_friction_mesh.py`), SU2 (`run_case.py`); in Docker on AWS.
    - **Input:** `runs/planned/pilot_runs.csv` and the ONERA coarse row of the run list; shape files; settings below.
    - **Output:** `results/runs/<run ID>/` for each run, on each computer.
@@ -166,12 +166,12 @@
    - **Input:** `history.csv` and SU2's exit code; `config/averaging_rule.json`.
    - **Output:** `status` in `summary.json` (`CONVERGED` = the run counts); `counted_by` (`finishing rule` or `average`).
    - **Optimizes:** nothing (check against fixed limits).
-25. `verify_setup.py` writes `results/verification/pc.csv` or `aws.csv` with every check, each computer's ONERA lift and drag, memory and time.
+25. `verify_setup.py` writes `results/verification/pc.csv`, `aws.csv` or the extra computer's name (`lab1.csv`) with every check, each computer's ONERA lift and drag, memory and time.
    - **Software:** `verify_setup.py`, `friction_check.py`.
    - **Input:** the 8 setup runs in `results/runs`; their `meshes/<name>.json`.
    - **Output:** `results/verification/pc.csv` or `aws.csv`; `results/friction_runs/checks.csv`.
    - **Optimizes:** nothing (check against fixed limits).
-26. Copy the AWS results to the PC and type `sh pc/run_stage.sh check 0B`. It compares the two computers and writes `results/verification/both.csv`.
+26. Copy the results of AWS and of every extra computer to the PC and type `sh pc/run_stage.sh check 0B`. It compares each computer with the PC and writes `results/verification/both.csv`.
    - **Software:** tar; `verify_setup.py`.
    - **Input:** `results/verification/pc.csv` and `aws.csv`.
    - **Output:** `results/verification/both.csv`.
@@ -184,17 +184,20 @@
    - Air from the side pushes the aircraft the correct way.
    - Air at the engine fan face is at Mach 0.40 ± 0.05.
    - Boundary-layer run: average y+ 1 or less, and 2 or less on 95% of the skin; drag within 10% of the Euler run plus friction.
-   - The PC and AWS give the same ONERA lift and drag, each within 0.5%.
+   - AWS and every extra computer give the same ONERA lift and drag as the PC, each within 0.5%.
    - The last line of `verify_setup.py` on each computer is `SETUP VERIFIED`.
    - **Software:** none (done by hand).
    - **Input:** `results/verification/pc.csv`, `aws.csv`, `both.csv`.
    - **Output:** setup accepted or not.
    - **Optimizes:** nothing (check against fixed limits).
-28. If any check fails, fix the cause, log it and repeat Stage 0B on that computer. Stages 1 and 2 need the PC to have passed; Stage 2B needs both computers passed and agreeing.
+28. If any check fails, fix the cause, log it and repeat Stage 0B on that computer. Stages 1 and 2 need the PC to have passed; Stage 2B needs every computer passed and agreeing; leave out an extra computer that does not pass, and move its file from `results/verification` to `results/not_used`. Then choose the mesh of the main runs, once, before Stage 2:
+   - Expected days on the medium mesh = `minutes` ÷ `steps` of the oblique C608's +2° setup run × 3,000 steps × 2.5 (the medium mesh has 2.5 times the cells) × 363 runs ÷ 1,440 ÷ the number of computers that passed, with the PC.
+   - 30 days or less on the cutoff date: medium mesh.
+   - More than 30 days: type `python scripts/run_list.py main-mesh coarse "reason"` on the PC and copy `config/experiment.json` and `runs/planned` to every other computer. Every main run of both aircraft and of the F-8 model then uses the coarse mesh, and its larger mesh error is reported. The two meshes are never mixed.
    - **Software:** none (done by hand).
-   - **Input:** the failed check.
-   - **Output:** a line in `docs/14_Change_Log.md`; Stage 0B repeated.
-   - **Optimizes:** nothing (correction).
+   - **Input:** the failed check; `summary.json` of the oblique +2° setup run; the number of computers.
+   - **Output:** a line in `docs/14_Change_Log.md`; Stage 0B repeated; the main mesh, and `runs/planned/main_mesh_choice.csv` if it is coarse.
+   - **Optimizes:** nothing (correction; 30-day limit).
 
 ## Stage 1: Validate on the ONERA M6 wing
 
@@ -313,7 +316,7 @@
    - **Input:** the 83 runs; `meshes/*.json`; `config/friction.json`.
    - **Output:** `results/qualification/mesh_error.csv`, `comparison_mesh_error.csv` and `checks.csv`; `results/friction_runs/checks.csv`.
    - **Optimizes:** least-squares fit error, inside `mesh_error.py`.
-44. Multiply the average time of the 57 PC runs by the number of runs in Stages 3 and 4. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs). To remove them, type `python scripts/run_list.py remove-mach-0.40 "reason"` or `python scripts/run_list.py remove-aspect-ratios "reason"`; no other runs can be removed.
+44. Multiply the average time of the 57 PC runs by the number of runs in Stages 3 and 4, and divide by the number of computers that share them. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs). To remove them, type `python scripts/run_list.py remove-mach-0.40 "reason"` or `python scripts/run_list.py remove-aspect-ratios "reason"`; no other runs can be removed.
    - **Software:** `run_list.py`; the time is worked out by hand.
    - **Input:** `minutes` in the `summary.json` of the 57 PC runs.
    - **Output:** expected days for Stages 3 and 4; the removed runs and the reason in `runs/planned/removed_runs.csv`, if any.
@@ -365,7 +368,7 @@
    - **Input:** `geometry/c608_body_no_wing.step`; `config/design.json`; airfoil files; wing values of the run list row.
    - **Output:** the oblique C608 shape, meshed as in step 20.
    - **Optimizes:** nothing (fixed wetted area).
-50. Type `sh pc/run_stage.sh 3`. It does the next ten steps in order. Every wing flies −2°, 0°, +2° and +4°. The original C608 at Mach 1.40 from Stage 2B gives the balance point.
+50. Type `sh pc/run_stage.sh 3`. It does the next ten steps in order. With extra computers, type the parts one at a time, as in steps 11 and 12: `3A1`, `3A2`, `3A3`, `3A4` (steps 51 to 54), `3P` (step 55), then `3AR` (steps 56 to 61). After each part, copy the `config` folder from the PC to every extra computer, because the next part uses its choice. Every wing flies −2°, 0°, +2° and +4°. The original C608 at Mach 1.40 from Stage 2B gives the balance point.
    - **Software:** `pc/run_stage.sh`, `gate.py`.
    - **Input:** Stage 2B check files; the original's four Mach 1.40 runs from Stage 2B.
    - **Output:** steps 51 to 60 started in order.
@@ -428,7 +431,7 @@
 
 ## Stage 4: Test both aircraft
 
-62. This stage has 167 runs (167 PC, 0 AWS), all at low resolution; 8 are copies of Stage 3 runs, so 159 fly. Type `sh pc/run_stage.sh 4`.
+62. This stage has 167 runs (167 PC, 0 AWS), all at low resolution; 8 are copies of Stage 3 runs, so 159 fly. Type `sh pc/run_stage.sh 4`; with extra computers, first copy `config` to them and share the stage as in steps 11 and 12.
    - **Software:** `pc/run_stage.sh`, `gate.py`.
    - **Input:** run list; `config/wing_shape.json`, `mounting_point.json`, `winning_wing.json`.
    - **Output:** steps 63 to 75 started, except those done by hand.

@@ -14,6 +14,7 @@ ALT = run_case.REF["_altitude_m"]
 rows = list(csv.DictReader(open(ROOT / "runs/planned/experiment_matrix.csv", encoding="utf-8")))
 pilot = [dict(r, first_needed="0B") for r in csv.DictReader(open(ROOT / "runs/planned/pilot_runs.csv", encoding="utf-8"))]
 onera_coarse = next(dict(r, first_needed="0B") for r in rows if r["run_id"] == "1_ONERA_M0.84_A+3.06_coarse")
+import json; MAIN = json.loads((ROOT / "config/experiment.json").read_text(encoding="utf-8"))["main_mesh"]
 CRAFT = {"ONERA": "ONERA M6 wing (half model)", "F8": "NASA F-8 oblique-wing model", "Baseline": "Original C608", "Oblique": "Oblique C608"}
 MESH = {"tutorial": "SU2's own ONERA mesh", "coarse": "coarse", "between": "between", "medium": "medium", "semifine": "semi-fine", "fine": "fine", "extrafine": "extra-fine"}
 AIRFOIL = {"OW": "NASA OW 70-10 (14% thick at the center, 12% outboard)", "SC": "NASA SC(2)-0714 thinned (12% center, 10% halfway, 8% tips)"}
@@ -53,12 +54,12 @@ def purpose(r):
     if st == "1": return "1: validation against measured pressures" + ("; mesh family for the high resolution's own mesh error" if rans else "; mesh family for the mesh error")
     if st == "2":
         if rans: return "2: validation against tunnel forces, high resolution" + ("" if mesh == "rans" else "; its own mesh error")
-        return "2: validation against tunnel forces" if mesh == "medium" else "2: mesh error of the low resolution (Mach 1.40, 1.99°)"
+        return "2: validation against tunnel forces" if mesh == MAIN else "2: mesh error of the low resolution (Mach 1.40, 1.99°)"
     if st == "2B":
         if rans and mesh != "rans": return "2B: high resolution's own mesh error"
         if rans: return "2B: " + ("hard case, near the speed of sound" if m == 1.05 else "hard case, large angle" if float(r["alpha_deg"]) == 4 else "hard case, end of the aspect-ratio range" if r["aspect_ratio"] in ("1", "20") else "regular flight speed") + ", high resolution"
         if r["computer"] == "AWS": return "2B: low resolution's mesh error (fine mesh)"
-        if mesh != "medium": return "2B: low resolution's mesh error"
+        if mesh != MAIN: return "2B: low resolution's mesh error"
         return "2B: low resolution, compared with the high resolution" + ("; also used in Stage 4" if r["stage"] == "4" else "")
     if st.startswith("3"): return STEP[r["stage"]]
     if r["note"] == "opengap": return "4: open-gap control, a round post instead of the strut (reported only)"
@@ -127,7 +128,7 @@ PHASE = {0.40: "Approach (reported only)", 0.50: "Initial climb", 0.80: "Climb a
 
 def design():
     """Factors and levels (a list), then the Stage 4 grid, runs per stage and computer, and the runs added only if a check fails."""
-    main = [r for r in rows if r["aircraft"] in ("Baseline", "Oblique") and float(r["beta_deg"] or 0) == 0 and not r["note"].startswith("repeat") and r["solver"] == "Euler" and r["mesh"] == "medium"
+    main = [r for r in rows if r["aircraft"] in ("Baseline", "Oblique") and float(r["beta_deg"] or 0) == 0 and not r["note"].startswith("repeat") and r["solver"] == "Euler" and r["mesh"] == MAIN
             and (r["stage"] == "4" or (r["stage"] == "2B" and r["aircraft"] == "Baseline"))]          # Stage 2B's oblique runs carry the starting wing, so they are not Stage 4 runs
     machs = sorted({float(r["mach"]) for r in rows if r["stage"] == "4"}); sweeps = sorted({int(float(r["sweep_deg"])) for r in rows if r["stage"] == "4" and r["sweep_deg"] != ""})
     ars = ", ".join(sorted({num(r["aspect_ratio"]) for r in rows if r["stage"] in ("3", "3T")}, key=float))

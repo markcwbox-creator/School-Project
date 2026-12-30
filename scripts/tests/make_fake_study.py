@@ -109,11 +109,13 @@ def fake(r):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("ids", nargs="*"); ap.add_argument("--stage"); ap.add_argument("--computer"); ap.add_argument("--mesh-level")
+    ap = argparse.ArgumentParser(); ap.add_argument("ids", nargs="*"); ap.add_argument("--stage"); ap.add_argument("--computer"); ap.add_argument("--mesh-level"); ap.add_argument("--share"); ap.add_argument("--accept-copied", action="store_true")
     for o in ("--threads", "--jobs", "--mesh-jobs"): ap.add_argument(o)
-    arg = ap.parse_args(); EVERY = run_list.rows(); n = 0
+    arg = ap.parse_args(); EVERY = run_list.rows(); n = 0; mine = None
+    if arg.share: mine = {r["run_id"] for r in run_case.share_of([r for r in EVERY if arg.stage in (r["stage"], r["first_needed"]) and r["computer"] == arg.computer and wing_design.ready(r)], arg.share, arg.stage)}
     for r in EVERY:
         if not (r["run_id"] in arg.ids or arg.stage and arg.stage in (r["stage"], r["first_needed"])) or arg.computer and r["computer"] != arg.computer or arg.mesh_level and r["mesh"] != arg.mesh_level or r["mesh"] == "tutorial": continue
         if not wing_design.ready(r): print("SKIPPED (Stage 3 has not picked this wing yet):", r["run_id"]); continue
+        if mine is not None and r["run_id"] not in mine or arg.accept_copied and run_case.copied(r): continue
         fake(r); n += 1
     print(n, "made-up runs written")

@@ -1,6 +1,6 @@
 """Stage 0B: does the setup make sense on THIS computer? Run it on the PC and on AWS before any real run there.
 
-Reads the 8 verification runs (7 in runs/planned/pilot_runs.csv and the coarse ONERA wing) and the small tests. Writes results/verification/pc.csv or aws.csv.
+Reads the 8 verification runs (7 in runs/planned/pilot_runs.csv and the coarse ONERA wing) and the small tests. Writes results/verification/pc.csv or aws.csv (or <name>.csv on an extra computer: --name lab1).
 Each rule is something that must be true if the setup is right, whichever aircraft turns out better."""
 import csv, json, math, platform, subprocess, sys
 from pathlib import Path
@@ -8,7 +8,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import finished, identity, su2_output
 
-NAME = "pc" if "--pc" in sys.argv else "aws"; ROOT = su2_output.ROOT; RUNS = ROOT / "results/runs"; out = []
+NAME = "pc" if "--pc" in sys.argv else sys.argv[sys.argv.index("--name") + 1] if "--name" in sys.argv else "aws"; ROOT = su2_output.ROOT; RUNS = ROOT / "results/runs"; out = []
 ONE = "ONERA coarse lift and drag"; TOL = 0.005
 
 
@@ -22,9 +22,17 @@ def compare():
         (a, b), (c, d) = (map(float, got["pc"].split(",")), map(float, got["aws"].split(","))); ok = abs(c / a - 1) <= TOL and abs(d / b - 1) <= TOL
         row = ["both computers", ONE, f"PC {a:.6f}, {b:.6f}; AWS {c:.6f}, {d:.6f}", "the same within 0.5%", "PASS" if ok else "FAIL"]
     else: row = ["both computers", ONE, f"missing from: {', '.join(w for w in ('pc', 'aws') if not got.get(w))}", "the same within 0.5%", "NOT DONE"]
-    with open(ROOT / "results/verification/both.csv", "w", newline="", encoding="utf-8") as fh: csv.writer(fh).writerows([["group", "check", "value", "rule", "result"], row])
-    identity.record_inputs(ROOT / "results/verification/both.csv", [f for who in ("pc", "aws") if (f := ROOT / f"results/verification/{who}.csv").exists()])
-    print(*row, sep=" | "); sys.exit(0 if row[4] == "PASS" else 1)
+    rows = [row]                                       # extra computers (step 10): each must also have passed its own checks and agree with the PC
+    for f in sorted((ROOT / "results/verification").glob("*.csv")):
+        if f.stem in ("pc", "aws", "both") or not got.get("pc"): continue
+        t = list(csv.DictReader(open(f, encoding="utf-8"))); v = next((r["value"] for r in t if r["check"] == ONE), None); a, b = map(float, got["pc"].split(","))
+        if not v: rows.append([f.stem, ONE, "missing", "the same within 0.5%", "NOT DONE"]); continue
+        c, d = map(float, v.split(",")); ok = abs(c / a - 1) <= TOL and abs(d / b - 1) <= TOL and all(r["result"] == "PASS" for r in t)
+        rows.append([f"PC and {f.stem}", ONE, f"PC {a:.6f}, {b:.6f}; {f.stem} {c:.6f}, {d:.6f}", "the same within 0.5%, and its own checks passed", "PASS" if ok else "FAIL"])
+    with open(ROOT / "results/verification/both.csv", "w", newline="", encoding="utf-8") as fh: csv.writer(fh).writerows([["group", "check", "value", "rule", "result"], *rows])
+    identity.record_inputs(ROOT / "results/verification/both.csv", [f for f in (ROOT / "results/verification").glob("*.csv") if f.stem != "both"])
+    for r in rows: print(*r, sep=" | ")
+    sys.exit(0 if all(r[4] == "PASS" for r in rows) else 1)
 
 
 if "--compare" in sys.argv: compare()

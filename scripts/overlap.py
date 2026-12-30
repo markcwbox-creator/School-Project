@@ -24,7 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 TUNNEL = json.loads((ROOT / "config/validation_uncertainty.json").read_text(encoding="utf-8"))
 LEVELS = {"Euler": ["coarse", "between", "medium", "fine", "extrafine"], "RANS": ["rans_coarse", "rans_between", "rans", "rans_fine"]}
 ONERA_EULER = ["medium", "semifine", "fine", "extrafine"]          # the ONERA wing's own set (22 December): on its coarse mesh the drag did not yet settle at a regular rate, which the method needs. The coarse run is only a setup check
-USED = {"Euler": "medium", "RANS": "rans"}                       # the mesh each resolution really uses
+MAIN = json.loads((ROOT / "config/experiment.json").read_text(encoding="utf-8"))["main_mesh"]
+def used(aircraft, solver): return "rans" if solver == "RANS" else "medium" if aircraft == "ONERA" else MAIN      # the mesh each resolution really uses. The ONERA wing keeps the medium mesh even if the backup plan (coarse) is chosen
 
 
 CAP = TUNNEL["mesh_error_cap"]["CD"]                              # largest allowed mesh error of drag, as a fraction
@@ -64,8 +65,8 @@ def mesh_fraction(aircraft, solver, quantities=("CL", "CD"), stages=None):
         groups.setdefault(cond, {})[r["mesh"]] = (s, cells)
     best = None
     for runs in groups.values():
-        if len(runs) < 4 or USED[solver] not in runs: continue
-        names = list(runs); i = names.index(USED[solver]); out = {}
+        if len(runs) < 4 or used(aircraft, solver) not in runs: continue
+        names = list(runs); i = names.index(used(aircraft, solver)); out = {}
         for q in quantities:
             v = [runs[n][0][q] for n in names]; u = mesh_error.uncertainty(v, [runs[n][1] for n in names])
             out[q] = float(u["U"][i] / abs(v[i])) if v[i] else float("inf")
@@ -78,5 +79,6 @@ def per_point(values_by_level, cells_by_level):
     Returns the uncertainty array on the mesh the resolution uses, or None if fewer than 4 meshes."""
     names = list(values_by_level)
     if len(names) < 4: return None
-    used = next(n for n in names if n in USED.values()); i = names.index(used); V = np.array([values_by_level[n] for n in names])
+    i = names.index(next(n for n in names if n in ("medium", "rans")))      # only the ONERA wing is compared point by point
+    V = np.array([values_by_level[n] for n in names])
     return np.array([mesh_error.uncertainty(V[:, k], [cells_by_level[n] for n in names])["U"][i] for k in range(V.shape[1])])

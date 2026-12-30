@@ -59,7 +59,7 @@ def extra_runs(plan, act):
     out = []
     for r in plan:
         if r["stage"] == "4" and float(r["mach"]) in act["speeds"] and not r["note"].startswith("repeat"):
-            out.append(dict(r, run_id="4H" + r["run_id"][1:].replace("_medium", "_rans"), stage="4H", first_needed="4H", computer="AWS", solver="RANS", mesh="rans", cells_millions="", note="swap", copy=""))
+            out.append(dict(r, run_id="4H" + r["run_id"][1:].replace(f"_{r['mesh']}", "_rans"), stage="4H", first_needed="4H", computer="AWS", solver="RANS", mesh="rans", cells_millions="", note="swap", copy=""))
         if r["stage"] == "2B" and r["aspect_ratio"] and float(r["aspect_ratio"]) in act["aspect_ratios"]:
             new = NEXT_AR[float(r["aspect_ratio"])]; out.append(dict(r, run_id=r["run_id"].replace("2B_", "2BX_", 1).replace(f"_AR{r['aspect_ratio']}_", f"_AR{new}_"), stage="2BX", first_needed="2BX", aspect_ratio=str(new), copy=""))
     return out
