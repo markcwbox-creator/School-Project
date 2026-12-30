@@ -358,6 +358,23 @@ Mach 0.90, +2°, 3,000 steps, the study's scripts and settings. The rules were l
 - **Two different aircraft shapes, so their drags are not compared here:** at +2° the oblique wing makes over twice the lift.
 - The first strut mesh failed a check because of reversed skin panels. The repaired script's mesh passed all five.
 
+## Test N: Mach 1.40 on the coarse meshes (30 December)
+
++2°, the study's scripts and settings; the strut version at sweep 60°. The rules were logged before the mesh was built. Design test, not study data. Files: `results_pc/drag_map_mesh_test_26dec/evening_tests/supersonic_flights`.
+
+| | Original C608 | Strut, sweep 60° |
+|---|---|---|
+| Cells (million) | 3.64 | 4.92 |
+| Steps | 3,000 (all) | 558 (stopped by itself) |
+| Minutes | 108 | 30 |
+| Fall of the density error (orders) | 3.64 | 4.89 |
+| Memory for each million cells (limit 1.2 GB) | 0.97 | 0.97 |
+| Result by the logged rules | COUNTS BY AVERAGE (draft rule D25) | **PASS, usual finishing rule** |
+
+- The strut's mesh passed all five checks.
+- The original's drag averages agree within 0.02 count; its standard deviation is 0.18 count.
+- The strut run used under a fifth of the 3,000 steps allowed. If other runs at this speed do the same, Stage 3 takes much less time than estimated. One coarse flight at one angle does not show that, so the estimate stays.
+
 ## Attempt 6 repeated on the 45° wing (28 December)
 
 Same recipe, nothing changed. **By the logged rule: under 3%, so it needs the mentor.** All flights settled.

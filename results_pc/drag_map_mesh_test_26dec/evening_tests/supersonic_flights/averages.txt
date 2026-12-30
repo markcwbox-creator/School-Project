@@ -1,0 +1,9 @@
+Baseline_n_coarse 3000 True
+   CD {'mean': 0.0154527, 'standard_deviation': 1.75e-05, 'largest_difference_between_averages': 1.8e-06, 'min': 0.0154059, 'max': 0.0154933}
+   CL {'mean': 0.1541607, 'standard_deviation': 1.78e-05, 'largest_difference_between_averages': 1.1e-06, 'min': 0.1541253, 'max': 0.1542431}
+   CMy {'mean': -0.1166769, 'standard_deviation': 1.28e-05, 'largest_difference_between_averages': 8e-07, 'min': -0.1167337, 'max': -0.1166536}
+   drag per 250 [169.28, 154.67, 154.55, 154.59, 154.55, 154.56, 154.51, 154.58, 154.48, 154.57, 154.51, 154.54]
+   orders 3.64158787
+Oblique_n_coarse 558 None
+   drag per 250 [172.48, 160.11, 160.1]
+   orders 4.888422209
