@@ -377,6 +377,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-30 09:39:45 | [c1480f6](https://github.com/markcwbox-creator/School-Project/commit/c1480f6b2055f4988b7118e4c7c1b546c33124b58020e79df5b8e7106598f6d3) | Record the medium flights of both aircraft and correct the time estimate | 14 files, 6426 insertions, 1 deletion |
 | 2026-12-30 03:25:59 | [adf0161](https://github.com/markcwbox-creator/School-Project/commit/adf0161f113e27b17d8519b8a8c1c4b3ea87dd2a577aeabb82780d6f628f28f7) | Record the medium flight of the original and log the rules of test N | 2 files, 9 insertions |
 | 2026-12-30 01:48:20 | [f258d33](https://github.com/markcwbox-creator/School-Project/commit/f258d33f592a9fb1391cbeb8ed2a2d9fd203d037964180bf01342c0608ec4324) | Add the files behind the 59-shape skin check | 4 files, 164 insertions |
 | 2026-12-30 01:46:54 | [1b89241](https://github.com/markcwbox-creator/School-Project/commit/1b892416eeb02a9e3dae5554579778c298432f5298777882959f78c6f848f679) | Record the 59-shape skin check | 2 files, 3 insertions |
