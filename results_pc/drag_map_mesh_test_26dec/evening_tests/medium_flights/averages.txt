@@ -1,0 +1,24 @@
+Baseline_coarse_steady 3000 True
+   CD {'mean': 0.0127021, 'standard_deviation': 1.63e-05, 'largest_difference_between_averages': 6.9e-06, 'min': 0.0126566, 'max': 0.0127343}
+   CL {'mean': 0.1816397, 'standard_deviation': 6.16e-05, 'largest_difference_between_averages': 2.27e-05, 'min': 0.1814984, 'max': 0.1817916}
+   CMy {'mean': -0.1405664, 'standard_deviation': 4.79e-05, 'largest_difference_between_averages': 1.57e-05, 'min': -0.1406857, 'max': -0.1404436}
+   drag per 250 [148.27, 127.1, 126.93, 127.17, 127.14, 127.12, 126.94, 127.18, 127.08, 126.98, 126.94, 127.08]
+   orders 2.908833146
+Baseline_medium_new 3000 True
+   CD {'mean': 0.0123664, 'standard_deviation': 3.05e-05, 'largest_difference_between_averages': 1.54e-05, 'min': 0.0122719, 'max': 0.0124558}
+   CL {'mean': 0.1806918, 'standard_deviation': 0.0001163, 'largest_difference_between_averages': 5.7e-06, 'min': 0.1804037, 'max': 0.1809314}
+   CMy {'mean': -0.1395117, 'standard_deviation': 9.99e-05, 'largest_difference_between_averages': 1.23e-05, 'min': -0.1397091, 'max': -0.1392733}
+   drag per 250 [149.35, 124.86, 123.93, 123.86, 123.63, 123.69, 123.91, 123.64, 123.65, 123.79, 123.73, 123.48]
+   orders 2.532970156
+Oblique_fairing_coarse_steady 3000 True
+   CD {'mean': 0.0397327, 'standard_deviation': 0.0001116, 'largest_difference_between_averages': 1.63e-05, 'min': 0.0394974, 'max': 0.0399548}
+   CL {'mean': 0.4320402, 'standard_deviation': 0.0004585, 'largest_difference_between_averages': 0.0001917, 'min': 0.4309218, 'max': 0.4330735}
+   CMy {'mean': -0.3468728, 'standard_deviation': 0.0003612, 'largest_difference_between_averages': 0.0001393, 'min': -0.3476995, 'max': -0.3460266}
+   drag per 250 [436.91, 399.33, 397.46, 397.5, 397.7, 396.91, 397.37, 397.15, 397.1, 397.42, 397.42, 397.36]
+   orders 1.8180008529999996
+Oblique_strut_medium 3000 True
+   CD {'mean': 0.0397028, 'standard_deviation': 0.0001563, 'largest_difference_between_averages': 2.55e-05, 'min': 0.0393901, 'max': 0.0401724}
+   CL {'mean': 0.4317645, 'standard_deviation': 0.000755, 'largest_difference_between_averages': 0.0002221, 'min': 0.430044, 'max': 0.4330787}
+   CMy {'mean': -0.3465401, 'standard_deviation': 0.0006007, 'largest_difference_between_averages': 0.0001428, 'min': -0.3476595, 'max': -0.3452701}
+   drag per 250 [449.79, 395.68, 397.1, 397.7, 396.96, 396.86, 396.75, 397.53, 396.94, 397.37, 396.87, 396.93]
+   orders 1.7317768669999998

@@ -338,6 +338,26 @@ Test L, rules logged before it flew: the same shape, mesh and settings as test K
 - **Weak points:** NASA's two counts is the largest value it saw, not a limit it set. Its own target was much stricter (0.1 count), and some of its cases missed it. Its flow error fell 4 orders; here it fell only 1.8 to 1.9. A stricter NASA example (Chwalowski & Heeg, 2016, PDF p. 2) keeps forces within 0.5% of their 1,000-step average; the strut's drag misses that (0.6 and 0.8%).
 - Skin pressures are saved only for the last step, so an averaging rule would not cover the balance calculation, which uses them.
 
+## Test M: the medium mesh flown for both aircraft (30 December)
+
+Mach 0.90, +2°, 3,000 steps, the study's scripts and settings. The rules were logged on 29 December, before the flights. Design test, not study data. Files: `results_pc/drag_map_mesh_test_26dec/evening_tests/medium_flights`.
+
+| Average of the last 1,000 steps | Original, coarse | Original, medium | Strut, coarse | Strut, medium |
+|---|---|---|---|---|
+| Cells (million) | 3.64 | 9.27 | 5.03 | 12.87 |
+| Drag (counts) | 127.02 | 123.66 | 397.33 | 397.03 |
+| Lift | 0.18164 | 0.18069 | 0.43204 | 0.43176 |
+| Drag standard deviation (counts) | 0.16 | 0.30 | 1.12 | 1.56 |
+| Largest difference between averages (counts) | 0.07 | 0.15 | 0.16 | 0.26 |
+| Fall of the density error (orders) | 2.91 | 2.53 | 1.82 | 1.73 |
+| Minutes | 113 | 295 | 152 | 370 |
+
+- **By the logged rules, both medium flights COUNT BY AVERAGE** (draft rule D25, waiting for the mentor). Neither meets the usual finishing rule.
+- **Memory: PASS for both.** 0.95 and 0.93 GB for each million cells (limit 1.2).
+- **Coarse against medium:** drag 2.7% higher on the coarse mesh for the original, 0.1% for the strut version. This is not a mesh error, which needs four meshes. A small change between two meshes does not prove a small error.
+- **Two different aircraft shapes, so their drags are not compared here:** at +2° the oblique wing makes over twice the lift.
+- The first strut mesh failed a check because of reversed skin panels. The repaired script's mesh passed all five.
+
 ## Attempt 6 repeated on the 45° wing (28 December)
 
 Same recipe, nothing changed. **By the logged rule: under 3%, so it needs the mentor.** All flights settled.

@@ -1,0 +1,10 @@
+import sys,csv,json; sys.path.insert(0,'scripts'); import run_case as R
+rule=json.load(open('config/averaging_rule.json',encoding='utf-8')); o={}
+for k in sys.argv[2:]:
+    r=list(csv.reader(open(f'{sys.argv[1]}/{k}/history.csv'))); n=[x.strip().strip('"') for x in r[0]]
+    rows=[x for x in r[1:] if len(x)==len(n)]; a=R.averages(rows,n,rule); o[k]=a
+    print(k,len(rows),a and a['meets_the_limits'])
+    if a:
+        for q in ('CD','CL','CMy'): print('  ',q,{z:round(a['forces'][q][z],7) for z in ('mean','standard_deviation','largest_difference_between_averages','min','max')})
+    d=[float(x[n.index('CD')])*1e4 for x in rows]; print('   drag per 250',[round(sum(d[i:i+250])/len(d[i:i+250]),2) for i in range(0,len(d),250)])
+    rho=[float(x[n.index('rms[Rho]')]) for x in rows]; print('   orders',max(rho)-rho[-1])

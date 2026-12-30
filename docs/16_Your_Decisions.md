@@ -44,7 +44,8 @@ None of them sets a pass limit. **The 1-count and 2-count cutoffs are Claude's p
 **Solver settings (decided 29 December).** Every C608 run without friction now uses the settings of design tests H to K: fixed step size 10, no multigrid, and the lighter memory option (`Q_LU_SGS`). The wind-tunnel wings and the friction runs keep theirs. Steps 22 and 23 are updated.
 
 - Memory: the oblique medium mesh is counted as about 15 GB (1.2 GB for each million cells), so step 22 now allows it on the 32 GB PC.
-- Time: without multigrid each step is much faster than in the 600-step tests, so the 209 days above are too high. New estimate for the 363 runs of Stages 3 and 4, if every run uses all 3,000 steps: **about 38 to 42 days on the coarse mesh, 95 to 104 days on the medium mesh**. It is scaled from three coarse test flights on 14 threads; no medium mesh was flown with these settings.
+- Time: without multigrid each step is much faster than in the 600-step tests, so the 209 days above are too high. New estimate for the 363 runs of Stages 3 and 4, if every run uses all 3,000 steps: **about 37 to 42 days on the coarse mesh, 93 to 106 days on the medium mesh**. It comes from three coarse and two medium test flights on 14 threads (30 December).
+- Building the meshes is not in those days, nor in the formulas of steps 28 and 44. Stages 3 and 4 need 57 oblique medium meshes at about 2 hours each: about 5 more days if they are built one after another.
 
 Until you decide, the procedure keeps the medium mesh. The size of the AWS computer is open too: the C608 friction runs probably need more than 128 GB ([aws/README.md](../aws/README.md)).
 
