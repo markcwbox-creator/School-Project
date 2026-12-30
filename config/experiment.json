@@ -3,21 +3,21 @@
   "status": "PROPOSED",
   "measured_speed": {
     "seconds_per_step_per_million_cells": [
-      4.0,
-      4.75
+      0.6,
+      0.66
     ],
     "steps": [
-      390,
-      540
+      3000,
+      3000
     ],
-    "source": "This PC, 8 threads. Seconds per step for every million cells: oblique coarse 4.0 (18 December), oblique medium 4.6 (3,945,917 cells, 18.0 s per step, 9.25 GB, 19 December), original coarse 4.75 (19 December). Steps: C608 original 395 and F-8 392 and 533, the only runs that met the final finishing rule. 3 minutes: starting and saving, oblique medium",
+    "source": "This PC, SU2 in Docker, 14 threads, C608 settings of 29 December (fixed step size, no multigrid): 0.61 on the oblique coarse mesh with the strut (152 min, 5.03 million cells), 0.62 on the original coarse mesh (113 min, 3.64 million cells), 0.66 on the oblique coarse mesh with the open gap (162 min, 4.93 million cells). All three used all 3,000 steps. 8 threads were not timed. The between meshes were not built: their cell counts are estimates.",
     "cells_millions_for_time": {
-      "Baseline_coarse": 1.06,
-      "Baseline_medium": 2.55,
-      "Oblique_coarse": 1.49,
-      "Oblique_medium": 3.95,
-      "Baseline_between": 1.6,
-      "Oblique_between": 2.4
+      "Baseline_coarse": 3.64,
+      "Baseline_medium": 9.27,
+      "Oblique_coarse": 5.03,
+      "Oblique_medium": 12.64,
+      "Baseline_between": 5.6,
+      "Oblique_between": 7.6
     },
     "minutes_around_each_run": 3
   },

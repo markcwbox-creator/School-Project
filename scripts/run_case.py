@@ -69,7 +69,7 @@ def settings(row, mesh_path, iterations=None):
     extra = (["MARKER_SYM= ( SYMMETRY )"] if ref["half"] else []) + [engine_markers(mach, ref)]
     text = (ROOT / f"config/su2_{row['solver'].lower()}_template.cfg").read_text(encoding="utf-8")
     values = dict(MACH=mach, AOA=row["alpha_deg"], BETA=row.get("beta_deg") or 0, P_PA=p, T_K=t, XREF=ref["x"], ZREF=ref["z"], CREF=ref["chord_m"],
-                     SREF=ref["area_m2"], WALLS=", ".join(f"{w.strip()}, 0.0" for w in ref.get("walls", "BODY").split(",")) if rans else ref.get("walls", "BODY"), PLOT="BODY, FAN_FACE" if "engine" in ref else "BODY", EXTRA_MARKERS="\n".join(x for x in extra if x), CFL=5.0 if rans else ref.get("cfl", 25.0), CFL_MAX=100.0 if rans else ref.get("cfl_max", "1e10"), CAUCHY=ref.get("cauchy_steps", 100), STOP_ON=ref.get("stop_on", "REL_RMS_DENSITY, LIFT, DRAG"),
+                     SREF=ref["area_m2"], WALLS=", ".join(f"{w.strip()}, 0.0" for w in ref.get("walls", "BODY").split(",")) if rans else ref.get("walls", "BODY"), PLOT="BODY, FAN_FACE" if "engine" in ref else "BODY", EXTRA_MARKERS="\n".join(x for x in extra if x), CFL=5.0 if rans else ref.get("cfl", 25.0), CFL_MAX=100.0 if rans else ref.get("cfl_max", "1e10"), CFL_ADAPT="YES" if rans else ref.get("cfl_adapt", "YES"), PREC="ILU" if rans else ref.get("preconditioner", "ILU"), MGLEVEL=0 if rans else ref.get("multigrid_levels", 3), CAUCHY=ref.get("cauchy_steps", 100), STOP_ON=ref.get("stop_on", "REL_RMS_DENSITY, LIFT, DRAG"),
                      ITER=iterations or (20000 if rans else 3000), MESH=mesh_path)
     for k, v in values.items(): text = text.replace("{" + k + "}", str(v))
     assert not re.search(r"\{[A-Z_]+\}", text), "a blank in the settings file was not filled"
@@ -191,12 +191,12 @@ def run(row, args):
 
 
 def memory_table(pick):
-    """Memory that SU2 will need for each mesh, from measured use: 2.4 GB per million cells without friction (highest measured: 2.34 on an oblique C608 mesh, 19 December; ONERA fine mesh 2.1), 7.4 GB per million points with a boundary layer (ONERA test)."""
+    """Memory that SU2 will need for each mesh, from measured use: without friction 1.2 GB per million cells on the C608 (lighter memory option; highest measured: 1.13, 28 December) and 2.4 on the wind-tunnel wings (highest measured with ILU: 2.34), 7.4 GB per million points with a boundary layer (ONERA test)."""
     import wing_design; from make_mesh import mesh_name, with_winner; seen = {}
     for r in pick:
         if r["mesh"] == "tutorial" or not wing_design.ready(r) or (name := mesh_name(with_winner(r))) in seen: continue
         m = identity.report(name) or {}
-        if m.get("cells"): seen[name] = 7.4 * m["points"] / 1e6 if r["solver"] == "RANS" and m.get("points") else 2.4 * m["cells"] / 1e6; print(f"{name}: {m['cells']:,} cells, about {seen[name]:.0f} GB")
+        if m.get("cells"): seen[name] = 7.4 * m["points"] / 1e6 if r["solver"] == "RANS" and m.get("points") else (1.2 if r["aircraft"] in ("Baseline", "Oblique") else 2.4) * m["cells"] / 1e6; print(f"{name}: {m['cells']:,} cells, about {seen[name]:.0f} GB")
         else: print(f"{name}: no finished mesh")
     if seen: print(f"The largest needs about {max(seen.values()):.0f} GB. Use a computer with at least {1.25 * max(seen.values()):.0f} GB (a quarter more).")
 

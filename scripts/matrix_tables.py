@@ -109,7 +109,7 @@ def details(r):
     finish = ("stop: lift and drag change < 1e-6 over 500 steps (from step 1,000); counts if density error 4 orders down" if rans else
               f"stop: {v['STOP_ON'].lower().replace('rel_rms_density', 'density error').replace(', ', ', ')} change < 1e-6 over {v['CAUCHY']} steps (from step 25), or density error 6 orders down"
               + ("; counts if density error ≥ 2.699 orders below its peak, or by its average (step 24, draft)" if r["aircraft"] in ("Baseline", "Oblique") else ""))
-    solver = f"{'RANS, Spalart-Allmaras' if rans else 'Euler'}; CFL {num(v['CFL'])}, {'no maximum' if float(v['CFL_MAX']) >= 1e9 else 'maximum ' + num(v['CFL_MAX'])}; at most {int(v['ITER']):,} steps; {finish}"
+    solver = f"{'RANS, Spalart-Allmaras' if rans else 'Euler'}; CFL {num(v['CFL'])}, {'fixed' if v['CFL_ADAPT'] == 'NO' else 'no maximum' if float(v['CFL_MAX']) >= 1e9 else 'maximum ' + num(v['CFL_MAX'])}; at most {int(v['ITER']):,} steps; {finish}"
     if r["mesh"] == "tutorial": mesh = "SU2's own ONERA M6 mesh, unchanged (flown in Stage 0)"
     elif rans:
         skin = "coarse" if r["stage"] == "P" else r["mesh"].split("_", 1)[1] if "_" in r["mesh"] else BL["skin_from_mesh"]
@@ -183,7 +183,7 @@ def every_run():
     with open(ROOT / "runs/planned/run_matrix_full.csv", "w", newline="", encoding="utf-8") as f: w = csv.DictWriter(f, list(full[0])); w.writeheader(); w.writerows(full)
     out = ["## Every run, one row each", "",
            "Numbered in the order the stages run. Rows 1 to 8 are the Stage 0B setup check, flown on each computer. Row 1 is the same run as row 10, and row 8 the same as Stage 1's boundary-layer run on the coarse skin: Stage 1 uses those results again instead of flying them twice. The run ID is the folder name in `results/runs`. Every value that differs between runs is in its row. These are the same for every run and are not repeated:",
-           "", "1. SU2 8.6.0, settings files `config/su2_euler_template.cfg` and `config/su2_rans_template.cfg`: JST scheme (sensor values 0.5 and 0.02), weighted least-squares gradients, implicit Euler time steps, FGMRES linear solver with ILU (error 1e-6, at most 10 steps), multigrid with 3 levels (Euler) or none (RANS).",
+           "", "1. SU2 8.6.0, settings files `config/su2_euler_template.cfg` and `config/su2_rans_template.cfg`: JST scheme (sensor values 0.5 and 0.02), weighted least-squares gradients, implicit Euler time steps, FGMRES linear solver (error 1e-6, at most 10 steps). Friction-free wind-tunnel wings: ILU, multigrid with 3 levels. Friction-free C608: Q_LU_SGS, no multigrid. RANS: ILU, no multigrid.",
            "2. Air: ideal gas, γ = 1.4, R = 287.05 J/(kg·K); viscosity by Sutherland's law (RANS only). The C608 flies in the 1976 U.S. Standard Atmosphere at the altitude shown.",
            "3. Mesh settings: steps 20 to 22. Each cell size there is multiplied by the size factor in the row.",
            "4. Wind-tunnel runs without friction (Euler) use standard sea-level air: without viscosity only the Mach number matters, so their air values are not the tunnel's.",

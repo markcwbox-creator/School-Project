@@ -39,6 +39,11 @@ The strut and the original would pass on the coarse mesh; the open gap and the t
 
 None of them sets a pass limit. **The 1-count and 2-count cutoffs are Claude's proposal**, taken from what Duensing et al. reported. All three used flow with friction; this study's low resolution has none. Ask the mentor.
 
+**Solver settings (decided 29 December).** Every C608 run without friction now uses the settings of design tests H to K: fixed step size 10, no multigrid, and the lighter memory option (`Q_LU_SGS`). The wind-tunnel wings and the friction runs keep theirs. Steps 22 and 23 are updated.
+
+- Memory: the oblique medium mesh is counted as about 15 GB (1.2 GB for each million cells), so step 22 now allows it on the 32 GB PC.
+- Time: without multigrid each step is much faster than in the 600-step tests, so the 209 days above are too high. New estimate for the 363 runs of Stages 3 and 4, if every run uses all 3,000 steps: **about 38 to 42 days on the coarse mesh, 95 to 104 days on the medium mesh**. It is scaled from three coarse test flights on 14 threads; no medium mesh was flown with these settings.
+
 Until you decide, the procedure keeps the medium mesh. The size of the AWS computer is open too: the C608 friction runs probably need more than 128 GB ([aws/README.md](../aws/README.md)).
 
 **D4: the wing mount (decided 29 December): the streamlined strut.** It replaces the round post on every oblique wing. The gap height stays 5% of the center chord, up to 0.20 m. Steps 49, 62, 65 and 75 of the procedure are updated.
