@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-29 20:03 | source | Checked in the papers' own text whether averaging unsettled runs is accepted practice: three NASA papers did it; none sets a pass limit, so the cutoffs in D25 are Claude's proposal. Six papers were fetched from nasa.gov sites; two were kept and logged, four did not help and were deleted unread beyond a text search | The project owner asked whether the practice is standard and whether NASA really did it | docs/16 D25, docs/downloads_log.csv; procedure unchanged |
 | 2026-12-29 19:04 | test | Control surface test repeated after the strut change: every row passed. Its saved table is refreshed | The shape script changed | results_pc/verification/control_surfaces.csv |
 | 2026-12-29 19:04 | test | After the strut and the open-gap controls were added: whole-study rehearsal (Stage 0 to 7) passed in 1131 s with 59 accuracy checks on made-up numbers forced; no planned run was missed. Damage tests: a first try was cut off by a 110 second time limit and showed one FAIL (tables after removing Mach 0.40); repeated in full without a limit, all passed. The strut joined into one solid in all 23 combinations of wing, pivot and sweep tried, and the round post in 2 | Proof that the changed scripts still work together | none: made-up numbers and shape checks |
 | 2026-12-29 18:40 | source | Two NASA papers downloaded from ntrs.nasa.gov: Duensing et al. (2022) and Chwalowski and Heeg (2016) | A published example of averaging unsettled flows is needed for D25 | docs/downloads_log.csv; candidates only |
@@ -345,6 +346,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-29 19:05:33 | [9da321b](https://github.com/markcwbox-creator/School-Project/commit/9da321b2f9b5a4ce93c99ef68b89bb88e46b62c36ce38dd1c9243f6f647a30b3) | Refresh the control surface test table | 3 files, 89 insertions, 86 deletions |
 | 2026-12-29 19:04:51 | [b039439](https://github.com/markcwbox-creator/School-Project/commit/b039439215188c3e74d71aae98d34b337ebb38b471b7b45c45beb9326b48a367) | Log the full rehearsal and damage tests after the strut change | 2 files, 3 insertions |
 | 2026-12-29 18:41:29 | [60b7155](https://github.com/markcwbox-creator/School-Project/commit/60b7155839eb0652a6f44c220b946e0ffa0488cbca09872db6ca69e64fc57450) | Log the averaging check and open decision D25 | 9 files, 3120 insertions |
 | 2026-12-29 18:19:57 | [7e721fd](https://github.com/markcwbox-creator/School-Project/commit/7e721fdc1c1218670543c7355a41d98759e197a0f3314dda641ff3b59afdf926) | Adopt the streamlined strut (D4) and add the two open-gap control runs | 25 files, 116 insertions, 47 deletions |

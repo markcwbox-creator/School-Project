@@ -29,6 +29,14 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 The strut and the original would pass on the coarse mesh; the open gap and the turntable would fail. The numbers were seen before this rule was proposed, so say so in the report. Other speeds, sweeps and the medium mesh are untested. Details and weak points: document 20, "The averaging check".
 
+**Is averaging accepted practice? (checked in the papers' own text, 29 December)** Three NASA papers did it for runs that did not fully settle:
+
+- Duensing et al. (2022), PDF p. 4: average of about the last 1,000 steps; drag reliable to 1 count; largest standard deviation 2 counts.
+- Lee-Rausch et al. (2003), AIAA 2003-3400, PDF p. 8: one fine-mesh run kept swinging; "average" forces were reported, with an estimated drag accuracy of 0.0003 (3 counts).
+- Elmiligui et al., USM3D-ME paper for the 5th High Lift Prediction Workshop, PDF pp. 1, 17, 25 and 32: averages of the last 2,000 or 5,000 steps.
+
+None of them sets a pass limit. **The 1-count and 2-count cutoffs are Claude's proposal**, taken from what Duensing et al. reported. All three used flow with friction; this study's low resolution has none. Ask the mentor.
+
 Until you decide, the procedure keeps the medium mesh. The size of the AWS computer is open too: the C608 friction runs probably need more than 128 GB ([aws/README.md](../aws/README.md)).
 
 **D4: the wing mount (decided 29 December): the streamlined strut.** It replaces the round post on every oblique wing. The gap height stays 5% of the center chord, up to 0.20 m. Steps 49, 62, 65 and 75 of the procedure are updated.
