@@ -1,0 +1,10 @@
+{
+  "_what": "D25: when a C608 run without friction may count by its average, because it swings around a steady value and never meets the finishing rule. Used by scripts/run_case.py.",
+  "_source": "Averaging: Duensing et al. (2022), PDF p. 4. The two limits are this study's own, taken from what that paper reported; it sets no limit.",
+  "mentor_approved": false,
+  "mentor_approval_status": "WAITING. Set mentor_approved to true only with the mentor's written OK, before Stage 1, and log it. While it is false the average is recorded but the run does not count.",
+  "average_steps": 1000,
+  "steps_needed": 2000,
+  "largest_difference_between_drag_averages": 0.0001,
+  "largest_drag_standard_deviation": 0.0002
+}

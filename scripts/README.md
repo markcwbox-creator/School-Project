@@ -17,6 +17,7 @@ These were written for this study with help from Claude, an AI assistant. All ar
 | `finished.py` | Decides whether a finished run still belongs to today's wing, mesh and settings |
 | `pack_results.py` | Packs AWS's results so that they cannot overwrite the PC's |
 | `tests/rehearsal.py`, `tests/make_fake_study.py` | Rehearse the whole study with made-up runs in a throwaway folder |
+| `tests/test_averaging_rule.py` | Checks which runs may count by their average (step 24, draft rule), on saved design tests and made-up numbers |
 | `tests/test_mesh_cap.py` | Checks the 1% cap on the mesh error of drag with made-up numbers |
 | `tests/test_silent_failures.py` | Damages a rehearsal on purpose and checks that every damage is noticed |
 | `verify_setup.py` | Writes the Stage 0B pass or fail list |

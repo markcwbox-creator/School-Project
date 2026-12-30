@@ -21,7 +21,9 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 **Streamlined mount test, 29 December: FAIL, but the best mount that lets the wing rotate.** Drag swings 1.06% and lift 0.28%, and the average drag stays within 0.04%. You ruled out the sunken wing the same day, because the study tests a rotating wing. You chose this strut the same afternoon (D4, below). Open for you: whether a run may count as settled when its average is steady.
 
-**D25: when does a C608 run count? (opened 29 December).** Neither aircraft meets today's rule in the design tests at Mach 0.90, so without a new rule those runs would not count. Proposed by Claude, after the NASA study of Duensing et al. (2022): use the average lift and drag of the last 1,000 steps, and count the run only if all three hold.
+**D25: when does a C608 run count? (decided 29 December; DRAFT until the mentor agrees in writing).** You chose the averaging rule below, used only when a run misses the usual finishing rule, with the swing added to the uncertainty and every averaged run listed. It is in steps 24 and 90 and in `config/averaging_rule.json`, switched off until the mentor's OK.
+
+Why: neither aircraft meets today's rule in the design tests at Mach 0.90, so without a new rule those runs would not count. The rule, proposed by Claude after the NASA study of Duensing et al. (2022): use the average lift and drag of the last 1,000 steps, and count the run only if all three hold.
 
 1. The averages of the last 1,000 steps, and of the three overlapping 500-step windows inside them, agree within 1 drag count (0.0001).
 2. The standard deviation of drag over those steps is 2 counts or less.

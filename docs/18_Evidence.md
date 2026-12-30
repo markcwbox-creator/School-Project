@@ -106,6 +106,7 @@ Celik et al. (2008), p. 4, Step 3: "Negative values of ε32/ε21 < 0 are an indi
 | F-8 equations for testing the control script | Alag et al. (1986) | Table 1(a) and Figure 3 | Read earlier. Page number: check first |
 | Handling limits (MIL-F-8785C values) | Peahl et al. (1986) | Tables 2, 4 and 5 | Read earlier. Page numbers: check first |
 | Weights | Lockheed Martin (n.d.) | Product card, specifications list | Read |
+| Counting a run by its average (D25, draft) | Duensing et al. (2022), NASA Ames; Lee-Rausch et al. (2003), NASA Langley | PDF p. 4, "Steady-State Convergence Criteria"; PDF p. 8 | Read. Forces are "an averaged quantity", "typically across the final 1,000 nonlinear steps". The largest drag standard deviation seen was two counts: an observation, not a limit. The 2003 paper gives "average" forces for one run that kept swinging |
 | Finishing rule for a run (D1) | NPARC Alliance (2021), NASA Glenn | "Residuals" and "Results" paragraphs | Read. Residuals are usually reduced "3-4" orders of magnitude and then "level-off"; lift and drag can also count as converged when they stop changing. Our C608 runs level off at 2.8 orders, below that usual range |
 | Handling limits, original | U.S. Department of Defense (1980) | – | **Check first.** Only read through Peahl et al. |
 | Stability margins: 6 dB and 45°, and half of that for uncertain cases | Mansur et al. (2009) | p. 2 of the PDF, Introduction, paragraph 1 | Read. They quote the U.S. military standard MIL-F-9490D. Free, and replaces the paid SAE AS94900 |

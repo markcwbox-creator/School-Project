@@ -3,6 +3,7 @@
 Rules (PROPOSED, fixed before any real run). Every number is one standard deviation, as a fraction.
   drag_own     errors that can differ between the aircraft: largest low-resolution mesh error in drag (Stages 2B and 5) / 2, combined with the largest high-resolution mesh error in drag (Stage 2B) / 2
                (the low resolution is compared with the high one, so the high one's own error counts too), and with half of the difference between the two aircraft's low-against-high drag errors
+  swing        if runs of Stages 2B, 4 or 5 were counted by their average (D25): the largest standard deviation of drag (lift) over the averaged steps, divided by the average, is combined into drag_own (lift_own)
   lift_own     the same two mesh errors, in lift, combined               (Eca and Hoekstra, 2014, p. 108: the uncertainty is a range with 95% coverage, and 95% of a normal distribution is about two standard deviations)
   drag_shared  errors both aircraft share: root-mean-square F-8 drag difference, combined with the C608 low-against-high drag error averaged over both aircraft
   lift_shared  root-mean-square error of the F-8 lift slope
@@ -27,8 +28,16 @@ if not drag8 or not slope8: sys.exit("Stage 2 is not finished")
 high = [overlap.mesh_fraction(k, "RANS", stages=("2B",)) for k in ("Baseline", "Oblique")]
 if None in high: sys.exit("the high-resolution mesh test of Stage 2B is not finished for both aircraft")
 h = {q: max(x[q] for x in high) for q in ("CL", "CD")}
-out = dict(drag_own=both(m["CD"] / 2, h["CD"] / 2, gap / 2), lift_own=both(m["CL"] / 2, h["CL"] / 2), drag_shared=both(rms(drag8), mean), lift_shared=rms(slope8)); out = {k: round(v, 5) for k, v in out.items()}
+averaged, swing = [], dict(CL=0.0, CD=0.0)
+for f in sorted((ROOT / "results/runs").glob("*/summary.json")):
+    s = json.loads(f.read_text(encoding="utf-8")); r = s["input_row"]
+    if s.get("counted_by") != "average" or s["status"] != "CONVERGED": continue
+    w = {q: s["average"]["forces"][q] for q in ("CL", "CD")}; averaged.append([s["run_id"], w["CL"]["mean"], w["CL"]["standard_deviation"], w["CD"]["mean"], w["CD"]["standard_deviation"], w["CD"]["largest_difference_between_averages"]])
+    if r["stage"] in ("2B", "2BX", "4", "5") and r["note"] != "opengap":
+        for q in swing: swing[q] = max(swing[q], w[q]["standard_deviation"] / max(abs(w[q]["mean"]), 0.1 if q == "CL" else 1e-9))      # lift can be near zero, so it is divided by at least 0.1, as in the finishing rule
+out = dict(drag_own=both(m["CD"] / 2, h["CD"] / 2, gap / 2, swing["CD"]), lift_own=both(m["CL"] / 2, h["CL"] / 2, swing["CL"]), drag_shared=both(rms(drag8), mean), lift_shared=rms(slope8)); out = {k: round(v, 5) for k, v in out.items()}
 (ROOT / "config/measured_errors.json").write_text(json.dumps(dict(_from="scripts/measured_errors.py. Do not edit by hand.", _friction_from=note, **out), indent=2) + "\n", encoding="utf-8"); (ROOT / "results/stage7").mkdir(parents=True, exist_ok=True)
-rows = [["largest mesh error, drag", m["CD"]], ["largest mesh error, lift", m["CL"]], ["largest high-resolution mesh error, drag", h["CD"]], ["largest high-resolution mesh error, lift", h["CL"]], ["F-8 drag difference, root-mean-square", rms(drag8)], ["F-8 lift slope error, root-mean-square", rms(slope8)], [f"low-against-high drag error, average ({note})", mean], ["low-against-high drag error, oblique minus original", gap]] + [[f"USED: {k}", v] for k, v in out.items()]
+rows = [["largest mesh error, drag", m["CD"]], ["largest mesh error, lift", m["CL"]], ["largest high-resolution mesh error, drag", h["CD"]], ["largest high-resolution mesh error, lift", h["CL"]], ["F-8 drag difference, root-mean-square", rms(drag8)], ["F-8 lift slope error, root-mean-square", rms(slope8)], [f"low-against-high drag error, average ({note})", mean], ["low-against-high drag error, oblique minus original", gap], [f"largest swing of a run counted by its average, drag ({len(averaged)} such runs)", swing["CD"]], ["largest swing of a run counted by its average, lift", swing["CL"]]] + [[f"USED: {k}", v] for k, v in out.items()]
 with open(ROOT / "results/stage7/error_sources.csv", "w", newline="", encoding="utf-8") as f: csv.writer(f).writerows([["source", "fraction"]] + [[a, round(x, 5)] for a, x in rows])
+with open(ROOT / "results/stage7/averaged_runs.csv", "w", newline="", encoding="utf-8") as f: csv.writer(f).writerows([["run_id", "average_CL", "standard_deviation_CL", "average_CD", "standard_deviation_CD", "largest_difference_between_CD_averages"]] + averaged)
 for a, x in rows: print(f"{a} | {100 * x:.2f}%")

@@ -108,7 +108,7 @@ def details(r):
     rans = r["solver"] == "RANS"
     finish = ("stop: lift and drag change < 1e-6 over 500 steps (from step 1,000); counts if density error 4 orders down" if rans else
               f"stop: {v['STOP_ON'].lower().replace('rel_rms_density', 'density error').replace(', ', ', ')} change < 1e-6 over {v['CAUCHY']} steps (from step 25), or density error 6 orders down"
-              + ("; counts if density error ≥ 2.699 orders below its peak" if r["aircraft"] in ("Baseline", "Oblique") else ""))
+              + ("; counts if density error ≥ 2.699 orders below its peak, or by its average (step 24, draft)" if r["aircraft"] in ("Baseline", "Oblique") else ""))
     solver = f"{'RANS, Spalart-Allmaras' if rans else 'Euler'}; CFL {num(v['CFL'])}, {'no maximum' if float(v['CFL_MAX']) >= 1e9 else 'maximum ' + num(v['CFL_MAX'])}; at most {int(v['ITER']):,} steps; {finish}"
     if r["mesh"] == "tutorial": mesh = "SU2's own ONERA M6 mesh, unchanged (flown in Stage 0)"
     elif rans:

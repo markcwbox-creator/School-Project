@@ -201,6 +201,18 @@ def memory_table(pick):
     if seen: print(f"The largest needs about {max(seen.values()):.0f} GB. Use a computer with at least {1.25 * max(seen.values()):.0f} GB (a quarter more).")
 
 
+def averages(steps, names, rule):
+    """D25: average forces of a run that swings around a steady value. Compares two averaging lengths and three overlapping halves of the window, as Duensing et al. (2022) did."""
+    n = rule["average_steps"]
+    if len(steps) < max(n, rule["steps_needed"]): return None
+    out = {}
+    for q in ("CL", "CD", "CSF", "CMx", "CMy", "CMz"):
+        v = [float(r[names.index(q)]) for r in steps[-n:]]; mean = lambda x: sum(x) / len(x); parts = [mean(v), mean(v[:n // 2]), mean(v[n // 4:n // 4 + n // 2]), mean(v[n // 2:])]
+        out[q] = dict(mean=parts[0], standard_deviation=math.sqrt(mean([(x - parts[0]) ** 2 for x in v])), largest_difference_between_averages=max(parts) - min(parts), min=min(v), max=max(v))
+    d = out["CD"]; steady = all(math.isfinite(x) for w in out.values() for x in w.values()) and d["largest_difference_between_averages"] <= rule["largest_difference_between_drag_averages"] and d["standard_deviation"] <= rule["largest_drag_standard_deviation"]
+    return dict(steps=n, meets_the_limits=steady, limits={k: v for k, v in rule.items() if not k.startswith("_")}, forces=out)
+
+
 def summarise(out, row, code, seconds, memory, mesh, args, more=None):
     import su2_output; su2_output.save_triangles(mesh, out)                  # the run keeps its own skin triangles, so its pressures can be read on any computer
     log = (out / "run.log").read_text(errors="replace"); hist = out / "history.csv"; last = {}
@@ -217,6 +229,11 @@ def summarise(out, row, code, seconds, memory, mesh, args, more=None):
              C_roll=last.get("CMx"), Cm=last.get("CMy"), C_yaw=last.get("CMz"), minutes=round(seconds / 60, 2),
              threads=args.threads, peak_memory_GB=round(memory, 2), su2_version=(re.search(r"Release (\d+\.\d+\.\d+)", log) or [None, None])[1], python_version=platform.python_version(), mesh=mesh.name, mesh_sha256=sha(mesh),
              config_sha256=sha(out / "run.cfg"), input_row=row)
+    rule = json.loads((ROOT / "config/averaging_rule.json").read_text(encoding="utf-8")); s["counted_by"] = "finishing rule" if status == "CONVERGED" else ""
+    if status == "NOT_CONVERGED" and row["solver"] == "Euler" and row["aircraft"] in ("Baseline", "Oblique") and last and (a := averages(rows[1:], names, rule)):      # D25: only if the finishing rule is not met, never for a crashed run
+        s["average"] = a
+        if a["meets_the_limits"] and rule["mentor_approved"] is True:
+            status = s["status"] = "CONVERGED"; s["counted_by"] = "average"; s.update({k: a["forces"][q]["mean"] for k, q in (("CL", "CL"), ("CD", "CD"), ("CY", "CSF"), ("C_roll", "CMx"), ("Cm", "CMy"), ("C_yaw", "CMz"))})
     s.update(extra_records(out, row, last, rows[1:] if last else [], names if last else [], mesh, args, more or {})); s["seconds_per_step"] = round(seconds / s["steps"], 4) if s["steps"] > 0 else None
     (out / "summary.json").write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8")
     if "engine" in REF[row["aircraft"]] and code == 0 and (out / "surface_flow.csv").exists():      # is the engine intake really working?
