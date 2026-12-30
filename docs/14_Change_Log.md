@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-29 19:04 | test | After the strut and the open-gap controls were added: whole-study rehearsal (Stage 0 to 7) passed in 1131 s with 59 accuracy checks on made-up numbers forced; no planned run was missed. Damage tests: a first try was cut off by a 110 second time limit and showed one FAIL (tables after removing Mach 0.40); repeated in full without a limit, all passed. The strut joined into one solid in all 23 combinations of wing, pivot and sweep tried, and the round post in 2 | Proof that the changed scripts still work together | none: made-up numbers and shape checks |
 | 2026-12-29 18:40 | source | Two NASA papers downloaded from ntrs.nasa.gov: Duensing et al. (2022) and Chwalowski and Heeg (2016) | A published example of averaging unsettled flows is needed for D25 | docs/downloads_log.csv; candidates only |
 | 2026-12-29 18:40 | open question | D25 opened: when a C608 run counts. Proposal: average of the last 1000 steps, averages within 1 drag count, standard deviation 2 counts or less, same rule for both aircraft. Proposed after seeing the test values | Neither aircraft meets the present rule in the design tests; NASA example: Duensing et al. (2022) | docs/16; the project owner decides; procedure unchanged |
 | 2026-12-29 18:40 | test | Test L, averaging check: SAME ANSWER by the logged rule. Halving the solver step changed the 1000-step average drag by 0.12% and lift by 0.15% (limit 0.2%); its last two 500-step drag averages agree within 0.08%. The run still swings and does not meet the finishing rule; test K stays a FAIL | Judged by the pre-logged rule | docs/20, results_pc averaging_check folder; procedure unchanged |
@@ -343,6 +344,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-29 18:41:29 | [60b7155](https://github.com/markcwbox-creator/School-Project/commit/60b7155839eb0652a6f44c220b946e0ffa0488cbca09872db6ca69e64fc57450) | Log the averaging check and open decision D25 | 9 files, 3120 insertions |
 | 2026-12-29 18:19:57 | [7e721fd](https://github.com/markcwbox-creator/School-Project/commit/7e721fdc1c1218670543c7355a41d98759e197a0f3314dda641ff3b59afdf926) | Adopt the streamlined strut (D4) and add the two open-gap control runs | 25 files, 116 insertions, 47 deletions |
 | 2026-12-29 15:59:38 | [31a5139](https://github.com/markcwbox-creator/School-Project/commit/31a5139c3dec0de98d0d50520b7f9a8332bbf16287c56d449e1994bd21fc1ebb) | Log the streamlined mount test and the rules for the averaging check | 16 files, 3310 insertions |
 | 2026-12-29 12:43:06 | [5046ac2](https://github.com/markcwbox-creator/School-Project/commit/5046ac216b3ae531846c6fbab7e6d186fec0379dd619ffd9b1344e2290517d32) | Log the rules for the streamlined mount test before it runs | 2 files, 5 insertions |
