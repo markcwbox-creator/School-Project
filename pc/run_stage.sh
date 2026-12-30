@@ -4,7 +4,7 @@
 # "check 1", "check 2B" and so on compare results without flying anything. Do them after copying the AWS results to this PC.
 # Settings (optional):  THREADS = processor threads per run    SHARE=1/4 = only the 1st of 4 parts, when extra computers share the stage
 set -eu
-cd "$(dirname "$0")/.."; S="${1:?give a stage: 0 0B 1 2 2B 3 4 5 6 7, or: check 0B, check 1, check 2, check 2B, check 5}"; T="${THREADS:-8}"; mkdir -p results
+cd "$(dirname "$0")/.."; S="${1:?give a stage: 0 0B 1 2 2B 3 4 5 6 7, or: check 0B, check 1, check 2, check 2B, check 5, or: meshes 2B, meshes 4}"; T="${THREADS:-8}"; mkdir -p results
 cfd() { python scripts/run_case.py --stage "$1" --computer PC --threads "$T" --jobs 1 --mesh-jobs "${MESH_JOBS:-2}" --accept-copied || echo "!! Some runs did not finish normally. They are listed above."; }
 # The validation stages go from the cheapest mesh to the most expensive, and stop at the first level with a run that cannot be used.
 steps() { st="$1"; shift; for l in "$@"; do python scripts/run_case.py --stage "$st" --computer PC --mesh-level "$l" --threads "$T" --jobs 1 --mesh-jobs 1 || { echo "STOPPED at the $l mesh. Read results/runs/*/summary.json, fix the cause, log it, and run this stage again."; exit 1; }; done; }
@@ -18,6 +18,10 @@ if [ "$S" = check ]; then
     5) python scripts/mesh_check.py 5 || bad=1; python scripts/friction_check.py || bad=1; python scripts/qualify.py 5 || bad=1;;
     *) echo "no check for $2"; exit 1;;
   esac; exit $bad
+fi
+if [ "$S" = meshes ]; then       # meshes 2B or meshes 4: with extra computers, the PC builds these meshes first, and everybody flies on copies of them
+  case "${2:?which stage: 2B or 4}" in 2B|4) ;; *) echo "Only for Stages 2B and 4."; exit 1;; esac
+  python scripts/gate.py "$2"; python scripts/run_case.py --stage "$2" --computer PC --mesh-jobs "${MESH_JOBS:-2}" --meshes-only; exit
 fi
 case "$S" in 3A[1-4]|3P|3AR) G=3;; *) G="$S";; esac
 python scripts/gate.py "$G"                          # no stage starts until everything before it has passed

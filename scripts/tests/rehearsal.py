@@ -86,6 +86,11 @@ def shared(stage):
     """One stage as in steps 11 and 12 with an extra computer: both fly half, the PC receives the rest and then does the whole stage. It must not fly a run it received."""
     if not EXTRA: return sh(PC, "pc/run_stage.sh", stage)
     for f in (PC / "config").glob("*.json"): shutil.copyfile(f, LAB / "config" / f.name)
+    if stage in ("2B", "4"):                                         # step 11: the PC builds these meshes; a mesh another computer already flew on is copied to the PC first
+        out = sh(PC, "pc/run_stage.sh", "meshes", stage, ok=(0, 1)) or ""; first = sorted({l.split()[2] for l in out.splitlines() if l.startswith("COPY FIRST")})
+        for n in first: [shutil.copyfile(LAB / "meshes" / (n + e), PC / "meshes" / (n + e)) for e in (".su2", ".json")]
+        if first: print("        copied from lab1:", first, flush=True); sh(PC, "pc/run_stage.sh", "meshes", stage)
+        for f in [*(PC / "meshes").glob("*.su2"), *(PC / "meshes").glob("*.json")]: shutil.copyfile(f, LAB / "meshes" / f.name)
     together(((PC, "pc/run_stage.sh", stage), dict(share="1/2")), ((LAB, "extra/run_stage.sh", "lab1", stage, "2/2"), {})); lab_back(); before = {f: f.stat().st_mtime_ns for f in (PC / "results/runs").glob("*/summary.json")}
     out = sh(PC, "pc/run_stage.sh", stage); again = [f.parent.name for f, t in before.items() if f.stat().st_mtime_ns != t]; assert not again, f"flown again: {again[:5]}"
     if out is not None: print("        the PC received its share and flew or copied", [l for l in out.splitlines() if "made-up runs written" in l], flush=True)

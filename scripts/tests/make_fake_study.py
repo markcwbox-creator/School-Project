@@ -86,8 +86,15 @@ def report(r, name, facts, sha):
 
 
 def fake(r):
-    r = make_mesh.with_winner(r); name = make_mesh.mesh_name(r); out = ROOT / "results/runs" / r["run_id"]; out.mkdir(parents=True, exist_ok=True); m, a, b = float(r["mach"]), float(r["alpha_deg"]), float(r["beta_deg"] or 0); rans = r["solver"] == "RANS"; craft = "ONERA" if r["aircraft"] == "F8" else r["aircraft"]
-    X, T, c0, c2, g = skin(craft); (ROOT / "meshes").mkdir(exist_ok=True); mesh = ROOT / "meshes" / f"{name}.su2"; mesh.unlink(missing_ok=True); mesh.write_bytes((KEEP / f"{craft}.su2").read_bytes()); sha = identity.sha(mesh); info = report(r, name, g, sha); (ROOT / "meshes" / f"{name}.json").write_text(json.dumps(info))
+    r = make_mesh.with_winner(r); name = make_mesh.mesh_name(r); out = ROOT / "results/runs" / r["run_id"]; arg.meshes_only or out.mkdir(parents=True, exist_ok=True); m, a, b = float(r["mach"]), float(r["alpha_deg"]), float(r["beta_deg"] or 0); rans = r["solver"] == "RANS"; craft = "ONERA" if r["aircraft"] == "F8" else r["aircraft"]
+    X, T, c0, c2, g = skin(craft); (ROOT / "meshes").mkdir(exist_ok=True); mesh = ROOT / "meshes" / f"{name}.su2"; made = make_mesh.fingerprint(r) if not rans else None
+    if made and identity.current(name, made): sha, info = identity.sha(mesh), identity.report(name)
+    else:
+        if made and (rid := run_case.flown_elsewhere(name, made)): print(f"COPY FIRST {name} : flown by {rid}"); return False
+        if arg.no_build: print("NOT BUILT HERE", name); return False
+        mesh.unlink(missing_ok=True); mesh.write_bytes((KEEP / f"{craft}.su2").read_bytes() + f"% built on {ROOT.name}\n".encode())          # every computer builds a slightly different file, as could really happen
+        sha = identity.sha(mesh); info = report(r, name, g, sha); (ROOT / "meshes" / f"{name}.json").write_text(json.dumps(info))
+    if arg.meshes_only: return True
     text, _, _ = run_case.settings(r, f"../../../meshes/{name}.su2"); (out / "run.cfg").write_text(text, encoding="utf-8")
     s = dict(run_id=r["run_id"], computer="Linux" if arg.computer == "AWS" else "Windows", FAKE="made-up rehearsal numbers", status="CONVERGED", minutes=1, threads=8, peak_memory_GB=1.0, mesh=name + ".su2", mesh_sha256=sha, mesh_report=info, input_row=r, C_roll=0.0, Cm=0.0, C_yaw=0.0, CY=0.0)
     if r["aircraft"] == "F8":
@@ -105,17 +112,17 @@ def fake(r):
         (out / "surface_triangles.csv").write_text("marker,point_1,point_2,point_3\n" + "".join(f"BODY,{i},{j},{k}\n" for i, j, k in T.tolist()))
         if rans: s["CD"] += 0.0115 if craft == "ONERA" else 0.0068 + 0.0001 * (craft == "Oblique")
     if rans: vtk(out, X, T)
-    (out / "summary.json").write_text(json.dumps(s, indent=1) + "\n")
+    (out / "summary.json").write_text(json.dumps(s, indent=1) + "\n"); return True
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("ids", nargs="*"); ap.add_argument("--stage"); ap.add_argument("--computer"); ap.add_argument("--mesh-level"); ap.add_argument("--share"); ap.add_argument("--accept-copied", action="store_true")
+    ap = argparse.ArgumentParser(); ap.add_argument("ids", nargs="*"); ap.add_argument("--stage"); ap.add_argument("--computer"); ap.add_argument("--mesh-level"); ap.add_argument("--share"); ap.add_argument("--accept-copied", action="store_true"); ap.add_argument("--no-build", action="store_true"); ap.add_argument("--meshes-only", action="store_true")
     for o in ("--threads", "--jobs", "--mesh-jobs"): ap.add_argument(o)
-    arg = ap.parse_args(); EVERY = run_list.rows(); n = 0; mine = None
+    arg = ap.parse_args(); EVERY = run_list.rows(); n = bad = 0; mine = None
     if arg.share: mine = {r["run_id"] for r in run_case.share_of([r for r in EVERY if arg.stage in (r["stage"], r["first_needed"]) and r["computer"] == arg.computer and wing_design.ready(r)], arg.share, arg.stage)}
     for r in EVERY:
         if not (r["run_id"] in arg.ids or arg.stage and arg.stage in (r["stage"], r["first_needed"])) or arg.computer and r["computer"] != arg.computer or arg.mesh_level and r["mesh"] != arg.mesh_level or r["mesh"] == "tutorial": continue
         if not wing_design.ready(r): print("SKIPPED (Stage 3 has not picked this wing yet):", r["run_id"]); continue
         if mine is not None and r["run_id"] not in mine or arg.accept_copied and run_case.copied(r): continue
-        fake(r); n += 1
-    print(n, "made-up runs written")
+        ok = fake(r); n += bool(ok); bad += not ok
+    print(n, "made-up runs written"); sys.exit(1 if bad and arg.meshes_only else 0)

@@ -121,10 +121,19 @@ def wanted_mesh(row, rows=None):
     return name, identity.friction_mesh(name, F.thinnest_layer(row, rows if rows is not None else run_list.rows()), identity.report(base)["su2_sha256"])
 
 
+def flown_elsewhere(name, made):
+    """The run that already flew this exact mesh although its file is not here, or None. All angles of one aircraft must use one and the same mesh file, and two computers may not build exactly the same one. So such a mesh is copied, never built a second time."""
+    if (ROOT / "meshes" / f"{name}.su2").exists(): return None
+    for f in sorted((ROOT / "results/runs").glob("*/summary.json")):
+        s = json.loads(f.read_text(encoding="utf-8"))
+        if s.get("mesh") == f"{name}.su2" and (s.get("mesh_report") or {}).get("made_from") == made and s["status"] not in ("CRASHED", "TEST_ONLY"): return s["run_id"]
+    return None
+
+
 def build_meshes(rows, args):
     """Builds every mesh these runs need, once each, before any run starts. A mesh made from anything else than today's settings is set aside and built again."""
     import wing_design; from make_mesh import fingerprint, mesh_name, with_winner; from make_friction_mesh import skin_level
-    need, skin = {}, {}; good = lambda name, made: made is not None and identity.current(name, made)
+    need, skin, copy = {}, {}, {}; good = lambda name, made: made is not None and identity.current(name, made)
     for r in rows:
         if r["mesh"] == "tutorial" or not wing_design.ready(r): continue
         n, made = wanted_mesh(r)
@@ -132,8 +141,11 @@ def build_meshes(rows, args):
         if r["solver"] == "RANS":                                   # a friction mesh grows from the Euler mesh of the same shape, which must exist first
             level = skin_level(r); shape = dict(with_winner(r), solver="Euler", mesh=level); base = mesh_name(shape); skin[n] = (r, level, base)
             if not good(base, fingerprint(shape)): need.setdefault(base, (r["run_id"], level))
+        elif rid := flown_elsewhere(n, made): copy[n] = rid
         else: need.setdefault(n, (r["run_id"], r["mesh"]))
-    if args.dry_run: print(len(need) + len(skin), "meshes to build:", ", ".join([*need, *skin])); return
+    for n, rid in copy.items(): print(f"COPY FIRST {n} : copy meshes/{n}.su2 and .json from the computer that flew {rid}. If the file is lost everywhere, build it with make_mesh.py --run {rid}; its runs are then flown again", flush=True)
+    if args.no_build and (need or skin): print("NOT BUILT HERE (copy the meshes folder of the PC first):", ", ".join([*need, *skin]), flush=True); return True
+    if args.dry_run: print(len(need) + len(skin), "meshes to build:", ", ".join([*need, *skin])); return bool(copy)
     (ROOT / "meshes").mkdir(exist_ok=True)
     def start(name, script, *more):
         identity.set_aside(name)
@@ -145,6 +157,7 @@ def build_meshes(rows, args):
         if wanted_mesh(r)[1] is None: print("MESH SKIPPED", name, "- it needs", base, "first", flush=True); return
         start(name, "make_friction_mesh.py", "--run", r["run_id"], "--skin", level)
     with ThreadPoolExecutor(args.mesh_jobs or args.jobs) as pool: list(pool.map(make, need.items())); list(pool.map(make_friction, skin.items()))
+    return bool(copy)
 
 
 def same_run(row, text, mesh_sha):
@@ -290,13 +303,14 @@ def copied(row):
             if t and not wrong and t["status"] not in ("CRASHED", "TEST_ONLY") and (there / "run.cfg").read_text(encoding="utf-8") == text:
                 shutil.copytree(there, folder); t.update(run_id=row["run_id"], input_row=with_winner(row), copied_from=there.name); (folder / "summary.json").write_text(json.dumps(t, indent=2) + "\n", encoding="utf-8"); print("copied", row["run_id"], "from", there.name); return True
     if s is None or problem or s["status"] in ("CRASHED", "TEST_ONLY"): return False
+    if row["solver"] == "Euler" and row["mesh"] != "tutorial" and identity.current(*wanted_mesh(row)) and identity.report(wanted_mesh(row)[0])["su2_sha256"] != s.get("mesh_sha256"): print("flown on another copy of this mesh, so it is flown again:", row["run_id"]); return False
     print(f"already flown: {row['run_id']} ({s['status']})"); return True
 
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("ids", nargs="*"); a.add_argument("--stage"); a.add_argument("--threads", type=int, default=8)
     a.add_argument("--jobs", type=int, default=1); a.add_argument("--mesh-jobs", type=int); a.add_argument("--mesh-level", help="only rows with this mesh, e.g. coarse")
-    a.add_argument("--computer", choices=("PC", "AWS")); a.add_argument("--share", help="2/4 = fly the 2nd of 4 parts of the stage, for several computers"); a.add_argument("--accept-copied", action="store_true", help="do not fly runs again whose results were copied from another computer"); a.add_argument("--dry-run", action="store_true"); a.add_argument("--meshes-only", action="store_true", help="build the meshes and print the memory each run will need, without flying"); a.add_argument("--iter", type=int); args = a.parse_args()
+    a.add_argument("--computer", choices=("PC", "AWS")); a.add_argument("--share", help="2/4 = fly the 2nd of 4 parts of the stage, for several computers"); a.add_argument("--no-build", action="store_true", help="use only meshes copied from the PC"); a.add_argument("--accept-copied", action="store_true", help="do not fly runs again whose results were copied from another computer"); a.add_argument("--dry-run", action="store_true"); a.add_argument("--meshes-only", action="store_true", help="build the meshes and print the memory each run will need, without flying"); a.add_argument("--iter", type=int); args = a.parse_args()
     table = run_list.rows()
     pick = [r for r in table if r["run_id"] in args.ids or (args.stage and (r["first_needed"] == args.stage or r["stage"] == args.stage))]
     missing = set(args.ids) - {r["run_id"] for r in pick}
@@ -305,7 +319,7 @@ if __name__ == "__main__":
     if args.mesh_level: pick = [r for r in pick if r["mesh"] == args.mesh_level]
     if args.share: pick = share_of(pick, args.share, args.stage)
     if args.accept_copied: pick = [r for r in pick if not copied(r)]
-    build_meshes(pick, args)
-    if args.meshes_only: memory_table(pick); sys.exit(0)
+    wait = build_meshes(pick, args)
+    if args.meshes_only: memory_table(pick); sys.exit(1 if wait else 0)
     with ThreadPoolExecutor(args.jobs) as pool: ok = list(pool.map(lambda r: run(r, args), pick))
     print(f"{sum(ok)} of {len(ok)} finished"); sys.exit(0 if all(ok) else 1)
