@@ -36,7 +36,7 @@ for mesh in ("tutorial", "coarse", "medium", "semifine", "fine", "extrafine"): a
 for mesh in RANS_TEST: add("1", "ONERA", "ONERA_M6", "RANS", mesh, o["mach"], "", o["alpha_deg"])
 for c in E["f8_cases"]:             # angles the wind tunnel actually measured
     for a in c["alpha_deg"]: add("2", "F8", "F8_OWRA", "Euler", MAIN, c["mach"], c["sweep_deg"], a)
-f = E["f8_mesh_check"]; OTHER = [m for m in ("coarse", "between", "medium", "fine") if m != MAIN]; CHECK = list(dict.fromkeys(["coarse", "between"] + [m for m in OTHER if m != "coarse"]))      # CHECK: the C608 gets a fourth mesh, which the mesh-error method needs
+f = E["f8_mesh_check"]; OTHER = [m for m in ("coarse", "between", "medium", "fine") if m != MAIN]; CHECK = OTHER      # CHECK: the C608 gets a fourth mesh, which the mesh-error method needs
 for mesh in OTHER: add("2", "F8", "F8_OWRA", "Euler", mesh, f["mach"], f["sweep_deg"], f["alpha_deg"])
 for m, sw, a in E["f8_rans"]["cases_mach_sweep_alpha"]: add("2", "F8", "F8_OWRA", "RANS", "rans", m, sw, a)
 for mesh in RANS_TEST[:2] + RANS_TEST[3:]: add("2", "F8", "F8_OWRA", "RANS", mesh, f["mach"], f["sweep_deg"], f["alpha_deg"])      # D15, at the F-8 mesh-test condition

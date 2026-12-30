@@ -193,7 +193,7 @@
 28. If any check fails, fix the cause, log it and repeat Stage 0B on that computer. Stages 1 and 2 need the PC to have passed; Stage 2B needs every computer passed and agreeing; leave out an extra computer that does not pass, and move its file from `results/verification` to `results/not_used`. Then choose the mesh of the main runs, once, before Stage 2:
    - Expected days on the medium mesh = `minutes` ÷ `steps` of the oblique C608's +2° setup run × 3,000 steps × 2.5 (the medium mesh has 2.5 times the cells) × 363 runs ÷ 1,440 ÷ the number of computers that passed, with the PC.
    - 30 days or less on the cutoff date: medium mesh.
-   - More than 30 days: type `python scripts/run_list.py main-mesh coarse "reason"` on the PC and copy `config/experiment.json` and `runs/planned` to every other computer. Every main run of both aircraft and of the F-8 model then uses the coarse mesh, and its larger mesh error is reported. The two meshes are never mixed.
+   - More than 30 days: type `python scripts/run_list.py main-mesh coarse "reason"` on the PC and copy `config/experiment.json` and `runs/planned` to every other computer. Every main run of both aircraft and of the F-8 model then uses the coarse mesh, the mesh tests of Stages 2, 2B and 5 fly the medium mesh in its place, and its larger mesh error is reported. The two meshes are never mixed.
    - **Software:** none (done by hand).
    - **Input:** the failed check; `summary.json` of the oblique +2° setup run; the number of computers.
    - **Output:** a line in `docs/14_Change_Log.md`; Stage 0B repeated; the main mesh, and `runs/planned/main_mesh_choice.csv` if it is coarse.

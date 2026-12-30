@@ -35,9 +35,9 @@ if __name__ == "__main__":
     elif what == "main-mesh" and len(sys.argv) == 4 and sys.argv[2] in ("coarse", "medium"):
         late = [d.name for d in (ROOT / "results/runs").glob("*") if d.name[0] in "2345"]
         if late: sys.exit(f"Refused: {len(late)} runs of Stage 2 or later exist already, for example {late[0]}. The main mesh is chosen before Stage 2")
-        f = ROOT / "config/experiment.json"; new, n = re.subn(r'("main_mesh": )"\w+"', rf'\1"{sys.argv[2]}"', f.read_bytes().decode("utf-8")); assert n == 1; f.write_bytes(new.encode("utf-8"))
+        f = ROOT / "config/experiment.json"; new, n = re.subn(r'("main_mesh": )"\w+"', rf'\1"{sys.argv[2]}"', (old := f.read_bytes()).decode("utf-8")); assert n == 1; f.write_bytes(new.encode("utf-8"))
+        if subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/experiment_matrix.py")]).returncode: f.write_bytes(old); sys.exit("The run list could not be made. Nothing was changed")
         with open(FOLDER / "main_mesh_choice.csv", "a", newline="", encoding="utf-8") as h: csv.writer(h).writerow([sys.argv[2], why])
-        sys.exit(subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "scripts/experiment_matrix.py")]).returncode)
     elif what == "add-angle" and len(sys.argv) == 4:
         r = next((r for r in rows(("experiment_matrix", "swap_runs")) if r["run_id"] == sys.argv[2]), None)
         if not r or r["stage"] not in ("4", "4H") or float(r["alpha_deg"]) != 4 or float(r["beta_deg"] or 0): sys.exit("give the name of a +4 degree Stage 4 run without sideslip")
