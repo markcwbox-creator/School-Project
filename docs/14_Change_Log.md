@@ -10,6 +10,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-29 20:37 | rule change | Time limit for Stages 3 and 4 in step 44: 45 days if the coarse backup mesh is used (was 30). It stays 30 days for the medium mesh, also as the test in step 28 that chooses between them | Project owner: 'Change it to 45 days' (29 December). One PC needs about 38 to 42 days on the coarse mesh, so 30 days could not be met | procedure steps 28 and 44, docs/16 D20 |
 | 2026-12-29 20:35 | test | Practice study and damage tests with the averaging rule of 29 December finished: no failed check among the damage tests. Accuracy checks on made-up numbers were forced to pass, as always. The copy was made before the solver-settings switch. A new practice study with a borrowed computer and the coarse backup mesh is running | Check that every stage works together | design test only |
 | 2026-12-29 20:35 | test | New test_shares.py: for 1, 2, 4 and 7 computers every run is flown exactly once. Its balance limit was changed twice while it was written (8 runs between shares, then 4, now: each share within 4 runs of an even share), because runs on one mesh stay together in groups of 4; the first version of the split gave 11 to 20 runs and was replaced. Audit check A13 now also accepts a part of Stage 3 (such as 3P) if the procedure names it | New scripts need their own test | scripts/tests |
 | 2026-12-29 20:35 | fix | overlap.py, friction_check.py, measured_errors.py, swap_speed.py and matrix_tables.py had the medium mesh written in as the main mesh. They now read main_mesh from config/experiment.json, so the coarse backup is judged on its own mesh. Nothing changes for the medium mesh | Found while checking that the backup plan really works | scripts |
@@ -356,6 +357,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-29 20:36:22 | [cb35ab1](https://github.com/markcwbox-creator/School-Project/commit/cb35ab1b0777f97cd4619b5dbc2f5c70d8e1938bcf463519055fac3be5c770f2) | Write the borrowed-hardware plan with a coarse-mesh backup | 26 files, 207 insertions, 70 deletions |
 | 2026-12-29 20:27:49 | [b31cc24](https://github.com/markcwbox-creator/School-Project/commit/b31cc2428b6dbb5aeb06b5fe93fd15020c42dda6d818694ef5f02c5d5dad51d8) | Log the rules for the medium-mesh test before it runs | 2 files, 3 insertions |
 | 2026-12-29 20:23:57 | [3656481](https://github.com/markcwbox-creator/School-Project/commit/3656481d33d79dc6ceceb86b7684f2d1297842fcd3b6d8b394840b85c6c9c2c0) | Switch the C608 friction-free runs to the tested solver settings | 15 files, 933 insertions, 917 deletions |
 | 2026-12-29 20:09:10 | [0a900c5](https://github.com/markcwbox-creator/School-Project/commit/0a900c5320cd500f048169a5d8204c29e75d3d32c1f84b8e90a305e0bc22a71b) | Add the draft averaging rule (D25), off until the mentor approves | 16 files, 987 insertions, 902 deletions |

@@ -197,7 +197,7 @@
    - **Software:** none (done by hand).
    - **Input:** the failed check; `summary.json` of the oblique +2° setup run; the number of computers.
    - **Output:** a line in `docs/14_Change_Log.md`; Stage 0B repeated; the main mesh, and `runs/planned/main_mesh_choice.csv` if it is coarse.
-   - **Optimizes:** nothing (correction; 30-day limit).
+   - **Optimizes:** nothing (correction; 30-day limit for the medium mesh).
 
 ## Stage 1: Validate on the ONERA M6 wing
 
@@ -316,11 +316,11 @@
    - **Input:** the 83 runs; `meshes/*.json`; `config/friction.json`.
    - **Output:** `results/qualification/mesh_error.csv`, `comparison_mesh_error.csv` and `checks.csv`; `results/friction_runs/checks.csv`.
    - **Optimizes:** least-squares fit error, inside `mesh_error.py`.
-44. Multiply the average time of the 57 PC runs by the number of runs in Stages 3 and 4, and divide by the number of computers that share them. If that is more than 30 days, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs). To remove them, type `python scripts/run_list.py remove-mach-0.40 "reason"` or `python scripts/run_list.py remove-aspect-ratios "reason"`; no other runs can be removed.
+44. Multiply the average time of the 57 PC runs by the number of runs in Stages 3 and 4, and divide by the number of computers that share them. If that is more than 30 days on the medium mesh, or more than 45 days on the coarse mesh, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs). To remove them, type `python scripts/run_list.py remove-mach-0.40 "reason"` or `python scripts/run_list.py remove-aspect-ratios "reason"`; no other runs can be removed.
    - **Software:** `run_list.py`; the time is worked out by hand.
    - **Input:** `minutes` in the `summary.json` of the 57 PC runs.
    - **Output:** expected days for Stages 3 and 4; the removed runs and the reason in `runs/planned/removed_runs.csv`, if any.
-   - **Optimizes:** nothing (30-day limit).
+   - **Optimizes:** nothing (limit of 30 days medium, 45 days coarse).
 45. Confirm (the low resolution qualifies only if all pass):
    - Four meshes finished for each resolution on both aircraft, and each drag mesh error 1% or less.
    - The oblique aircraft's drag error minus the original's: zero lies inside the sum of the drag uncertainties of both resolutions on both aircraft.
