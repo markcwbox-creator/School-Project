@@ -1,6 +1,6 @@
 """Rehearses the WHOLE study, Stage 0 to Stage 7, in two throwaway copies (a "PC" and an "AWS machine"), with the real launchers, gates, checks, choices and flights.
 Only the flow runs are made up (make_fake_study.py), and RCAIDE's own example is not repeated. Needs Docker for the flights.   python -X utf8 scripts/tests/rehearsal.py EMPTY_FOLDER
---extra: a borrowed computer "lab1" flies half of Stages 2B, 3 and 4 (steps 3, 11 and 12).   --coarse: the backup plan of step 28, every main run on the coarse mesh.
+--extra: a borrowed computer "lab1" flies half of Stages 2B, 3 and 4 (steps 3, 11 and 12).   --coarse or --between: the backup plan of step 28, every main run on that mesh.
 Given the folder of a rehearsal that stopped, it copies the changed scripts again and goes on after the last finished step.
 A made-up number may fail an accuracy check. Such a FAIL is turned into a PASS here, counted and printed, only so that the next stage can be rehearsed.
 Every other stop is an error of the scripts. No result of this means anything."""
@@ -8,7 +8,7 @@ import csv, json, os, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 REAL = Path(__file__).resolve().parents[2]; base = Path(sys.argv[1]).resolve(); assert "test" in str(base).lower() and (not list(base.glob("*")) or (base / "pc/THIS_IS_A_REHEARSAL.txt").exists()), "give an empty folder with 'test' in its path"
-PC, AWS, LAB, BIN = base / "pc", base / "aws", base / "lab1", base / "bin"; EXTRA, COARSE = "--extra" in sys.argv, "--coarse" in sys.argv; begin = time.time(); forced = count = 0; DONE = base / "done.txt"; done = DONE.read_text().split("\n") if DONE.exists() else []
+PC, AWS, LAB, BIN = base / "pc", base / "aws", base / "lab1", base / "bin"; EXTRA, BACKUP = "--extra" in sys.argv, next((m for m in ("coarse", "between") if f"--{m}" in sys.argv), None); begin = time.time(); forced = count = 0; DONE = base / "done.txt"; done = DONE.read_text().split("\n") if DONE.exists() else []
 
 
 def copy(to):
@@ -108,8 +108,8 @@ if __name__ == "__main__":
     theirs = {r["run_id"] for r in csv.DictReader(open(PC / "runs/planned/experiment_matrix.csv", encoding="utf-8")) if r["computer"] == "AWS"}
     expect_closed("0B", "Stage 0, software tests"); pc("0"); together(P("0B", ok=(0, 1)), A("0B", ok=(0, 1))); force(PC, "verification/pc.csv"); force(AWS, "verification/aws.csv"); bring_back()
     if EXTRA: sh(LAB, "extra/run_stage.sh", "lab1", "0B", ok=(0, 1)); force(LAB, "verification/lab1.csv"); sh(LAB, "aws/box.sh", "python", "scripts/pack_results.py", "lab1"); lab_back()
-    if COARSE:
-        sh(PC, "-c", "python scripts/run_list.py main-mesh coarse rehearsal")
+    if BACKUP:
+        sh(PC, "-c", f"python scripts/run_list.py main-mesh {BACKUP} rehearsal")
         for to in (AWS, *([LAB] if EXTRA else [])): shutil.copyfile(PC / "config/experiment.json", to / "config/experiment.json"); shutil.copytree(PC / "runs/planned", to / "runs/planned", dirs_exist_ok=True)
     pc("check", "0B", ok=(0, 1)); force(PC, "verification/both.csv")
     for st, files in (("1", ("validation/onera_m6/summary.csv",)), ("2", ("validation/f8_owra/checks.csv",))):

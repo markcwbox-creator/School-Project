@@ -10,6 +10,9 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-31 16:00 | change | run_list.py main-mesh now also accepts 'between'; rehearsal.py takes --coarse or --between. The procedure still says coarse until test R is judged | The user said yes on 31 December to the in-between mesh as backup, subject to test R | scripts/run_list.py, scripts/tests/rehearsal.py |
+| 2026-12-31 16:00 | test | Damage tests on the finished Docker practice results: SILENT FAILURES PASS | To check that missing runs, swapped meshes and failed checks still stop the next stage after the move to Docker | scripts/tests/test_silent_failures.py; not study data |
+| 2026-12-31 16:00 | test | Full practice run with the in-between mesh as the backup, on Docker and with one borrowed computer: REHEARSAL PASS in 4546 s, no planned run without a result, 56 accuracy checks on made-up numbers forced. All numbers in it are made up | To check that the scripts accept the in-between mesh before the backup is switched to it | scripts/run_list.py, scripts/tests/rehearsal.py; not study data |
 | 2026-12-31 14:42 | result | Full practice study with made-up numbers after moving the PC's flow runs to Docker, with one borrowed computer: PASS in 3736 s, 63 accuracy checks forced. The between mesh of the original for test R passed its five checks (5.57 million cells, 56 minutes) and is flying | Rule logged 31 December | scripts work after the change |
 | 2026-12-31 13:43 | result | Fair repeat of the Docker trial: PASS. The same mesh and settings in the study's Docker image gave the same lift (0.2843407559), drag (0.01069256628) and number of steps (193) as the Windows run, to every digit SU2 writes | Judged by the rule logged just before | moving the PC's runs to Docker does not change the answers in this check; design test only |
 | 2026-12-31 13:42 | rules | Fair repeat, logged before the flight: the same mesh file (fingerprint 5783c6b3) and the same settings file as the Windows run, flown by the Linux SU2 8.6.0 in the study's Docker image, 8 threads. PASS = lift and drag within 0.5% of the Windows run (the limit of step 27) | Only the software route differs this time | design test only |
@@ -395,6 +398,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-31 14:44:21 | [d682395](https://github.com/markcwbox-creator/School-Project/commit/d68239599a67a288ee7119e2c1e95dd8b6bb79cf23a17b9cc35daa419d1c51d6) | Move the PC's runs to Docker and write in the 31 December decisions | 11 files, 73 insertions, 44 deletions |
 | 2026-12-31 12:52:39 | [4a49c31](https://github.com/markcwbox-creator/School-Project/commit/4a49c313518cb37c6d80b03c4f94cf1384eaf1afbbe1973df30edc33577c8a9d) | Record tests P and Q and log the rules of test R | 18 files, 10072 insertions, 1 deletion |
 | 2026-12-31 03:04:47 | [709e2a3](https://github.com/markcwbox-creator/School-Project/commit/709e2a35971bdda740fd350667a0250d05557b8016bb2850db1616ae01a2847d) | Record the between-mesh Mach 1.40 flight | 13 files, 6321 insertions |
 | 2026-12-30 23:23:53 | [1346c11](https://github.com/markcwbox-creator/School-Project/commit/1346c119ff7dc43552e6569a8111067c4cea2bd491a3880ab67f1adc4bb649d8) | Log the rules of test Q before it starts | 2 files, 3 insertions |
