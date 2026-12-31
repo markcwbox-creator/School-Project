@@ -375,6 +375,27 @@ Mach 0.90, +2°, 3,000 steps, the study's scripts and settings. The rules were l
 - The original's drag averages agree within 0.02 count; its standard deviation is 0.18 count.
 - The strut run used under a fifth of the 3,000 steps allowed. If other runs at this speed do the same, Stage 3 takes much less time than estimated. One coarse flight at one angle does not show that, so the estimate stays.
 
+## Test O: the strut version at Mach 1.40 on the medium mesh (30 December)
+
+Same wing and flight as test N. The rules were logged before the mesh was built. Design test, not study data. Files: `results_pc/drag_map_mesh_test_26dec/evening_tests/supersonic_medium_flight`.
+
+| | Coarse (test N) | Medium | Medium against coarse |
+|---|---|---|---|
+| Cells (million) | 4.92 | 12.75 | |
+| Steps | 558 (stopped by itself) | 3,000 (all) | |
+| Minutes | 30 | 359 | |
+| Fall of the density error (orders) | 4.89 | 3.37 | |
+| Drag (counts) | 160.11 | 164.25 | +2.6% |
+| Lift | 0.1343 | 0.1390 | +3.5% |
+| Result by the logged rules | PASS | COUNTS BY AVERAGE (draft rule D25) | |
+
+- The mesh passed all five checks. Memory: 0.93 GB for each million cells (limit 1.2), PASS. The drag averages agree within 0.10 count; the standard deviation is 0.06 count.
+- **Speed: a shorter Stage 3 is NOT supported.** The run used all 3,000 steps, so the time estimate stays.
+- **The two meshes settled on different flows.** Around step 200 the medium run was close to the coarse answer (drag 160.2 counts, lift 0.1348). It then moved away and settled near step 700.
+- **Where:** adding up the pressure forces on each mesh's own skin puts about 92% of the extra lift and 84% of the extra drag on the rear half of the wing. The same sums give SU2's own total lift and drag. The cause is not known.
+- **Open question:** the coarse run stopped at step 558. It is not known whether it would also have moved away if it had gone on, so the finishing rule may stop a run too early. Not tested.
+- These differences are not a mesh error, which needs four meshes.
+
 ## Attempt 6 repeated on the 45° wing (28 December)
 
 Same recipe, nothing changed. **By the logged rule: under 3%, so it needs the mentor.** All flights settled.

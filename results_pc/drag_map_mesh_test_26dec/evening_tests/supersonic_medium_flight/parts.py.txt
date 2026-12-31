@@ -1,0 +1,25 @@
+"""DESIGN TEST O: adds up pressure forces on each mesh's own skin triangles, by region. No matching between the meshes. usage: parts.py FOLDER RUN=MESH ..."""
+import sys,itertools,numpy as np
+def tri(p):
+    T=[]
+    with open(p) as f:
+        for l in f:
+            if l.startswith('MARKER_TAG') and l.split('=')[1].strip()=='BODY':
+                n=int(next(f).split('=')[1]); return np.loadtxt(itertools.islice(f,n),dtype=np.int64)[:,1:4]
+out={}
+for a in sys.argv[2:]:
+    k,m=a.split('='); p=f'{sys.argv[1]}/{k}/surface_flow.csv'; h=[x.strip().strip('"') for x in open(p).readline().split(',')]; d=np.loadtxt(p,delimiter=',',skiprows=1)
+    id=d[:,0].astype(int); at=np.full(id.max()+1,-1); at[id]=np.arange(len(id)); t=at[tri(f'{sys.argv[1]}/{m}')]; assert (t>=0).all()
+    X=d[:,1:4]; r,u,v,w,e=d[:,h.index('Density')],*(d[:,h.index('Momentum_'+q)] for q in 'xyz'),d[:,h.index('Energy')]; Cp=2*(.4*(e-.5*(u*u+v*v+w*w)/r)-1/(1.4*1.96))
+    n=.5*np.cross(X[t[:,1]]-X[t[:,0]],X[t[:,2]]-X[t[:,0]]); c=X[t].mean(1); F=Cp[t].mean(1)[:,None]*n/74.32      # reference area of the study
+    al=np.radians(2); L=F[:,2]*np.cos(al)-F[:,0]*np.sin(al); D=F[:,0]*np.cos(al)+F[:,2]*np.sin(al)
+    s=np.sign(L.sum()); L*=s; D*=s; x,y,z=c.T
+    # wing: sweep line through the pivot region; distance along and across the 60 degree direction
+    wing=(z<-1.15)&(((y>.75)&(x>11)&(x<24))|((y<-.75)&(x>18)))
+    R={'all':z>-99,'wing, forward half':wing&(y>0),'wing, rear half':wing&(y<0),'front fins':(x>9.5)&(x<12.6)&~wing&(abs(y)>.45),'tail, outside the body':(x>24)&~wing&(abs(y)>.6)}
+    done=np.zeros(len(x),bool)
+    for q in list(R)[1:]: done|=R[q]
+    R['body, wing middle and strut']=~done
+    out[k]={q:(L[g].sum(),1e4*D[g].sum(),abs(n[g]).sum()) for q,g in R.items()}; print(k,'sign',s,'wing z',z[wing].min().round(2),z[wing].max().round(2))
+A,B=out.values()
+for q in A: print(f'{q:30s} lift {A[q][0]:8.5f} {B[q][0]:8.5f} diff {B[q][0]-A[q][0]:+.5f}   drag {A[q][1]:7.2f} {B[q][1]:7.2f} diff {B[q][1]-A[q][1]:+6.2f}   area {A[q][2]:.2f} {B[q][2]:.2f}')

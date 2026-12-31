@@ -1,0 +1,9 @@
+Oblique_n_coarse 558 None
+   drag per 250 [172.48, 160.11, 160.1]
+   orders 4.888422209
+Oblique_o_medium 3000 True
+   CD {'mean': 0.0164252, 'standard_deviation': 5.9e-06, 'largest_difference_between_averages': 9.5e-06, 'min': 0.0164153, 'max': 0.0164372}
+   CL {'mean': 0.1390028, 'standard_deviation': 3.91e-05, 'largest_difference_between_averages': 6.57e-05, 'min': 0.1389401, 'max': 0.1390749}
+   CMy {'mean': -0.1123432, 'standard_deviation': 3.79e-05, 'largest_difference_between_averages': 6.38e-05, 'min': -0.1124128, 'max': -0.1122829}
+   drag per 250 [177.26, 161.64, 163.87, 164.19, 164.21, 164.22, 164.3, 164.33, 164.3, 164.3, 164.2, 164.2]
+   orders 3.3713285670000004
