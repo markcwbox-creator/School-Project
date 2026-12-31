@@ -2,6 +2,14 @@
 
 This page is for you. It is not part of the procedure. The codes match the highlighted values in [12_Full_Procedure.md](12_Full_Procedure.md). I picked these values so the scripts could run. **You have not approved them.**
 
+## Decided 31 December ("Yes to all")
+
+- **Cutoff date for borrowed computers:** the day Stage 1 starts (steps 3 and 28). Write the date in the change log before Stage 1.
+- **Drag mesh error:** up to 1% passes; above 1% and up to 3% needs the mentor's written permission before Stage 1; above that, a finer mesh, or no claim smaller than the uncertainty (step 33). The check of the comparison between the two aircraft (D21) still waits for the mentor.
+- **D22:** the study keeps its normal meshes, not the drag-map meshes.
+- **Docker:** the PC's flow runs use the same Linux box as AWS (steps 4, 6 and 11).
+- **Backup mesh:** change it from coarse to between, if test R supports it.
+
 ## Still open
 
 **D20: decided 29 December ("Write it").** Main plan: the medium mesh, with the low-resolution runs shared between your PC and borrowed Linux computers that pass Stage 0B (steps 3, 9 to 12, 19, 25 to 28, 44, 50 and 62). Backup: if the borrowed computers cannot finish Stages 3 and 4 in 30 days on the cutoff date, every main run uses the coarse mesh. The two are never mixed. Time limit in step 44, decided 29 December: 30 days on the medium mesh, 45 days on the coarse mesh, because one PC needs about 38 to 42 days on the coarse mesh. Still open for you: the cutoff date (you write it in the change log before Stage 1). The history is below.
@@ -75,7 +83,7 @@ Until you decide, the procedure keeps the medium mesh. The size of the AWS compu
 
 **D21: the mesh error of the comparison (drafted 25 December).** Steps 43, 45 and 46 have a draft check, highlighted in the procedure. It measures the mesh error of "oblique compared with original" directly. Proposed limit: 1 point, or up to 3 points with the mentor's written permission before Stage 1. **Ask the mentor two things:** is the check acceptable, and is 3% meant for drag or for fuel? Until then the script reports it and does not judge it, and the 1% limit on each aircraft stays.
 
-**D22: use the drag-map meshes in the study? (opened 26 December).** They are not in the procedure, and **the evidence is not strong enough yet**. On the ONERA test wing ([20_Accuracy_Gap_List.md](20_Accuracy_Gap_List.md)):
+**D22: use the drag-map meshes in the study? (opened 26 December; decided 31 December: no).** They are not in the procedure, and **the evidence is not strong enough yet**. On the ONERA test wing ([20_Accuracy_Gap_List.md](20_Accuracy_Gap_List.md)):
 
 | Mesh error | New meshes, 5.9 million cells | Ordinary meshes, 7.6 million cells |
 |---|---|---|

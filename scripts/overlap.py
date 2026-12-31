@@ -28,7 +28,7 @@ MAIN = json.loads((ROOT / "config/experiment.json").read_text(encoding="utf-8"))
 def used(aircraft, solver): return "rans" if solver == "RANS" else "medium" if aircraft == "ONERA" else MAIN      # the mesh each resolution really uses. The ONERA wing keeps the medium mesh even if the backup plan (coarse) is chosen
 
 
-CAP = TUNNEL["mesh_error_cap"]["CD"]                              # largest allowed mesh error of drag, as a fraction
+_M = TUNNEL["mesh_error_cap"]; CAP = _M["CD_with_mentor_permission"] if _M["mentor_permission"] is True else _M["CD"]      # 1%, or 3% with the mentor's written permission. Largest allowed mesh error of drag, as a fraction
 
 
 def cap_check(fraction):

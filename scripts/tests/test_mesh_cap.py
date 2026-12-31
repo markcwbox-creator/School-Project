@@ -11,7 +11,9 @@ bad = 0
 def check(what, ok): global bad; bad += not ok; print("PASS" if ok else "FAIL", what)
 
 
-check("the cap in the settings file is 1%", overlap.CAP == 0.01)
+M = overlap._M; asked = lambda word: (overlap.TUNNEL["mesh_error_cap"]["CD_with_mentor_permission"] if word is True else overlap.TUNNEL["mesh_error_cap"]["CD"])
+check("the settings file says 1%, or 3% with the mentor's written permission, and the cap follows it", M["CD"] == 0.01 and M["CD_with_mentor_permission"] == 0.03 and isinstance(M["mentor_permission"], bool) and overlap.CAP == asked(M["mentor_permission"]))
+overlap.CAP = 0.03; check("with permission, 3% passes and 3.01% fails", overlap.cap_check(0.03)[2] and not overlap.cap_check(0.0301)[2]); overlap.CAP = 0.01      # the rest is tested without permission
 check("0.99% and exactly 1% pass", overlap.cap_check(0.0099)[2] and overlap.cap_check(0.01)[2])
 check("1.01% fails", not overlap.cap_check(0.0101)[2])
 check("an unfinished mesh test fails", not overlap.cap_check(None)[2])

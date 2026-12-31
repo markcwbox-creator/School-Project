@@ -1,4 +1,4 @@
-# The flow-simulation box for AWS: SU2 8.6.0, Gmsh 4.15.2 and the project's own scripts. Same versions as the PC.
+# The flow-simulation box for the PC, AWS and the extra computers: SU2 8.6.0, Gmsh 4.15.2 and the project's own scripts.
 # Every download is from its official site and must match the fingerprint below, or the build stops.
 
 # Official Python image, pinned by fingerprint (the same one as docker/Dockerfile)
