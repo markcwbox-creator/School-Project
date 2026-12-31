@@ -1,0 +1,6 @@
+Baseline_r_between 3000 True
+   CD {'mean': 0.0123556, 'standard_deviation': 1.42e-05, 'largest_difference_between_averages': 3.2e-06, 'min': 0.0123136, 'max': 0.0124031}
+   CL {'mean': 0.1809232, 'standard_deviation': 7.91e-05, 'largest_difference_between_averages': 1.59e-05, 'min': 0.1807506, 'max': 0.1810867}
+   CMy {'mean': -0.1398293, 'standard_deviation': 6.96e-05, 'largest_difference_between_averages': 1.89e-05, 'min': -0.1399849, 'max': -0.1396814}
+   drag per 250 [146.55, 123.77, 123.85, 123.51, 123.61, 123.58, 123.54, 123.66, 123.53, 123.6, 123.56, 123.54]
+   orders 2.7368014249999995

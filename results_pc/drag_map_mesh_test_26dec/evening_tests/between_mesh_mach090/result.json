@@ -1,0 +1,1 @@
+{"run": "Baseline_r_between", "code": 0, "minutes": 190.0, "peak_GB": 5.39, "steps": 3000, "CD": 0.01236003299, "CL": 0.1810846541, "orders_below_highest": 2.7368014249999995, "drag_swing_last_200_pct": 0.30794731721828095, "SU2_says_finished": false, "meets_study_rule": false}

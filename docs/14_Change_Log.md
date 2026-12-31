@@ -10,6 +10,8 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2026-12-31 17:00 | decision | Backup mesh changed from coarse to between in the conventions and steps 28 and 44. The 45-day limit is unchanged and now applies to the between mesh; whether to raise it is open for the user | The user said yes on 31 December if test R supported it, and it did | docs/12, docs/16, scripts/overlap.py (comment only) |
+| 2026-12-31 17:00 | test | Test R finished: original C608, in-between mesh, Mach 0.90, +2 degrees, 3,000 steps. Average drag 123.56 counts (medium 123.66, -0.08%), lift 0.18092 (medium 0.18069, +0.13%); averages meet the draft averaging rule. By the logged rule: BETWEEN IS A BETTER BACKUP. The oblique version was not flown on this mesh at Mach 0.90 | To judge the backup mesh | results_pc/drag_map_mesh_test_26dec/evening_tests/between_mesh_mach090, docs/20; not study data |
 | 2026-12-31 16:00 | change | run_list.py main-mesh now also accepts 'between'; rehearsal.py takes --coarse or --between. The procedure still says coarse until test R is judged | The user said yes on 31 December to the in-between mesh as backup, subject to test R | scripts/run_list.py, scripts/tests/rehearsal.py |
 | 2026-12-31 16:00 | test | Damage tests on the finished Docker practice results: SILENT FAILURES PASS | To check that missing runs, swapped meshes and failed checks still stop the next stage after the move to Docker | scripts/tests/test_silent_failures.py; not study data |
 | 2026-12-31 16:00 | test | Full practice run with the in-between mesh as the backup, on Docker and with one borrowed computer: REHEARSAL PASS in 4546 s, no planned run without a result, 56 accuracy checks on made-up numbers forced. All numbers in it are made up | To check that the scripts accept the in-between mesh before the backup is switched to it | scripts/run_list.py, scripts/tests/rehearsal.py; not study data |
@@ -398,6 +400,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2026-12-31 16:02:12 | [aea875c](https://github.com/markcwbox-creator/School-Project/commit/aea875c9d2d296995e3acf7d42833a351e00c50bb0dac8a9c13281209ae379c4) | Log the in-between backup practice run and the damage tests | 4 files, 13 insertions, 6 deletions |
 | 2026-12-31 14:44:21 | [d682395](https://github.com/markcwbox-creator/School-Project/commit/d68239599a67a288ee7119e2c1e95dd8b6bb79cf23a17b9cc35daa419d1c51d6) | Move the PC's runs to Docker and write in the 31 December decisions | 11 files, 73 insertions, 44 deletions |
 | 2026-12-31 12:52:39 | [4a49c31](https://github.com/markcwbox-creator/School-Project/commit/4a49c313518cb37c6d80b03c4f94cf1384eaf1afbbe1973df30edc33577c8a9d) | Record tests P and Q and log the rules of test R | 18 files, 10072 insertions, 1 deletion |
 | 2026-12-31 03:04:47 | [709e2a3](https://github.com/markcwbox-creator/School-Project/commit/709e2a35971bdda740fd350667a0250d05557b8016bb2850db1616ae01a2847d) | Record the between-mesh Mach 1.40 flight | 13 files, 6321 insertions |

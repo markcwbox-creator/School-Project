@@ -8,11 +8,12 @@ This page is for you. It is not part of the procedure. The codes match the highl
 - **Drag mesh error:** up to 1% passes; above 1% and up to 3% needs the mentor's written permission before Stage 1; above that, a finer mesh, or no claim smaller than the uncertainty (step 33). The check of the comparison between the two aircraft (D21) still waits for the mentor.
 - **D22:** the study keeps its normal meshes, not the drag-map meshes.
 - **Docker:** the PC's flow runs use the same Linux box as AWS (steps 4, 6 and 11).
-- **Backup mesh:** change it from coarse to between, if test R supports it.
+- **Backup mesh:** changed from coarse to between, because test R supported it (document 20). Steps 28 and 44 now say between.
+- **Still open for you: the time limit of the backup.** The 45 days were chosen when the backup was the coarse mesh. The between mesh needs about 56 to 63 days on one PC, so step 44 would remove 37 runs (Mach 0.40 and five aspect ratios). With 65 days nothing is removed. With two similar computers it needs about 28 to 32 days and the limit does not matter.
 
 ## Still open
 
-**D20: decided 29 December ("Write it").** Main plan: the medium mesh, with the low-resolution runs shared between your PC and borrowed Linux computers that pass Stage 0B (steps 3, 9 to 12, 19, 25 to 28, 44, 50 and 62). Backup: if the borrowed computers cannot finish Stages 3 and 4 in 30 days on the cutoff date, every main run uses the coarse mesh. The two are never mixed. Time limit in step 44, decided 29 December: 30 days on the medium mesh, 45 days on the coarse mesh, because one PC needs about 38 to 42 days on the coarse mesh. Still open for you: the cutoff date (you write it in the change log before Stage 1). The history is below.
+**D20: decided 29 December ("Write it").** Main plan: the medium mesh, with the low-resolution runs shared between your PC and borrowed Linux computers that pass Stage 0B (steps 3, 9 to 12, 19, 25 to 28, 44, 50 and 62). Backup: if the borrowed computers cannot finish Stages 3 and 4 in 30 days on the cutoff date, every main run uses the between mesh (coarse until 31 December). The two are never mixed. Time limit in step 44, decided 29 December: 30 days on the medium mesh, 45 days on the coarse mesh, because one PC needs about 38 to 42 days on the coarse mesh. Still open for you: the cutoff date (you write it in the change log before Stage 1). The history is below.
 
 **D20, history (opened 23 December).** The oblique C608's medium mesh has 12.6 million cells. It needs about 27 to 30 GB, so by step 22 it may not be flown on the 32 GB PC. Memory and time below are estimates from earlier runs; nothing was flown.
 

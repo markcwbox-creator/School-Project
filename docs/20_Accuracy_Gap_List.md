@@ -425,6 +425,16 @@ The rules were logged before the flights. Design tests, not study data. Files: `
 - The original's drag and lift are both 0.9% lower on the coarse mesh at Mach 1.40.
 - **What remains for the coarse backup:** at Mach 0.90 (test M) the coarse mesh gives the original 2.7% more drag but the strut version only 0.1% more, at nearly the same lift. That would make the oblique wing look about 2 to 3% better than it is.
 
+**Test R, in-between mesh at Mach 0.90 (31 December), design test, not study data.** Original C608, +2°, 5.57 million cells, 3,000 steps. Logged rule: average drag and lift both within 1% of the medium mesh.
+
+| Mesh | Drag (counts) | Lift | Drag compared with medium |
+|---|---|---|---|
+| Coarse | 127.02 | 0.18164 | +2.7% |
+| Between | 123.56 | 0.18092 | -0.08% |
+| Medium | 123.66 | 0.18069 | – |
+
+**Result: BETWEEN IS A BETTER BACKUP.** The averages meet the draft averaging rule. Not tested: the oblique version on this mesh at Mach 0.90, and other speeds or angles. The full study's Stage 2B tests both aircraft on it. Files: `results_pc/drag_map_mesh_test_26dec/evening_tests/between_mesh_mach090`.
+
 ## Attempt 6 repeated on the 45° wing (28 December)
 
 Same recipe, nothing changed. **By the logged rule: under 3%, so it needs the mentor.** All flights settled.

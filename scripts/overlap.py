@@ -25,7 +25,7 @@ TUNNEL = json.loads((ROOT / "config/validation_uncertainty.json").read_text(enco
 LEVELS = {"Euler": ["coarse", "between", "medium", "fine", "extrafine"], "RANS": ["rans_coarse", "rans_between", "rans", "rans_fine"]}
 ONERA_EULER = ["medium", "semifine", "fine", "extrafine"]          # the ONERA wing's own set (22 December): on its coarse mesh the drag did not yet settle at a regular rate, which the method needs. The coarse run is only a setup check
 MAIN = json.loads((ROOT / "config/experiment.json").read_text(encoding="utf-8"))["main_mesh"]
-def used(aircraft, solver): return "rans" if solver == "RANS" else "medium" if aircraft == "ONERA" else MAIN      # the mesh each resolution really uses. The ONERA wing keeps the medium mesh even if the backup plan (coarse) is chosen
+def used(aircraft, solver): return "rans" if solver == "RANS" else "medium" if aircraft == "ONERA" else MAIN      # the mesh each resolution really uses. The ONERA wing keeps the medium mesh even if the backup plan (between) is chosen
 
 
 _M = TUNNEL["mesh_error_cap"]; CAP = _M["CD_with_mentor_permission"] if _M["mentor_permission"] is True else _M["CD"]      # 1%, or 3% with the mentor's written permission. Largest allowed mesh error of drag, as a fraction

@@ -15,7 +15,7 @@
    - **Optimizes:** nothing (rules).
 2. Use these conventions throughout:
    - Angle of attack: nose-up positive. Sideslip: angle of the air arriving from the side.
-   - Low resolution: SU2 without friction (Euler) on the medium mesh (or the coarse mesh for every main run, if step 28 says so), plus friction drag from the Van Driest II formula, on the PC. High resolution: SU2 with a boundary layer (RANS, Spalart-Allmaras), on AWS.
+   - Low resolution: SU2 without friction (Euler) on the medium mesh (or the between mesh for every main run, if step 28 says so), plus friction drag from the Van Driest II formula, on the PC. High resolution: SU2 with a boundary layer (RANS, Spalart-Allmaras), on AWS.
    - Run ID: stage, aircraft, aspect ratio, pivot, sweep, Mach, angle of attack and mesh, for example `4_Oblique_ARWIN_PWIN_S60_M1.40_A+2_medium`. It is the run's folder name in `results/runs`.
    - **Software:** none (done by hand).
    - **Input:** none.
@@ -193,10 +193,10 @@
 28. If any check fails, fix the cause, log it and repeat Stage 0B on that computer. Stages 1 and 2 need the PC to have passed; Stage 2B needs every computer passed and agreeing; leave out an extra computer that does not pass, and move its file from `results/verification` to `results/not_used`. Then choose the mesh of the main runs, once, before Stage 2:
    - Expected days on the medium mesh = `minutes` ÷ `steps` of the oblique C608's +2° setup run × 3,000 steps × 2.5 (the medium mesh has 2.5 times the cells) × 363 runs ÷ 1,440 ÷ the number of computers that passed, with the PC.
    - 30 days or less on the cutoff date: medium mesh.
-   - More than 30 days: type `python scripts/run_list.py main-mesh coarse "reason"` on the PC and copy `config/experiment.json` and `runs/planned` to every other computer. Every main run of both aircraft and of the F-8 model then uses the coarse mesh, the mesh tests of Stages 2, 2B and 5 fly the medium mesh in its place, and its larger mesh error is reported. The two meshes are never mixed.
+   - More than 30 days: type `python scripts/run_list.py main-mesh between "reason"` on the PC and copy `config/experiment.json` and `runs/planned` to every other computer. Every main run of both aircraft and of the F-8 model then uses the between mesh, the mesh tests of Stages 2, 2B and 5 fly the medium mesh in its place, and its larger mesh error is reported. The two meshes are never mixed.
    - **Software:** none (done by hand).
    - **Input:** the failed check; `summary.json` of the oblique +2° setup run; the number of computers.
-   - **Output:** a line in `docs/14_Change_Log.md`; Stage 0B repeated; the main mesh, and `runs/planned/main_mesh_choice.csv` if it is coarse.
+   - **Output:** a line in `docs/14_Change_Log.md`; Stage 0B repeated; the main mesh, and `runs/planned/main_mesh_choice.csv` if it is between.
    - **Optimizes:** nothing (correction; 30-day limit for the medium mesh).
 
 ## Stage 1: Validate on the ONERA M6 wing
@@ -320,11 +320,11 @@
    - **Input:** the 83 runs; `meshes/*.json`; `config/friction.json`.
    - **Output:** `results/qualification/mesh_error.csv`, `comparison_mesh_error.csv` and `checks.csv`; `results/friction_runs/checks.csv`.
    - **Optimizes:** least-squares fit error, inside `mesh_error.py`.
-44. Multiply the average time of the 57 PC runs by the number of runs in Stages 3 and 4, and divide by the number of computers that share them. If that is more than 30 days on the medium mesh, or more than 45 days on the coarse mesh, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs). To remove them, type `python scripts/run_list.py remove-mach-0.40 "reason"` or `python scripts/run_list.py remove-aspect-ratios "reason"`; no other runs can be removed.
+44. Multiply the average time of the 57 PC runs by the number of runs in Stages 3 and 4, and divide by the number of computers that share them. If that is more than 30 days on the medium mesh, or more than 45 days on the between mesh, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs). To remove them, type `python scripts/run_list.py remove-mach-0.40 "reason"` or `python scripts/run_list.py remove-aspect-ratios "reason"`; no other runs can be removed.
    - **Software:** `run_list.py`; the time is worked out by hand.
    - **Input:** `minutes` in the `summary.json` of the 57 PC runs.
    - **Output:** expected days for Stages 3 and 4; the removed runs and the reason in `runs/planned/removed_runs.csv`, if any.
-   - **Optimizes:** nothing (limit of 30 days medium, 45 days coarse).
+   - **Optimizes:** nothing (limit of 30 days medium, 45 days between).
 45. Confirm (the low resolution qualifies only if all pass):
    - Four meshes finished for each resolution on both aircraft, and each drag mesh error within the limit of step 33.
    - The oblique aircraft's drag error minus the original's: zero lies inside the sum of the drag uncertainties of both resolutions on both aircraft.
