@@ -1,0 +1,18 @@
+Oblique_p_coarse 3000 True
+   CD {'mean': 0.0160107, 'standard_deviation': 0.0, 'largest_difference_between_averages': 0.0, 'min': 0.0160107, 'max': 0.0160108}
+   CL {'mean': 0.1343113, 'standard_deviation': 1e-07, 'largest_difference_between_averages': 0.0, 'min': 0.1343112, 'max': 0.1343114}
+   CMy {'mean': -0.1078369, 'standard_deviation': 1e-07, 'largest_difference_between_averages': 0.0, 'min': -0.107837, 'max': -0.1078368}
+   drag per 250 [172.48, 160.11, 160.11, 160.11, 160.11, 160.11, 160.11, 160.11, 160.11, 160.11, 160.11, 160.11]
+   orders 5.283941917
+Oblique_p_between 3000 True
+   CD {'mean': 0.0163525, 'standard_deviation': 2.7e-06, 'largest_difference_between_averages': 3e-07, 'min': 0.0163483, 'max': 0.0163575}
+   CL {'mean': 0.1382747, 'standard_deviation': 2.31e-05, 'largest_difference_between_averages': 2.4e-06, 'min': 0.1382315, 'max': 0.1383184}
+   CMy {'mean': -0.1115684, 'standard_deviation': 2.2e-05, 'largest_difference_between_averages': 2.3e-06, 'min': -0.1116099, 'max': -0.1115271}
+   drag per 250 [174.8, 161.48, 163.24, 163.5, 163.5, 163.53, 163.48, 163.52, 163.52, 163.52, 163.52, 163.53]
+   orders 3.4328262369999996
+Oblique_o_medium 3000 True
+   CD {'mean': 0.0164252, 'standard_deviation': 5.9e-06, 'largest_difference_between_averages': 9.5e-06, 'min': 0.0164153, 'max': 0.0164372}
+   CL {'mean': 0.1390028, 'standard_deviation': 3.91e-05, 'largest_difference_between_averages': 6.57e-05, 'min': 0.1389401, 'max': 0.1390749}
+   CMy {'mean': -0.1123432, 'standard_deviation': 3.79e-05, 'largest_difference_between_averages': 6.38e-05, 'min': -0.1124128, 'max': -0.1122829}
+   drag per 250 [177.26, 161.64, 163.87, 164.19, 164.21, 164.22, 164.3, 164.33, 164.3, 164.3, 164.2, 164.2]
+   orders 3.3713285670000004

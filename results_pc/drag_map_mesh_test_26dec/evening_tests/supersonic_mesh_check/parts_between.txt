@@ -1,0 +1,8 @@
+Oblique_p_coarse sign 1.0 wing z -1.59 -1.17
+Oblique_p_between sign 1.0 wing z -1.59 -1.17
+all                            lift  0.13431  0.13832 diff +0.00400   drag  160.11  163.58 diff  +3.47   area 267.02 267.01
+wing, forward half             lift  0.04163  0.04153 diff -0.00010   drag   38.97   38.58 diff  -0.39   area 47.52 47.54
+wing, rear half                lift  0.04499  0.04883 diff +0.00384   drag   25.95   28.93 diff  +2.97   area 41.78 41.79
+front fins                     lift  0.00826  0.00831 diff +0.00005   drag   12.67   12.53 diff  -0.14   area 11.28 11.27
+tail, outside the body         lift  0.01580  0.01563 diff -0.00017   drag   23.21   23.30 diff  +0.09   area 16.74 16.94
+body, wing middle and strut    lift  0.02364  0.02402 diff +0.00039   drag   59.30   60.23 diff  +0.94   area 149.70 149.47

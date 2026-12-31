@@ -1,0 +1,22 @@
+"""DESIGN TESTS N, O, P: where the pressure jump near the back edge of the rear wing half sits, top side. usage: shock.py FOLDER RUN=MESH ...
+For each 0.25 m strip: the first point behind the lowest pressure where the pressure coefficient has recovered half way to its value 0.05 m ahead of the back edge."""
+import sys,itertools,numpy as np
+def tri(p):
+    with open(p) as f:
+        for l in f:
+            if l.startswith('MARKER_TAG') and l.split('=')[1].strip()=='BODY':
+                n=int(next(f).split('=')[1]); return np.loadtxt(itertools.islice(f,n),dtype=np.int64)[:,1:4]
+Y=np.arange(-4.6,-1.3,.25); out={}
+for a in sys.argv[2:]:
+    k,m=a.split('='); p=f'{sys.argv[1]}/{k}/surface_flow.csv'; h=[x.strip().strip('"') for x in open(p).readline().split(',')]; d=np.loadtxt(p,delimiter=',',skiprows=1)
+    id=d[:,0].astype(int); at=np.full(id.max()+1,-1); at[id]=np.arange(len(id)); t=at[tri(f'{sys.argv[1]}/{m}')]; X=d[:,1:4]; r,u,v,w,e=(d[:,h.index(q)] for q in('Density','Momentum_x','Momentum_y','Momentum_z','Energy')); Cp=2*(.4*(e-.5*(u*u+v*v+w*w)/r)-1/(1.4*1.96))
+    n=np.cross(X[t[:,1]]-X[t[:,0]],X[t[:,2]]-X[t[:,0]]); c=X[t].mean(1); C=Cp[t].mean(1); wing=(c[:,2]<-1.15)&(c[:,1]<-.75)&(c[:,0]>18); s=np.sign((n[wing,2]*(c[wing,2]-np.median(c[wing,2]))).sum()); top=wing&(s*n[:,2]>.3*np.linalg.norm(n,axis=1))
+    # move along the sweep: shift x by the local back edge
+    res=[]
+    for y0 in Y:
+        q=top&(abs(c[:,1]-y0)<.06); xe=X[np.unique(t[wing&(abs(c[:,1]-y0)<.02)])][:,0].max(); x=c[q,0]-xe-(y0-c[q,1])*0; o=np.argsort(x); x,z=x[o],C[q][o]
+        b=np.arange(-1.6,0,.04); z=np.interp(b,x,z); i=np.argmin(z[:-3]); goal=(z[i]+z[-2])/2; j=next((j for j in range(i,len(z)) if z[j]>=goal),len(z)-1); f=(goal-z[j-1])/(z[j]-z[j-1]) if j and z[j]!=z[j-1] else 0; res.append(-(b[j-1]+.04*f)*1000)
+    out[k]=res
+print('distance of the jump ahead of the back edge, mm'); print('   y (m) ',*out)
+for i,y in enumerate(Y): print(f'{y:7.2f}',*(f'{v[i]:9.0f}' for v in out.values()))
+print('   mean ',*(f'{np.mean(v):9.0f}' for v in out.values()))
