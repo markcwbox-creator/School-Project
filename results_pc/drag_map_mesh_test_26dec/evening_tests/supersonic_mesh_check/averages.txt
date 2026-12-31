@@ -16,3 +16,30 @@ Oblique_o_medium 3000 True
    CMy {'mean': -0.1123432, 'standard_deviation': 3.79e-05, 'largest_difference_between_averages': 6.38e-05, 'min': -0.1124128, 'max': -0.1122829}
    drag per 250 [177.26, 161.64, 163.87, 164.19, 164.21, 164.22, 164.3, 164.33, 164.3, 164.3, 164.2, 164.2]
    orders 3.3713285670000004
+Oblique_q_a0 603 None
+   drag per 250 [127.49, 113.99, 113.97]
+   orders 4.4671346860000005
+Oblique_q_a4 3000 True
+   CD {'mean': 0.0242031, 'standard_deviation': 7e-07, 'largest_difference_between_averages': 0.0, 'min': 0.0242017, 'max': 0.0242043}
+   CL {'mean': 0.2007715, 'standard_deviation': 1.7e-06, 'largest_difference_between_averages': 2e-07, 'min': 0.2007679, 'max': 0.2007746}
+   CMy {'mean': -0.1589337, 'standard_deviation': 1.8e-06, 'largest_difference_between_averages': 2e-07, 'min': -0.1589368, 'max': -0.1589299}
+   drag per 250 [251.85, 241.54, 242.04, 242.03, 242.04, 242.04, 242.03, 242.03, 242.03, 242.03, 242.03, 242.03]
+   orders 3.8954126180000004
+Baseline_n_coarse 3000 True
+   CD {'mean': 0.0154527, 'standard_deviation': 1.75e-05, 'largest_difference_between_averages': 1.8e-06, 'min': 0.0154059, 'max': 0.0154933}
+   CL {'mean': 0.1541607, 'standard_deviation': 1.78e-05, 'largest_difference_between_averages': 1.1e-06, 'min': 0.1541253, 'max': 0.1542431}
+   CMy {'mean': -0.1166769, 'standard_deviation': 1.28e-05, 'largest_difference_between_averages': 8e-07, 'min': -0.1167337, 'max': -0.1166536}
+   drag per 250 [169.28, 154.67, 154.55, 154.59, 154.55, 154.56, 154.51, 154.58, 154.48, 154.57, 154.51, 154.54]
+   orders 3.64158787
+Baseline_q_medium 3000 True
+   CD {'mean': 0.015597, 'standard_deviation': 1.39e-05, 'largest_difference_between_averages': 3.1e-06, 'min': 0.0155566, 'max': 0.0156319}
+   CL {'mean': 0.1555054, 'standard_deviation': 2.56e-05, 'largest_difference_between_averages': 1.1e-06, 'min': 0.1553996, 'max': 0.1555918}
+   CMy {'mean': -0.1178714, 'standard_deviation': 1.69e-05, 'largest_difference_between_averages': 1.3e-06, 'min': -0.1179261, 'max': -0.1178012}
+   drag per 250 [173.76, 156.03, 155.97, 155.95, 155.95, 156.03, 155.87, 155.94, 156.0, 155.96, 155.94, 155.98]
+   orders 2.886727456
+Oblique_q_s45 3000 True
+   CD {'mean': 0.0292104, 'standard_deviation': 1.7e-05, 'largest_difference_between_averages': 1.68e-05, 'min': 0.0291735, 'max': 0.0292493}
+   CL {'mean': 0.2856886, 'standard_deviation': 0.0001292, 'largest_difference_between_averages': 6.77e-05, 'min': 0.2853513, 'max': 0.2859419}
+   CMy {'mean': -0.2340122, 'standard_deviation': 0.0001053, 'largest_difference_between_averages': 6.85e-05, 'min': -0.2342169, 'max': -0.2337295}
+   drag per 250 [305.65, 291.7, 292.32, 292.06, 291.85, 292.25, 292.39, 292.28, 292.08, 291.96, 292.23, 292.15]
+   orders 3.1755145189999996

@@ -393,8 +393,37 @@ Same wing and flight as test N. The rules were logged before the mesh was built.
 - **Speed: a shorter Stage 3 is NOT supported.** The run used all 3,000 steps, so the time estimate stays.
 - **The two meshes settled on different flows.** Around step 200 the medium run was close to the coarse answer (drag 160.2 counts, lift 0.1348). It then moved away and settled near step 700.
 - **Where:** adding up the pressure forces on each mesh's own skin puts about 92% of the extra lift and 84% of the extra drag on the rear half of the wing. The same sums give SU2's own total lift and drag. The cause is not known.
-- **Open question:** the coarse run stopped at step 558. It is not known whether it would also have moved away if it had gone on, so the finishing rule may stop a run too early. Not tested.
+- **Did the coarse run stop too early? No** (test P below).
 - These differences are not a mesh error, which needs four meshes.
+
+## Tests P and Q: why coarse and medium differ at Mach 1.40 (30 and 31 December)
+
+The rules were logged before the flights. Design tests, not study data. Files: `results_pc/drag_map_mesh_test_26dec/evening_tests/supersonic_mesh_check`.
+
+**Strut version, sweep 60°, +2°:**
+
+| | Coarse | Between | Medium |
+|---|---|---|---|
+| Cells (million) | 4.92 | 7.64 | 12.75 |
+| Drag (counts) | 160.11 | 163.53 | 164.25 |
+| Lift | 0.13431 | 0.13827 | 0.13900 |
+| Drag against coarse at the same lift | – | −0.29% | −0.29% |
+| Pressure jump ahead of the back edge, rear half of the wing (mm, rough) | 325 | 279 | 262 |
+
+- **The finishing rule was right.** Flown for all 3,000 steps, the coarse run gave the same drag and lift as when it stopped at step 558.
+- **By the logged rule: MOSTLY A LIFT SHIFT.** At the same angle the medium mesh has 2.6% more drag, but also 3.5% more lift. At the same lift the drags are within 0.3% (limit 1%). The coarse drag at that lift comes from a parabola through coarse flights at 0, 2 and 4 degrees (drag 113.97, 160.11 and 242.03 counts; lift 0.06880, 0.13431 and 0.20077).
+- Weak point: checked at one flight condition only. The angle and the balance forces still change with the mesh.
+
+**Other flights, +2°:**
+
+| | Drag (counts) | Lift | Result |
+|---|---|---|---|
+| Original, Mach 1.40, coarse | 154.53 | 0.15416 | COUNTS BY AVERAGE (draft rule D25) |
+| Original, Mach 1.40, medium | 155.97 | 0.15551 | COUNTS BY AVERAGE |
+| Strut, sweep 45°, Mach 1.05, coarse | 292.10 | 0.28569 | COUNTS BY AVERAGE |
+
+- The original's drag and lift are both 0.9% lower on the coarse mesh at Mach 1.40.
+- **What remains for the coarse backup:** at Mach 0.90 (test M) the coarse mesh gives the original 2.7% more drag but the strut version only 0.1% more, at nearly the same lift. That would make the oblique wing look about 2 to 3% better than it is.
 
 ## Attempt 6 repeated on the 45° wing (28 December)
 
