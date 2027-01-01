@@ -43,7 +43,7 @@ Your pasted document still described the old study in many places. The draft use
 |---|---|---|---|
 | 1 | Hypothesis: how much less fuel? | At least 5% | 10% came from a wrong number. 5% is above the expected error of about 3.5%, but only if the meshes meet the 1% goal |
 | 2 | Use the rule "supported only if the whole 95% interval is at or below −5%"? | Yes | Your feedback asked for a rule tied to the threshold. Step 94 keeps its simpler conclusions; this adds one |
-| 3 | AWS plan | Use the smaller plan below | Your limit is $1,000, with a target of $400. The present plan costs more |
+| 3 | F-8 meshes on AWS | One skin level coarser (below) | The smaller AWS plan is approved, but the F-8 meshes are larger than assumed: about $740 instead of $445 |
 | 4 | Time limit of the backup mesh: 45 or 65 days? | 65 days if one PC does it all | At 45 days, 37 runs are removed |
 | 5 | Can you borrow computers? | Say "not confirmed" unless you have a written yes | With one PC the study ends in May |
 
@@ -85,23 +85,27 @@ Claude read all of these. The PDFs are in the `Cited_PDFs` folder on your PC, ex
 
 ## AWS: fitting $1,000, aiming for $400
 
-**Correction, 1 January:** the first estimate ($1,400 to $5,500) was too low. It assumed 10 million points for each C608 friction mesh. Counting the skin triangles of the finished meshes gives about 18 to 21 million on the medium skin. Those runs need about 120 to 140 GB of memory, so most would not fit the planned 128 GB computer either.
+The smaller plan was approved on 1 January and is in the procedure: 8 high-resolution runs of the C608 instead of 24, on the coarse skin, on spot computers.
+
+**Second correction, 1 January:** the cost given with that plan ($235, $445 or $865) was too low. It assumed 35 million points for the six F-8 friction runs, based on an old, smaller mesh. The F-8 meshes were then built with today's rules (meshes only, no flights):
+
+| F-8 skin | Triangles | Friction mesh (estimate) | Memory (estimate) |
+|---|---|---|---|
+| Coarse | 443,100 | 9 million points | 66 GB |
+| Between | not built; about 610,000 | 12 million | 90 GB |
+| Medium | 840,924 | 17 million | 124 GB |
+| Fine | 1,616,324 | 32 million | 239 GB |
+
+The six runs add up to about 104 million points. The medium and fine ones do not fit the 128 GB computer.
 
 | Plan | Steps per run: 5,000 | 10,000 | 20,000 (most allowed) |
 |---|---|---|---|
-| Present plan, normal price | $3,500 | $7,000 | $14,000 |
-| Present plan, spot price, 256 GB computer | $1,100 | $2,100 | $4,300 |
-| **Smaller plan, spot price, 128 GB computer** | **$200** | **$380** | **$735** |
+| In the procedure now | $380 | $740 | $1,450 |
+| **PROPOSED: F-8 one skin level coarser** | **$280** | **$540** | **$1,050** |
+| The same, without the two Mach 1.05 runs | $250 | $475 | $925 |
 
-**Smaller plan (PROPOSED, not in the procedure yet):**
+**The proposal (not in the procedure yet):** the F-8 mesh test uses an extra-coarse, coarse, between and medium skin instead of coarse to fine. The F-8 runs at Mach 0.80 and 1.20 use the coarse skin, the same level as the C608. All six F-8 runs stay. Only the medium one needs a 256 GB computer. What it costs: the finest F-8 mesh is less fine, so the measured mesh error is probably larger and may fail the limit of step 33.
 
-1. Keep every wind-tunnel check (Stages 1 and 2).
-2. C608 at high resolution: only Mach 0.90 and 1.40 at +2°, for both aircraft in Stage 2B and for the chosen wing in Stage 5. That is 6 runs instead of 24.
-3. Grow those boundary layers from the coarse skin, about 9 to 11 million points and 64 to 74 GB.
-4. Take the high resolution's mesh error from the F-8 oblique-wing test, not from the C608.
-5. Use spot computers: unused AWS machines at a large discount that AWS may take back. A stopped run starts over.
-6. Stop rule: after each run, add up the money spent. Start no new run above $400 without a new decision, and none above $850.
+**What the approved plan gives up:** the C608 is not checked at high resolution at Mach 0.50, 0.80 and 1.20, at +4°, or at aspect ratios 1 and 20. Its high-resolution mesh error is borrowed from the F-8. Both must be stated as limits.
 
-**What it costs in quality:** the C608 is not checked at high resolution at Mach 0.50, 0.80, 1.05 and 1.20, at +4°, or at aspect ratios 1 and 20. Its high-resolution mesh error is borrowed from another aircraft. Both must be stated as limits. If money is left, Mach 1.05 comes back first (about $30 to $130 for both aircraft).
-
-**How it was worked out:** points = skin triangles × 20 (F-8 mesh: 19.3). Speed = SU2's small friction example on this PC (5.2 seconds per step per million points), 4 times faster on c7i, 6 times on c7a (assumed). Prices per hour: $2.856 for c7i.16xlarge; about $1.00 for spot c7a.16xlarge (comparison sites showed $0.74 to $1.38); $1.30 assumed for a 256 GB spot computer. 20 hours added for the friction-free fine runs, then 30% for stops, setup and mistakes. Nothing was timed on AWS, so this can still be wrong by a factor of two.
+**How it was worked out:** points = skin triangles × 20 (old F-8 mesh: 19.3); 7.4 GB for each million points. C608: 84 million points for 8 runs. ONERA: 15 million for 4 runs (only its coarse mesh was built with today's rules). Speed = SU2's small friction example on this PC (5.2 seconds per step per million points), 6 times faster on c7a (assumed). Prices per hour: about $1.00 for spot c7a.16xlarge (comparison sites showed $0.74 to $1.38); $1.30 assumed for a 256 GB spot computer. 20 hours added for the friction-free fine runs, then 30% for stops, setup and mistakes. Nothing was timed on AWS, so this can still be wrong by a factor of two. The stops at $400 and $850 (steps 7 and 47) hold whatever the estimate says.

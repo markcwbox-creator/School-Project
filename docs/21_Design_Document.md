@@ -126,7 +126,7 @@ There are 448 flow runs in Stages 1 to 5: 422 on the PC and 26 on AWS. At least 
 
 **Computers.** A PC with an 8-core Intel i9-10885H processor, 32 GB of memory and Windows 11 does the low-resolution runs. One rented AWS computer (c7a.16xlarge: 64 virtual processors, 128 GB of memory) does the high-resolution runs.
 
-**AWS cost.** The budget is **$1,000 at most, with a target of $400**. ==DECIDE: the AWS runs as now planned do not fit this budget. A smaller plan (document 22) is estimated at $200 to $735. This paragraph, the run counts and the procedure change once it is approved.== No AWS run has been timed, so setup run 8 in Stage 0B is timed first and the estimate is redone before any larger AWS stage. Prices must be checked on AWS's own page.
+**AWS cost.** The budget is **$1,000 at most, with a target of $400**. ==DECIDE: the 26 AWS runs are estimated at $380 to $1,450, most likely about $740. With F-8 meshes one level coarser (document 22) it is $280 to $1,050, most likely about $540.== Spending stops at $400 for a new decision, and no run starts that could pass $850. No AWS run has been timed, so setup run 8 in Stage 0B is timed first and the estimate is redone before any larger AWS stage. Prices must be checked on AWS's own page.
 
 **Physical safety.** There are no chemicals, living things or lab waste, so no safety data sheets or disposal plan are needed. The remaining hazards are small:
 
