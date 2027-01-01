@@ -1,8 +1,8 @@
 """Turns docs/12_Full_Procedure.md into a web page (for copying into Word or Google Docs) and a PDF.   Usage: python scripts/print_procedure.py            (procedure)
-       python scripts/print_procedure.py materials  (materials)"""
+       python scripts/print_procedure.py materials  (materials); also: design, plan"""
 import html, re, subprocess, sys, tempfile, time
 from pathlib import Path
-ROOT = Path(__file__).resolve().parent.parent; SRC, NAME = ("07_Materials_List", "Materials") if "materials" in sys.argv else ("12_Full_Procedure", "Full_Procedure"); OUT = ROOT / "docs/print" / NAME; EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+ROOT = Path(__file__).resolve().parent.parent; SRC, NAME = {"materials": ("07_Materials_List", "Materials"), "design": ("21_Design_Document", "Design_Document"), "plan": ("22_Three_Day_Plan", "Three_Day_Plan")}.get(sys.argv[-1], ("12_Full_Procedure", "Full_Procedure")); OUT = ROOT / "docs/print" / NAME; EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 STYLE = """@page{size:Letter;margin:.8in}@page wide{size:Letter landscape;margin:.35in}body{font-family:Arial,sans-serif;font-size:11pt;line-height:1.45;color:#111;margin:0}
 h1{font-size:20pt;break-after:avoid}h2{font-size:14pt;margin:18pt 0 6pt;break-after:avoid}table{border-collapse:collapse;width:100%;margin:8pt 0;font-size:9.5pt}
 th,td{border:1px solid #888;padding:4pt 5pt;text-align:left;vertical-align:top}th{background:#eee}tr{break-inside:avoid}li{margin:2pt 0}code{font-size:9pt;overflow-wrap:anywhere}p{overflow-wrap:anywhere}.break{break-before:page}thead{display:table-header-group}

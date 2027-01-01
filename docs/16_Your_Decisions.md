@@ -13,6 +13,8 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 ## Still open
 
+**1 January 2027:** five short decisions for the design document (hypothesis size, its decision rule, AWS spending limit, backup time limit, borrowed computers) are listed with recommendations in document 22.
+
 **D20: decided 29 December ("Write it").** Main plan: the medium mesh, with the low-resolution runs shared between your PC and borrowed Linux computers that pass Stage 0B (steps 3, 9 to 12, 19, 25 to 28, 44, 50 and 62). Backup: if the borrowed computers cannot finish Stages 3 and 4 in 30 days on the cutoff date, every main run uses the between mesh (coarse until 31 December). The two are never mixed. Time limit in step 44, decided 29 December: 30 days on the medium mesh, 45 days on the coarse mesh, because one PC needs about 38 to 42 days on the coarse mesh. Still open for you: the cutoff date (you write it in the change log before Stage 1). The history is below.
 
 **D20, history (opened 23 December).** The oblique C608's medium mesh has 12.6 million cells. It needs about 27 to 30 GB, so by step 22 it may not be flown on the 32 GB PC. Memory and time below are estimates from earlier runs; nothing was flown.

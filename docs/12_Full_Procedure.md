@@ -1340,7 +1340,7 @@ Numbered in the order the stages run. Rows 1 to 8 are the Stage 0B setup check, 
 
 Alag, G. S., Kempel, R. W., Pahle, J. W., Bresina, J. J., & Bartoli, F. (1986). *Model-following control for an oblique-wing aircraft* (NASA TM-88269). National Aeronautics and Space Administration. https://ntrs.nasa.gov/citations/19860020395
 
-Anthropic. (2026). *Claude* (Opus 5.5) [Large language model]. https://claude.ai
+Anthropic. (2026). *Claude* (Opus 5.5 and Opus 5.6) [Large language model]. https://claude.ai
 
 Balan, A., Park, M. A., & Anderson, W. K. (2019, June 17). *Adjoint-based anisotropic mesh adaptation for a stabilized finite-element flow solver* [Conference paper]. AIAA Aviation 2019, Dallas, TX, United States. https://ntrs.nasa.gov/citations/20200002636
 
