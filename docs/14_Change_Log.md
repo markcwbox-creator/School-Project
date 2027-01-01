@@ -10,6 +10,9 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Kind | What | Why | Results affected |
 |---|---|---|---|---|
+| 2027-01-01 03:21 | proposal | PROPOSED, not decided: smaller AWS plan on spot computers, 6 C608 high-resolution runs instead of 24, on the coarse skin, estimated $200 to $735. The procedure is unchanged until the user decides | To fit the budget | docs/22 |
+| 2027-01-01 03:21 | correction | The first AWS estimate ($1,400 to $5,500) was wrong. It assumed 10 million points per C608 friction mesh; skin triangles of the finished meshes give about 18 to 21 million on the medium skin. The present plan would cost about $3,500 to $14,000 at normal prices, and most medium-skin C608 runs need about 120 to 140 GB, too much for the planned 128 GB computer | Found while looking for savings | docs/21 section 5, docs/22 |
+| 2027-01-01 03:21 | decision | AWS budget: $1,000 is a hard maximum and $400 the target | Said by the user on 1 January | docs/21, docs/22 |
 | 2027-01-01 02:28 | change | The Claude source now names Opus 5.5 and Opus 5.6; print_procedure.py also prints documents 21 and 22 | Claude Opus 5.6 wrote recent parts | docs/12, docs/21, scripts/print_procedure.py |
 | 2027-01-01 02:28 | correction | Materials list said all outside software is open source. Docker Desktop is not: it is free for education. Wording fixed | Error found while making the license table | docs/07_Materials_List.md |
 | 2027-01-01 02:28 | estimate | First AWS cost estimate: about 500 to 1,900 hours, $1,400 to $5,500 at $2.856 an hour (price from comparison sites, not Amazon). Based on SU2's small friction example and assumed sizes; no AWS run was made or timed | The grading feedback asks for hours and cost; none existed | docs/21 section 5, docs/22 last section |
@@ -406,6 +409,7 @@ Entries before 18 December 17:20 were written down afterwards, from the commit h
 
 | Time | Commit | Message | Size of change |
 |---|---|---|---|
+| 2027-01-01 02:29:47 | [5f3f5fd](https://github.com/markcwbox-creator/School-Project/commit/5f3f5fda46caac4f3b0936b04339ca59502dedf30cc46d4c76260da924ea5cae) | Draft the full design document and the three-day plan | 16 files, 534 insertions, 6 deletions |
 | 2026-12-31 17:01:10 | [09879c7](https://github.com/markcwbox-creator/School-Project/commit/09879c78c449fcac9f9b2661d43e523d996df9ca2e153fc5b521c78cdb5225d9) | Make the in-between mesh the backup after test R | 15 files, 3215 insertions, 19 deletions |
 | 2026-12-31 16:02:12 | [aea875c](https://github.com/markcwbox-creator/School-Project/commit/aea875c9d2d296995e3acf7d42833a351e00c50bb0dac8a9c13281209ae379c4) | Log the in-between backup practice run and the damage tests | 4 files, 13 insertions, 6 deletions |
 | 2026-12-31 14:44:21 | [d682395](https://github.com/markcwbox-creator/School-Project/commit/d68239599a67a288ee7119e2c1e95dd8b6bb79cf23a17b9cc35daa419d1c51d6) | Move the PC's runs to Docker and write in the 31 December decisions | 11 files, 73 insertions, 44 deletions |

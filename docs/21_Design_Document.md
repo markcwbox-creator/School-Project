@@ -126,7 +126,7 @@ There are 482 flow runs in Stages 1 to 5: 440 on the PC and 42 on AWS. At least 
 
 **Computers.** A PC with an 8-core Intel i9-10885H processor, 32 GB of memory and Windows 11 does the low-resolution runs. One rented AWS computer (c7i.16xlarge: 64 virtual processors, 128 GB of memory) does the high-resolution runs.
 
-**AWS cost (planning estimate).** ==DECIDE a spending limit.== 42 runs need roughly 500 to 1,900 hours at about $2.86 an hour, or about **$1,400 to $5,500**. The low end assumes high-resolution runs settle after 5,000 steps and the high end assumes all 20,000. No AWS run has been timed, so this can be wrong by a factor of two or more. All the high-resolution runs of Stage 2B on one computer could take 2 to 9 weeks, so several AWS computers may have to run at once, at the same total cost. Setup run 8 in Stage 0B is timed first and the estimate is redone before any larger AWS stage. Prices must be checked on the AWS Pricing Calculator.
+**AWS cost.** The budget is **$1,000 at most, with a target of $400**. ==DECIDE: the AWS runs as now planned do not fit this budget. A smaller plan (document 22) is estimated at $200 to $735. This paragraph, the run counts and the procedure change once it is approved.== No AWS run has been timed, so setup run 8 in Stage 0B is timed first and the estimate is redone before any larger AWS stage. Prices must be checked on AWS's own page.
 
 **Physical safety.** There are no chemicals, living things or lab waste, so no safety data sheets or disposal plan are needed. The remaining hazards are small:
 
@@ -193,7 +193,7 @@ If the two aircraft cannot cruise at the same speed, the comparison is reported 
 
 # 8. Feasibility and scope
 
-**Time.** These are running times measured on the PC in design tests, plus about 5 days to build the Stage 3 and 4 meshes. They assume AWS is not the slow part (see the cost estimate in Section 5). On one PC, the 45-day limit of step 44 would remove the 37 runs listed below, which saves about a week.
+**Time.** These are running times measured on the PC in design tests, plus about 5 days to build the Stage 3 and 4 meshes. They assume AWS is not the slow part. On one PC, the 45-day limit of step 44 would remove the 37 runs listed below, which saves about a week.
 
 | Step | This PC alone, backup (between) mesh | Four similar computers, medium mesh |
 |---|---|---|
