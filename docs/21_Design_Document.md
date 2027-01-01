@@ -27,7 +27,7 @@ A supersonic aircraft needs two different wings. At low speed a long, straight w
 
 Two effects work against it. Turning the wing also lowers its effective aspect ratio (Liu et al., 2026, Section 3.5), and the oblique version carries a strut and a pivot that weighs 250 kg. The result could go either way, and a result against the hypothesis will be reported the same way as a result for it.
 
-**Why 5%.** The number must be larger than the error of the study. If every drag mesh error meets the 1% goal, the expected 95% uncertainty of the fuel difference is about ±3.5%. If the errors are 3%, it is about ±7%, and a 5% saving could not be shown. With ±3.5%, the measured saving must be about 8.5% or more to support the hypothesis. These are planning estimates. They count drag errors only and assume that fuel changes in step with drag, and that the low- and high-resolution drag errors of the two aircraft differ by 2 points. The real uncertainty is calculated in Stage 7.
+**Why 5%.** The number must be larger than the error of the study. If every drag mesh error meets the 1% goal, the expected 95% uncertainty of the fuel difference is about ±3.5%. If the errors are 3%, it is about ±7%, and a 5% saving could not be shown. With ±3.5%, the measured saving must be about 8.5% or more to support the hypothesis. These are planning estimates. They count drag errors only. The C608's high-resolution meshes are coarse to fit the budget, so the real uncertainty will probably be larger. They also assume that fuel changes in step with drag, and that the low- and high-resolution drag errors of the two aircraft differ by 2 points. The real uncertainty is calculated in Stage 7.
 
 **Design goals**
 
@@ -94,14 +94,14 @@ The full procedure has 95 numbered steps. Each step lists its software, input, o
 | 0B | Fly 8 setup runs on each computer | 8 | 8 | The computers agree |
 | 1 | ONERA M6 wing against measured pressures | 5 | 5 | Agreement within the combined uncertainty; drag mesh error 1% or less |
 | 2 | F-8 oblique-wing model against measured forces | 11 | 7 | Same rule, for lift and drag |
-| 2B | Low against high resolution on both C608 versions | 57 | 26 | Same rule, and no unfair error between the two aircraft |
+| 2B | Low against high resolution on both C608 versions, at Mach 0.90 and 1.40 | 23 | 8 | Same rule, and no unfair error between the two aircraft |
 | 3 | Shape and choose the oblique wing | 204 | 0 | The wing flies level, can be balanced and has the least drag at Mach 1.40. Within 2%, the least drag at Mach 0.90 decides |
-| 4, 4B | Fly both aircraft at every speed; balance and control | 159 | 0 | The repeated run agrees within 0.1% |
-| 5 | Check the chosen wing at high resolution | 4 | 4 | Same rule as Stage 2B |
+| 4, 4B | Fly both aircraft at every speed; balance and control | 175 | 0 | The repeated run agrees within 0.1% |
+| 5 | Check the chosen wing at high resolution; last, both aircraft at Mach 1.05 | 4 | 6 | Same rule as Stage 2B |
 | 6 | Turn drag into fuel burned | – | – | A second fuel calculation agrees: 2% for thrust and fuel flow, 0.5% for total fuel |
 | 7 | Work out the uncertainty and the conclusion | – | – | – |
 
-There are 482 flow runs in Stages 1 to 5: 440 on the PC and 42 on AWS. At least four mesh levels are used to measure the mesh error (Eça & Hoekstra, 2014). A failed check sends the work back to fix and repeat that stage. This is the iterative workflow with benchmarks. Repeating a run many times would add nothing, because SU2 gives the same answer each time.
+There are 448 flow runs in Stages 1 to 5: 422 on the PC and 26 on AWS. At least four mesh levels are used to measure the mesh error (Eça & Hoekstra, 2014). A failed check sends the work back to fix and repeat that stage. This is the iterative workflow with benchmarks. Repeating a run many times would add nothing, because SU2 gives the same answer each time.
 
 **From drag to fuel.** RCAIDE (Clarke et al., 2026) flies both aircraft through nine parts: four climbs, one cruise and four descents. At each moment it finds the angle where lift equals weight, reads the drag from that aircraft's table, sets the thrust needed to match the drag, climb and speed up, reads the fuel flow from the engine table, and takes the burned fuel off the weight.
 
@@ -124,7 +124,7 @@ There are 482 flow runs in Stages 1 to 5: 440 on the PC and 42 on AWS. At least 
 
 ==Attach `Materials.pdf` here. It has the full addresses, every package version and the computers.==
 
-**Computers.** A PC with an 8-core Intel i9-10885H processor, 32 GB of memory and Windows 11 does the low-resolution runs. One rented AWS computer (c7i.16xlarge: 64 virtual processors, 128 GB of memory) does the high-resolution runs.
+**Computers.** A PC with an 8-core Intel i9-10885H processor, 32 GB of memory and Windows 11 does the low-resolution runs. One rented AWS computer (c7a.16xlarge: 64 virtual processors, 128 GB of memory) does the high-resolution runs.
 
 **AWS cost.** The budget is **$1,000 at most, with a target of $400**. ==DECIDE: the AWS runs as now planned do not fit this budget. A smaller plan (document 22) is estimated at $200 to $735. This paragraph, the run counts and the procedure change once it is approved.== No AWS run has been timed, so setup run 8 in Stage 0B is timed first and the estimate is redone before any larger AWS stage. Prices must be checked on AWS's own page.
 
@@ -142,7 +142,7 @@ There are 482 flow runs in Stages 1 to 5: 440 on the PC and 42 on AWS. At least 
 
 # 6. Statistical approach
 
-**One data point** is one finished flow run: the lift and drag of one aircraft at one speed, angle and sweep. The 482 runs feed the lift and drag tables. The tables give two final numbers: the fuel burned by each aircraft. SU2 has no random part, so these are not random samples. Standard error bars and a t-test would not mean anything here.
+**One data point** is one finished flow run: the lift and drag of one aircraft at one speed, angle and sweep. The 448 runs feed the lift and drag tables. The tables give two final numbers: the fuel burned by each aircraft. SU2 has no random part, so these are not random samples. Standard error bars and a t-test would not mean anything here.
 
 **Describing the data.** At each of the 9 speeds, the two aircraft are compared as a pair: same speed, height and level flight. The report gives the drag difference in percent for each pair, and the mean, median, standard deviation, smallest and largest of the 9 differences. Mach 0.40 is shown but is not used for fuel. The pairs are not independent, because neighboring speeds share the same wing and mesh rules, so no significance test is run on them.
 
@@ -173,6 +173,8 @@ If the two aircraft cannot cruise at the same speed, the comparison is reported 
 | Mesh cells are not infinitely small | Numerical | Four or more meshes (Eça & Hoekstra, 2014) | Drag 1% or less; ==up to 3% with the mentor's permission== |
 | Run not fully settled | Numerical | Finishing rule, Section 3 | 0.000001 change per step; ==the averaging rule waits for the mentor== |
 | No friction in the low resolution, plus a friction formula | Model | Compared with the high resolution at the same lift | Within the combined uncertainty |
+| High-resolution mesh error of the C608 | Numerical | Not measured: borrowed from the F-8 oblique-wing model | Assumption; stated with the result |
+| Speeds without a high-resolution check of the C608 (Mach 0.50, 0.80, 0.95, 1.10, 1.20) | Model | F-8 wind-tunnel tests at Mach 0.80 and 1.20 only | Stated with the result |
 | Turbulence model | Model | Compared with wind-tunnel pressures and forces | ONERA pressures ±0.02 plus mesh error |
 | Mesh shape differs from the real shape | Geometry | Skin area and volume compared | 0.5% or less |
 | The C608 is an early design, not the finished X-59 | Geometry | Not measured | The result applies to the C608 only |
@@ -199,15 +201,17 @@ If the two aircraft cannot cruise at the same speed, the comparison is reported 
 |---|---|---|
 | Setup, Stages 0 and 0B | 1 week | 1 week |
 | Stages 1 and 2 | 1 week | 1 week |
-| Stage 2B | 2 to 3 weeks | 1 to 2 weeks |
+| Stage 2B | 1 to 2 weeks | 1 week |
 | Stages 3 and 4 | 9 to 10 weeks | about 4 weeks |
 | Stages 5 to 7 | 1 to 2 weeks | 1 to 2 weeks |
 | Analysis and writing | 3 weeks | 3 weeks |
-| **Total** | **about 17 to 20 weeks** | **about 11 to 13 weeks** |
+| **Total** | **about 16 to 19 weeks** | **about 11 to 12 weeks** |
 
-Starting on 11 January 2027, that means finishing between about 10 May and 31 May on one PC, or between about 29 March and 12 April with four computers. ==CHECK your school's deadline and quarter dates. DECIDE whether you can borrow computers.==
+Starting on 11 January 2027, that means finishing between about 3 May and 24 May on one PC, or between about 29 March and 5 April with four computers. ==CHECK your school's deadline and quarter dates. DECIDE whether you can borrow computers.==
 
 **Core version (needed for the answer):** Stages 0 to 7 with both aircraft.
+
+**Dropped if the AWS money runs out:** the two Mach 1.05 runs.
 
 **Dropped first if time runs short, in this order:** Mach 0.40 (17 runs, not used for fuel), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs).
 
@@ -287,6 +291,7 @@ Xu, W., Li, Y., Pei, B., & Yu, Z. (2023). A nonlinear programming-based morphing
 | Standard errors and violin plot replaced by a 95% uncertainty interval and a decision rule | Section 6 | 6 Statistics |
 | Error table with limits; checks of AI-written scripts; equal treatment | Section 7 | 7 Error |
 | "Nobody uses oblique wings" claim replaced by what NASA tested and the real gap | Section 1 | 8 Rationale |
+| AWS plan cut from 42 to 26 runs to stay under $1,000; what is no longer checked is listed | Sections 4, 5, 7 | 9 Materials, 10 Feasibility |
 | Versions, sources and licenses; accurate hazards; AWS cost estimate and alert | Section 5 | 9 Materials |
 | Timeline, core version, cut order and skills table | Section 8 | 10 Feasibility |
 | ==Add one row for every source you opened and checked, with its page== | Section 9 | 2 Works cited |

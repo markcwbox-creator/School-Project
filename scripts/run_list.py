@@ -4,6 +4,7 @@
 
   python scripts/run_list.py remove-mach-0.40 "reason"         step 44: leaves out the Mach 0.40 runs
   python scripts/run_list.py remove-aspect-ratios "reason"     step 44: leaves out aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90
+  python scripts/run_list.py remove-mach-1.05-check "reason"   step 47: leaves out the last two AWS runs, if the money is gone
   python scripts/run_list.py add-angle RUN_ID "reason"         step 66: one run 2 degrees further than this +4 degree Stage 4 run
   python scripts/run_list.py main-mesh between "reason"        step 28: the backup plan. Every main run moves to the between mesh (or coarse). Refused once a run of Stage 2 or later exists, so the two meshes are never mixed
 Nothing else can be removed. Every removal and addition is saved with its reason and must be reported."""
@@ -32,6 +33,7 @@ if __name__ == "__main__":
     what, why = sys.argv[1], sys.argv[-1].strip(); plan = read("experiment_matrix")
     if what == "remove-mach-0.40": _save("removed_runs", [dict(run_id=r["run_id"], reason=why) for r in plan if r["stage"] == "4" and float(r["mach"]) == 0.40])
     elif what == "remove-aspect-ratios": _save("removed_runs", [dict(run_id=r["run_id"], reason=why) for r in plan if r["stage"] == "3T" and float(r["aspect_ratio"]) in (0.5, 1, 16, 18, 20)])
+    elif what == "remove-mach-1.05-check": _save("removed_runs", [dict(run_id=r["run_id"], reason=why) for r in plan if r["stage"] == "5" and r["note"] == "last"])
     elif what == "main-mesh" and len(sys.argv) == 4 and sys.argv[2] in ("coarse", "between", "medium"):
         late = [d.name for d in (ROOT / "results/runs").glob("*") if d.name[0] in "2345"]
         if late: sys.exit(f"Refused: {len(late)} runs of Stage 2 or later exist already, for example {late[0]}. The main mesh is chosen before Stage 2")

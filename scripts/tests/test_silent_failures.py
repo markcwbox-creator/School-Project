@@ -71,7 +71,7 @@ say(4, "the AWS package holds only AWS runs, and no mesh report with a PC name",
 
 # 5 to 10
 q = table(R / "qualification/checks.csv"); say(5, "Stage 2B finds the mesh errors of both aircraft and judges drag, lift and gap", not any("not finished" in r["value"] for r in q) and {r["check"][:3] for r in q if r["run"].startswith("2B")} >= {"dra", "lif", "gap"})
-say(5, "runs of the high-resolution mesh test are reported, not judged", {r["result"] for r in q if r["group"] == "mesh test"} == {"information"})
+borrowed = {r["value"] for r in q if r["run"] in ("2B_mesh_error_Baseline_RANS", "2B_mesh_error_Oblique_RANS")}; say(5, f"both aircraft borrow one high-resolution mesh error from the F-8 {borrowed}", len(borrowed) == 1 and "not finished" not in borrowed)
 s = json.loads((PC / "config/wing_shape.json").read_text())["steps"]; say(6, f"Stage 3 finishes when every step has a new winner {list(s.values())}", len({s["1"], s["2"], s["3"], s["4"]}) == 4 and s["3"].split(".")[2] != "W")
 with damage(PC / "config", R / "stage3"):
     c, t = py("pick_wing.py", "shape1"); say(6, "choosing step 1 again forgets every later choice", c == 0 and not (PC / "config/winning_wing.json").exists() and not (PC / "config/mounting_point.json").exists() and list(json.loads((PC / "config/wing_shape.json").read_text())["steps"]) == ["1"], t)
@@ -90,7 +90,7 @@ with damage(PC / "config/validation_uncertainty.json", R / "qualification"):
     f = PC / "config/validation_uncertainty.json"; d = json.loads(f.read_text(encoding="utf-8")); d["mesh_error_cap"]["CD"] = 0.0001; f.write_text(json.dumps(d), encoding="utf-8"); py("qualify.py", "2B"); c, t = py("gate.py", "3"); say("cap", "a mesh error above the cap keeps Stage 3 closed", c != 0 and t.count("mesh error of drag (95%)") == 4, t)
 
 # checks older than what they judged, made-up results, removing and adding runs
-one = "2B_Oblique_AR10_P60_S60_M1.40_A+2_rans_regular"; one = one if (RUNS / one).exists() else next(r["run_id"] for r in table(PC / "runs/planned/experiment_matrix.csv") if r["stage"] == "2B" and r["solver"] == "RANS")
+one = "2B_Oblique_AR10_P60_S60_M1.40_A+2_rans_coarse_regular"; one = one if (RUNS / one).exists() else next(r["run_id"] for r in table(PC / "runs/planned/experiment_matrix.csv") if r["stage"] == "2B" and r["solver"] == "RANS")
 with damage(RUNS / one): edit(one, minutes=2); c, t = py("gate.py", "3"); say("+", "a check older than a run it judged does not count", c != 0 and "out of date" in t, t)
 with damage(PC / "THIS_IS_A_REHEARSAL.txt"): (PC / "THIS_IS_A_REHEARSAL.txt").unlink(); c, t = py("gate.py", "3"); say("+", "made-up results are refused in a real study", c != 0 and "MADE-UP" in t, t)
 with damage(R / "aero", PC / "runs/planned/removed_runs.csv", PC / "runs/planned/added_runs.csv"):

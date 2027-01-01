@@ -1,4 +1,7 @@
-"""What happens if the low resolution fails a check in Stage 2B? This script turns each failure into a fixed action, so nobody has to improvise.
+"""NOT USED by the present plan. Since 1 January 2027 (AWS budget) no check in Stage 2B leads to a swap: a failure at Mach 0.90 or 1.40 stops the study (step 46).
+Kept because gate.py, aero_tables.py and pick_wing.py ask it whether anything was swapped. The answer is no unless config/high_resolution.json exists.
+
+What happens if the low resolution fails a check in Stage 2B? This script turns each failure into a fixed action, so nobody has to improvise.
 
   python scripts/swap_speed.py             reads results/qualification/checks.csv and prints what must be done. Changes nothing
   python scripts/swap_speed.py --accept    also writes config/high_resolution.json and the extra run list runs/planned/swap_runs.csv
@@ -59,7 +62,7 @@ def extra_runs(plan, act):
     out = []
     for r in plan:
         if r["stage"] == "4" and float(r["mach"]) in act["speeds"] and not r["note"].startswith("repeat"):
-            out.append(dict(r, run_id="4H" + r["run_id"][1:].replace(f"_{r['mesh']}", "_rans"), stage="4H", first_needed="4H", computer="AWS", solver="RANS", mesh="rans", cells_millions="", note="swap", copy=""))
+            out.append(dict(r, run_id="4H" + r["run_id"][1:].replace(f"_{r['mesh']}", "_rans_coarse"), stage="4H", first_needed="4H", computer="AWS", solver="RANS", mesh="rans_coarse", cells_millions="", note="swap", copy=""))
         if r["stage"] == "2B" and r["aspect_ratio"] and float(r["aspect_ratio"]) in act["aspect_ratios"]:
             new = NEXT_AR[float(r["aspect_ratio"])]; out.append(dict(r, run_id=r["run_id"].replace("2B_", "2BX_", 1).replace(f"_AR{r['aspect_ratio']}_", f"_AR{new}_"), stage="2BX", first_needed="2BX", aspect_ratio=str(new), copy=""))
     return out

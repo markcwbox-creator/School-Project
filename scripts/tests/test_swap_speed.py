@@ -1,4 +1,4 @@
-"""Tests the plan for a failed Stage 2B with made-up check results, in a throwaway folder.   python scripts/tests/test_swap_speed.py"""
+"""The swap is not used by the present plan (1 January 2027), but gate.py and aero_tables.py still contain it, so it is still tested. Tests the plan for a failed Stage 2B with made-up check results, in a throwaway folder.   python scripts/tests/test_swap_speed.py"""
 import csv, json, shutil, sys, tempfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "scripts"))
@@ -8,7 +8,7 @@ bad = 0; tmp = Path(tempfile.mkdtemp(prefix="swap_test_")); plan = list(csv.Dict
 
 def check(what, ok): global bad; bad += not ok; print("PASS" if ok else "FAIL", what)
 def fail(mach, alpha=2, ar=None, what="drag at the same lift, low against high"):
-    r = next(r for r in high if float(r["mach"]) == mach and float(r["alpha_deg"]) == alpha and r["aircraft"] == "Oblique" and (ar is None or float(r["aspect_ratio"]) == ar) and (ar or r["aspect_ratio"] == "10")); return dict(run=r["run_id"], group=r["note"], check=what, value="+30%", limit="10%", result="FAIL")
+    r = dict(run_id=f"2B_Oblique_AR{ar or 10}_P60_S60_M{mach:.2f}_A+{alpha}_rans_coarse", note="regular"); return dict(run=r["run_id"], group=r["note"], check=what, value="+30%", limit="10%", result="FAIL")
 
 
 S.CFG, S.RUNS = tmp / "high.json", tmp / "swap_runs.csv"; run_list.FOLDER = tmp; shutil.copyfile(ROOT / "runs/planned/experiment_matrix.csv", tmp / "experiment_matrix.csv")
@@ -23,7 +23,7 @@ act = S.decide([fail(1.2), fail(1.4, 2, 20)]); runs = S.extra_runs(plan, act); f
 here = [r for r in plan if r["stage"] == "4" and r["mach"] == "1.2"]
 check(f"the swap flies every Stage 4 condition at Mach 1.20 again, for both aircraft ({len(four)} runs)", len(four) == len(here) and {r["aircraft"] for r in four} == {"Baseline", "Oblique"} and all(r["solver"] == "RANS" and r["computer"] == "AWS" for r in four))
 check("every new run has its own name", len({r["run_id"] for r in runs + plan}) == len(runs) + len(plan))
-check(f"aspect ratio 20 failing checks aspect ratio 13 ({len(x)} runs)", {r["aspect_ratio"] for r in x} == {"13"} and sum(r["solver"] == "RANS" for r in x) == 1 and sum(r["solver"] == "Euler" for r in x) == 3)
+check("aspect ratio 20 is no longer checked in Stage 2B, so nothing is added for it", not x)
 check("not handled before it is accepted", not S.handled(fail(1.2)))
 S.CFG.write_text(json.dumps(dict(speeds=[1.2], largest_angle=None, aspect_ratios=[20.0]))); check("handled after it is accepted, and other speeds are not", S.handled(fail(1.2)) and not S.handled(fail(1.05)) and not S.handled(fail(1.4)))
 check("aspect ratios above 13 can no longer win", S.allowed_aspect_ratios(0.5, 20) == (0.5, 13))

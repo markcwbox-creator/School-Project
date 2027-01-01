@@ -2,9 +2,9 @@
 
 ## Computers
 
-The low-resolution runs will be done on a personal computer (PC) with an 8-core Intel i9-10885H processor, 32 GB of memory, about 200 GB of free disk space and Windows 11. These are 440 of the 482 flow runs. The fuel calculations also run there. The low-resolution runs may be shared with extra computers, borrowed with their owners' written permission. Each needs an 8-core processor, 32 GB of memory, 200 GB of free disk space and 64-bit Linux with Docker Engine and Git. About four computers as fast as the PC are needed to finish the main runs on the medium mesh in 30 days.
+The low-resolution runs will be done on a personal computer (PC) with an 8-core Intel i9-10885H processor, 32 GB of memory, about 200 GB of free disk space and Windows 11. These are 422 of the 448 flow runs. The fuel calculations also run there. The low-resolution runs may be shared with extra computers, borrowed with their owners' written permission. Each needs an 8-core processor, 32 GB of memory, 200 GB of free disk space and 64-bit Linux with Docker Engine and Git. About four computers as fast as the PC are needed to finish the main runs on the medium mesh in 30 days.
 
-The 42 high-resolution and fine-mesh runs (34 with a boundary layer, 7 on the fine mesh and 1 on the extra-fine mesh) will be done on one rented Amazon Web Services (AWS) computer, type c7i.16xlarge or c7a.16xlarge, with 64 virtual processors, 128 GB of memory and a 200 GB disk (https://aws.amazon.com/ec2/instance-types/c7i/). It will run Amazon Linux 2023 (https://aws.amazon.com/linux/amazon-linux-2023/). The boundary-layer runs need more memory than the PC has free.
+The 26 high-resolution and fine-mesh runs (18 with a boundary layer, 7 on the fine mesh and 1 on the extra-fine mesh) will be done on one rented Amazon Web Services (AWS) computer, type c7a.16xlarge, with 64 virtual processors, 128 GB of memory and a 200 GB disk (https://aws.amazon.com/ec2/instance-types/c7a/). It will run Amazon Linux 2023 (https://aws.amazon.com/linux/amazon-linux-2023/). It is rented as a spot computer, which is unused capacity at a lower price that AWS may take back (Amazon Web Services, n.d.). The AWS budget is at most $1,000, with a target of $400. The boundary-layer runs need more memory than the PC has free.
 
 ## Software
 

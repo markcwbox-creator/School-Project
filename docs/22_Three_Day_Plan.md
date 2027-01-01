@@ -78,7 +78,7 @@ Claude read all of these. The PDFs are in the `Cited_PDFs` folder on your PC, ex
 
 - No yellow text is left, except the five steps waiting for the mentor.
 - Every source in the text is in the list, and every source in the list is in the text.
-- The same numbers appear in all three files: 482 runs, 95 steps, Mach 1.40, 1% mesh error.
+- The same numbers appear in all three files: 448 runs, 95 steps, Mach 1.40, 1% mesh error.
 - Nothing is left from the old plan: VSPAERO, JSBSim, Kaggle, Mach 2.0, violin plots.
 - The revision log is complete.
 - Your name, class and date are on the first page.

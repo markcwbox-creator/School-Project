@@ -15,13 +15,13 @@ The PC does the low resolution: every friction-free run on the coarse, between a
 
 | Need | Choice | Why |
 |---|---|---|
-| Type | `c7i.16xlarge` or `c7a.16xlarge` (Intel or AMD). Not `g` types such as `c7g` | SU2's official Linux program is for Intel and AMD only |
+| Type | `c7a.16xlarge` (AMD), as a **persistent spot** computer with interruption behavior **Stop** (procedure, step 7) | 64 real processor cores. SU2's official Linux program is for Intel and AMD only, so never a type with `g` such as `c7g` |
 | Processors | 64 virtual processors | Friction runs use all of them, one run at a time |
-| Memory | 128 GB | Friction runs need about 7.4 GB for each million mesh points (measured on one ONERA test: 8.0 GB for 1.08 million points). **128 GB is probably too little for the C608.** With today's mesh rules the oblique C608's coarse skin has 0.53 million triangles, so with about 40 layers the friction mesh has about 11 million points: about 80 GB. The medium skin (1.00 million triangles) would need about 150 GB and the fine skin about 290 GB (estimates; none of them has been built). `r7i.16xlarge` and `r7a.16xlarge` have the same 64 virtual processors and 512 GB. Build the meshes first with `--meshes-only` (procedure, step 22) and choose the computer from its answer |
+| Memory | 128 GB | Friction runs need about 7.4 GB for each million mesh points (measured on one ONERA test: 8.0 GB for 1.08 million points). With today's mesh rules the oblique C608's coarse skin has 0.53 million triangles, so with about 40 layers the friction mesh has about 11 million points: about 80 GB. The medium skin (1.00 million triangles) would need about 150 GB and the fine skin about 290 GB (estimates; none of them has been built). That is why the C608 uses only the coarse skin since 1 January 2027. If a mesh turns out too large, `r7i.16xlarge` and `r7a.16xlarge` have the same 64 virtual processors and 512 GB. Build the meshes first with `--meshes-only` (procedure, step 22) and choose the computer from its answer |
 | Disk | 200 GB | Meshes and saved results |
 | System | Amazon Linux 2023 or Ubuntu, 64-bit x86 | |
 
-**How much:** 42 runs in the current plan (document 12, Full run matrix, "Runs per stage and computer"): 34 friction runs (12 of them are the mesh test of the high resolution, D15) and 8 friction-free runs on fine and extra-fine meshes. The friction meshes grown from the fine skin have never been built, so their memory and time are not known. More only if Stage 2B fails somewhere (see "Swap" below). Their time on AWS is not measured yet. Check AWS's price page for today's prices.
+**How much:** 26 runs (document 12, "Runs per stage and computer"): 18 friction runs and 8 friction-free runs on fine and extra-fine meshes. The budget is at most $1,000, with a target of $400. Use `MAX_HOURS` (procedure, step 7) so the machine switches itself off. Nothing has been timed on AWS yet.
 
 **Warning:** the mesh rule is not final (decision D16 in [docs/16_Your_Decisions.md](../docs/16_Your_Decisions.md)). Sizes and memory above may change.
 
@@ -59,40 +59,7 @@ The PC does the low resolution: every friction-free run on the coarse, between a
 | Way | Saving | Risk |
 |---|---|---|
 | `STOP_WHEN_DONE=1` | No paying for an idle machine | None |
-| Spot machines (choose "Spot" when starting the machine) | Often much cheaper. Check AWS's price page | AWS may stop the machine. Safe here: finished runs are skipped when the stage is repeated, and a stopped run starts over |
-| Compare `c7i` and `c7a` in step 4 | Pick the one with the lower price × time for the small test | None |
+| Spot machines: part of the plan since 1 January 2027 | About two thirds cheaper | AWS may stop the machine. Safe here: finished runs are skipped when the stage is repeated, and a stopped run starts over. Cancel the spot request before terminating the machine, or AWS starts a new one |
 | Friction runs one at a time on all processors, fine friction-free runs several at a time | Already set in `aws/run_stage.sh` | None |
 
 The scripts stay in Python, so they can be read and checked by hand.
-
-## Swap: only if the low resolution fails Stage 2B
-
-On the PC, `python scripts/swap_speed.py --accept` writes `config/high_resolution.json` and `runs/planned/swap_runs.csv`. Copy both to AWS. Then:
-
-| What failed | Run on AWS |
-|---|---|
-| Aspect ratio 1 or 20 | `sh aws/run_stage.sh 2BX` (1 run each) |
-| A speed | After Stage 3, `sh aws/run_stage.sh 4H`: about 17 runs per speed, 51 near Mach 1.05 |
-
-## Changing the experiment
-
-| To change | Edit | Then |
-|---|---|---|
-| Speeds, sweeps, angles, wing designs, mesh targets | `config/experiment.json` | `python scripts/experiment_matrix.py` |
-| Wing area, pivot place, gap, cell sizes | `config/design.json` | Delete the old meshes and the affected folders in `results/runs` |
-| Friction mesh | `config/friction_mesh.json` | Delete the friction meshes |
-| Solver settings | `config/su2_rans_template.cfg` or `config/su2_euler_template.cfg` | Delete `results/runs` |
-
-Finished runs are skipped only if their settings file is exactly the same, so a changed setting is never mixed with old results.
-
-**Do not edit files in `config` or `scripts` while a stage is running.**
-
-## If something goes wrong
-
-| Message | Meaning |
-|---|---|
-| `NOT_CONVERGED` | SU2 stopped without meeting the finishing rule (document 12). The result is not used |
-| `CRASHED` | SU2 stopped with an error. Read `results/runs/<run>/run.log`. If memory ran out, rent more memory or run fewer at a time |
-| `INTAKE_WRONG` | The air at the engine fan face is not within 0.05 of Mach 0.40. The result is not used |
-| `NOT_SYMMETRIC` | The original C608 is pushed sideways by more than 1% of its lift in straight air. Something is wrong with the mesh or the settings. The result is not used |
-| `MESH FAILED ITS CHECKS` | Read `meshes/<name>.json` and `meshes/<name>.log` |

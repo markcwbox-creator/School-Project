@@ -2,6 +2,11 @@
 
 This page is for you. It is not part of the procedure. The codes match the highlighted values in [12_Full_Procedure.md](12_Full_Procedure.md). I picked these values so the scripts could run. **You have not approved them.**
 
+## Decided 1 January 2027
+
+- **AWS budget:** at most $1,000, with a target of $400.
+- **Smaller AWS plan:** the C608 gets 8 high-resolution runs instead of 24: both aircraft at Mach 0.90 and 1.40, the chosen wing at both speeds, and both aircraft at Mach 1.05 last. They grow from the coarse skin, and their mesh error is borrowed from the F-8. What this gives up is in document 22 and step 95.
+
 ## Decided 31 December ("Yes to all")
 
 - **Cutoff date for borrowed computers:** the day Stage 1 starts (steps 3 and 28). Write the date in the change log before Stage 1.

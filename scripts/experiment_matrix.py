@@ -42,24 +42,15 @@ for m, sw, a in E["f8_rans"]["cases_mach_sweep_alpha"]: add("2", "F8", "F8_OWRA"
 for mesh in RANS_TEST[:2] + RANS_TEST[3:]: add("2", "F8", "F8_OWRA", "RANS", mesh, f["mach"], f["sweep_deg"], f["alpha_deg"])      # D15, at the F-8 mesh-test condition
 
 # ---- Stage 2B: low against high resolution on the C608. The oblique aircraft carries the starting wing, because no wing has been chosen yet
-first = dict(ar=AR0, pivot=P0, wing=START); H = Q["hard"]; both = ("Baseline", "Oblique"); wing_for = lambda b, **k: {} if b == "Baseline" else dict(first, **k)
-tm, ts = H["transonic_mach_sweep"]; hm, hs, ha = H["high_angle_mach_sweep_alpha"]; (ars, am, asw) = H["aspect_ratios_mach_sweep"]
-for m, sw in [(tm, ts)] + [tuple(x) for x in Q["regular_mach_sweep"] if tuple(x) != (1.40, 60)]:          # low resolution: the oblique partners (the original's partners are Stage 4 runs)
+first = dict(ar=AR0, pivot=P0, wing=START); both = ("Baseline", "Oblique"); wing_for = lambda b: {} if b == "Baseline" else first; HIGH = Q["high_resolution_mesh"]
+for m, sw in [tuple(x) for x in Q["regular_mach_sweep"] if tuple(x) != (1.40, 60)]:                        # low resolution: the oblique partners (the original's partners are Stage 4 runs)
     for a in Q["low_alpha_deg"]: c608("2B", "Oblique", "Euler", MAIN, m, sw, a, **first)
-for ar in ars:
-    for a in Q["low_alpha_deg"]: c608("2B", "Oblique", "Euler", MAIN, am, asw, a, **dict(first, ar=ar))
 for m, sw in Q["mesh_points_mach_sweep"]:                                                                  # mesh error of the low resolution
     for b in both:
         for mesh in CHECK: c608("2B", b, "Euler", mesh, m, sw, Q["alpha_deg"], **wing_for(b))
-for b in both: c608("2B", b, "RANS", "rans", tm, ts, Q["alpha_deg"], note="hard", **wing_for(b))             # high resolution: the hard cases come first, so a failure is found early
-for b in both: c608("2B", b, "RANS", "rans", hm, hs, ha, note="hard", **wing_for(b))
-for ar in ars: c608("2B", "Oblique", "RANS", "rans", am, asw, Q["alpha_deg"], note="hard", **dict(first, ar=ar))
-for m, sw in Q["regular_mach_sweep"]:
-    for b in both: c608("2B", b, "RANS", "rans", m, sw, Q["alpha_deg"], note="regular", **wing_for(b))
-tm2, ts2 = Q["mesh_points_mach_sweep"][-1]                                                               # D15: mesh test of the high resolution on both C608 versions
-for b in both:
-    for mesh in RANS_TEST[:2] + RANS_TEST[3:]: c608("2B", b, "RANS", mesh, tm2, ts2, Q["alpha_deg"], note="mesh test", **wing_for(b))
-early = {tm} | {m for m, _ in Q["regular_mach_sweep"]}                                                     # speeds at which Stage 2B already needs the original aircraft
+for m, sw in Q["regular_mach_sweep"]:                                                                      # high resolution: cruise speeds only, on the coarse skin (AWS budget, 1 January 2027). Its mesh error comes from the F-8 (overlap.py)
+    for b in both: c608("2B", b, "RANS", HIGH, m, sw, Q["alpha_deg"], note="regular", **wing_for(b))
+early = {m for m, _ in Q["regular_mach_sweep"]}                                                            # speeds at which Stage 2B already needs the original aircraft
 
 # ---- Stage 3: shape the wing, choose one mounting point, then every aspect ratio
 (m_slow, s_slow), (m_fast, s_fast) = S["points_mach_sweep"]
@@ -88,10 +79,12 @@ for m, sw in b["oblique_points_mach_sweep"]: c608("4", "Oblique", "Euler", MAIN,
 for m, sw in E["open_gap_controls"]["points_mach_sweep"]: c608("4G", "Oblique", "Euler", MAIN, m, sw, E["open_gap_controls"]["alpha_deg"], ar="WIN", pivot="WIN", note="opengap", need="4")      # D23: round post, gap left open. Reported only: never in a table, a choice or a check
 for i in range(E["repeat_runs"]): c608("4", "Baseline", "Euler", MAIN, 1.40, "", 0, note=f"repeat{i + 1}")
 
-# ---- Stage 5: the chosen wing at high resolution (the original's high-resolution runs are already in Stage 2B)
+# ---- Stage 5: the chosen wing at high resolution (the original's cruise runs are already in Stage 2B)
 for m, sw in E["mesh_check"]["points_mach_sweep"]:
     for mesh in CHECK: c608("5", "Oblique", "Euler", mesh, m, sw, E["mesh_check"]["alpha_deg"], ar="WIN", pivot="WIN")
-    c608("5", "Oblique", "RANS", "rans", m, sw, E["mesh_check"]["alpha_deg"], ar="WIN", pivot="WIN", note="regular")
+    c608("5", "Oblique", "RANS", HIGH, m, sw, E["mesh_check"]["alpha_deg"], ar="WIN", pivot="WIN", note="regular")
+m, sw = Q["last_mach_sweep"]                                                                                # the last two AWS runs: near the speed of sound, flown only if money is left (step 47)
+c608("5", "Baseline", "RANS", HIGH, m, "", Q["alpha_deg"], note="last"); c608("5", "Oblique", "RANS", HIGH, m, sw, Q["alpha_deg"], ar="WIN", pivot="WIN", note="last")
 
 
 def write(name):

@@ -265,47 +265,21 @@
   "_c608_targets_why": "Set from real meshes on 19 December. Coarse: original 1.06, oblique 1.26 and 1.49. Medium: original 2.55, oblique 3.95. One target serves both aircraft, so each is off by up to 23%. Fine is medium x 2.4, the measured step of the original from coarse to medium. The first targets were 1.5, 4.1 and 11.2.",
   "qualification": {
     "_why": "Stage 2B: is the low resolution good enough on the C608 itself? Both resolutions fly the same conditions, before the main experiment.",
-    "hard": {
-      "_why": "Where friction-free flow is most likely to be wrong: near the speed of sound, at the largest angle, and at both ends of the aspect ratio range",
-      "transonic_mach_sweep": [
-        1.05,
-        45
-      ],
-      "high_angle_mach_sweep_alpha": [
-        1.4,
-        60,
-        4
-      ],
-      "aspect_ratios_mach_sweep": [
-        [
-          1,
-          20
-        ],
-        1.4,
-        60
-      ]
-    },
+    "_budget_why": "Decided by the user on 1 January 2027: at most $1,000 on AWS, aiming for $400. High resolution on the C608 is kept at the two cruise speeds and at Mach 1.05 (last, in Stage 5). Before that day it also covered Mach 0.50, 0.80 and 1.20, +4 degrees, and aspect ratios 1 and 20.",
+    "high_resolution_mesh": "rans_coarse",
     "regular_mach_sweep": [
       [
         1.4,
         60
       ],
       [
-        1.2,
-        45
-      ],
-      [
         0.9,
         30
-      ],
-      [
-        0.8,
-        30
-      ],
-      [
-        0.5,
-        0
       ]
+    ],
+    "last_mach_sweep": [
+      1.05,
+      45
     ],
     "alpha_deg": 2,
     "low_alpha_deg": [

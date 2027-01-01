@@ -1,7 +1,7 @@
 """Stage 7, step 1: turns the errors measured in Stages 1 to 5 into the uncertainty numbers. Writes config/measured_errors.json and results/stage7/error_sources.csv.
 
 Rules (PROPOSED, fixed before any real run). Every number is one standard deviation, as a fraction.
-  drag_own     errors that can differ between the aircraft: largest low-resolution mesh error in drag (Stages 2B and 5) / 2, combined with the largest high-resolution mesh error in drag (Stage 2B) / 2
+  drag_own     errors that can differ between the aircraft: largest low-resolution mesh error in drag (Stages 2B and 5) / 2, combined with the high-resolution mesh error in drag (borrowed from the F-8, Stage 2) / 2
                (the low resolution is compared with the high one, so the high one's own error counts too), and with half of the difference between the two aircraft's low-against-high drag errors
   swing        if runs of Stages 2B, 4 or 5 were counted by their average (D25): the largest standard deviation of drag (lift) over the averaged steps, divided by the average, is combined into drag_own (lift_own)
   lift_own     the same two mesh errors, in lift, combined               (Eca and Hoekstra, 2014, p. 108: the uncertainty is a range with 95% coverage, and 95% of a normal distribution is about two standard deviations)
@@ -26,7 +26,7 @@ if set(fr) != {"Baseline", "Oblique"}: sys.exit("the low-against-high comparison
 b, o = (sum(fr[k]) / len(fr[k]) for k in ("Baseline", "Oblique")); mean, gap = (b + o) / 2, o - b
 if not drag8 or not slope8: sys.exit("Stage 2 is not finished")
 high = [overlap.mesh_fraction(k, "RANS", stages=("2B",)) for k in ("Baseline", "Oblique")]
-if None in high: sys.exit("the high-resolution mesh test of Stage 2B is not finished for both aircraft")
+if None in high: sys.exit("the high-resolution mesh test of Stage 2 (F-8) is not finished")
 h = {q: max(x[q] for x in high) for q in ("CL", "CD")}
 averaged, swing = [], dict(CL=0.0, CD=0.0)
 for f in sorted((ROOT / "results/runs").glob("*/summary.json")):

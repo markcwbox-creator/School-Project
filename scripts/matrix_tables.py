@@ -56,14 +56,14 @@ def purpose(r):
         if rans: return "2: validation against tunnel forces, high resolution" + ("" if mesh == "rans" else "; its own mesh error")
         return "2: validation against tunnel forces" if mesh == MAIN else "2: mesh error of the low resolution (Mach 1.40, 1.99°)"
     if st == "2B":
-        if rans and mesh != "rans": return "2B: high resolution's own mesh error"
-        if rans: return "2B: " + ("hard case, near the speed of sound" if m == 1.05 else "hard case, large angle" if float(r["alpha_deg"]) == 4 else "hard case, end of the aspect-ratio range" if r["aspect_ratio"] in ("1", "20") else "regular flight speed") + ", high resolution"
+        if rans: return "2B: cruise speed, high resolution"
         if r["computer"] == "AWS": return "2B: low resolution's mesh error (fine mesh)"
         if mesh != MAIN: return "2B: low resolution's mesh error"
         return "2B: low resolution, compared with the high resolution" + ("; also used in Stage 4" if r["stage"] == "4" else "")
     if st.startswith("3"): return STEP[r["stage"]]
     if r["note"] == "opengap": return "4: open-gap control, a round post instead of the strut (reported only)"
     if st == "4": return "4: " + ("repeat of the same run" if r["note"].startswith("repeat") else "sideslip, for the fin and balance" if float(r["beta_deg"] or 0) else "main test") + (" (Mach 0.40 is reported only)" if m == 0.40 else "")
+    if st == "5" and r["note"] == "last": return "5: near the speed of sound, high resolution; flown last, if the AWS budget allows (step 47)"
     if st == "5": return "5: chosen wing, " + ("high resolution" if rans else "mesh error of the low resolution")
     return st
 
@@ -127,7 +127,7 @@ PHASE = {0.40: "Approach (reported only)", 0.50: "Initial climb", 0.80: "Climb a
 
 
 def design():
-    """Factors and levels (a list), then the Stage 4 grid, runs per stage and computer, and the runs added only if a check fails."""
+    """Factors and levels (a list), then the Stage 4 grid, and runs per stage and computer."""
     main = [r for r in rows if r["aircraft"] in ("Baseline", "Oblique") and float(r["beta_deg"] or 0) == 0 and not r["note"].startswith("repeat") and r["solver"] == "Euler" and r["mesh"] == MAIN
             and (r["stage"] == "4" or (r["stage"] == "2B" and r["aircraft"] == "Baseline"))]          # Stage 2B's oblique runs carry the starting wing, so they are not Stage 4 runs
     machs = sorted({float(r["mach"]) for r in rows if r["stage"] == "4"}); sweeps = sorted({int(float(r["sweep_deg"])) for r in rows if r["stage"] == "4" and r["sweep_deg"] != ""})
@@ -142,7 +142,7 @@ def design():
            "7. **Pivot:** 50%, 60% and 75% of the center chord from the back edge. Stage 3.",
            "8. **Wing shape:** airfoil, outline, twist and mounting angle, one at a time. Stage 3.",
            "9. **Resolution:** low (Euler + friction formula, PC); high (RANS with a boundary layer, AWS). Stages 1, 2, 2B, 5.",
-           "10. **Mesh:** coarse, between, medium, fine (and extra-fine on the ONERA wing); four boundary-layer meshes for the high resolution. Mesh tests.",
+           "10. **Mesh:** coarse, between, medium, fine (and extra-fine on the ONERA wing); four boundary-layer meshes for the high resolution on the ONERA and F-8 models. Mesh tests.",
            "11. **Wing mount:** streamlined strut on every oblique wing; plain round post on the two open-gap controls. Stage 4.",
            "", "**Fixed by Stage 3, not a factor in Stage 4:** the oblique wing's aspect ratio, pivot and shape. Every Stage 4 and 5 run of the oblique C608 uses the wing Stage 3 chooses.", "",
            "## Main grid of Stage 4 (low resolution; each number is the angles of attack flown)", "",
@@ -150,7 +150,7 @@ def design():
     for m in machs:
         cell = lambda craft, w=None: sum(1 for r in main if r["aircraft"] == craft and abs(float(r["mach"]) - m) < 1e-9 and (w is None or (r["sweep_deg"] != "" and int(float(r["sweep_deg"])) == w)))
         out.append(f"| {PHASE.get(m, '')} | {m:.2f} | {ALT[f'{m:.2f}']:,} | {cell('Baseline')} | " + " | ".join(str(cell('Oblique', w) or "–") for w in sweeps) + " |")
-    out += ["", f"{len(main)} runs in this grid. The original C608's runs at Mach 0.50, 0.80, 0.90, 1.05, 1.20 and 1.40 are flown in Stage 2B and used again here. \"–\" means that sweep is not flown at that speed. Sideslip, repeat and open-gap control runs are in the full list.", ""]
+    out += ["", f"{len(main)} runs in this grid. The original C608's runs at Mach 0.90 and 1.40 are flown in Stage 2B and used again here. \"–\" means that sweep is not flown at that speed. Sideslip, repeat and open-gap control runs are in the full list.", ""]
     tiers = {}
     for r in rows:
         if r["copy"]: continue
@@ -164,12 +164,6 @@ def design():
            f"Copies (the same run used twice, flown once): {sum(1 for r in rows if r['copy'])}. Stage 0B adds {len(pilot) + 1} setup runs on each computer.", ""]
     pc = [r for r in rows if r["computer"] == "PC"]; copies = sum(bool(r["copy"]) for r in pc); eu = sum(r["solver"] == "Euler" for r in rows)
     out += [f"Total: **{len(rows)}** ({eu} Euler, {len(rows) - eu} RANS) flow runs. Of the {len(rows)}, {len(pc)} are PC runs ({copies} of them copies of earlier runs, so {len(pc) - copies} fly) and {len(rows) - len(pc)} are AWS runs.", ""]
-    cases = [("Mach 0.50 fails in Stage 2B", dict(speeds={0.5}, aspect_ratios=set())), ("Mach 0.80 fails", dict(speeds={0.8}, aspect_ratios=set())), ("Mach 1.20 fails", dict(speeds={1.2}, aspect_ratios=set())),
-             ("Mach 1.05 fails (0.95, 1.05 and 1.10 are swapped together)", dict(speeds=set(swap_speed.NEAR_SOUND), aspect_ratios=set())), ("Aspect ratio 1 fails", dict(speeds=set(), aspect_ratios={1.0})), ("Aspect ratio 20 fails", dict(speeds=set(), aspect_ratios={20.0}))]
-    out += ["## Runs added only if a check fails (Stage 2B)", "", "| If this happens | Extra runs (PC) | Extra runs (AWS) |", "|---|---|---|"]
-    for say, act in cases:
-        x = swap_speed.extra_runs(rows, act); out.append(f"| {say} | {sum(r['computer'] == 'PC' for r in x)} | {sum(r['computer'] == 'AWS' for r in x)} |")
-    out += ["", "If Mach 0.90 or 1.40 fails, the low resolution has failed for the whole study: Stages 3 and 4 stop (Stage 2B).", ""]
     return out
 
 

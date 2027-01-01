@@ -4,7 +4,7 @@
   1. Drag at the same lift: low against high.     2. Lift at the same angle: low minus high.
   3. Gap: the oblique aircraft's drag error minus the original's at the same condition. The study compares the two aircraft, so an error both share matters less than one they do not.
 The low-resolution drag at the wanted lift is read from the same smooth curve the mission uses (aero_tables.py), never outside the tested angles.
-Pass rule (D9): NASA-STD-7009B overlap (overlap.py). Each resolution's range is its mesh error, measured on the same aircraft (Stage 2B mesh tests),
+Pass rule (D9): NASA-STD-7009B overlap (overlap.py). The low resolution's range is its mesh error on the same aircraft (Stage 2B mesh tests). The high resolution's is borrowed from the F-8 (overlap.py),
 used as a fraction of the value. The gap passes if zero lies inside the sum of both aircraft's ranges.
 Cap (D9): the mesh error of drag of each aircraft and resolution must be 1% or less (config/validation_uncertainty.json). A swap cannot repair that.
 Writes results/qualification/checks.csv."""
@@ -33,14 +33,14 @@ done = {s["run_id"] for s in high}; error = {}
 def add(run, group, what, value, limit, ok): rows.append([run, group, what, value, limit, "information" if group == "mesh test" else "PASS" if ok else "FAIL"])      # a run of the mesh test measures the mesh error. It is on another mesh than the study uses, so it is reported, not judged
 
 
-def cap(run, craft, solver, fraction): value, limit, ok = overlap.cap_check(fraction and fraction["CD"]); rows.append([run, "mesh cap", f"mesh error of drag (95%), {craft}, {'low' if solver == 'Euler' else 'high'} resolution", value, limit, "PASS" if ok else "FAIL"])
+def cap(run, craft, solver, fraction): value, limit, ok = overlap.cap_check(fraction and fraction["CD"]); rows.append([run, "mesh cap", f"mesh error of drag (95%), {craft}, {'low resolution' if solver == 'Euler' else 'high resolution (borrowed from the F-8)'}", value, limit, "PASS" if ok else "FAIL"])
 
 
 for (craft, solver), u in U.items(): cap(f"2B_mesh_error_{craft}_{solver}", craft, solver, u)
 if (sys.argv[1] if len(sys.argv) > 1 else "2B") == "5": cap("5_mesh_error_chosen_wing_Euler", "chosen wing", "Euler", CHOSEN)
 
 
-def low_range(r): return CHOSEN if r["stage"] == "5" else U[(r["aircraft"], "Euler")]              # the chosen wing has its own low-resolution mesh test (Stage 5)
+def low_range(r): return CHOSEN if r["stage"] == "5" and r["aircraft"] == "Oblique" else U[(r["aircraft"], "Euler")]              # the chosen wing has its own low-resolution mesh test (Stage 5)
 
 
 for s in high:
@@ -68,5 +68,4 @@ identity.record_inputs(ROOT / "results/qualification/checks.csv", finished.summa
 for q in rows: print(*q, sep=" | ")
 stage = sys.argv[1] if len(sys.argv) > 1 else "2B"; missing = [r["run_id"] for r in plan if r["stage"] == stage and r["run_id"] not in done]
 bad = [q for q in rows if q[-1] == "FAIL" and q[0].startswith(stage + "_")]
-if bad: print("Next: python scripts/swap_speed.py")
 print("LOW RESOLUTION:", f"not decided yet, {len(missing)} high-resolution runs are missing or did not count" if missing else f"FAILED {len(bad)} checks. Read the table 'If a check fails' in Stage 2B" if bad else "QUALIFIED"); sys.exit(bool(bad or missing))
