@@ -6,7 +6,7 @@
 
 **Fixed before submission:** the question, hypothesis, variables, steps, pass rules, statistics and order of work.
 
-**Set later, in writing and before Stage 1:** the large computer, the F-8 mesh levels and the final AWS estimate. They depend on a timing test. Every later change gets a date and a reason. Ask your teacher whether changes after 4 January are allowed.
+**Set later, in writing and before Stage 1:** the F-8 mesh levels and the final AWS estimate. They depend on a timing test. Every later change gets a date and a reason. Ask your teacher whether changes after 4 January are allowed.
 
 ## What is ready
 
@@ -20,19 +20,18 @@ Your pasted document still described the old study in many places. The draft use
 
 ## Friday evening, 1 January: start what takes waiting
 
-1. **Send the mentor message** (below), with the computer questions.
-2. **Ask your teacher** two things: may the computer and mesh details be changed after 4 January, and what file type should be handed in?
+1. **Send the mentor message** (below).
+2. **Ask your teacher** two things: may the mesh and cost details be changed after 4 January, and what file type should be handed in?
 3. **Download three papers yourself** (Ma & Elham 2024; Xu et al. 2023; Sun et al. 2026) and put the PDFs in `Cited_PDFs`. The sites block automated reading. If you cannot get one legally, its claim comes out of the document.
 4. **Say yes to the agents.** They work while you sleep.
 
 | Agent | What it does | What you get |
 |---|---|---|
 | 1. Source finder | Finds the exact place behind every cited sentence in the design document | A check sheet: sentence, PDF file, page, where on the page, and whether the source really says it |
-| 2. Paper reader | Reads the three papers you downloaded | Two or three possible findings for each, with the page |
-| 3. Citation checker | Compares every entry with its title page or DOI record, and matches text and list both ways | A list of errors only |
-| 4. Stranger | Reads the 95 steps without knowing the project | A list of steps it could not repeat, and why |
-| 5. Strict grader | Grades the document against your checklist and the old feedback | Points lost, with the sentence that lost them |
-| 6. Number checker | Compares run counts, limits, prices and dates across all files | A list of mismatches only |
+| 2. Citation checker | Compares every entry with its title page or DOI record, and matches text and list both ways | A list of errors only |
+| 3. Stranger | Reads the 95 steps without knowing the project | A list of steps it could not repeat, and why |
+| 4. Strict grader | Grades the document against your checklist and the old feedback | Points lost, with the sentence that lost them |
+| 5. Number checker | Compares run counts, limits, prices and dates across all files | A list of mismatches only |
 
 ## Saturday, 2 January: decide and check
 
@@ -40,7 +39,7 @@ Your pasted document still described the old study in many places. The draft use
 |---|---|---|
 | Morning 1 | Answer the six decisions (below) | Write your answers into every file |
 | Morning 2 | Source check, part 1: open each page on the check sheet for Sections 1 to 3. Mark it yes, no or unclear | Fix or remove every "no" |
-| Midday | Choose one finding from each of the three papers and write it in your own words | Check your sentence against the page |
+| Midday | Read the three papers yourself. Write one finding from each in your own words, with its page | Only check that the page you wrote down says it |
 | Afternoon 1 | Read steps 1 to 47 (setup to Stage 2B). Mark every step you could not explain | Explain or rewrite the marked steps |
 | Afternoon 2 | Read steps 48 to 95. Then check five rows of the run matrix against the lists of speeds and sweeps | The same |
 | Evening | Go through the lists of the stranger and the grader. Say yes or no to each fix | Make the fixes you approved, run all checks, send new PDFs |
@@ -68,9 +67,9 @@ Your pasted document still described the old study in many places. The draft use
 |---|---|---|---|
 | 1 | Hypothesis: how much less fuel? | At least 5% | 10% came from a wrong number. 5% is above the expected error of about 3.5%, but only if the meshes meet the 1% goal |
 | 2 | Use the rule "supported only if the whole 95% interval is at or below −5%"? | Yes | Your feedback asked for a rule tied to the threshold. Step 94 keeps its simpler conclusions; this adds one |
-| 3 | Leave the large computer and the F-8 mesh levels open until the timing test? | Yes, with the rule: fixed in writing before Stage 1 | You may still get a free computer. On AWS, coarser F-8 meshes (below) would be needed |
+| 3 | Leave the F-8 mesh levels open until the timing test on AWS? | Yes, with the rule: fixed in writing before Stage 1 | The large computer is decided (1 January): AWS, the only provider the school approves for independent research. The coarser F-8 meshes (below) make it cheaper |
 | 4 | Time limit of the backup mesh: 45 or 65 days? | 65 days if one PC does it all | At 45 days, 37 runs are removed |
-| 5 | Can you borrow computers? | Say "not confirmed" unless you have a written yes | With one PC the study ends in May |
+| 5 | Borrowed computers | Decided 1 January: none from the school. Your own PC does the low-resolution runs | The school laptop has 16 GB of memory, too little |
 | 6 | At what total does AWS spending stop for good? | $600 | The procedure says $850, and you do not want to get near $1,000. The cheaper plan is estimated at $540, so at $600 some runs may be lost |
 
 **About decision 1:** early design tests suggest the oblique wing may not win. They used one starting wing, no friction and not the same lift, so they are not a result. Do not change the hypothesis because of them. Base it on the published sources, and report whatever happens.
@@ -82,16 +81,6 @@ Your pasted document still described the old study in many places. The draft use
 > 1. Use the average of the last 1,000 steps when a simulation keeps wobbling slightly and never settles completely?
 > 2. Accept a mesh error in drag of up to 3% if I cannot reach my 1% goal, as long as I report it?
 > 3. For the difference between the two aircraft, accept a mesh error of 1 percentage point, or up to 3 with your permission?
->
-> Also, do you or a colleague work at a U.S. college or university? The ACCESS program gives free supercomputer time to researchers there, and a high school student may work on a project they lead.
->
-> Is there a Linux computer or cluster I could use? I need:
->
-> - 64 or more real processor cores (Intel or AMD) and at least 128 GB of memory; 384 GB or more for one or two runs
-> - very roughly 35,000 to 45,000 core-hours, over several weeks
-> - Docker or Apptainer, 200 GB of disk, and jobs of 1 to 4 days
->
-> Is it free, may a high school student use it, and could I run a short timing test first?
 
 **If there is no answer by Sunday afternoon:** submit with the five steps still marked DRAFT. Without permission the procedure already uses the strict rules, so it is still complete.
 
