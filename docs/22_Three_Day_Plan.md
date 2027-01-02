@@ -1,6 +1,12 @@
-# Three-day plan: finish, review and submit the experimental design
+# Two-day plan: finish, review and submit the experimental design
 
 **Goal:** everything is handed in on the evening of Sunday, 3 January. The morning of Monday, 4 January stays empty as a spare.
+
+**How the work is split:** agents (AI helpers) search, compare and point to the exact place. You open that place, judge it and decide. No agent's finding goes into a document until you have said yes to it.
+
+**Fixed before submission:** the question, hypothesis, variables, steps, pass rules, statistics and order of work.
+
+**Set later, in writing and before Stage 1:** the large computer, the F-8 mesh levels and the final AWS estimate. They depend on a timing test. Every later change gets a date and a reason. Ask your teacher whether changes after 4 January are allowed.
 
 ## What is ready
 
@@ -12,52 +18,80 @@
 
 Your pasted document still described the old study in many places. The draft uses the current one. Its last section, the revision log, lists what changed.
 
-## Friday, 1 January: decide
+## Friday evening, 1 January: start what takes waiting
 
-1. **Send the mentor message** (below). Do this first, because you cannot control how fast they answer.
-2. **Answer the five decisions** (below) in the chat. Short answers are enough, for example "1 yes, 2 yes, 3 $500".
-3. **Read Sections 1 to 3** of the design document. Change any sentence you would not say or could not explain.
-4. **Open the three papers Claude could not open** (Ma & Elham; Xu; Sun). Write one finding and its page for each.
+1. **Send the mentor message** (below), with the computer questions.
+2. **Ask your teacher** two things: may the computer and mesh details be changed after 4 January, and what file type should be handed in?
+3. **Download three papers yourself** (Ma & Elham 2024; Xu et al. 2023; Sun et al. 2026) and put the PDFs in `Cited_PDFs`. The sites block automated reading. If you cannot get one legally, its claim comes out of the document.
+4. **Say yes to the agents.** They work while you sleep.
 
-*Claude then writes in your answers and sends new PDFs.*
+| Agent | What it does | What you get |
+|---|---|---|
+| 1. Source finder | Finds the exact place behind every cited sentence in the design document | A check sheet: sentence, PDF file, page, where on the page, and whether the source really says it |
+| 2. Paper reader | Reads the three papers you downloaded | Two or three possible findings for each, with the page |
+| 3. Citation checker | Compares every entry with its title page or DOI record, and matches text and list both ways | A list of errors only |
+| 4. Stranger | Reads the 95 steps without knowing the project | A list of steps it could not repeat, and why |
+| 5. Strict grader | Grades the document against your checklist and the old feedback | Points lost, with the sentence that lost them |
+| 6. Number checker | Compares run counts, limits, prices and dates across all files | A list of mismatches only |
 
-## Saturday, 2 January: check
+## Saturday, 2 January: decide and check
 
-1. **Read the 95 steps** (`Full_Procedure.pdf`, pages 1 to 27). For each stage, ask: could a stranger do this? Write down every step that is unclear.
-2. **Read Sections 4 to 8** of the design document.
-3. **Check the sources you lean on most** (below). Open each page and confirm the sentence.
-4. **Skim the run matrix** (from page 33). Check five rows of your choice against the lists of speeds and sweeps.
+| Block | You do | Helpers do meanwhile |
+|---|---|---|
+| Morning 1 | Answer the six decisions (below) | Write your answers into every file |
+| Morning 2 | Source check, part 1: open each page on the check sheet for Sections 1 to 3. Mark it yes, no or unclear | Fix or remove every "no" |
+| Midday | Choose one finding from each of the three papers and write it in your own words | Check your sentence against the page |
+| Afternoon 1 | Read steps 1 to 47 (setup to Stage 2B). Mark every step you could not explain | Explain or rewrite the marked steps |
+| Afternoon 2 | Read steps 48 to 95. Then check five rows of the run matrix against the lists of speeds and sweeps | The same |
+| Evening | Go through the lists of the stranger and the grader. Say yes or no to each fix | Make the fixes you approved, run all checks, send new PDFs |
 
-*Claude fixes everything you wrote down and sends the final PDFs.*
+**Saturday is finished when** all decisions are made, all sources are marked, and you can explain every stage.
 
 ## Sunday, 3 January: finish and submit
 
-1. **Morning:** copy `Design_Document.html` into your Google Doc. Attach `Full_Procedure.pdf` and `Materials.pdf`.
-2. **Read it once from start to end**, out loud. Ask one other person to read Sections 1 to 3 and tell you what the study does.
-3. **Afternoon:** go through the final checklist. After this, fix mistakes only. Do not add anything new.
-4. **Evening:** submit, then open the submitted copy to make sure every file opens.
+| Block | You do | Helpers do meanwhile |
+|---|---|---|
+| Morning 1 | Source check, part 2: Sections 4 to 8 | Fix or remove every "no" |
+| Morning 2 | Read the whole design document aloud. Rewrite every sentence you would not say | Check that your edits did not change a number or a claim |
+| Midday | Ask one person to read Sections 1 to 3 and tell you what the study does | Second pass of the grader and the number checker |
+| Afternoon 1 | Say yes or no to the last fixes. **After this, fix mistakes only** | Make the final PDFs |
+| Afternoon 2 | Copy the design document into your Google Doc. Attach the procedure and the materials list. Go through the final checklist | Compare your finished file with the original |
+| Evening | Submit. Then open the submitted copy and every attachment | Nothing |
 
-## Your five decisions
+**If you fall behind,** drop in this order: the second grader pass, then the run matrix rows, then reading the steps of Stages 6 and 7 closely. Never drop the source check, the decisions or the final read.
+
+**Monday morning, 4 January:** only for an upload problem.
+
+## Your six decisions
 
 | # | Decision | Recommendation | Why |
 |---|---|---|---|
 | 1 | Hypothesis: how much less fuel? | At least 5% | 10% came from a wrong number. 5% is above the expected error of about 3.5%, but only if the meshes meet the 1% goal |
 | 2 | Use the rule "supported only if the whole 95% interval is at or below −5%"? | Yes | Your feedback asked for a rule tied to the threshold. Step 94 keeps its simpler conclusions; this adds one |
-| 3 | F-8 meshes on AWS | One skin level coarser (below) | The smaller AWS plan is approved, but the F-8 meshes are larger than assumed: about $740 instead of $445 |
+| 3 | Leave the large computer and the F-8 mesh levels open until the timing test? | Yes, with the rule: fixed in writing before Stage 1 | You may still get a free computer. On AWS, coarser F-8 meshes (below) would be needed |
 | 4 | Time limit of the backup mesh: 45 or 65 days? | 65 days if one PC does it all | At 45 days, 37 runs are removed |
 | 5 | Can you borrow computers? | Say "not confirmed" unless you have a written yes | With one PC the study ends in May |
+| 6 | At what total does AWS spending stop for good? | $600 | The procedure says $850, and you do not want to get near $1,000. The cheaper plan is estimated at $540, so at $600 some runs may be lost |
 
 **About decision 1:** early design tests suggest the oblique wing may not win. They used one starting wing, no friction and not the same lift, so they are not a result. Do not change the hypothesis because of them. Base it on the published sources, and report whatever happens.
 
 ## Message for the mentor
 
-> My experimental design is due on 4 January and I have three questions. May I:
+> My experimental design is due on 4 January and I have a few questions. May I:
 >
 > 1. Use the average of the last 1,000 steps when a simulation keeps wobbling slightly and never settles completely?
 > 2. Accept a mesh error in drag of up to 3% if I cannot reach my 1% goal, as long as I report it?
 > 3. For the difference between the two aircraft, accept a mesh error of 1 percentage point, or up to 3 with your permission?
 >
 > Also, do you or a colleague work at a U.S. college or university? The ACCESS program gives free supercomputer time to researchers there, and a high school student may work on a project they lead.
+>
+> Is there a Linux computer or cluster I could use? I need:
+>
+> - 64 or more real processor cores (Intel or AMD) and at least 128 GB of memory; 384 GB or more for one or two runs
+> - very roughly 35,000 to 45,000 core-hours, over several weeks
+> - Docker or Apptainer, 200 GB of disk, and jobs of 1 to 4 days
+>
+> Is it free, may a high school student use it, and could I run a short timing test first?
 
 **If there is no answer by Sunday afternoon:** submit with the five steps still marked DRAFT. Without permission the procedure already uses the strict rules, so it is still complete.
 
