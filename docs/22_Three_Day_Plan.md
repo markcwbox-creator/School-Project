@@ -65,12 +65,12 @@ Your pasted document still described the old study in many places. The draft use
 
 | # | Decision | Recommendation | Why |
 |---|---|---|---|
-| 1 | Hypothesis: how much less fuel? | At least 5% | 10% came from a wrong number. 5% is above the expected error of about 3.5%, but only if the meshes meet the 1% goal |
+| 1 | Hypothesis: how much less fuel? | **Decided: at least 5%**, if it can be justified | See "Why 5%" in Section 2 of the design document |
 | 2 | Use the rule "supported only if the whole 95% interval is at or below −5%"? | Yes | Your feedback asked for a rule tied to the threshold. Step 94 keeps its simpler conclusions; this adds one |
-| 3 | Leave the F-8 mesh levels open until the timing test on AWS? | Yes, with the rule: fixed in writing before Stage 1 | The large computer is decided (1 January): AWS, the only provider the school approves for independent research. The coarser F-8 meshes (below) make it cheaper |
-| 4 | Time limit of the backup mesh: 45 or 65 days? | 65 days if one PC does it all | At 45 days, 37 runs are removed |
-| 5 | Borrowed computers | Decided 1 January: none from the school. Your own PC does the low-resolution runs | The school laptop has 16 GB of memory, too little |
-| 6 | At what total does AWS spending stop for good? | $600 | The procedure says $850, and you do not want to get near $1,000. The cheaper plan is estimated at $540, so at $600 some runs may be lost |
+| 3 | Leave the F-8 mesh levels open until the timing test on AWS? | **Decided: yes** | Fixed in writing before Stage 1 |
+| 4 | Time limit of the backup mesh | **Decided: 65 days** | The PC has no other heavy work; no runs are expected to be removed |
+| 5 | Can you borrow computers? | **Open** | The school has none to offer, and the school laptop has too little memory. A friend's or relative's computer needs their written yes. Ask the teacher whether that is allowed |
+| 6 | AWS spending | **Decided: target $600 or less, final stop at $700** | |
 
 **About decision 1:** early design tests suggest the oblique wing may not win. They used one starting wing, no friction and not the same lift, so they are not a result. Do not change the hypothesis because of them. Base it on the published sources, and report whatever happens.
 
@@ -93,6 +93,7 @@ Your pasted document still described the old study in many places. The draft use
 | Little or no gain at Mach 0.95 | Hopkins & Yee (1977) | Abstract |
 | Lift-to-drag ratio rose from 9.0 to 13.8 | Graham et al. (1973) | Page 5 |
 | Long wings have less induced drag | NASA Glenn Research Center (n.d.) | Paragraph on aspect ratio |
+| Winglets save 4 to 6% of fuel | National Aeronautics and Space Administration (2010) | Paragraph with "100,000 gallons", and the last picture caption |
 | How the uncertainty is combined | Taylor & Kuyatt (1994) | Section 5.1 |
 
 Claude read all of these. The PDFs are in the `Cited_PDFs` folder on your PC, except the NASA Glenn web page. Write each one you check into the revision log.
@@ -106,7 +107,7 @@ Claude read all of these. The PDFs are in the `Cited_PDFs` folder on your PC, ex
 - The revision log is complete.
 - Your name, class and date are on the first page.
 
-## AWS: fitting $1,000, aiming for $400
+## AWS: at most $1,000, target $600, final stop $700
 
 The smaller plan was approved on 1 January and is in the procedure: 8 high-resolution runs of the C608 instead of 24, on the coarse skin, on spot computers.
 
@@ -131,4 +132,4 @@ The six runs add up to about 104 million points. The medium and fine ones do not
 
 **What the approved plan gives up:** the C608 is not checked at high resolution at Mach 0.50, 0.80 and 1.20, at +4°, or at aspect ratios 1 and 20. Its high-resolution mesh error is borrowed from the F-8. Both must be stated as limits.
 
-**How it was worked out:** points = skin triangles × 20 (old F-8 mesh: 19.3); 7.4 GB for each million points. C608: 84 million points for 8 runs. ONERA: 15 million for 4 runs (only its coarse mesh was built with today's rules). Speed = SU2's small friction example on this PC (5.2 seconds per step per million points), 6 times faster on c7a (assumed). Prices per hour: about $1.00 for spot c7a.16xlarge (comparison sites showed $0.74 to $1.38); $1.30 assumed for a 256 GB spot computer. 20 hours added for the friction-free fine runs, then 30% for stops, setup and mistakes. Nothing was timed on AWS, so this can still be wrong by a factor of two. The stops at $400 and $850 (steps 7 and 47) hold whatever the estimate says.
+**How it was worked out:** points = skin triangles × 20 (old F-8 mesh: 19.3); 7.4 GB for each million points. C608: 84 million points for 8 runs. ONERA: 15 million for 4 runs (only its coarse mesh was built with today's rules). Speed = SU2's small friction example on this PC (5.2 seconds per step per million points), 6 times faster on c7a (assumed). Prices per hour: about $1.00 for spot c7a.16xlarge (comparison sites showed $0.74 to $1.38); $1.30 assumed for a 256 GB spot computer. 20 hours added for the friction-free fine runs, then 30% for stops, setup and mistakes. Nothing was timed on AWS, so this can still be wrong by a factor of two. The stops at $600 and $700 (steps 7 and 47) hold whatever the estimate says.

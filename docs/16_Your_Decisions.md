@@ -4,7 +4,11 @@ This page is for you. It is not part of the procedure. The codes match the highl
 
 ## Decided 1 January 2027
 
-- **AWS budget:** at most $1,000, with a target of $400.
+- **AWS budget:** at most $1,000, with a target of $600 or less and a final stop at $700 (said on 1 January, late evening; $400 before).
+- **Hypothesis:** at least 5% less fuel, if it can be justified.
+- **Backup time limit:** 65 days instead of 45.
+- **F-8 mesh levels on AWS:** fixed in writing after the timing test and before Stage 1.
+- **Large computer:** AWS only. Borrowing small computers for the PC runs is still open.
 - **Smaller AWS plan:** the C608 gets 8 high-resolution runs instead of 24: both aircraft at Mach 0.90 and 1.40, the chosen wing at both speeds, and both aircraft at Mach 1.05 last. They grow from the coarse skin, and their mesh error is borrowed from the F-8. What this gives up is in document 22 and step 95.
 
 ## Decided 31 December ("Yes to all")
@@ -14,7 +18,7 @@ This page is for you. It is not part of the procedure. The codes match the highl
 - **D22:** the study keeps its normal meshes, not the drag-map meshes.
 - **Docker:** the PC's flow runs use the same Linux box as AWS (steps 4, 6 and 11).
 - **Backup mesh:** changed from coarse to between, because test R supported it (document 20). Steps 28 and 44 now say between.
-- **Still open for you: the time limit of the backup.** The 45 days were chosen when the backup was the coarse mesh. The between mesh needs about 56 to 63 days on one PC, so step 44 would remove 37 runs (Mach 0.40 and five aspect ratios). With 65 days nothing is removed. With two similar computers it needs about 28 to 32 days and the limit does not matter.
+- **The time limit of the backup: decided 1 January, 65 days.** The 45 days were chosen when the backup was the coarse mesh. The between mesh needs about 56 to 63 days on one PC, so step 44 would remove 37 runs (Mach 0.40 and five aspect ratios). With 65 days nothing is removed. With two similar computers it needs about 28 to 32 days and the limit does not matter.
 
 ## Still open
 

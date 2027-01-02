@@ -21,7 +21,7 @@ The PC does the low resolution: every friction-free run on the coarse, between a
 | Disk | 200 GB | Meshes and saved results |
 | System | Amazon Linux 2023 or Ubuntu, 64-bit x86 | |
 
-**How much:** 26 runs (document 12, "Runs per stage and computer"): 18 friction runs and 8 friction-free runs on fine and extra-fine meshes. The budget is at most $1,000, with a target of $400. Use `MAX_HOURS` (procedure, step 7) so the machine switches itself off. Nothing has been timed on AWS yet.
+**How much:** 26 runs (document 12, "Runs per stage and computer"): 18 friction runs and 8 friction-free runs on fine and extra-fine meshes. The budget is at most $1,000, with a target of $600 or less and a final stop at $700. Use `MAX_HOURS` (procedure, step 7) so the machine switches itself off. Nothing has been timed on AWS yet.
 
 **Warning:** the mesh rule is not final (decision D16 in [docs/16_Your_Decisions.md](../docs/16_Your_Decisions.md)). Sizes and memory above may change.
 

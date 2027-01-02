@@ -18,7 +18,7 @@ A supersonic aircraft needs two different wings. At low speed a long, straight w
 
 # 2. Hypothesis and design goals
 
-**Hypothesis.** ==DECIDE the number:== The oblique-wing C608 will burn at least 5% less fuel than the original C608 over the same simulated flight of 800 statute miles with 200 kg of cargo, not counting takeoff and landing.
+**Hypothesis.** The oblique-wing C608 will burn at least 5% less fuel than the original C608 over the same simulated flight of 800 statute miles with 200 kg of cargo, not counting takeoff and landing.
 
 **Why it should.** In level flight the engine must match the drag, so less drag at the same lift means less fuel. Two effects should lower the drag:
 
@@ -27,7 +27,11 @@ A supersonic aircraft needs two different wings. At low speed a long, straight w
 
 Two effects work against it. Turning the wing also lowers its effective aspect ratio (Liu et al., 2026, Section 3.5), and the oblique version carries a strut and a pivot that weighs 250 kg. The result could go either way, and a result against the hypothesis will be reported the same way as a result for it.
 
-**Why 5%.** The number must be larger than the error of the study. If every drag mesh error meets the 1% goal, the expected 95% uncertainty of the fuel difference is about ±3.5%. If the errors are 3%, it is about ±7%, and a 5% saving could not be shown. With ±3.5%, the measured saving must be about 8.5% or more to support the hypothesis. These are planning estimates. They count drag errors only. The C608's high-resolution meshes are coarse to fit the budget, so the real uncertainty will probably be larger. They also assume that fuel changes in step with drag, and that the low- and high-resolution drag errors of the two aircraft differ by 2 points. The real uncertainty is calculated in Stage 7.
+**Why 5%.** Two reasons set the number, and neither comes from this study's own test runs.
+
+*It is a saving that matters.* Winglets, a wing change that airlines have bought for thousands of Boeing aircraft, save 4 to 6% of fuel according to their maker, as reported by NASA (National Aeronautics and Space Administration, 2010). An oblique wing adds a pivot, a strut and a more complex control system. It should save at least as much as that simpler change to be worth considering, so the middle of that range is the goal. This is a yardstick for usefulness, not a prediction: those are subsonic airliners.
+
+*It can be told apart from error.* The number must be larger than the error of the study. If every drag mesh error meets the 1% goal, the expected 95% uncertainty of the fuel difference is about ±3.5%. If the errors are 3%, it is about ±7%, and a 5% saving could not be shown. With ±3.5%, the measured saving must be about 8.5% or more to support the hypothesis. These are planning estimates. They count drag errors only. The C608's high-resolution meshes are coarse to fit the budget, so the real uncertainty will probably be larger. They also assume that fuel changes in step with drag, and that the low- and high-resolution drag errors of the two aircraft differ by 2 points. The real uncertainty is calculated in Stage 7.
 
 **Design goals**
 
@@ -126,7 +130,7 @@ There are 448 flow runs in Stages 1 to 5: 422 on the PC and 26 on AWS. At least 
 
 **Computers.** A PC with an 8-core Intel i9-10885H processor, 32 GB of memory and Windows 11 does the low-resolution runs. One rented AWS computer (c7a.16xlarge: 64 virtual processors, 128 GB of memory) does the high-resolution runs.
 
-**AWS cost.** The budget is **$1,000 at most, with a target of $400**. ==DECIDE: the 26 AWS runs are estimated at $380 to $1,450, most likely about $740. With F-8 meshes one level coarser (document 22) it is $280 to $1,050, most likely about $540.== Spending stops at $400 for a new decision, and no run starts that could pass $850. No AWS run has been timed, so setup run 8 in Stage 0B is timed first and the estimate is redone before any larger AWS stage. Prices must be checked on AWS's own page.
+**AWS cost.** The budget is **$1,000 at most, with a target of $600 or less and a final stop at $700**. The 26 AWS runs are estimated at $380 to $1,450, most likely about $740. With F-8 meshes one level coarser (document 22) it is $280 to $1,050, most likely about $540. The F-8 mesh levels are fixed in writing after the timing test and before Stage 1. Spending stops at $600 for a new decision, and no run starts that could pass $700. No AWS run has been timed, so setup run 8 in Stage 0B is timed first and the estimate is redone before any larger AWS stage. Prices must be checked on AWS's own page.
 
 **Physical safety.** There are no chemicals, living things or lab waste, so no safety data sheets or disposal plan are needed. The remaining hazards are small:
 
@@ -195,7 +199,7 @@ If the two aircraft cannot cruise at the same speed, the comparison is reported 
 
 # 8. Feasibility and scope
 
-**Time.** These are running times measured on the PC in design tests, plus about 5 days to build the Stage 3 and 4 meshes. They assume AWS is not the slow part. On one PC, the 45-day limit of step 44 would remove the 37 runs listed below, which saves about a week.
+**Time.** These are running times measured on the PC in design tests, plus about 5 days to build the Stage 3 and 4 meshes. They assume AWS is not the slow part. The backup's limit of 65 days (step 44) is just above the 56 to 63 days estimated for Stages 3 and 4 on one PC, so no runs are expected to be removed.
 
 | Step | This PC alone, backup (between) mesh | Four similar computers, medium mesh |
 |---|---|---|
@@ -257,6 +261,8 @@ Lockheed Martin. (n.d.). *X-59 quiet supersonic technology X-plane* [Product car
 Ma, Y., & Elham, A. (2024). Designing high aspect ratio wings: A review of concepts and approaches. *Progress in Aerospace Sciences, 145*, Article 100983. https://doi.org/10.1016/j.paerosci.2024.100983
 
 NASA Glenn Research Center. (n.d.). *Induced drag coefficient*. https://www.grc.nasa.gov/www/k-12/VirtualAero/BottleRocket/airplane/induced.html
+
+National Aeronautics and Space Administration. (2010). Winglets save billions of dollars in fuel costs. In *Spinoff 2010*. https://spinoff.nasa.gov/Spinoff2010/t_5.html
 
 National Oceanic and Atmospheric Administration, National Aeronautics and Space Administration, & United States Air Force. (1976). *U.S. standard atmosphere, 1976* (NOAA-S/T 76-1562; NASA-TM-X-74335). U.S. Government Printing Office.
 

@@ -39,3 +39,4 @@ results_pc/mesh_diagnosis/**/restart*
 
 # copies of the cited papers for the school submission: some are copyrighted, so only the index is uploaded
 Cited_PDFs/*.pdf
+Cited_PDFs/*.html

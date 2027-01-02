@@ -41,12 +41,12 @@
    - **Input:** official downloads; `docs/downloads_log.csv` (addresses and fingerprints); `config/experiment.json`.
    - **Output:** the `school-su2:8.6.0` and `school-rcaide:2.5.1` Docker images; `geometry/c608_body_no_wing.step`; run list `runs/planned/experiment_matrix.csv` and `pilot_runs.csv`; `results/versions_pc.txt`.
    - **Optimizes:** nothing (setup).
-7. Start a rented AWS computer of type `c7a.16xlarge` (64 virtual processors, 128 GB memory), 200 GB disk, Amazon Linux 2023, as a spot computer. The AWS budget is at most $1,000, with a target of $400.
-   - Before the first start: set spending alerts at $200, $400 and $850 (Billing, Budgets). Ask AWS to raise the limit "All Standard Spot Instance Requests" to 64 virtual processors (Service Quotas); new accounts start at 5.
+7. Start a rented AWS computer of type `c7a.16xlarge` (64 virtual processors, 128 GB memory), 200 GB disk, Amazon Linux 2023, as a spot computer. The AWS budget is at most $1,000, with a target of $600 or less and a final stop at $700.
+   - Before the first start: set spending alerts at $200, $400, $600 and $700 (Billing, Budgets). Ask AWS to raise the limit "All Standard Spot Instance Requests" to 64 virtual processors (Service Quotas); new accounts start at 5.
    - Under Advanced details, tick "Request Spot Instances" and choose "Customize": request type Persistent, interruption behavior Stop (Amazon Web Services, n.d.). If AWS takes the computer back, its disk is kept. The run it was flying starts over.
    - Test the switch-off once, before Stage 0: type `sudo shutdown -h now`. The console must show Stopped, not Terminated, and the disk must still be there when the computer is started again. If not, do not use `MAX_HOURS`; stop the computer in the console by hand.
    - Start the computer only for the AWS steps, and stop it after each one. Its disk costs money until it is deleted.
-   - Before every AWS step, write the date, step and total spent so far in `docs/aws_spending.csv`. Hours allowed = (limit − total spent) ÷ today's price per hour, rounded down. The limit is $400, or $850 after the decision of step 47. If no whole hour is left, do not start. Put the hours in front of the command, for example `MAX_HOURS=20 sh aws/run_stage.sh 2B`: the computer then shuts down after that time, and the finished runs are kept.
+   - Before every AWS step, write the date, step and total spent so far in `docs/aws_spending.csv`. Hours allowed = (limit − total spent) ÷ today's price per hour, rounded down. The limit is $600, or $700 after the decision of step 47. If no whole hour is left, do not start. Put the hours in front of the command, for example `MAX_HOURS=20 sh aws/run_stage.sh 2B`: the computer then shuts down after that time, and the finished runs are kept.
    - **Software:** AWS console.
    - **Input:** machine type, disk size and operating system above; the spot price shown by AWS.
    - **Output:** a running AWS computer; `docs/aws_spending.csv`.
@@ -321,11 +321,11 @@
    - **Input:** the 31 runs; the F-8 boundary-layer runs of Stage 2; `meshes/*.json`; `config/friction.json`.
    - **Output:** `results/qualification/mesh_error.csv`, `comparison_mesh_error.csv` and `checks.csv`; `results/friction_runs/checks.csv`.
    - **Optimizes:** least-squares fit error, inside `mesh_error.py`.
-44. Multiply the average time of the 15 medium-mesh PC runs of Stage 2B by the number of runs in Stages 3 and 4, and divide by the number of computers that share them. If that is more than 30 days on the medium mesh, or more than 45 days on the between mesh, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs). To remove them, type `python scripts/run_list.py remove-mach-0.40 "reason"` or `python scripts/run_list.py remove-aspect-ratios "reason"`; no other runs can be removed.
+44. Multiply the average time of the 15 medium-mesh PC runs of Stage 2B by the number of runs in Stages 3 and 4, and divide by the number of computers that share them. If that is more than 30 days on the medium mesh, or more than 65 days on the between mesh, remove runs in this order and report it: Mach 0.40 (17 runs), then aspect ratios 0.5, 1, 16, 18 and 20 at Mach 0.90 (20 runs). To remove them, type `python scripts/run_list.py remove-mach-0.40 "reason"` or `python scripts/run_list.py remove-aspect-ratios "reason"`; no other runs can be removed.
    - **Software:** `run_list.py`; the time is worked out by hand.
    - **Input:** `minutes` in the `summary.json` of those 15 PC runs.
    - **Output:** expected days for Stages 3 and 4; the removed runs and the reason in `runs/planned/removed_runs.csv`, if any.
-   - **Optimizes:** nothing (limit of 30 days medium, 45 days between).
+   - **Optimizes:** nothing (limit of 30 days medium, 65 days between).
 45. Confirm (the low resolution qualifies only if all pass):
    - Four low-resolution meshes finished on both aircraft, and each drag mesh error within the limit of step 33, including the high resolution's, borrowed from the F-8.
    - The oblique aircraft's drag error minus the original's: zero lies inside the sum of the drag uncertainties of both resolutions on both aircraft.
@@ -348,15 +348,15 @@
    - **Output:** the action, logged.
    - **Optimizes:** nothing (correction).
 47. Add up the AWS money spent so far. Estimate the rest: hours of the slowest boundary-layer run of Stage 2B × 4 runs, plus hours of the slowest fine run × 2, times today's price per hour, plus 30%.
-   - Total $400 or less: continue.
-   - Total above $400 and up to $850: decide, and write the decision and its reason in the change log.
-   - Total above $850: leave out the two Mach 1.05 runs of Stage 5 with `python scripts/run_list.py remove-mach-1.05-check "reason"`, copy `runs/planned` to AWS, and report it. If the total is still above $850, do not fly the boundary-layer runs of Stage 5. Stage 6 then needs a written reason, which is reported.
-   - Never start a run that could bring the total above $850. The last $150 is for the disk, taxes and mistakes.
+   - Total $600 or less: continue.
+   - Total above $600 and up to $700: decide, and write the decision and its reason in the change log.
+   - Total above $700: leave out the two Mach 1.05 runs of Stage 5 with `python scripts/run_list.py remove-mach-1.05-check "reason"`, copy `runs/planned` to AWS, and report it. If the total is still above $700, do not fly the boundary-layer runs of Stage 5. Stage 6 then needs a written reason, which is reported.
+   - Never start a run that could bring the total above $700. The last $300 of the budget is for the disk, taxes and mistakes.
    - Do this again before step 77.
    - **Software:** AWS console (Billing); `run_list.py`.
    - **Input:** `docs/aws_spending.csv`; `minutes` in the `summary.json` of the AWS runs of Stage 2B.
    - **Output:** the decision in `docs/14_Change_Log.md`; `runs/planned/removed_runs.csv`, if the two runs are left out.
-   - **Optimizes:** nothing (limits of $400 and $850).
+   - **Optimizes:** nothing (limits of $600 and $700).
 
 ## Stage 3: Shape and choose the oblique wing
 
